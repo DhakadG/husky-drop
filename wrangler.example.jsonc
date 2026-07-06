@@ -1,11 +1,11 @@
 {
   "name": "husky-drop",
-  "main": "src/index.js",
+  "main": "src/worker.js",
   "compatibility_date": "2026-06-01",
   "assets": {
     "directory": "public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/d/*", "/admin"]
+    "run_worker_first": ["/", "/api/*", "/d/*", "/s/*", "/admin"]
   },
   "kv_namespaces": [
     {
@@ -30,7 +30,5 @@
   ],
   "vars": {
     "DRIVE_PARENT_ID": "REPLACE_WITH_OPTIONAL_PARENT_FOLDER_ID",
-    "LINK_SLUGS": "comma,separated,existing,slugs"
-  },
-  "routes": [{ "pattern": "dropbox.example.com", "custom_domain": true }]
-}
+    "LINK_SLUGS": "comma,separated,existing,slugs",
+    // Optional: Cloudflare Web Analytics beacon token (Worker inj
