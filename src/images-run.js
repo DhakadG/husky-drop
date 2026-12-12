@@ -287,7 +287,7 @@ async function emailJobDigest(env, job) {
     <table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:4px 12px 4px 0">Processed</td><td><b>${p.done}</b> of ${job.files.length}</td></tr><tr><td style="padding:4px 12px 4px 0">Size</td><td><b>${fmtMb(p.bytesIn)} → ${fmtMb(p.bytesOut)}</b> (saved ${fmtMb(saved)}, ${p.bytesIn ? Math.round((saved / p.bytesIn) * 100) : 0}%)</td></tr><tr><td style="padding:4px 12px 4px 0">Failed / skipped</td><td>${p.failed} / ${p.skipped}</td></tr><tr><td style="padding:4px 12px 4px 0">Took</td><td>${Math.round(((job.finishedAt || Date.now()) - job.startedAt) / 60000)} min</td></tr></table>
     ${failed.length ? `<p style="margin:12px 0 4px"><b>Failed</b></p><ul style="margin:0;padding-left:18px;font-size:13px">${failed.map((i) => `<li>${escapeHtml(names.get(i.id) || i.id)} — ${escapeHtml(i.error)}</li>`).join("")}</ul>` : ""}
     ${job.outputs?.length ? `<p style="margin:12px 0 0"><a href="https://drive.google.com/drive/folders/${job.outputs[0]}">Open the output folder</a></p>` : ""}
-    <p style="margin:12px 0 0;font-size:12px;color:#8a97a8">Job ${job.id} · <a href="https://dropbox.losthusky.qzz.io/admin/images">Image archive</a></p>`;
+    <p style="margin:12px 0 0;font-size:12px;color:#8a97a8">Job ${job.id} · <a href="${env.SELF_ORIGIN}/admin/images">Image archive</a></p>`;
   await sendNotify(env, { subject, html, text: subject, category: "image-archive", idempotencyKey: `img-digest-${job.id}` });
 }
 
