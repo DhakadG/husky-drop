@@ -1725,6 +1725,9 @@ async function main() {
   assert.equal(res.status, 401, "no cookie/bearer = unauthorized");
 
   assert.deepEqual(programmingErrors, [], "background relays raised programming errors");
+  // The host lives in wrangler.jsonc, never in a source string.
+  const { readdirSync, readFileSync } = await import("node:fs");
+  for (const f of readdirSync("src")) assert.ok(!readFileSync("src/" + f, "utf8").includes("dropbox.losthusky"), f + " hardcodes the host");
   console.log("smoke tests passed (v2)");
 }
 

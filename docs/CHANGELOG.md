@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-13 — Second host: arukura.losthusky.qzz.io
+
+The service is being renamed Arukura, so the Worker now also serves
+arukura.losthusky.qzz.io. The old host stays as an equal, not a redirect:
+cookies, links already sent out and the GitHub runners are tied to it, and
+Google sign-in on the new host needs redirect URIs added by hand first.
+Notification e-mails now take their admin links from `SELF_ORIGIN` instead of
+a hardcoded host. UI text is unchanged.
+
 ## 2026-10-07 — One `_share_previews` folder, not eleven
 
 Drive had eleven `_share_previews` folders. The preview migration uploaded

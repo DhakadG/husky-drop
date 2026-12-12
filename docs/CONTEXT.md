@@ -16,7 +16,8 @@ they are — newest first, and genuinely worth skimming).
 ## 1. What this is
 
 A personal file-delivery service on Cloudflare Workers, live at
-**https://dropbox.losthusky.qzz.io**.
+**https://dropbox.losthusky.qzz.io** and, identically, at
+**https://arukura.losthusky.qzz.io** (the new name; no redirect between them).
 
 Two halves:
 
