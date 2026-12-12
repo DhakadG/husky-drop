@@ -61,7 +61,13 @@
     "CHANGE_WINDOW_SEC": "300",
     "INDEX_SCHEDULE": "daily"
   },
-  "routes": [{ "pattern": "dropbox.losthusky.qzz.io", "custom_domain": true }],
+  // Both hosts serve the same app (no redirect: cookies, share links and the
+  // GitHub runners are tied to a host). SELF_ORIGIN above picks the one used
+  // in links the Worker writes without a request, such as notification e-mails.
+  "routes": [
+    { "pattern": "dropbox.losthusky.qzz.io", "custom_domain": true },
+    { "pattern": "arukura.losthusky.qzz.io", "custom_domain": true }
+  ],
   // Nightly at 22:45 UTC (04:15 IST): recurring image-archive rules.
   "triggers": { "crons": ["45 22 * * *"] },
   "observability": {
