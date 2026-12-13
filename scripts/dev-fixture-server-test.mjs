@@ -325,6 +325,13 @@ async function main() {
     assert.match(fixtureCsp, /font-src 'self' data: https:\/\/fonts\.gstatic\.com/);
     assert.equal(await share.text(), fs.readFileSync(path.join(publicRoot, "share.html"), "utf8"));
 
+    // Drop fixtures: /d/<slug> is the v3 drop page; the slug picks the link state.
+    const drop = await fetch(`${started.origin}/d/fx-pw`);
+    assert.equal(await drop.text(), fs.readFileSync(path.join(publicRoot, "drop-v3.html"), "utf8"));
+    assert.equal((await (await fetch(`${started.origin}/api/link/fx-pw`)).json()).requiresPin, true);
+    assert.equal((await fetch(`${started.origin}/api/link/nope`)).status, 404);
+    assert.equal((await fetch(`${started.origin}/api/verify`, { method: "POST", body: "{}" })).status, 403);
+
     const v3 = await fetch(`${started.origin}/__v3/foundations.html`);
     assert.equal(v3.status, 200);
     assert.match(v3.headers.get("content-type") || "", /^text\/html\b/);

@@ -4,6 +4,39 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 drop page: gate and ready (PR 3a)
+
+The first v3 screens on a live route, behind an opt-in: `/d/:slug?ui=3`
+serves `drop-v3.html`. Without the parameter nothing changes for guests.
+Screens: DRP-gate-{loading,locked,wrong,offline,dropped,cookies} and
+DRP-ready-{loading,name,offline}, at 1200 and 375.
+
+- **Reskin, not a rewrite.** The v3 page loads the same `drop.js` and engine
+  modules. `<html data-ui="3">` (`V3` in `drop-utils.js`) switches the gate
+  bodies, the ready screen and the icons; the queue, resume, live, state and
+  court modules are untouched. The court, bench, drag-in batch and trekker
+  are not in the v3 design, so the v3 page never starts them (drop.js still
+  imports the modules; the trekker script is not loaded at all).
+- **Icons.** The engine asks for v2 (Lucide) names. On the v3 page
+  `uiIcon()` and `icon()` redirect through `drop-icons-v3.js` to the v3
+  sprite; a name with no v3 twin (the Google mark) keeps the v2 sprite.
+- **Files that arrive too early are held, not lost.** Dropped on the gate,
+  they wait and start once the drop is unlocked; dropped before a name is
+  typed, they are kept and the tray says so. On the old page a file dropped
+  on the gate replaced the page with the photo.
+- **Offline and blocked cookies are said up front.** The offline banner
+  shows on the gate as well as the ready screen, and the sign-in gate warns
+  when the browser blocks cookies.
+- **Checks.** `drop-v3-test` fails if a module that runs on the v3 page
+  looks up an id the page lacks, if the page loads the court, or if an icon
+  mapping points outside the v3 set. `smoke-test` covers the `?ui=3`
+  route; the fixture server serves `/d/<fx-state>` for screenshots.
+- **Spec gaps.** Figma's "4 tries left" needs a count `/api/verify` does not
+  return yet, so the message has no count. The 375 ready frame shows "A
+  whole folder"; phones still get no folder picker, as before. The
+  uploading screens (PR 3b) and the receipt (PR 3c) come next; until then
+  the upload phase on the v3 page is plain.
+
 ## 2026-12-14 — v3 guards before the first live screen
 
 Two gaps that would bite as soon as a live page links the v3 files.

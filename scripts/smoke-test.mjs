@@ -422,6 +422,11 @@ async function main() {
   assert.equal(policyRes.status, 200, "terms route serves a page");
   assert.equal(await policyRes.text(), "page:/terms.html");
   assert.deepEqual(policyAssetRequests, ["/privacy.html", "/terms.html"]);
+  // Drop links serve the current page unless ?ui=3 opts into the v3 one.
+  assert.equal(await (await worker.fetch(request("/d/spiti"), policyEnv)).text(), "page:/drop.html");
+  assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
+  assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop.html");
+  assert.equal(await (await worker.fetch(request("/s/spiti?ui=3"), policyEnv)).text(), "page:/share.html", "?ui=3 does not touch share links");
 
   let res = await worker.fetch(
     jsonRequest("/api/admin/links", {

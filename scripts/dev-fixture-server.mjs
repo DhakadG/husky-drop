@@ -586,6 +586,33 @@ async function serveMediaRequest(request, response, mediaRoot, requestPath, logg
   streamResponse(stream, response, logger);
 }
 
+// Drop fixtures for the v3 drop page: /d/<slug> serves drop-v3.html and the
+// slug picks the link's state. fx-pw (password), fx-code (digits), fx-signin
+// (Google sign-in), fx-open (no gate), fx-slow (link meta never answers, so
+// the loading state stays), anything else is a missing link.
+const DROP_FIXTURE = { label: "Himachal trip 2026", ownerName: "Lena", expiresAt: Date.UTC(2026, 11, 19, 12), settings: {}, theme: {} };
+const DROP_STATES = {
+  "fx-pw": { requiresPin: true, pinDigits: false },
+  "fx-code": { requiresPin: true },
+  "fx-signin": { requiresAuth: true },
+  "fx-open": {},
+};
+
+async function serveDropApiRequest(request, response, requestPath) {
+  if (requestPath.startsWith("/api/link/")) {
+    const slug = requestPath.slice("/api/link/".length);
+    if (slug === "fx-slow") return true; // never answered: the page stays on its loading state
+    if (!DROP_STATES[slug]) sendJson(response, 404, { error: "not found" });
+    else sendJson(response, 200, { ...DROP_FIXTURE, ...DROP_STATES[slug] });
+    return true;
+  }
+  if (request.method !== "POST") return false;
+  if (requestPath === "/api/verify") sendJson(response, 403, { error: "wrong pin" });
+  else if (["/api/opened", "/api/preflight", "/api/identify"].includes(requestPath)) sendJson(response, 200, { results: [] });
+  else return false;
+  return true;
+}
+
 async function serveRequest(request, response, publicRoot, mediaRoot, fixtureData, logger) {
   const decodedPath = decodeRequestPath(request.url);
   if (decodedPath == null) {
@@ -597,6 +624,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     await serveShareApiRequest(request, response, decodedPath, fixtureData);
     return;
   }
+
+  if (decodedPath.startsWith("/api/") && await serveDropApiRequest(request, response, decodedPath)) return;
 
   if (decodedPath.startsWith(MEDIA_PATH_PREFIX)) {
     await serveMediaRequest(request, response, mediaRoot, decodedPath, logger);
@@ -615,6 +644,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   } else if (decodedPath === SHARE_PATH) {
     requestPath = "/share.html";
     isFixtureShare = true;
+  } else if (decodedPath.startsWith("/d/")) {
+    requestPath = "/drop-v3.html";
   } else if (decodedPath.startsWith("/s/")) {
     sendStatus(response, 404, "Not Found");
     return;

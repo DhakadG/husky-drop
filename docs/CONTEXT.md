@@ -135,6 +135,10 @@ Arukura v3 foundations sit beside these and no live page links them yet:
 `grain-v3.png` (written by `scripts/grain-v3.mjs`). Components: `v3-controls.css`,
 `v3-inputs.css` + `.js`, `v3-feedback.css` + `.js`, `v3-display.css`, `v3-media.css`, `v3-nav.css`,
 `v3-viewer.css`, `v3-admin.css`; state art in `art-v3/`.
+The first v3 page is opt-in: `/d/:slug?ui=3` serves `drop-v3.html`, which runs
+the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
+`drop-icons-v3.js` (v2→v3 icon names) and `drop-v3.css` belong to it, and
+`scripts/drop-v3-test.mjs` checks every id the engine reads exists in the page.
 
 ### `scripts/` — tests, runners, tools
 

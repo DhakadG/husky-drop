@@ -9,7 +9,7 @@ import {
 } from "./drop-state.js";
 import { pump } from "./drop-queue.js";
 import { sendLive } from "./drop-live.js";
-import { h, icon, toast } from "./drop-utils.js";
+import { h, icon, toast, V3 } from "./drop-utils.js";
 import { renderBench } from "./drop-bench.js";
 import { pendingShots, setDrive } from "./drop-court.js";
 import { sampleEta, smoothEta } from "./drop-eta.js";
@@ -99,7 +99,7 @@ export function visibleItems(view = logView()) {
 }
 
 export function renderVisible() {
-  renderBench(Math.min(st.concurrency, MAX_ACTIVE));
+  if (!V3) renderBench(Math.min(st.concurrency, MAX_ACTIVE));
   const view = logView();
   $("log").classList.toggle("hidden", !view);
   if (!view) return;
@@ -283,7 +283,7 @@ function openDriveBox() {
   const tray = $("tray");
   if (tray.classList.contains("open")) return;
   tray.classList.add("open");
-  setDrive(true);
+  if (!V3) setDrive(true);
 }
 
 // The Drive box's arrivals: the latest few by name, newest first, with

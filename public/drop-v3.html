@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-ui="3">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Arukura</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://www.googleapis.com" />
+<link rel="stylesheet" href="/tokens-v3.css" />
+<link rel="stylesheet" href="/v3-controls.css" />
+<link rel="stylesheet" href="/v3-display.css" />
+<link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-media.css" />
+<link rel="stylesheet" href="/drop-v3.css" />
+</head>
+<!-- Arukura v3 drop page, served for /d/:slug?ui=3. It runs the same engine as
+     drop.html (drop.js and drop-*.js); <html data-ui="3"> switches the gate,
+     the ready screen and the icons over. Every id the engine reads is here
+     (scripts/drop-v3-test.mjs checks); the upload-phase block is plain until
+     the uploading screens are reskinned. The court, bench and trekker are not
+     part of the v3 design: drop.js never starts them. -->
+<body class="v3-paper drop3">
+<div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
+<header class="d3-top">
+  <a class="d3-brand" href="/"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
+  <div class="d3-pill" id="ws-state" data-state="checking" role="status">checking link</div>
+</header>
+
+<main class="d3-main">
+  <!-- Gate: loading, closed, sign-in and password. drop.js fills it via showGate(). -->
+  <section id="gate" class="d3-gate" data-state="loading">
+    <div class="c-skeleton is-rows d3-loading" aria-busy="true" aria-label="Loading this drop">
+      <span class="d3-bone is-title"></span><span class="d3-bone is-line"></span>
+      <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+      <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+      <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+      <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+    </div>
+    <div class="d3-card gate-card">
+      <div class="d3-owner hidden" id="gate-owner">
+        <span class="c-avatar is-32 d3-avatar" id="gate-avatar"></span>
+        <span class="d3-owner-text"><b class="t-label" id="gate-label"></b><span class="t-caption" id="gate-collecting"></span></span>
+        <span class="d3-until t-caption hidden" id="gate-until"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><span></span></span>
+      </div>
+      <span class="d3-gate-icon" id="gate-icon"></span>
+      <p class="t-caption d3-eyebrow" id="gate-eyebrow"></p>
+      <div class="c-banner is-offline d3-offline hidden" id="gate-offline" role="status">
+        <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
+        <span class="c-banner__text t-body-small">You’re offline. Uploads resume on their own when you’re back.</span>
+        <button type="button" class="c-banner__close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+      </div>
+      <h1 class="t-title d3-gate-title" id="gate-title">Finding this drop…</h1>
+      <p class="t-body d3-sub" id="gate-sub">One moment.</p>
+      <div class="d3-gate-body" id="gate-body"></div>
+      <!-- Notices sit between the field and the button (CSS order). -->
+      <div class="c-notice is-err d3-gate-notice d3-err"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small" id="gate-err" role="alert"></span></div>
+      <div class="c-notice is-warn d3-gate-notice hidden" id="gate-cookies"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small">Your browser blocked the cookie Google sign-in needs. Allow cookies for this site, then try again.</span></div>
+      <div class="c-notice is-accent d3-gate-notice hidden" id="gate-held"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span class="c-notice__text t-body-small"></span></div>
+    </div>
+  </section>
+
+  <section id="main" class="hidden d3-ready">
+    <div class="d3-intro">
+      <div class="d3-owner">
+        <img id="link-logo" class="d3-avatar d3-logo hidden" alt="" />
+        <span class="c-avatar is-32 d3-avatar" id="ready-avatar"></span>
+        <span class="d3-owner-text"><b class="t-label" id="label">Drop</b><span class="t-caption" id="collector-name"></span></span>
+        <span class="d3-until t-caption hidden" id="ready-until"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><span></span></span>
+      </div>
+      <div class="c-banner is-offline d3-offline hidden" id="offline-notice" role="status">
+        <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
+        <span class="c-banner__text t-body-small">You’re offline. Uploads resume on their own when you’re back.</span>
+        <button type="button" class="c-banner__close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+      </div>
+      <div class="c-banner is-resume hidden" id="resume-banner">
+        <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>
+        <span class="c-banner__text t-body-small">Coming back to finish? Choose the same files again. Those already sent are skipped.</span>
+      </div>
+      <h1 class="t-display d3-headline" id="headline">Send your photos</h1>
+      <p class="t-body-small d3-fact" id="drive-line"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Full quality, straight to Google Drive</span></p>
+      <p class="t-body-small d3-welcome" id="welcome"></p>
+      <details class="d3-promo hidden" id="promo">
+        <summary class="t-label" id="promo-title"></summary>
+        <p class="t-body-small" id="promo-text"></p>
+        <div id="promo-video" class="d3-promo-video hidden"></div>
+        <a id="promo-cta" class="c-button is-secondary is-s hidden" target="_blank" rel="noreferrer">Open</a>
+      </details>
+      <div class="d3-sender" id="sender">
+        <label class="d3-field">
+          <span class="t-label">Your name</span>
+          <span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg><input id="who" class="t-body" type="text" autocomplete="name" placeholder="So they know who sent them" maxlength="60" /></span>
+        </label>
+        <small class="t-caption d3-hint" id="who-hint"></small>
+        <label class="d3-field hidden" id="alias-wrap">
+          <span class="t-label">Folder name <span class="d3-optional">(optional)</span></span>
+          <span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><input id="alias" class="t-body" type="text" placeholder="Your name is used if empty" maxlength="40" /></span>
+        </label>
+      </div>
+      <p class="t-caption d3-meta" id="meta"></p>
+    </div>
+
+    <div class="d3-stage">
+      <div class="d3-tray" id="zone" role="button" tabindex="0" aria-label="Add photos and videos">
+        <img class="d3-tray-art" src="/art-v3/delivered.svg" alt="" width="80" height="80" />
+        <div class="c-notice is-err hidden" id="zone-notice" role="alert">
+          <svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>
+          <span class="c-notice__text t-body-small"></span>
+        </div>
+        <div class="t-heading d3-tray-title" id="board-title">Drop photos and videos here</div>
+        <div class="d3-tray-actions">
+          <button class="c-button is-primary d3-pick" type="button" id="pick-files"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span class="d3-pick-wide">Choose files</span><span class="d3-pick-narrow"><b>Photos &amp; videos</b><small class="t-caption">From your library</small></span></button>
+          <button class="c-button is-secondary d3-pick hidden" type="button" id="folder-btn"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><span class="d3-pick-wide">Choose a folder</span><span class="d3-pick-narrow"><b>A whole folder</b><small class="t-caption">Keeps its structure</small></span></button>
+        </div>
+      </div>
+      <input id="picker" type="file" multiple class="hidden" aria-label="Choose files" /><input id="folderpicker" type="file" webkitdirectory multiple class="hidden" aria-label="Choose a folder" />
+
+      <!-- Upload phase: the engine's ids, plain until the uploading screens are reskinned. -->
+      <section class="d3-panel d3-progress" id="scoreboard" aria-label="Upload progress">
+        <div class="d3-row t-caption"><span id="sb-tag">live</span><span id="sb-lanes"></span><span id="sb-speed"></span></div>
+        <div class="d3-row"><b class="t-title"><span id="sb-made">0</span><span id="sb-of">/0</span></b><span class="t-body-small">in Drive</span><span class="t-body-small" id="sb-clock">--:--</span><span class="t-caption" id="sb-clock-sub">estimating</span></div>
+        <div class="d3-row t-caption"><b id="sb-sent">0 B</b><span id="sb-sent-sub">of 0 B</span></div>
+        <div id="sb-chart" hidden></div>
+        <svg class="chart-svg" viewBox="0 0 72 20" hidden aria-hidden="true"><polyline id="sb-spark" points="" /></svg>
+        <div class="c-notice is-warn hidden" id="budget-notice" role="status"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small">This link reached its limit. Files already sent are safe.</span></div>
+      </section>
+
+      <section class="d3-panel hidden" id="bench" aria-label="Uploading now">
+        <div class="d3-row">
+          <button class="c-button is-ghost is-s" id="cancel-all" type="button">Cancel all</button>
+          <button class="c-button is-secondary is-s" id="pause-all" type="button">Pause</button>
+          <button class="c-button is-secondary is-s hidden" id="add-more-folder" type="button">Folder</button>
+          <button class="c-button is-primary is-s" id="add-more-files" type="button">Add files</button>
+        </div>
+        <div id="seats" hidden></div>
+      </section>
+
+      <section class="d3-panel hidden" id="log" aria-label="Files by status">
+        <div class="d3-row"><h2 class="t-heading">Files</h2><button class="c-button is-danger is-s hidden" id="retry-all" type="button"></button></div>
+        <div class="d3-row" id="log-filters" role="group" aria-label="Show files that are"></div>
+        <div class="d3-list" id="list" aria-live="polite"></div>
+        <p class="t-caption hidden" id="log-more"></p>
+      </section>
+
+      <section id="done-card" class="d3-panel hidden">
+        <h2 class="t-heading" id="done-title">In the collector’s Drive</h2>
+        <p class="t-body-small" id="done-recap"></p>
+        <button class="c-button is-primary is-s" id="add-more" type="button">Add more files</button>
+      </section>
+
+      <div class="hidden" id="tray" aria-hidden="true"><span id="tray-slot"></span><span id="tray-path"></span><ol id="tray-arrivals"></ol></div>
+    </div>
+  </section>
+</main>
+
+<footer class="d3-foot t-caption">
+  <a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" id="report-btn">Report a problem</button>
+</footer>
+<script src="/vendor-fp.js"></script><script src="/public.js"></script><script src="/adaptive-concurrency.js"></script><script type="module" src="/drop.js"></script>
+</body>
+</html>
