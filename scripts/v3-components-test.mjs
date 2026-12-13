@@ -15,8 +15,12 @@ for (const f of files) {
   const css = (await read(`public/${f}`)).replace(/\/\*[\s\S]*?\*\//g, "");
   all += css;
   const own = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  // ponytail: var(--x, fallback) is a component input set at runtime (e.g. scrubber progress), so it needs no token.
-  for (const [, v] of css.matchAll(/var\((--[a-z0-9-]+)\s*\)/g)) assert.ok(defined.has(v) || own.has(v), `${f}: ${v} is not a v3 token`);
+  // A var() with a fallback may be a component input set at runtime (e.g. scrubber progress),
+  // but never a made-up token: token-prefixed names must exist either way.
+  const TOKEN = /^--(color|space|radius|elevation|dur|ease|font|focus|disabled)-/;
+  for (const [, v, fb] of css.matchAll(/var\((--[a-z0-9-]+)\s*(,)?/g)) {
+    if (!fb || TOKEN.test(v)) assert.ok(defined.has(v) || own.has(v), `${f}: ${v} is not a v3 token`);
+  }
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, `${f}: raw colour; use a --color-* token`);
 }
 const spec = Object.assign({}, ...(await Promise.all(["2a", "2b"].map(async (b) => JSON.parse(await read(`docs/v3/_discovery/components-${b}.json`))))));
