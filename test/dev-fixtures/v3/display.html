@@ -1,0 +1,76 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Display — Arukura v3</title><link rel="stylesheet" href="/tokens-v3.css"><link rel="stylesheet" href="/v3-display.css"></head>
+<body class="v3-paper"><main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+  <section id="tabs">
+    <h2 class="t-title">Tabs</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-32);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-tabs" role="tablist" aria-label="State=Default">
+          <button type="button" role="tab" aria-selected="true">Uploads <span class="c-tabs__count t-micro">214</span></button>
+          <button type="button" role="tab" aria-selected="false">Sessions</button>
+          <button type="button" role="tab" aria-selected="false">Settings</button>
+        </div>
+        <span class="t-caption">State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-tabs" role="tablist" aria-label="State=Third">
+          <button type="button" role="tab" aria-selected="false">Uploads <span class="c-tabs__count t-micro">214</span></button>
+          <button type="button" role="tab" aria-selected="false">Sessions</button>
+          <button type="button" role="tab" aria-selected="true">Settings</button>
+        </div>
+        <span class="t-caption">State=Third</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-tabs" role="tablist" aria-label="State=Second">
+          <button type="button" role="tab" aria-selected="false">Uploads <span class="c-tabs__count t-micro">214</span></button>
+          <button type="button" role="tab" aria-selected="true">Sessions</button>
+          <button type="button" role="tab" aria-selected="false">Settings</button>
+        </div>
+        <span class="t-caption">State=Second</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2 class="t-title">Status</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-24);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <span class="c-status is-open t-caption">Open</span>
+        <span class="t-caption">Status=Open</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <span class="c-status is-paused t-caption">Paused</span>
+        <span class="t-caption">Status=Paused</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <span class="c-status is-failed t-caption">Failed</span>
+        <span class="t-caption">Status=Failed</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <span class="c-status is-ended t-caption">Ended</span>
+        <span class="t-caption">Status=Ended</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <span class="c-status is-live t-caption">Live</span>
+        <span class="t-caption">Status=Live</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="avatar">
+    <h2 class="t-title">Avatar</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-24);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-8)">
+        <span class="c-avatar is-24">PS</span>
+        <span class="t-caption">Size=24</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-8)">
+        <span class="c-avatar is-32">LK</span>
+        <span class="t-caption">Size=32</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-8)">
+        <span class="c-avatar is-40">RA</span>
+        <span class="t-caption">Size=40</span>
+      </div>
+    </div>
+  </section>
+</main></body></html>
