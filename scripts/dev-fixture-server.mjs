@@ -7,6 +7,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, "public");
 const DEFAULT_MEDIA_ROOT = path.join(ROOT, "test", "dev-fixtures", "media");
+const V3_ROOT = path.join(ROOT, "test", "dev-fixtures", "v3");
+const V3_PREFIX = "/__v3/";
 const HOST = "127.0.0.1";
 const SHARE_PATH = "/s/local-media";
 const SHARE_API_PREFIX = "/api/share/";
@@ -618,7 +620,11 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
-  const candidate = resolveInside(publicRoot, requestPath);
+  const isV3 = decodedPath.startsWith(V3_PREFIX);
+  const staticRoot = isV3 ? V3_ROOT : publicRoot;
+  if (isV3) requestPath = decodedPath.slice(V3_PREFIX.length - 1);
+
+  const candidate = resolveInside(staticRoot, requestPath);
   if (candidate == null) {
     sendStatus(response, 404, "Not Found");
     return;
@@ -636,7 +642,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   }
 
   const isFixtureMedia = realPathIsInside(mediaRoot, candidate);
-  if (!stats.isFile() || !realPathIsInside(publicRoot, candidate) || isFixtureMedia) {
+  if (!stats.isFile() || !realPathIsInside(staticRoot, candidate) || isFixtureMedia) {
     sendStatus(response, 404, "Not Found");
     return;
   }

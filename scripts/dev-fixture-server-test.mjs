@@ -325,6 +325,14 @@ async function main() {
     assert.match(fixtureCsp, /font-src 'self' data: https:\/\/fonts\.gstatic\.com/);
     assert.equal(await share.text(), fs.readFileSync(path.join(publicRoot, "share.html"), "utf8"));
 
+    const v3 = await fetch(`${started.origin}/__v3/foundations.html`);
+    assert.equal(v3.status, 200);
+    assert.match(v3.headers.get("content-type") || "", /^text\/html\b/);
+    for (const bad of ["/__v3/../../package.json", "/__v3/%2e%2e/%2e%2e/package.json"]) {
+      // decodeRequestPath rejects ".." with 400 before the 404 path.
+      assert.ok([400, 404].includes((await rawRequest(started.port, bad)).status), bad);
+    }
+
     const css = await fetch(`${started.origin}/style.css`);
     assert.equal(css.status, 200);
     assert.match(css.headers.get("content-type") || "", /^text\/css\b/);
