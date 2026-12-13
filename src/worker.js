@@ -132,7 +132,9 @@ export default {
       if (p === "/terms") return servePage(env, url, "/terms.html");
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
         if (await bannedRequest(env, request)) return blockedResponse(true);
-        return withDeviceId(request, await servePage(env, url, p.startsWith("/d/") ? "/drop.html" : "/share.html"));
+        // ?ui=3 opts a drop link into the Arukura v3 page while it is built.
+        const page = p.startsWith("/s/") ? "/share.html" : url.searchParams.get("ui") === "3" ? "/drop-v3.html" : "/drop.html";
+        return withDeviceId(request, await servePage(env, url, page));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
       return secureAsset(await env.ASSETS.fetch(request));

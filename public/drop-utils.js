@@ -1,4 +1,9 @@
 import { $ } from "./drop-state.js";
+import { ICON3 } from "./drop-icons-v3.js";
+
+// drop-v3.html sets <html data-ui="3">: the Arukura v3 page. It runs the same
+// engine; only the gate, the ready screen and the icons differ.
+export const V3 = document.documentElement.dataset.ui === "3";
 
 // Toast + small helpers.
 export function toast(title, message = "", tone = "") {
@@ -31,12 +36,14 @@ export const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 // the sprite catalog; uiIcon() validates it and throws on an unknown one.
 const SVG_NS = "http://www.w3.org/2000/svg";
 export function icon(name, cls = "") {
-  uiIcon(name);
+  const v3 = V3 && ICON3[name];
+  if (!v3) uiIcon(name);
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", cls ? `ico ${cls}` : "ico");
+  const base = v3 ? "ico3" : "ico";
+  svg.setAttribute("class", cls ? `${base} ${cls}` : base);
   svg.setAttribute("aria-hidden", "true");
   const use = document.createElementNS(SVG_NS, "use");
-  use.setAttribute("href", `/icons.svg#${name}`);
+  use.setAttribute("href", v3 ? `/icons-v3.svg#${v3}` : `/icons.svg#${name}`);
   svg.append(use);
   return svg;
 }
