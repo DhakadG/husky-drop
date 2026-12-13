@@ -1,0 +1,20 @@
+[
+  {
+    "feature": "Shared page helpers: escaping, list reconcile, byte formatting, icons",
+    "area": "Landing",
+    "role": ["Guest uploader", "Guest viewer", "Admin"],
+    "kind": "component",
+    "what": "A classic script loaded first on every page. It defines the globals esc, escAttr, reconcile, fmtBytes and uiIcon. Every page uses them to escape user text, update lists without re-creating elements, format sizes and draw icons from the sprite.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Escaping is centralised and enforced by the innerHTML audit test. reconcile() keeps one element per key, so lists update without flicker. uiIcon() rejects unknown icon names.",
+    "lacks": "These are globals on window rather than imported modules, so every page depends on load order. The v3 plan moves them into lib/dom.js and lib/format.js and switches byte and date formatting to Intl, so numbers read correctly for the guest's locale.",
+    "observed": "code-only",
+    "evidence": "public/public.js; docs/CONTEXT.md §3 public/ and §6; scripts/innerhtml-audit-test.mjs",
+    "v3refs": "F:public.js, README §3.5, README §4.10",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  }
+]
