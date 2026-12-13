@@ -118,3 +118,61 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-press: 0ms; --dur-fast: 0ms; --dur-exit: 0ms; --dur-base: 0ms; --dur-enter: 0ms; --dur-shared: 0ms; }
 }
+
+/* Browsers without light-dark() (before Safari 17.5 / Chrome 123) get the
+   light theme, or the dark one when data-theme="dark" is set. Generated from
+   tokens-v3.json; scripts/v3-tokens-test.mjs checks it. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --color-bg: #f8f6f2;
+    --color-surface: #fdfcf9;
+    --color-surface-2: #efece4;
+    --color-surface-raised: #ffffff;
+    --color-border: #e3ded4;
+    --color-border-strong: #857f76;
+    --color-text: #191816;
+    --color-text-2: #4a4640;
+    --color-text-3: #635e56;
+    --color-accent: #135861;
+    --color-accent-hover: #0e464d;
+    --color-accent-pressed: #0a353b;
+    --color-accent-text: #ffffff;
+    --color-focus-ring: #135861;
+    --color-ok: #196b40;
+    --color-warn: #825000;
+    --color-err: #b3261e;
+    --color-ok-bg: #e5f2ea;
+    --color-warn-bg: #f8eed8;
+    --color-err-bg: #fceae8;
+    --color-scrim: #191816b8;
+    --color-selection: #13586129;
+    --color-on-photo: #ffffff;
+    --color-on-scrim: #f5f2ec;
+  }
+  [data-theme="dark"] {
+    --color-bg: #161514;
+    --color-surface: #1e1d1b;
+    --color-surface-2: #272523;
+    --color-surface-raised: #2d2b28;
+    --color-border: #32302c;
+    --color-border-strong: #7b7872;
+    --color-text: #f3f1ed;
+    --color-text-2: #bdb9b1;
+    --color-text-3: #9a968e;
+    --color-accent: #58bac4;
+    --color-accent-hover: #71c7d0;
+    --color-accent-pressed: #47a7b1;
+    --color-accent-text: #101718;
+    --color-focus-ring: #58bac4;
+    --color-ok: #4dc287;
+    --color-warn: #e0ae48;
+    --color-err: #f57b71;
+    --color-ok-bg: #15281e;
+    --color-warn-bg: #2b2212;
+    --color-err-bg: #2e1816;
+    --color-scrim: #0e0d0cc4;
+    --color-selection: #58bac433;
+    --color-on-photo: #ffffff;
+    --color-on-scrim: #f5f2ec;
+  }
+}
