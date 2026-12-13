@@ -1,0 +1,178 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Arukura v3 — Inputs</title><link rel="stylesheet" href="/tokens-v3.css"><link rel="stylesheet" href="/v3-inputs.css"></head>
+<body class="v3-paper"><main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+  <section id="search-field" style="margin-bottom:var(--space-48)">
+    <h2 class="t-title">Search field</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <button type="button" class="c-search-field is-collapsed" aria-label="Search">
+          <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg>
+        </button>
+        <span class="t-caption">State=Collapsed</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-search-field">
+          <div class="c-search-field__box">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg>
+            <input type="search" class="c-search-field__input" placeholder="Search this album" aria-label="Search this album">
+            <button type="button" class="c-search-field__clear" aria-label="Clear search">
+              <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>
+            </button>
+          </div>
+        </div>
+        <span class="t-caption">State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-search-field" data-state="focus">
+          <div class="c-search-field__box">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg>
+            <input type="search" class="c-search-field__input" placeholder="Search this album" aria-label="Search this album">
+            <button type="button" class="c-search-field__clear" aria-label="Clear search">
+              <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>
+            </button>
+          </div>
+        </div>
+        <span class="t-caption">State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-search-field">
+          <div class="c-search-field__box">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg>
+            <input type="search" class="c-search-field__input" value="sunset" placeholder="Search this album" aria-label="Search this album">
+            <button type="button" class="c-search-field__clear" aria-label="Clear search">
+              <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>
+            </button>
+          </div>
+          <p class="c-search-field__hint t-caption">12 matches</p>
+        </div>
+        <span class="t-caption">State=Filled</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-search-field is-no-match">
+          <div class="c-search-field__box">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg>
+            <input type="search" class="c-search-field__input" value="sunset" placeholder="Search this album" aria-label="Search this album">
+            <button type="button" class="c-search-field__clear" aria-label="Clear search">
+              <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>
+            </button>
+          </div>
+          <p class="c-search-field__hint t-caption">No matches for “sunset”</p>
+        </div>
+        <span class="t-caption">State=No match</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="pin-input" style="margin-bottom:var(--space-48)">
+    <h2 class="t-title">PIN input</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-pin-input">
+          <div class="c-pin-input__row">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 1 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 2 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 3 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 4 of 4">
+          </div>
+        </div>
+        <span class="t-caption">State=Empty</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-pin-input">
+          <div class="c-pin-input__row" aria-hidden="true">
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+            <span class="c-pin-input__cell" data-state="focus"><span class="c-pin-input__caret"></span></span>
+            <span class="c-pin-input__cell"></span>
+          </div>
+        </div>
+        <span class="t-caption">State=Typing</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-pin-input is-wrong">
+          <div class="c-pin-input__row" aria-hidden="true">
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+            <span class="c-pin-input__cell"><span class="c-pin-input__dot"></span></span>
+          </div>
+          <p class="c-pin-input__msg t-body-small">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>
+            <span>That PIN didn’t match. 3 tries left.</span>
+          </p>
+        </div>
+        <span class="t-caption">State=Wrong</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-pin-input is-locked">
+          <div class="c-pin-input__row">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" disabled aria-label="PIN digit 1 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" disabled aria-label="PIN digit 2 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" disabled aria-label="PIN digit 3 of 4">
+            <input class="c-pin-input__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" disabled aria-label="PIN digit 4 of 4">
+          </div>
+          <p class="c-pin-input__msg t-body-small">
+            <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>
+            <span>Too many tries. Try again in 0:59.</span>
+          </p>
+        </div>
+        <span class="t-caption">State=Locked</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-pin-input" id="live-pin"></div>
+        <span class="t-caption" id="live-pin-status">Live</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="copy-link">
+    <h2 class="t-title">Copy link</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-copy-link">
+          <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg>
+          <span class="c-copy-link__url t-body-small">arukura.losthusky.qzz.io/d/himachal-26</span>
+          <button type="button" class="c-copy-link__btn">
+            <svg class="ico3 c-copy-link__ico-copy" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>
+            <svg class="ico3 c-copy-link__ico-check" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>
+            <span class="c-copy-link__label t-control">Copy</span>
+          </button>
+        </div>
+        <span class="t-caption">State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-copy-link" data-copied>
+          <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg>
+          <span class="c-copy-link__url t-body-small">arukura.losthusky.qzz.io/d/himachal-26</span>
+          <button type="button" class="c-copy-link__btn">
+            <svg class="ico3 c-copy-link__ico-copy" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>
+            <svg class="ico3 c-copy-link__ico-check" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>
+            <span class="c-copy-link__label t-control">Copied</span>
+          </button>
+        </div>
+        <span class="t-caption">State=Copied</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--space-8);align-items:flex-start">
+        <div class="c-copy-link">
+          <svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg>
+          <span class="c-copy-link__url t-body-small">arukura.losthusky.qzz.io/d/himachal-26</span>
+          <button type="button" class="c-copy-link__btn" id="live-copy">
+            <svg class="ico3 c-copy-link__ico-copy" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>
+            <svg class="ico3 c-copy-link__ico-check" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>
+            <span class="c-copy-link__label t-control">Copy</span>
+          </button>
+        </div>
+        <span class="t-caption">Live</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { pinInput, copyLink } from "/v3-inputs.js";
+  const pinStatus = document.getElementById("live-pin-status");
+  pinInput(document.getElementById("live-pin"), {
+    length: 4,
+    onComplete: (code) => { pinStatus.textContent = `Live (${code})`; }
+  });
+  copyLink(document.getElementById("live-copy"), "arukura.losthusky.qzz.io/d/himachal-26");
+</script>
+</body></html>

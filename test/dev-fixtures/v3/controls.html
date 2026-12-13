@@ -1,0 +1,202 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Controls — Arukura v3</title><link rel="stylesheet" href="/tokens-v3.css"><link rel="stylesheet" href="/v3-controls.css"></head>
+<body class="v3-paper"><main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+  <section id="button" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Button</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-primary"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Primary, Size=M</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-primary is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Primary, Size=S</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-secondary"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Secondary, Size=M</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-secondary is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Secondary, Size=S</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-subtle"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Subtle, Size=M</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-subtle is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Subtle, Size=S</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-danger"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Danger, Size=M</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-danger is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Danger, Size=S</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-ghost"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Ghost, Size=M</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-button is-ghost is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Button</button>
+        <span class="t-caption">Kind=Ghost, Size=S</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="icon-button" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Icon button</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-ghost" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Ghost, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-ghost" data-state="hover" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Ghost, State=Hover</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-ghost" data-state="pressed" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Ghost, State=Pressed</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-ghost" data-state="focus" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Ghost, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-ghost" disabled aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Ghost, State=Disabled</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-subtle" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Subtle, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-subtle" data-state="hover" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Subtle, State=Hover</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-subtle" data-state="pressed" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Subtle, State=Pressed</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-subtle" data-state="focus" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Subtle, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-subtle" disabled aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=Subtle, State=Disabled</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-on-photo" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=On photo, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-on-photo" data-state="hover" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=On photo, State=Hover</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-on-photo" data-state="pressed" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=On photo, State=Pressed</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-on-photo" data-state="focus" aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=On photo, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-icon-button is-on-photo" disabled aria-label="Download"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg></button>
+        <span class="t-caption">Style=On photo, State=Disabled</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="filter-chip" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Filter chip</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-filter-chip" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>Date</button>
+        <span class="t-caption">State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-filter-chip" aria-pressed="true"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>Date</button>
+        <span class="t-caption">State=Active</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-filter-chip is-removable" aria-pressed="true"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>Date<svg class="ico3 c-filter-chip-close" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+        <span class="t-caption">State=Removable</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-filter-chip" aria-pressed="false" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>Date</button>
+        <span class="t-caption">State=Disabled</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="switch" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Switch</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-switch"><input type="checkbox" role="switch" checked aria-label="Switch"><span class="c-switch-track"></span></label>
+        <span class="t-caption">On=Yes, Disabled=No</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-switch"><input type="checkbox" role="switch" checked disabled aria-label="Switch"><span class="c-switch-track"></span></label>
+        <span class="t-caption">On=Yes, Disabled=Yes</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-switch"><input type="checkbox" role="switch" aria-label="Switch"><span class="c-switch-track"></span></label>
+        <span class="t-caption">On=No, Disabled=No</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-switch"><input type="checkbox" role="switch" disabled aria-label="Switch"><span class="c-switch-track"></span></label>
+        <span class="t-caption">On=No, Disabled=Yes</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="checkbox">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Checkbox</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox"><span>Select all</span></label>
+        <span class="t-caption">Value=Off, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox" data-state="focus"><input type="checkbox"><span>Select all</span></label>
+        <span class="t-caption">Value=Off, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox" disabled><span>Select all</span></label>
+        <span class="t-caption">Value=Off, State=Disabled</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox" checked><span>Select all</span></label>
+        <span class="t-caption">Value=On, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox" data-state="focus"><input type="checkbox" checked><span>Select all</span></label>
+        <span class="t-caption">Value=On, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox" checked disabled><span>Select all</span></label>
+        <span class="t-caption">Value=On, State=Disabled</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox" data-indeterminate><span>Select all</span></label>
+        <span class="t-caption">Value=Mixed, State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox" data-state="focus"><input type="checkbox" data-indeterminate><span>Select all</span></label>
+        <span class="t-caption">Value=Mixed, State=Focus</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <label class="c-checkbox"><input type="checkbox" data-indeterminate disabled><span>Select all</span></label>
+        <span class="t-caption">Value=Mixed, State=Disabled</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script>document.querySelectorAll('[data-indeterminate]').forEach(i=>i.indeterminate=true)</script>
+</body></html>
