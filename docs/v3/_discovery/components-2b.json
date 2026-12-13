@@ -1,0 +1,8739 @@
+{
+ "Photo tile": [
+  {
+   "variant": "Badge=None",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Video",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 54,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/play",
+       "size": 12
+      },
+      {
+       "text": "0:42",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Live",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 54,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/live",
+       "size": 12
+      },
+      {
+       "text": "LIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Favourite",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 26,
+     "h": 18,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=New",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 38,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/accent",
+     "children": [
+      {
+       "text": "New",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Selected",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "stroke": "color/accent",
+   "strokeWeight": 3,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Check",
+     "w": 24,
+     "h": 24,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 999,
+     "fill": "color/accent",
+     "children": [
+      {
+       "icon": "icon/check",
+       "size": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Unavailable offline",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "fill": "color/surface-2",
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Message",
+     "w": 184,
+     "h": 56,
+     "layout": "VERTICAL",
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "gap": 4,
+     "radius": 10,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/wifi-off",
+       "size": 20
+      },
+      {
+       "text": "Not saved offline",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Preparing preview",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "fill": "color/surface-2",
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Message",
+     "w": 184,
+     "h": 56,
+     "layout": "VERTICAL",
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "gap": 4,
+     "radius": 10,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/hourglass",
+       "size": 20
+      },
+      {
+       "text": "Preparing preview",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Unsupported",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "fill": "color/surface-2",
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Message",
+     "w": 184,
+     "h": 56,
+     "layout": "VERTICAL",
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "gap": 4,
+     "radius": 10,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "icon": "icon/file",
+       "size": 20
+      },
+      {
+       "text": ".PSD · no preview",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=RAW+JPG",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 74,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/scrim",
+     "children": [
+      {
+       "text": "RAW + JPG",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Badge=Duplicate",
+   "w": 200,
+   "h": 150,
+   "radius": 4,
+   "children": [
+    {
+     "image": true,
+     "w": 200,
+     "h": 150
+    },
+    {
+     "name": "Badge",
+     "w": 28,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      3,
+      7,
+      3,
+      7
+     ],
+     "gap": 4,
+     "radius": 999,
+     "fill": "color/warn",
+     "children": [
+      {
+       "text": "×3",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/on-scrim"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Folder card": [
+  {
+   "variant": "State=Default",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "image": true,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "name": "Text",
+     "w": 134,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Trips",
+       "size": 13,
+       "weight": "Medium",
+       "style": "arukura/Label",
+       "fill": "color/text"
+      },
+      {
+       "text": "6,240 items",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    }
+   ]
+  },
+  {
+   "variant": "State=New items",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "image": true,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "name": "Text",
+     "w": 134,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Trips",
+       "size": 13,
+       "weight": "Medium",
+       "style": "arukura/Label",
+       "fill": "color/text"
+      },
+      {
+       "text": "6,240 items",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    },
+    {
+     "name": "Frame",
+     "w": 50,
+     "h": 18,
+     "layout": "HORIZONTAL",
+     "padding": [
+      2,
+      7,
+      2,
+      7
+     ],
+     "gap": 0,
+     "radius": 999,
+     "fill": "color/accent",
+     "children": [
+      {
+       "text": "12 new",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "State=Shortcut",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "image": true,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "name": "Text",
+     "w": 102,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Trips",
+       "size": 13,
+       "weight": "Medium",
+       "style": "arukura/Label",
+       "fill": "color/text"
+      },
+      {
+       "text": "6,240 items",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 20,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 999,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "icon": "icon/external",
+       "size": 12
+      }
+     ]
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    }
+   ]
+  },
+  {
+   "variant": "State=Shared with me",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "image": true,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "name": "Text",
+     "w": 106,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Trips",
+       "size": 13,
+       "weight": "Medium",
+       "style": "arukura/Label",
+       "fill": "color/text"
+      },
+      {
+       "text": "From Rahul · 412 items",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "icon": "icon/users",
+     "size": 16
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    }
+   ]
+  },
+  {
+   "variant": "State=No access",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "name": "Frame",
+     "w": 44,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 8,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "icon": "icon/lock",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "name": "Text",
+     "w": 162,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Trips",
+       "size": 13,
+       "weight": "Medium",
+       "style": "arukura/Label",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "Ask the owner for access",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    }
+   ]
+  },
+  {
+   "variant": "State=Loading",
+   "w": 240,
+   "h": 60,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    8,
+    8
+   ],
+   "gap": 12,
+   "radius": 12,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "name": "Frame",
+     "w": 162,
+     "h": 24,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 6,
+     "children": []
+    }
+   ]
+  }
+ ],
+ "Selection dock": [
+  {
+   "variant": "State=Selected",
+   "w": 520,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "gap": 12,
+   "radius": 16,
+   "fill": "color/surface-raised",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "effect": "arukura/shadow/overlay",
+   "children": [
+    {
+     "icon": "icon/close",
+     "size": 18
+    },
+    {
+     "text": "3 selected · 18.4 MB",
+     "size": 14,
+     "weight": "Medium",
+     "style": "arukura/Numeric",
+     "fill": "color/text"
+    },
+    {
+     "name": "Frame",
+     "w": 122,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      14,
+      10,
+      14
+     ],
+     "gap": 8,
+     "radius": 12,
+     "fill": "color/accent",
+     "children": [
+      {
+       "icon": "icon/download",
+       "size": 18
+      },
+      {
+       "text": "Download",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "State=Preparing",
+   "w": 520,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "gap": 12,
+   "radius": 16,
+   "fill": "color/surface-raised",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "effect": "arukura/shadow/overlay",
+   "children": [
+    {
+     "name": "Ring",
+     "w": 28,
+     "h": 28,
+     "children": []
+    },
+    {
+     "text": "Preparing ZIP · 64% · 3.9 GB",
+     "size": 14,
+     "weight": "Medium",
+     "style": "arukura/Numeric",
+     "fill": "color/text"
+    },
+    {
+     "name": "Frame",
+     "w": 77,
+     "h": 42,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      14,
+      10,
+      14
+     ],
+     "gap": 0,
+     "radius": 12,
+     "stroke": "color/border-strong",
+     "strokeWeight": 1,
+     "children": [
+      {
+       "text": "Cancel",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "State=Over cap",
+   "w": 520,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "gap": 12,
+   "radius": 16,
+   "fill": "color/surface-raised",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "effect": "arukura/shadow/overlay",
+   "children": [
+    {
+     "icon": "icon/alert",
+     "size": 18
+    },
+    {
+     "text": "1,240 files. Downloads hold 1,000.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text"
+    },
+    {
+     "name": "Frame",
+     "w": 88,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      14,
+      10,
+      14
+     ],
+     "gap": 0,
+     "radius": 12,
+     "fill": "color/accent",
+     "children": [
+      {
+       "text": "By folder",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "State=Failed",
+   "w": 520,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "gap": 12,
+   "radius": 16,
+   "fill": "color/surface-raised",
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "effect": "arukura/shadow/overlay",
+   "children": [
+    {
+     "icon": "icon/x-circle",
+     "size": 18
+    },
+    {
+     "text": "ZIP stopped. 14 files missing.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text"
+    },
+    {
+     "name": "Frame",
+     "w": 87,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      14,
+      10,
+      14
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/accent",
+     "children": [
+      {
+       "icon": "icon/retry",
+       "size": 16
+      },
+      {
+       "text": "Retry",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Viewer bar": [
+  {
+   "variant": "Part=Top bar",
+   "w": 1200,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    16,
+    0,
+    16
+   ],
+   "gap": 12,
+   "fill": "color/bg",
+   "children": [
+    {
+     "name": "arrow-left",
+     "w": 36,
+     "h": 36,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/arrow-left",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 114,
+     "h": 34,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "text": "Himachal trip 2026",
+       "size": 13,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/text"
+      },
+      {
+       "text": "Lena · until 3 Jan",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 850,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "text": "IMG_2041.JPG",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      },
+      {
+       "text": "12 / 214",
+       "size": 14,
+       "weight": "Medium",
+       "style": "arukura/Numeric",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "link",
+     "w": 36,
+     "h": 36,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/link",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "name": "info",
+     "w": 36,
+     "h": 36,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/info",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "name": "download",
+     "w": 36,
+     "h": 36,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/download",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Part=Filmstrip",
+   "w": 1200,
+   "h": 80,
+   "layout": "HORIZONTAL",
+   "padding": [
+    14,
+    16,
+    14,
+    16
+   ],
+   "gap": 6,
+   "fill": "color/bg",
+   "stroke": "color/border",
+   "children": [
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    },
+    {
+     "image": true,
+     "w": 52,
+     "h": 52
+    }
+   ]
+  },
+  {
+   "variant": "Part=Video scrubber",
+   "w": 640,
+   "h": 44,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    14,
+    0,
+    14
+   ],
+   "gap": 12,
+   "radius": 999,
+   "fill": "color/scrim",
+   "children": [
+    {
+     "icon": "icon/pause",
+     "size": 20
+    },
+    {
+     "text": "0:14",
+     "size": 14,
+     "weight": "Medium",
+     "style": "arukura/Numeric",
+     "fill": "color/on-photo"
+    },
+    {
+     "name": "Track",
+     "w": 434,
+     "h": 4,
+     "radius": 2,
+     "fill": "#FFFFFF",
+     "children": []
+    },
+    {
+     "text": "0:42",
+     "size": 14,
+     "weight": "Medium",
+     "style": "arukura/Numeric",
+     "fill": "color/text-3"
+    },
+    {
+     "icon": "icon/volume",
+     "size": 20
+    },
+    {
+     "icon": "icon/maximize",
+     "size": 20
+    }
+   ]
+  },
+  {
+   "variant": "Part=Info drawer",
+   "w": 340,
+   "h": 466,
+   "layout": "VERTICAL",
+   "padding": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "gap": 16,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 36,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "text": "Info",
+       "size": 18,
+       "weight": "SemiBold",
+       "style": "arukura/Heading",
+       "fill": "color/text"
+      },
+      {
+       "name": "close",
+       "w": 36,
+       "h": 36,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/close",
+         "size": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 38,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "File",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "IMG_2041.JPG",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 38,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Size",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "4032 × 3024 · 4.2 MB",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 38,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Taken",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "12 Dec 2026, 18:04",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 38,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Camera",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "iPhone 15 Pro · 24mm",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 38,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "text": "Folder",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      },
+      {
+       "text": "Day 1 · Manali",
+       "size": 14,
+       "weight": "Regular",
+       "style": "arukura/Body small",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 8,
+     "radius": 10,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "icon": "icon/globe",
+       "size": 16
+      },
+      {
+       "text": "Location hidden by Lena",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 291,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      16,
+      10,
+      16
+     ],
+     "gap": 8,
+     "radius": 12,
+     "fill": "color/accent",
+     "children": [
+      {
+       "icon": "icon/download",
+       "size": 18
+      },
+      {
+       "text": "Download original",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Breadcrumb": [
+  {
+   "variant": "Size=Desktop",
+   "w": 314,
+   "h": 20,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "gap": 6,
+   "children": [
+    {
+     "text": "Himachal trip 2026",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/accent"
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    },
+    {
+     "text": "Day 1 · Manali",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/accent"
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    },
+    {
+     "text": "Old town",
+     "size": 13,
+     "weight": "SemiBold",
+     "style": null,
+     "fill": "color/text"
+    }
+   ]
+  },
+  {
+   "variant": "Size=Truncated",
+   "w": 239,
+   "h": 20,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "gap": 6,
+   "children": [
+    {
+     "text": "Himachal trip 2026",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/accent"
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    },
+    {
+     "text": "…",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/accent"
+    },
+    {
+     "icon": "icon/chevron-right",
+     "size": 16
+    },
+    {
+     "text": "Old town",
+     "size": 13,
+     "weight": "SemiBold",
+     "style": null,
+     "fill": "color/text"
+    }
+   ]
+  },
+  {
+   "variant": "Size=Mobile",
+   "w": 112,
+   "h": 36,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    4,
+    8,
+    4
+   ],
+   "gap": 4,
+   "children": [
+    {
+     "icon": "icon/arrow-left",
+     "size": 20
+    },
+    {
+     "text": "Day 1 · Manali",
+     "size": 13,
+     "weight": "SemiBold",
+     "style": null,
+     "fill": "color/text"
+    }
+   ]
+  }
+ ],
+ "Empty block": [
+  {
+   "variant": "Kind=Empty folder",
+   "w": 380,
+   "h": 234,
+   "layout": "VERTICAL",
+   "padding": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "gap": 12,
+   "children": [
+    {
+     "instance": "art/empty-folder",
+     "w": 64,
+     "h": 64
+    },
+    {
+     "text": "Nothing in this folder yet",
+     "size": 18,
+     "weight": "SemiBold",
+     "style": "arukura/Heading",
+     "fill": "color/text"
+    },
+    {
+     "text": "Lena hasn’t added files here.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text-2"
+    },
+    {
+     "name": "Frame",
+     "w": 129,
+     "h": 42,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      16,
+      10,
+      16
+     ],
+     "gap": 0,
+     "radius": 12,
+     "stroke": "color/border-strong",
+     "strokeWeight": 1,
+     "children": [
+      {
+       "text": "Back to album",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Kind=No results",
+   "w": 380,
+   "h": 234,
+   "layout": "VERTICAL",
+   "padding": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "gap": 12,
+   "children": [
+    {
+     "instance": "art/no-results",
+     "w": 64,
+     "h": 64
+    },
+    {
+     "text": "No matches for “sunset”",
+     "size": 18,
+     "weight": "SemiBold",
+     "style": "arukura/Heading",
+     "fill": "color/text"
+    },
+    {
+     "text": "Try a shorter word or clear the filter.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text-2"
+    },
+    {
+     "name": "Frame",
+     "w": 117,
+     "h": 42,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      16,
+      10,
+      16
+     ],
+     "gap": 0,
+     "radius": 12,
+     "stroke": "color/border-strong",
+     "strokeWeight": 1,
+     "children": [
+      {
+       "text": "Clear search",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Kind=First run",
+   "w": 380,
+   "h": 232,
+   "layout": "VERTICAL",
+   "padding": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "gap": 12,
+   "children": [
+    {
+     "instance": "art/first-run",
+     "w": 64,
+     "h": 64
+    },
+    {
+     "text": "Create your first drop",
+     "size": 18,
+     "weight": "SemiBold",
+     "style": "arukura/Heading",
+     "fill": "color/text"
+    },
+    {
+     "text": "A drop is a link guests use to send you ",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text-2"
+    },
+    {
+     "name": "Frame",
+     "w": 99,
+     "h": 40,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      16,
+      10,
+      16
+     ],
+     "gap": 0,
+     "radius": 12,
+     "fill": "color/accent",
+     "children": [
+      {
+       "text": "New drop",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent-text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Kind=Load failed",
+   "w": 380,
+   "h": 234,
+   "layout": "VERTICAL",
+   "padding": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "gap": 12,
+   "children": [
+    {
+     "instance": "art/offline",
+     "w": 64,
+     "h": 64
+    },
+    {
+     "text": "Couldn’t load this page",
+     "size": 18,
+     "weight": "SemiBold",
+     "style": "arukura/Heading",
+     "fill": "color/text"
+    },
+    {
+     "text": "Check your connection and try again.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text-2"
+    },
+    {
+     "name": "Frame",
+     "w": 71,
+     "h": 42,
+     "layout": "HORIZONTAL",
+     "padding": [
+      10,
+      16,
+      10,
+      16
+     ],
+     "gap": 0,
+     "radius": 12,
+     "stroke": "color/border-strong",
+     "strokeWeight": 1,
+     "children": [
+      {
+       "text": "Retry",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Skeleton": [
+  {
+   "variant": "Kind=Grid",
+   "w": 360,
+   "h": 278,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "gap": 4,
+   "children": []
+  },
+  {
+   "variant": "Kind=Rows",
+   "w": 360,
+   "h": 164,
+   "layout": "VERTICAL",
+   "padding": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "gap": 12,
+   "children": [
+    {
+     "name": "Frame",
+     "w": 224,
+     "h": 32,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 12,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 180,
+       "h": 24,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 224,
+     "h": 32,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 12,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 180,
+       "h": 24,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 224,
+     "h": 32,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 12,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 180,
+       "h": 24,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 224,
+     "h": 32,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 12,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 180,
+       "h": 24,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Kind=Load more failed",
+   "w": 291,
+   "h": 42,
+   "layout": "HORIZONTAL",
+   "padding": [
+    10,
+    14,
+    10,
+    14
+   ],
+   "gap": 10,
+   "radius": 12,
+   "stroke": "color/border",
+   "strokeWeight": 1,
+   "children": [
+    {
+     "icon": "icon/alert",
+     "size": 16
+    },
+    {
+     "text": "Couldn’t load older entries.",
+     "size": 14,
+     "weight": "Regular",
+     "style": "arukura/Body small",
+     "fill": "color/text"
+    },
+    {
+     "name": "Frame",
+     "w": 59,
+     "h": 20,
+     "layout": "HORIZONTAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 6,
+     "children": [
+      {
+       "icon": "icon/retry",
+       "size": 16
+      },
+      {
+       "text": "Retry",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/accent"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Library rail": [
+  {
+   "variant": "Active=Timeline",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Folders",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Videos",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Favourites",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=People",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Duplicates",
+   "w": 240,
+   "h": 880,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    16,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Timeline",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Timeline",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Folders",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 18
+      },
+      {
+       "text": "Folders",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Videos",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/video",
+       "size": 18
+      },
+      {
+       "text": "Videos",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Favourites",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 18
+      },
+      {
+       "text": "Favourites",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Duplicates",
+     "w": 215,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/copy",
+       "size": 18
+      },
+      {
+       "text": "Duplicates",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      },
+      {
+       "name": "Frame",
+       "w": 25,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        1,
+        6,
+        1,
+        6
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/warn-bg",
+       "children": [
+        {
+         "text": "38",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/warn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Drive",
+     "w": 215,
+     "h": 220,
+     "layout": "VERTICAL",
+     "padding": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "gap": 4,
+     "children": [
+      {
+       "text": "MY DRIVE",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Trips",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Family",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/folder",
+         "size": 16
+        },
+        {
+         "text": "Camera uploads",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 16
+        },
+        {
+         "text": "Drop inbox",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 215,
+       "h": 34,
+       "layout": "HORIZONTAL",
+       "padding": [
+        7,
+        10,
+        7,
+        10
+       ],
+       "gap": 10,
+       "radius": 10,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 16
+        },
+        {
+         "text": "Shared with me",
+         "size": 14,
+         "weight": "Regular",
+         "style": "arukura/Body small",
+         "fill": "color/text-2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 194,
+     "children": []
+    },
+    {
+     "name": "Storage",
+     "w": 215,
+     "h": 74,
+     "layout": "VERTICAL",
+     "padding": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "gap": 6,
+     "radius": 12,
+     "fill": "color/surface-2",
+     "children": [
+      {
+       "name": "Frame",
+       "w": 191,
+       "h": 16,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 6,
+       "children": [
+        {
+         "icon": "icon/drive",
+         "size": 14
+        },
+        {
+         "text": "Drive storage",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/text-2"
+        }
+       ]
+      },
+      {
+       "name": "Bar",
+       "w": 191,
+       "h": 6,
+       "radius": 999,
+       "fill": "color/border",
+       "children": []
+      },
+      {
+       "text": "312 GB of 2 TB used",
+       "size": 12,
+       "weight": "Medium",
+       "style": "arukura/Caption",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 215,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      12,
+      8,
+      0,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 163,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        },
+        {
+         "text": "Admin ›",
+         "size": 11,
+         "weight": "Medium",
+         "style": "arukura/Micro",
+         "fill": "color/accent"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Library tab bar": [
+  {
+   "variant": "Active=Timeline",
+   "w": 375,
+   "h": 64,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    12,
+    12
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 20
+      },
+      {
+       "text": "Timeline",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 20
+      },
+      {
+       "text": "Folders",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/search",
+       "size": 20
+      },
+      {
+       "text": "Search",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 20
+      },
+      {
+       "text": "Favourites",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/more",
+       "size": 20
+      },
+      {
+       "text": "More",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Folders",
+   "w": 375,
+   "h": 64,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    12,
+    12
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 20
+      },
+      {
+       "text": "Timeline",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 20
+      },
+      {
+       "text": "Folders",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/search",
+       "size": 20
+      },
+      {
+       "text": "Search",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 20
+      },
+      {
+       "text": "Favourites",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/more",
+       "size": 20
+      },
+      {
+       "text": "More",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Search",
+   "w": 375,
+   "h": 64,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    12,
+    12
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 20
+      },
+      {
+       "text": "Timeline",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 20
+      },
+      {
+       "text": "Folders",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/search",
+       "size": 20
+      },
+      {
+       "text": "Search",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 20
+      },
+      {
+       "text": "Favourites",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/more",
+       "size": 20
+      },
+      {
+       "text": "More",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Favourites",
+   "w": 375,
+   "h": 64,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    12,
+    12
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 20
+      },
+      {
+       "text": "Timeline",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 20
+      },
+      {
+       "text": "Folders",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/search",
+       "size": 20
+      },
+      {
+       "text": "Search",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 20
+      },
+      {
+       "text": "Favourites",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/more",
+       "size": 20
+      },
+      {
+       "text": "More",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=More",
+   "w": 375,
+   "h": 64,
+   "layout": "HORIZONTAL",
+   "padding": [
+    8,
+    12,
+    12,
+    12
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 20
+      },
+      {
+       "text": "Timeline",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/folder",
+       "size": 20
+      },
+      {
+       "text": "Folders",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/search",
+       "size": 20
+      },
+      {
+       "text": "Search",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/heart",
+       "size": 20
+      },
+      {
+       "text": "Favourites",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 37,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 3,
+     "children": [
+      {
+       "icon": "icon/more",
+       "size": 20
+      },
+      {
+       "text": "More",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Admin rail": [
+  {
+   "variant": "Active=Home",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Drops",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Shares",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=People",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=System",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Library",
+   "w": 232,
+   "h": 790,
+   "layout": "VERTICAL",
+   "padding": [
+    20,
+    12,
+    20,
+    12
+   ],
+   "gap": 4,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 91,
+     "h": 44,
+     "layout": "HORIZONTAL",
+     "padding": [
+      4,
+      8,
+      20,
+      8
+     ],
+     "gap": 0,
+     "children": [
+      {
+       "name": "Mark",
+       "w": 75,
+       "h": 20,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 8,
+       "children": [
+        {
+         "instance": "Theme=Light",
+         "w": 20,
+         "h": 20
+        },
+        {
+         "text": "Arukura",
+         "size": 13,
+         "weight": "SemiBold",
+         "style": null,
+         "fill": "color/text"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Nav Library",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "fill": "color/selection",
+     "children": [
+      {
+       "icon": "icon/images",
+       "size": 18
+      },
+      {
+       "text": "Library",
+       "size": 15,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Nav Home",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/home",
+       "size": 18
+      },
+      {
+       "text": "Home",
+       "size": 15,
+       "weight": "Regular",
+       "style": null,
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Drops",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/inbox",
+       "size": 18
+      },
+      {
+       "text": "Drops",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav Shares",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/share",
+       "size": 18
+      },
+      {
+       "text": "Shares",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav People",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/users",
+       "size": 18
+      },
+      {
+       "text": "People",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Nav System",
+     "w": 207,
+     "h": 38,
+     "layout": "HORIZONTAL",
+     "padding": [
+      9,
+      10,
+      9,
+      10
+     ],
+     "gap": 10,
+     "radius": 10,
+     "children": [
+      {
+       "icon": "icon/activity",
+       "size": 18
+      },
+      {
+       "text": "System",
+       "size": 15,
+       "weight": "Medium",
+       "style": "arukura/Control",
+       "fill": "color/text"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 207,
+     "h": 398,
+     "children": []
+    },
+    {
+     "name": "Footer",
+     "w": 207,
+     "h": 48,
+     "layout": "HORIZONTAL",
+     "padding": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "gap": 8,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 28,
+       "h": 28,
+       "layout": "HORIZONTAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "radius": 999,
+       "fill": "color/selection",
+       "children": [
+        {
+         "text": "L",
+         "size": 12,
+         "weight": "Medium",
+         "style": "arukura/Caption",
+         "fill": "color/accent"
+        }
+       ]
+      },
+      {
+       "name": "Frame",
+       "w": 131,
+       "h": 32,
+       "layout": "VERTICAL",
+       "padding": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": 0,
+       "children": [
+        {
+         "text": "Lena",
+         "size": 13,
+         "weight": "Medium",
+         "style": "arukura/Label",
+         "fill": "color/text"
+        }
+       ]
+      },
+      {
+       "icon": "icon/logout",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "Tab bar": [
+  {
+   "variant": "Active=Home",
+   "w": 375,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/home",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Home",
+       "size": 11,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Drops",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/share",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Shares",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "People",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/activity",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "System",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Drops",
+   "w": 375,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/home",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Home",
+       "size": 11,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Drops",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/share",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Shares",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "People",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/activity",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "System",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=Shares",
+   "w": 375,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/home",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Home",
+       "size": 11,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Drops",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/share",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Shares",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "People",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/activity",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "System",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=People",
+   "w": 375,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/home",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Home",
+       "size": 11,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Drops",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/share",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Shares",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "People",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/activity",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "System",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "Active=System",
+   "w": 375,
+   "h": 56,
+   "layout": "HORIZONTAL",
+   "padding": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "gap": 0,
+   "fill": "color/surface",
+   "stroke": "color/border",
+   "children": [
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/home",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Home",
+       "size": 11,
+       "weight": "SemiBold",
+       "style": null,
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/inbox",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Drops",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/share",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "Shares",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/users",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "People",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/text-2"
+      }
+     ]
+    },
+    {
+     "name": "Frame",
+     "w": 64,
+     "h": 36,
+     "layout": "VERTICAL",
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": 2,
+     "children": [
+      {
+       "name": "Frame",
+       "w": 20,
+       "h": 20,
+       "children": [
+        {
+         "icon": "icon/activity",
+         "size": 20
+        }
+       ]
+      },
+      {
+       "text": "System",
+       "size": 11,
+       "weight": "Medium",
+       "style": "arukura/Micro",
+       "fill": "color/accent"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

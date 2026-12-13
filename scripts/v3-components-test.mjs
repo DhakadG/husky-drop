@@ -1,6 +1,6 @@
 // v3 component stylesheets may only use tokens from public/tokens-v3.css:
 // every var(--x) must be defined there, and no raw colour may appear.
-// Every Figma set in the 2a spec must have its .c-<set> block.
+// Every Figma set in the 2a/2b specs must have its .c-<set> block.
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
@@ -15,10 +15,15 @@ for (const f of files) {
   const css = (await read(`public/${f}`)).replace(/\/\*[\s\S]*?\*\//g, "");
   all += css;
   const own = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  for (const [, v] of css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(defined.has(v) || own.has(v), `${f}: ${v} is not a v3 token`);
+  // A var() with a fallback may be a component input set at runtime (e.g. scrubber progress),
+  // but never a made-up token: token-prefixed names must exist either way.
+  const TOKEN = /^--(color|space|radius|elevation|dur|ease|font|focus|disabled)-/;
+  for (const [, v, fb] of css.matchAll(/var\((--[a-z0-9-]+)\s*(,)?/g)) {
+    if (!fb || TOKEN.test(v)) assert.ok(defined.has(v) || own.has(v), `${f}: ${v} is not a v3 token`);
+  }
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, `${f}: raw colour; use a --color-* token`);
 }
-const spec = JSON.parse(await read("docs/v3/_discovery/components-2a.json"));
+const spec = Object.assign({}, ...(await Promise.all(["2a", "2b"].map(async (b) => JSON.parse(await read(`docs/v3/_discovery/components-${b}.json`))))));
 const kebab = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 for (const set of Object.keys(spec)) assert.match(all, new RegExp(`\\.c-${kebab(set)}\\b`), `no .c-${kebab(set)} block for Figma set ${set}`);
 const { digitsOnly } = await import(new URL("public/v3-inputs.js", root));
