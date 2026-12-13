@@ -1,0 +1,373 @@
+{
+  "direction": "A2 · Kura on paper (owner feedback 2026-12-13)",
+  "checked": "WCAG 2.2 AA verified by script 2026-12-13: every text pair >=4.5:1 on bg/surface/surface-2/surface-raised; accent and border-strong >=3:1; 2026-12-13 rerun incl. dark hover/pressed/status-bg and focus-ring: all AA pairs pass",
+  "font": {
+    "primary": "Figtree",
+    "alternative": "Schibsted Grotesk",
+    "webStack": "\"Figtree\", \"Noto Sans JP\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif (1:1 cross-OS parity with Figma; or -apple-system, BlinkMacSystemFont, \"Figtree\", \"Noto Sans JP\", sans-serif to use native SF Pro on Apple OS with self-hosted Figtree WOFF2 fallback on Windows/Android/Linux)",
+    "license": "Figtree, Schibsted Grotesk, and Noto Sans JP are licensed under SIL Open Font License 1.1 (OFL-1.1), permitting @font-face WOFF2 web self-hosting, subsetting, and commercial deployment. SF Pro and SF Pro Display are NOT licensed for web self-hosting (Apple EULA restricts font binaries to native Apple OS UI and design mockups); use -apple-system/BlinkMacSystemFont only if deferring to local Apple OS rendering with Figtree WOFF2 (38 KB Latin variable) as the mandatory self-hosted web fallback.",
+    "scale": [
+      {
+        "family": "Figtree",
+        "lineHeight": 40,
+        "role": "display",
+        "size": 34,
+        "tracking": -0.85,
+        "use": "Guest drop album H1 and 1440px gallery collection H1 (1.18x line-height, -0.025em tracking)",
+        "weight": 600
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 34,
+        "role": "display-mobile",
+        "size": 28,
+        "tracking": -0.62,
+        "use": "375px gallery collection H1 and 30-day KPI metric figures with tabular-nums (1.21x line-height, -0.022em tracking)",
+        "weight": 600
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 30,
+        "role": "title",
+        "size": 24,
+        "tracking": -0.48,
+        "use": "Admin pane H1, gate/error card H1, and 375px sheet titles (1.25x line-height, -0.020em tracking)",
+        "weight": 600
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 24,
+        "role": "heading",
+        "size": 18,
+        "tracking": -0.27,
+        "use": "Section H2, folder group titles, dialog headers, and empty-state titles (1.33x line-height, -0.015em tracking)",
+        "weight": 600
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 24,
+        "role": "body",
+        "size": 16,
+        "tracking": -0.16,
+        "use": "Guest drop copy, form <input> controls (16px floor blocks iOS Safari focus zoom), and empty-state body (1.50x line-height, -0.010em tracking)",
+        "weight": 400
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 20,
+        "role": "control",
+        "size": 15,
+        "tracking": -0.12,
+        "use": "Button labels (36px/44px/48px height), segmented controls, and transfer summary count (1.33x line-height, -0.008em tracking)",
+        "weight": 500
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 20,
+        "role": "body-sm",
+        "size": 14,
+        "tracking": -0.07,
+        "use": "Admin 1440px UI body, 40px table cells, gallery facts line, and drop queue filenames (1.43x line-height, -0.005em tracking)",
+        "weight": 400
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 20,
+        "role": "numeric",
+        "size": 14,
+        "tracking": 0,
+        "use": "Tabular counters, speeds (MB/s), ETA timers, byte sizes, and right-aligned table columns with tabular-nums lining-nums (1.43x line-height, 0em tracking)",
+        "weight": 500
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 18,
+        "role": "label",
+        "size": 13,
+        "tracking": 0,
+        "use": "Form labels 4px above inputs, sticky table headers (sentence case), and 32px toolbar controls (1.38x line-height, 0em tracking)",
+        "weight": 500
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 16,
+        "role": "caption",
+        "size": 12,
+        "tracking": 0.12,
+        "use": "Helper text 4px below inputs, 64px scrim photo filenames, timestamps, and status badges (1.33x line-height, +0.010em tracking)",
+        "weight": 500
+      },
+      {
+        "family": "Figtree",
+        "lineHeight": 14,
+        "role": "micro",
+        "size": 11,
+        "tracking": 0.22,
+        "use": "Video duration badges (0:42), <kbd> keycaps, and scrub timecodes at the 11px HIG floor (1.27x line-height, +0.020em tracking)",
+        "weight": 500
+      }
+    ]
+  },
+  "color": {
+    "light": {
+      "accent": "#135861",
+      "accent-hover": "#0E464D",
+      "accent-pressed": "#0A353B",
+      "accent-text": "#FFFFFF",
+      "bg": "#F8F6F2",
+      "border": "#E3DED4",
+      "border-strong": "#857F76",
+      "err": "#B3261E",
+      "err-bg": "#FCEAE8",
+      "focus-ring": "#135861",
+      "ok": "#196B40",
+      "ok-bg": "#E5F2EA",
+      "paper-texture": "256x256px WebP monochrome Gaussian tile (RGB 128 +/- 14), opacity 0.028, mix-blend-mode multiply, background-size 256px 256px (128px at 2dppx), z-index 0 behind photos",
+      "scrim": "#191816B8",
+      "selection": "#13586129",
+      "surface": "#FDFCF9",
+      "surface-2": "#EFECE4",
+      "surface-raised": "#FFFFFF",
+      "text": "#191816",
+      "text-2": "#4A4640",
+      "text-3": "#635E56",
+      "warn": "#825000",
+      "warn-bg": "#F8EED8",
+      "on-photo": "#FFFFFF"
+    },
+    "dark": {
+      "accent": "#58BAC4",
+      "accent-hover": "#71C7D0",
+      "accent-pressed": "#47A7B1",
+      "accent-text": "#101718",
+      "bg": "#161514",
+      "border": "#32302C",
+      "border-strong": "#7B7872",
+      "err": "#F57B71",
+      "err-bg": "#2E1816",
+      "focus-ring": "#58BAC4",
+      "ok": "#4DC287",
+      "ok-bg": "#15281E",
+      "paper-texture": "256x256px WebP monochrome Gaussian tile (RGB 128 +/- 14), opacity 0.018, mix-blend-mode screen, background-size 256px 256px (128px at 2dppx), z-index 0 behind photos",
+      "scrim": "#0E0D0CC4",
+      "selection": "#58BAC433",
+      "surface": "#1E1D1B",
+      "surface-2": "#272523",
+      "surface-raised": "#2D2B28",
+      "text": "#F3F1ED",
+      "text-2": "#BDB9B1",
+      "text-3": "#9A968E",
+      "warn": "#E0AE48",
+      "warn-bg": "#2B2212",
+      "on-photo": "#FFFFFF"
+    }
+  },
+  "paperTexture": "Pre-rendered seamless 256x256px monochrome Gaussian grain raster (WebP/PNG, RGB 128 +/- 14, 0 live SVG feTurbulence filter); tiled via background-size 256px 256px (128px 128px at >=2dppx) on a fixed pointer-events: none z-index 0 layer: opacity 0.028 mix-blend-mode multiply over #F8F6F2 (light), opacity 0.018 mix-blend-mode screen over #161514 (dark). Opaque cards (#FDFCF9/#1E1D1B) and media tiles (z-index 1) sit above the grain layer so photograph pixels stay 100% untextured and color-accurate.",
+  "motion": [
+    {
+      "easing": "cubic-bezier(0.28, 0.84, 0.42, 1)",
+      "figma": "Smart Animate · Spring (Stiffness 340, Damping 30, Mass 1) between Gallery tile frame and 100vw x 100dvh Viewer frame; backdrop Dissolve 160ms; reverse on Close/Swipe",
+      "name": "1. Shared element: tile-to-viewer zoom",
+      "properties": "transform (translate3d + scale), opacity (backdrop scrim 0->1), border-radius (2px->0px via clip-path)",
+      "reduced": "Omit scale/translate geometry travel; 150ms opacity crossfade (0->1 enter, 110ms 1->0 exit) at cubic-bezier(0.2, 0, 0, 1)",
+      "timing": "260ms enter / 190ms exit; spring Stiffness 340, Damping 30, Mass 1 (response 0.34s, dampingFraction 0.88)",
+      "web": "document.startViewTransition() with view-transition-name on tapped .g-card img + PhotoSwipe FLIP getThumbBoundsFn fallback using WAAPI transform + clip-path",
+      "where": "Gallery (/s/:slug) photo/video tile -> PhotoSwipe full-screen viewer and back to exact grid tile on close"
+    },
+    {
+      "easing": "cubic-bezier(0.32, 0.72, 0, 1)",
+      "figma": "Smart Animate · Spring (Stiffness 420, Damping 32, Mass 1 for toggles; Stiffness 300, Damping 30, Mass 1 for sheets)",
+      "name": "2. Spring physics: toggles, drags, sheets",
+      "properties": "transform (translateY / translateX), opacity (scrim 0->0.45)",
+      "reduced": "Replace sheet slide and switch thumb travel with 150ms opacity crossfade; switch thumb swaps color in 100ms at 0px translation",
+      "timing": "Toggles: Stiffness 420, Damping 32, Mass 1 (response 0.22s, dampingFraction 0.90); Sheets/Drawers: Stiffness 300, Damping 30, Mass 1 (response 0.36s, dampingFraction 0.86)",
+      "web": "WAAPI spring keyframes / Motion spring() for interruptible sheet release with pointer-velocity continuation; CSS cubic-bezier(0.32, 0.72, 0, 1) 260ms for non-drag toggles",
+      "where": "Gallery (/s/:slug) 375px View bottom sheet & theme switch; Admin (/admin) mobile More drawer & Settings toggles; PhotoSwipe swipe-to-dismiss"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 200ms; inner icon/text layer dissolves 140ms with Layer Blur 2px midpoint frame",
+      "name": "3. Morph: stateful button & dropzone compaction",
+      "properties": "transform (scaleX/scaleY via FLIP), opacity, filter (blur(2px) on inner label midpoint, 0px rest)",
+      "reduced": "0px scale/size morph; 120ms opacity + background-color swap between Copy/Copied and 160px/56px dropzone states",
+      "timing": "200ms enter / 150ms exit (blur bridge 140ms)",
+      "web": "CSS transitions on transform/opacity + inner span filter: blur(2px) transition over 140ms for Copy->Copied, Pause->Resume, Select->Selection dock, and Dropzone 160px->56px strip",
+      "where": "Drop (/d/:slug) dropzone collapsing to 56px add-more strip once queue > 0; Admin Copy URL->Copied button; Gallery Select->Selection bar"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 220ms; stagger variant keyframes at 0ms, 35ms, 65ms, 90ms, 110ms, 130ms (240ms cap)",
+      "name": "4. Stagger: list & grid cascade (30-50ms step)",
+      "properties": "opacity (0->1), transform (translateY(8px)->translateY(0))",
+      "reduced": "0px Y-translation; single simultaneous 150ms opacity fade (0->1) across container at 0ms per-item delay",
+      "timing": "220ms per item; non-uniform delays 35ms -> 30ms -> 25ms (50ms max step, 240ms total cap past item 7)",
+      "web": "CSS @keyframes + --i index variable capped at min(var(--i) * 35ms, 240ms) on initial mount only; IntersectionObserver batching prevents offscreen items replaying",
+      "where": "Gallery (/s/:slug) justified tile rows on folder open; Drop (/d/:slug) added batch rows; Admin (/admin) Drops/Shares/Activity rows on tab switch"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 240ms between sorted/expanded row frames with matching layer names",
+      "name": "5. Layout animation: FLIP slide into place",
+      "properties": "transform (translate3d(dx, dy, 0) + scale(dw, dh) inverted back to identity), opacity",
+      "reduced": "Skip FLIP translate/scale; apply instant DOM reorder with 140ms opacity fade-in (0.4->1) on moved items",
+      "timing": "240ms (200ms on density S/M/L reflow)",
+      "web": "Vanilla FLIP controller: read getBoundingClientRect() before DOM reorder/filter/collapse, apply inverse transform, force single layout read, play WAAPI element.animate() to translate3d(0,0,0) scale(1)",
+      "where": "Drop (/d/:slug) queue row promotion (uploading -> failed -> collapsed 28 finished); Gallery (/s/:slug) S/M/L density & All/Photos/Videos filter reflow"
+    },
+    {
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "figma": "Vertical 0-9 digit strip clipped inside 20px / 32px mask frame with Smart Animate · Custom Bezier (0.16, 1.00, 0.30, 1.00) 220ms per digit column",
+      "name": "6. Rolling odometer numbers",
+      "properties": "transform (translateY(-n * 100%) on digit column inside overflow: hidden 1lh cell)",
+      "reduced": "Skip vertical digit roll; swap textContent in place with 120ms opacity pulse (0.7->1)",
+      "timing": "220ms per digit change (throttled at max 1 pulse per 180ms burst)",
+      "web": "Per-digit CSS flex column inside overflow: hidden; height: 1lh; tabular-nums span translating transform: translateY(calc(-1em * var(--digit))) over 220ms",
+      "where": "Drop (/d/:slug) delivered counter (12 of 40) & % progress; Gallery (/s/:slug) selection count (4 selected); Admin (/admin) live upload counter & 30d KPI metrics"
+    },
+    {
+      "easing": "cubic-bezier(0.32, 0, 0.67, 0) for backdrop opacity; cubic-bezier(0.22, 1, 0.36, 1) for panel retreat",
+      "figma": "Smart Animate · Custom Bezier (0.25, 0.10, 0.25, 1.00) 140ms on menu/toast exit and 180ms on modal/sheet exit (0.7x of 200ms/260ms enter)",
+      "name": "7. Asymmetric exit animations (faster than enter)",
+      "properties": "transform (scale(1->0.96) or translateY(0->12px)), opacity (1->0)",
+      "reduced": "110ms opacity fade (1->0) with 0px transform motion",
+      "timing": "Popovers/Menus/Toasts: 140ms exit (vs 200ms enter); Dialogs/Sheets: 180ms exit (vs 260ms enter)",
+      "web": "CSS [data-closing] attribute or WAAPI element.animate() awaiting finished promise before <dialog>.close() or DOM removal",
+      "where": "Admin (/admin) QR & Edit <dialog> modals, row ... menus; Gallery (/s/:slug) View popover & mobile tools sheet; Drop (/d/:slug) retry toast"
+    },
+    {
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "figma": "Component variant set paired with Dissolve 150ms (0px XY delta) replacing Slide/Move/Spring transitions",
+      "name": "8. Reduced-motion global choreography",
+      "properties": "opacity, background-color, border-color, color only (transform translation 0px, scale delta 0)",
+      "reduced": "Baseline rule: 150ms enter / 110ms exit opacity crossfade + color state shifts; progress bar fill scaleX remains linear without bounce",
+      "timing": "150ms enter / 110ms exit (never 0.01ms instant kill)",
+      "web": "@media (prefers-reduced-motion: reduce) CSS layer disabling translate/scale/clip-path keyframe offsets while retaining opacity transitions + JS matchMedia check bypassing FLIP & odometer rolls",
+      "where": "Global across Drop (/d/:slug), Gallery (/s/:slug), and Admin (/admin) for every transition and JS animation"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "While Pressing trigger -> Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 120ms to Scale 0.97 (0.985 on cards)",
+      "name": "9. Tactile press feedback",
+      "properties": "transform (scale(0.97) on buttons, scale(0.985) on folder cards/tiles), background-color (#135861 -> #0A353B)",
+      "reduced": "Retain background-color shift (#135861 -> #0A353B) over 100ms; remove scale(0.97) transform",
+      "timing": "120ms press down / 160ms release recovery (0ms on keyboard-initiated activation)",
+      "web": "CSS :active:not(:disabled) { transform: scale(0.97); } excluded on keyboard-activated states; transition: transform 120ms, background-color 120ms",
+      "where": "All primary/secondary buttons, folder cards, and gallery photo tiles on pointer/touch press across Drop, Gallery, and Admin"
+    },
+    {
+      "easing": "cubic-bezier(0.32, 0.72, 0, 1)",
+      "figma": "On Drag -> Smart Animate · Spring (Stiffness 320, Damping 30, Mass 1) snapping between 50% (406px) and 92% (747px) detents and closed (Y +812px)",
+      "name": "10. Sheet detents & velocity-aware drag dismissal",
+      "properties": "transform (translateY), opacity (backdrop scrim 0..0.45 proportional to drag)",
+      "reduced": "Disable drag detents; tap toggle switches between 92% sheet and closed via 150ms opacity fade",
+      "timing": "Spring Stiffness 320, Damping 30, Mass 1 (dismiss triggers if drag > 96px OR vertical velocity > 0.11 px/ms)",
+      "web": "Pointer Events (setPointerCapture, pointermove updating el.style.transform directly, pointerup velocity = abs(dy)/dt) snapping to 50dvh or 92dvh detent via WAAPI spring",
+      "where": "Gallery (/s/:slug) 375px View & filter bottom sheet; Admin (/admin) 375px More drawer; PhotoSwipe viewer vertical swipe-to-dismiss"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1) on snap-back",
+      "figma": "On Drag beyond limit -> +28px damped frame offset, Mouse Up -> Smart Animate · Spring (Stiffness 360, Damping 28, Mass 1) back to 0px",
+      "name": "11. Boundary rubber-banding (overdrag damping)",
+      "properties": "transform (translateY or translateX)",
+      "reduced": "Clamp at boundary (0px overdrag); 0px elastic translation",
+      "timing": "Continuous damped drag: offset = sign(d) * |d| / (1 + 0.004 * |d|); snap-back spring Stiffness 360, Damping 28, Mass 1 (240ms)",
+      "web": "Pointermove asymptotic damping function updating el.style.transform directly on active layer; WAAPI spring return on pointerup/pointercancel/lostpointercapture",
+      "where": "Gallery (/s/:slug) 375px View sheet pulled past 92dvh top stop; PhotoSwipe viewer & horizontal filmstrip at index 0 and last-item edges"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Mouse Enter (150ms delay) -> Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 180ms on inner photo Scale 1.015 + bottom scrim Opacity 0->1; Mouse Leave -> 120ms instant return",
+      "name": "12. Hover lift & delayed photo metadata scrim",
+      "properties": "transform (inner <img> scale(1.015) or inner .card-surface translateY(-2px)), opacity (64px #191816B8 scrim 0->1), box-shadow",
+      "reduced": "Omit scale(1.015) and translateY(-2px); retain 150ms opacity fade-in on metadata scrim only",
+      "timing": "180ms enter with 150ms pointer-settle delay on scrim/video preview; 120ms exit with 0ms leave delay",
+      "web": "@media (hover: hover) and (pointer: fine) { .tile:hover img { transform: scale(1.015); } .tile:hover .scrim { transition-delay: 150ms; opacity: 1; } } keeping hit target stationary",
+      "where": "Gallery (/s/:slug) 1440px justified photo tiles & folder cards; Admin (/admin) recent-drop rows (background-color #EFECE4 transition 120ms)"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1) on bar scaleX; linear 0..100% numeric track",
+      "figma": "Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 220ms resizing inner bar fill (24% -> 35.3% -> 100%) then 280ms fill swap #135861 -> #196B40",
+      "name": "13. Progress bar easing & completion transition",
+      "properties": "transform (scaleX(0..1) from transform-origin: left), background-color (#135861 -> #196B40 at 100%), opacity",
+      "reduced": "Update scaleX directly per chunk at 0ms easing; 120ms color change to #196B40 on completion",
+      "timing": "220ms per chunk update; 280ms #135861->#196B40 completion tint before 180ms collapse to Done summary",
+      "web": "CSS transform: scaleX(var(--p)) with transform-origin: left; transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "where": "Drop (/d/:slug) 4px main transfer bar and 2px per-row file progress slivers; Admin (/admin) Video previews & Pipelines coverage bars"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1) enter / cubic-bezier(0.32, 0, 0.67, 0) exit / linear countdown bar",
+      "figma": "Overlay Dissolve + Move In Bottom (+16px, Scale 0.96->1, 240ms); 5000ms linear width countdown bar; Move Out Bottom 160ms",
+      "name": "14. Toast & 5-second undo countdown bar",
+      "properties": "transform (translateY(16px)->0, scale(0.96->1), countdown bar scaleX(1->0)), opacity (0->1)",
+      "reduced": "150ms opacity fade (0->1 enter, 110ms 1->0 exit) at 0px Y shift; countdown bar stays linear scaleX(1->0)",
+      "timing": "240ms enter / 160ms exit; 5000ms linear countdown bar paused on hover/focus-within (max 1 toast visible)",
+      "web": "CSS @starting-style { opacity: 0; transform: translateY(16px) scale(0.96); } + WAAPI scaleX(1->0) 5000ms Animation paused via animation.pause() on pointerenter/focusin/visibilitychange",
+      "where": "Drop (/d/:slug) \"3 files failed — Retry\"; Admin (/admin) destructive link archive/pause \"Link archived — Undo\" toast; Gallery ZIP ready notice"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "250ms delay -> Smart Animate Dissolve 180ms swapping skeleton group (opacity 1->0) and real content group (opacity 0->1) simultaneously",
+      "name": "15. Skeleton-to-content crossfade (250ms grace delay)",
+      "properties": "opacity (skeleton 1->0 simultaneous with content 0->1), 1400ms opacity pulse (0.55<->1.0) on skeleton bones only past 250ms threshold",
+      "reduced": "Retain 250ms grace delay; replace skeleton pulse with static #EFECE4 fill; 140ms content opacity fade-in",
+      "timing": "0-250ms grace delay (0ms flash on cache hits); 1400ms pulse past 250ms; 180ms simultaneous crossfade on load",
+      "web": "setTimeout(250ms) gate before mounting skeleton; overlapping grid cells ([data-skel] + [data-content]) running 180ms opacity transition so sum opacity stays 1.0",
+      "where": "Gallery (/s/:slug) justified tile & folder skeleton; Admin (/admin) Activity/People/Pipelines tables when network > 250ms"
+    },
+    {
+      "easing": "linear (scroll-scrubbed 0px..56px) with 140ms cubic-bezier(0.22, 1, 0.36, 1) smart-hide hysteresis",
+      "figma": "Scroll-to / Keyframe frames: Y=0px (34px title, 0% bar fill) -> Y=56px (18px title scale 0.68, #F8F6F2D6 84% fill, 0.5px #E3DED4 border); Smart Animate 140ms on scroll reversal",
+      "name": "16. Scroll-linked header compaction & material crossfade",
+      "properties": "transform (scale(1->0.68) + translateY on inline title), opacity (inline title 0->1, translucent bar fill & 0.5px border 0->1)",
+      "reduced": "Snap sticky bar opacity (0->1) and 0.5px border at 48px scroll threshold with 0px title scale or translation",
+      "timing": "Scroll-scrubbed over 0px-56px scroll travel; 140ms transition on smart reveal (>4px up) / hide (>8px down)",
+      "web": "CSS animation-timeline: scroll() animation-range: 0px 56px with IntersectionObserver sentinel fallback + createSmartHeaderState hysteresis (0 window scroll reads)",
+      "where": "Gallery (/s/:slug) 375px & 1440px sticky toolbar and header title compacting into translucent paper bar over scrolled photos"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Keyboard Focus variant -> Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 120ms fading #135861 2px ring opacity 0->1 and outer scale 1.03->1.0",
+      "name": "17. Focus ring entrance & keyboard transition",
+      "properties": "opacity, transform (::after ring scale(1.03->1.0) maintaining 0 0 0 2px #F8F6F2, 0 0 0 4px #135861)",
+      "reduced": "Instant 0ms visible focus outline (2px solid #135861, 2px offset) with 0ms delay or spread transition",
+      "timing": "120ms enter on :focus-visible / 80ms exit on blur (0ms on mouse click)",
+      "web": "::after focus ring pseudo-element animated via transform: scale(1.03->1) and opacity: 0->1 on :focus-visible (preserving static outline under forced-colors)",
+      "where": "Every interactive button, <input>, <select>, admin table row, and gallery tile across Drop, Gallery, and Admin"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1) on tile inset; linear rAF edge scroll",
+      "figma": "Long-press 420ms -> Smart Animate · Spring (Stiffness 440, Damping 32, Mass 1) scaling tile 1.0->0.94 with 2px #135861 ring & 22px checkmark circle",
+      "name": "18. Drag-to-select brush & edge auto-scroll",
+      "properties": "transform (tile scale 1.0->0.94, checkmark scale 0.85->1.0), opacity (selection circle & #13586124 overlay)",
+      "reduced": "Swap tile scale(0.94) for instant #135861 2px inset border + 120ms checkmark opacity 0->1; keep 18px/frame edge auto-scroll",
+      "timing": "420ms touch long-press arm (12px slop); tile shrink Spring Stiffness 440, Damping 32, Mass 1 (180ms); edge scroll <= 18px/frame inside 72px zone",
+      "web": "createDragSelectionController with setPointerCapture, navigator.vibrate(12), requestAnimationFrame edge scroll, and pointercancel/lostpointercapture cleanup",
+      "where": "Gallery (/s/:slug) 375px touch grid & 1440px multi-select mode across photo/video tiles"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1) on filmstrip ring; momentum friction 0.7 on drag",
+      "figma": "On Drag / Tap thumb -> Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 240ms sliding photo stage + centering 48x48px active thumbnail with 2px #58BAC4 ring",
+      "name": "19. Viewer slide inertia & filmstrip centering",
+      "properties": "transform (translate3d slide X & filmstrip rail X), opacity (inactive thumb 0.55 -> active thumb 1.0)",
+      "reduced": "Instant slide swap with 120ms image opacity crossfade; filmstrip ring snaps immediately via scrollIntoView({ behavior: 'auto' })",
+      "timing": "240ms slide snap (Swipe momentumRatio 0.7, momentumBounce false); 180ms active thumbnail centering & opacity 0.55->1.0",
+      "web": "PhotoSwipe swipe physics + Swiper freeMode filmstrip synced via active index with CSS scroll-snap-type: x mandatory fallback and 48px/56px thumb tiles",
+      "where": "Gallery (/s/:slug) full-screen media viewer slide canvas and bottom filmstrip rail"
+    },
+    {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "figma": "Click trigger -> Open Overlay (Manual anchor at trigger corner) Smart Animate · Custom Bezier (0.22, 1.00, 0.36, 1.00) 180ms Scale 0.96->1 + Opacity 0->1; Close 130ms",
+      "name": "20. Origin-aware popover menu reveal",
+      "properties": "transform (scale(0.96->1.0) + translateY(-4px->0) anchored at var(--transform-origin)), opacity (0->1)",
+      "reduced": "120ms opacity fade (0->1 enter, 90ms 1->0 exit) with 0px scale or Y shift",
+      "timing": "180ms enter / 130ms exit (transform-origin pinned to trigger corner, never center)",
+      "web": "CSS Popover API / anchored menu computing --transform-origin from trigger getBoundingClientRect() + @starting-style transition on transform and opacity",
+      "where": "Gallery (/s/:slug) View & Download ZIP menus; Admin (/admin) table row ... action menus & sort dropdowns"
+    }
+  ],
+  "figma": {
+    "variables": "platform-v3/color-light and platform-v3/color-dark (sibling collections, same names; plan allows 1 mode per collection) + platform-v3/scale (space, radius, motion ms)",
+    "textStyles": "platform-v3/<role>",
+    "effectStyles": "platform-v3/shadow/*, material/bar, paper/grain"
+  }
+}

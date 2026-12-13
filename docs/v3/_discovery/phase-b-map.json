@@ -1,0 +1,4747 @@
+{
+  "nodes": [
+    "PUB.landing",
+    "PUB.legal",
+    "PUB.report",
+    "PUB.state",
+    "DROP.gate",
+    "DROP.header",
+    "DROP.name",
+    "DROP.picker",
+    "DROP.summary",
+    "DROP.list",
+    "DROP.done",
+    "DROP.engine",
+    "DROP.fun",
+    "GAL.gate",
+    "GAL.header",
+    "GAL.toolbar",
+    "GAL.folders",
+    "GAL.grid",
+    "GAL.select",
+    "GAL.viewer",
+    "GAL.download",
+    "GAL.theme",
+    "ADM.signin",
+    "ADM.home",
+    "ADM.drops",
+    "ADM.drop",
+    "ADM.shares",
+    "ADM.share",
+    "ADM.form",
+    "ADM.people",
+    "ADM.sys.pipes",
+    "ADM.sys.images",
+    "ADM.sys.log",
+    "ADM.sys.conn",
+    "SYS.email",
+    "SYS.deeplink",
+    "SYS.jobs",
+    "SYS.api",
+    "DEV.tooling"
+  ],
+  "placements": [
+    {
+      "id": "W-001",
+      "nodes": [
+        "PUB.landing"
+      ],
+      "reason": "Replaces marketing page with a personal-tool landing page explaining whose drop it is.",
+      "type": "kept"
+    },
+    {
+      "id": "W-002",
+      "nodes": [
+        "PUB.landing"
+      ],
+      "reason": "Top nav Admin pill becomes a quiet Owner sign-in footer link with one product name.",
+      "type": "moved"
+    },
+    {
+      "id": "W-003",
+      "nodes": [
+        "PUB.landing"
+      ],
+      "reason": "Marketing hero and dead-end CTA replaced by plain personal-tool copy on landing.",
+      "type": "merged"
+    },
+    {
+      "id": "W-004",
+      "nodes": [],
+      "reason": "Decorative fake upload card removed; personal landing has no marketing mockups.",
+      "type": "cut"
+    },
+    {
+      "id": "W-005",
+      "nodes": [
+        "PUB.landing"
+      ],
+      "reason": "Untrue marketing claims removed and replaced with accurate plain copy on landing.",
+      "type": "merged"
+    },
+    {
+      "id": "W-006",
+      "nodes": [],
+      "reason": "Generic three-step marketing cards removed; personal landing has no onboarding steps.",
+      "type": "cut"
+    },
+    {
+      "id": "W-007",
+      "nodes": [],
+      "reason": "Marketing feature strip removed; personal landing has no feature grid.",
+      "type": "cut"
+    },
+    {
+      "id": "W-008",
+      "nodes": [],
+      "reason": "Floating blurred background blobs removed across pages per flat v3 design language.",
+      "type": "cut"
+    },
+    {
+      "id": "W-009",
+      "nodes": [
+        "PUB.landing",
+        "PUB.legal"
+      ],
+      "reason": "Footer simplified to Owner sign-in, Privacy, Terms, and mailto contact on landing.",
+      "type": "kept"
+    },
+    {
+      "id": "W-010",
+      "nodes": [
+        "PUB.landing",
+        "PUB.legal",
+        "SYS.email"
+      ],
+      "reason": "Standardizes all titles, wordmarks, footers, legal pages, and emails to Arukura.",
+      "type": "merged"
+    },
+    {
+      "id": "W-011",
+      "nodes": [
+        "PUB.landing"
+      ],
+      "reason": "Adds the single-screen personal-tool landing page telling guests whose drop this is.",
+      "type": "new"
+    },
+    {
+      "id": "W-012",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Privacy page stays at /privacy, updated for v3 without removed trackers.",
+      "type": "kept"
+    },
+    {
+      "id": "W-013",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Terms page stays at /terms with unified Arukura branding and updated date.",
+      "type": "kept"
+    },
+    {
+      "id": "W-014",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Plain cross-links between home, Privacy, and Terms remain in legal nav.",
+      "type": "kept"
+    },
+    {
+      "id": "W-015",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Rewrites Privacy Policy to match removal of Fingerprint, Clarity, and AI stitching.",
+      "type": "kept"
+    },
+    {
+      "id": "W-016",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Updates Privacy Policy cookie/data disclosures to match actual v3 collection.",
+      "type": "kept"
+    },
+    {
+      "id": "W-017",
+      "nodes": [
+        "PUB.legal"
+      ],
+      "reason": "Adds a per-category data retention table and deletion request instructions to Privacy.",
+      "type": "new"
+    },
+    {
+      "id": "W-018",
+      "nodes": [
+        "DROP.gate",
+        "PUB.state"
+      ],
+      "reason": "Reuses one shared flat gate template without eyebrows, icon tiles, or heavy headings.",
+      "type": "merged"
+    },
+    {
+      "id": "W-019",
+      "nodes": [],
+      "reason": "Decorative top-bar status pill removed; upload status lives in summary and list.",
+      "type": "cut"
+    },
+    {
+      "id": "W-020",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Offline load error moves into the shared state card with plain retry action.",
+      "type": "moved"
+    },
+    {
+      "id": "W-021",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Link not found moves into shared state page with who-to-ask guidance.",
+      "type": "moved"
+    },
+    {
+      "id": "W-022",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Expired drop state moves into shared state page naming the owner when known.",
+      "type": "moved"
+    },
+    {
+      "id": "W-023",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Paused drop state moves into shared state page naming the owner.",
+      "type": "moved"
+    },
+    {
+      "id": "W-024",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Budget-reached state moves into shared state page with plain size-limit wording.",
+      "type": "moved"
+    },
+    {
+      "id": "W-025",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Server error state moves into shared state page with retry action.",
+      "type": "moved"
+    },
+    {
+      "id": "W-026",
+      "nodes": [
+        "DROP.gate",
+        "SYS.api"
+      ],
+      "reason": "Google sign-in gate stays on shared template with CSRF-bound OAuth state and safe errors.",
+      "type": "kept"
+    },
+    {
+      "id": "W-027",
+      "nodes": [
+        "DROP.gate"
+      ],
+      "reason": "PIN/password gate moves onto shared flat gate template naming the owner.",
+      "type": "kept"
+    },
+    {
+      "id": "W-028",
+      "nodes": [
+        "DROP.gate"
+      ],
+      "reason": "Client-side empty PIN/password validation stays inline on drop gate.",
+      "type": "kept"
+    },
+    {
+      "id": "W-029",
+      "nodes": [
+        "DROP.gate"
+      ],
+      "reason": "Inline wrong-PIN feedback stays on drop gate without decorative shake animation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-030",
+      "nodes": [
+        "DROP.gate"
+      ],
+      "reason": "Cooldown countdown stays on drop gate with submit button disabled during lockout.",
+      "type": "kept"
+    },
+    {
+      "id": "W-031",
+      "nodes": [
+        "DROP.gate",
+        "SYS.api"
+      ],
+      "reason": "Replaces sessionStorage PIN with an HttpOnly pass cookie issued after verify.",
+      "type": "kept"
+    },
+    {
+      "id": "W-032",
+      "nodes": [
+        "DROP.gate",
+        "DROP.picker"
+      ],
+      "reason": "Swallows drops on the gate and holds files until unlocked.",
+      "type": "kept"
+    },
+    {
+      "id": "W-033",
+      "nodes": [],
+      "reason": "Third-party and vendored fingerprinting removed under v3 privacy decision D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-034",
+      "nodes": [
+        "DROP.header"
+      ],
+      "reason": "Keeps owner, title, and plain purpose line visible throughout upload without eyebrows.",
+      "type": "kept"
+    },
+    {
+      "id": "W-035",
+      "nodes": [
+        "DROP.header"
+      ],
+      "reason": "Shows expiry and size limit plainly in header, hiding owner Drive free space.",
+      "type": "kept"
+    },
+    {
+      "id": "W-036",
+      "nodes": [
+        "DROP.picker",
+        "DROP.list"
+      ],
+      "reason": "Adds client-side size and type validation when files are selected, before queuing.",
+      "type": "new"
+    },
+    {
+      "id": "W-037",
+      "nodes": [
+        "DROP.header"
+      ],
+      "reason": "Simplifies optional transfer note in drop header with strict video URL validation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-038",
+      "nodes": [
+        "GAL.theme",
+        "DROP.header"
+      ],
+      "reason": "Unifies drop/share theming, checks contrast, and renders background as a header band.",
+      "type": "merged"
+    },
+    {
+      "id": "W-039",
+      "nodes": [
+        "DROP.name"
+      ],
+      "reason": "Plain Your name field prefilled from Google or last visit with clear folder-name hint.",
+      "type": "kept"
+    },
+    {
+      "id": "W-040",
+      "nodes": [
+        "DROP.name",
+        "DROP.picker"
+      ],
+      "reason": "Allows picking/dropping files first and validates name inline before upload starts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-041",
+      "nodes": [
+        "DROP.picker"
+      ],
+      "reason": "Replaces nested-button court board with a clean 160 px dashed drop zone.",
+      "type": "kept"
+    },
+    {
+      "id": "W-042",
+      "nodes": [
+        "DROP.picker"
+      ],
+      "reason": "Keeps Choose files and Choose a folder controls using feature detection for directories.",
+      "type": "kept"
+    },
+    {
+      "id": "W-043",
+      "nodes": [
+        "DROP.picker",
+        "DROP.engine"
+      ],
+      "reason": "Moves page-wide drag-and-drop listener out of retired court module into picker/engine.",
+      "type": "moved"
+    },
+    {
+      "id": "W-044",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "DOM-free recursive folder walker stays as-is in the upload engine.",
+      "type": "kept"
+    },
+    {
+      "id": "W-045",
+      "nodes": [
+        "DROP.engine",
+        "DROP.list"
+      ],
+      "reason": "Fixes canceled-file dedupe, natural sort timing, and inline duplicate feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-046",
+      "nodes": [
+        "DROP.engine",
+        "DROP.list",
+        "SYS.api"
+      ],
+      "reason": "Preflight returns duplicate/new only without leaking names, with visible retry/override.",
+      "type": "kept"
+    },
+    {
+      "id": "W-047",
+      "nodes": [
+        "DROP.list"
+      ],
+      "reason": "Replaces court log with a virtualized table showing name, size, status, and failed/active first.",
+      "type": "kept"
+    },
+    {
+      "id": "W-048",
+      "nodes": [
+        "DROP.list"
+      ],
+      "reason": "Keeps per-file retry button on failed rows without whole-row click trigger.",
+      "type": "kept"
+    },
+    {
+      "id": "W-049",
+      "nodes": [
+        "DROP.list",
+        "DROP.engine"
+      ],
+      "reason": "Fixes Retry failed so it only retries failed files, not skipped or canceled ones.",
+      "type": "kept"
+    },
+    {
+      "id": "W-050",
+      "nodes": [
+        "DROP.engine",
+        "DROP.summary"
+      ],
+      "reason": "Keeps offline auto-pause/resume with inline summary banner and without re-queuing skipped files.",
+      "type": "kept"
+    },
+    {
+      "id": "W-051",
+      "nodes": [
+        "DROP.list",
+        "DROP.summary"
+      ],
+      "reason": "Moves per-file cancel from retired bench onto every queued/active list row.",
+      "type": "moved"
+    },
+    {
+      "id": "W-052",
+      "nodes": [
+        "DROP.done",
+        "DROP.summary"
+      ],
+      "reason": "Adds finished-with-exceptions completion state when some files are canceled or failed.",
+      "type": "kept"
+    },
+    {
+      "id": "W-053",
+      "nodes": [
+        "DROP.summary",
+        "DROP.engine"
+      ],
+      "reason": "Keeps Pause/Resume button in the single transfer summary line.",
+      "type": "kept"
+    },
+    {
+      "id": "W-054",
+      "nodes": [
+        "DROP.summary",
+        "DROP.engine"
+      ],
+      "reason": "Fixes mid-upload limit banner so it clears when the owner raises limits and guest resumes.",
+      "type": "kept"
+    },
+    {
+      "id": "W-055",
+      "nodes": [
+        "DROP.list"
+      ],
+      "reason": "Replaces raw HTTP/Drive codes with plain per-file error copy and optional details toggle.",
+      "type": "kept"
+    },
+    {
+      "id": "W-056",
+      "nodes": [
+        "DROP.summary"
+      ],
+      "reason": "Folds routine upload event toasts into the single inline transfer summary line.",
+      "type": "merged"
+    },
+    {
+      "id": "W-057",
+      "nodes": [
+        "DROP.list",
+        "DROP.engine"
+      ],
+      "reason": "Retries completion logging silently and shows plain In Drive status instead of internal log jargon.",
+      "type": "kept"
+    },
+    {
+      "id": "W-058",
+      "nodes": [],
+      "reason": "Scoreboard tag and lanes jargon removed; replaced by one plain transfer summary line.",
+      "type": "cut"
+    },
+    {
+      "id": "W-059",
+      "nodes": [
+        "DROP.summary"
+      ],
+      "reason": "Computes delivered count directly from upload state inside the summary line.",
+      "type": "merged"
+    },
+    {
+      "id": "W-060",
+      "nodes": [
+        "DROP.summary",
+        "DROP.engine"
+      ],
+      "reason": "Keeps ETA engine and folds time-remaining readout into the single transfer summary line.",
+      "type": "merged"
+    },
+    {
+      "id": "W-061",
+      "nodes": [
+        "DROP.summary"
+      ],
+      "reason": "Folds bytes sent and transfer speed into the single transfer summary line.",
+      "type": "merged"
+    },
+    {
+      "id": "W-062",
+      "nodes": [],
+      "reason": "Decorative shot chart and speed sparkline removed with the basketball court UI.",
+      "type": "cut"
+    },
+    {
+      "id": "W-063",
+      "nodes": [
+        "DROP.list"
+      ],
+      "reason": "Replaces 150-row aria-live log with virtualized file table and collapsed finished rows.",
+      "type": "kept"
+    },
+    {
+      "id": "W-064",
+      "nodes": [
+        "DROP.summary",
+        "DROP.engine"
+      ],
+      "reason": "Improves previous-visit resume banner to list unfinished files and stay until matched.",
+      "type": "kept"
+    },
+    {
+      "id": "W-065",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Keeps IndexedDB-backed resumable offset probing across closed tabs.",
+      "type": "kept"
+    },
+    {
+      "id": "W-066",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Fixes 308 Range-header handling so missing Range re-probes instead of advancing offset.",
+      "type": "kept"
+    },
+    {
+      "id": "W-067",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Rounds adaptive chunk sizes to 256 KiB multiples required by Google Drive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-068",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Decouples core upload queue, chunking, backoff, and watchdog from DOM elements.",
+      "type": "kept"
+    },
+    {
+      "id": "W-069",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Converts adaptive concurrency controller into an ES module inside upload engine.",
+      "type": "kept"
+    },
+    {
+      "id": "W-070",
+      "nodes": [
+        "DROP.engine",
+        "SYS.api"
+      ],
+      "reason": "Authenticates live upload socket, drops guest-facing toast, and sends counts only.",
+      "type": "kept"
+    },
+    {
+      "id": "W-071",
+      "nodes": [
+        "DROP.engine"
+      ],
+      "reason": "Keeps screen wake lock and beforeunload warning during active uploads.",
+      "type": "kept"
+    },
+    {
+      "id": "W-072",
+      "nodes": [
+        "PUB.legal",
+        "PUB.report"
+      ],
+      "reason": "Footer becomes Privacy and Report a problem on every guest page, with the Arukura name.",
+      "type": "merged"
+    },
+    {
+      "id": "W-073",
+      "nodes": [
+        "PUB.report"
+      ],
+      "reason": "Moves Report a problem to shared footer form with text box and real error feedback.",
+      "type": "moved"
+    },
+    {
+      "id": "W-074",
+      "nodes": [],
+      "reason": "Click-coordinate trekker telemetry removed for privacy; only operational upload events remain.",
+      "type": "cut"
+    },
+    {
+      "id": "W-075",
+      "nodes": [
+        "DROP.header",
+        "DROP.list"
+      ],
+      "reason": "Adds system light/dark mode support to the drop page via shared v3 tokens.",
+      "type": "new"
+    },
+    {
+      "id": "W-076",
+      "nodes": [],
+      "reason": "Full-viewport basketball court canvas retired by default under D2 (opt-in fun mode only).",
+      "type": "cut"
+    },
+    {
+      "id": "W-077",
+      "nodes": [],
+      "reason": "Court shot queue and Drive box animation retired; delivered count moved to upload state.",
+      "type": "cut"
+    },
+    {
+      "id": "W-078",
+      "nodes": [],
+      "reason": "Ball physics and net cloth retired with default court UI.",
+      "type": "cut"
+    },
+    {
+      "id": "W-079",
+      "nodes": [],
+      "reason": "Drag card stack animation retired; page-wide drop listener moved to picker/engine.",
+      "type": "cut"
+    },
+    {
+      "id": "W-080",
+      "nodes": [],
+      "reason": "Bench lane cards retired; per-file cancel moved to the file list table.",
+      "type": "cut"
+    },
+    {
+      "id": "W-081",
+      "nodes": [],
+      "reason": "Court Drive tray retired; destination info moved to header/summary.",
+      "type": "cut"
+    },
+    {
+      "id": "W-082",
+      "nodes": [],
+      "reason": "Decorative background blobs and gradients on drop page removed per v3 design language.",
+      "type": "cut"
+    },
+    {
+      "id": "W-083",
+      "nodes": [
+        "DROP.done"
+      ],
+      "reason": "Updates done receipt copy to plain language without owner-internal streaming notes.",
+      "type": "kept"
+    },
+    {
+      "id": "W-084",
+      "nodes": [
+        "DROP.done"
+      ],
+      "reason": "Adds per-file outcome summary and exception handling to the done receipt.",
+      "type": "new"
+    },
+    {
+      "id": "W-085",
+      "nodes": [],
+      "reason": "Redundant completion toast removed; outcome is shown directly in the done receipt.",
+      "type": "cut"
+    },
+    {
+      "id": "W-086",
+      "nodes": [
+        "DROP.done"
+      ],
+      "reason": "Renames Add more files action to Send more in the done receipt.",
+      "type": "kept"
+    },
+    {
+      "id": "W-087",
+      "nodes": [
+        "GAL.gate",
+        "GAL.grid"
+      ],
+      "reason": "Keeps initial layout-matched skeleton only where a wait is expected.",
+      "type": "kept"
+    },
+    {
+      "id": "W-088",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Share not-found screen moves to shared state template with who-to-ask guidance.",
+      "type": "moved"
+    },
+    {
+      "id": "W-089",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Expired share screen moves to shared state template naming owner and expiry.",
+      "type": "moved"
+    },
+    {
+      "id": "W-090",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Paused/revoked share screen moves to shared state template with distinct states.",
+      "type": "moved"
+    },
+    {
+      "id": "W-091",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Offline/server error share screens move to shared state template with Retry button.",
+      "type": "moved"
+    },
+    {
+      "id": "W-092",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Removes decorative status pill and home link from gallery top bar.",
+      "type": "merged"
+    },
+    {
+      "id": "W-093",
+      "nodes": [
+        "GAL.theme"
+      ],
+      "reason": "Applies owner accent/logo safely with contrast checks without tinting dark gallery surface.",
+      "type": "kept"
+    },
+    {
+      "id": "W-094",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Moves share Google sign-in onto shared gate template showing share title and owner.",
+      "type": "kept"
+    },
+    {
+      "id": "W-095",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Keeps signed-in account card and Use a different Google account switcher on gate.",
+      "type": "kept"
+    },
+    {
+      "id": "W-096",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Replaces arbitrary ?signinError= URL text with safe mapped error messages.",
+      "type": "kept"
+    },
+    {
+      "id": "W-097",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Moves share PIN entry to shared gate template using HttpOnly pass cookie and no shake.",
+      "type": "kept"
+    },
+    {
+      "id": "W-098",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Sequences sign-in and PIN steps cleanly so PIN input only appears after sign-in.",
+      "type": "kept"
+    },
+    {
+      "id": "W-099",
+      "nodes": [
+        "GAL.gate"
+      ],
+      "reason": "Fixes duplicate Enter-key listener registration when share gate re-appears.",
+      "type": "kept"
+    },
+    {
+      "id": "W-100",
+      "nodes": [],
+      "reason": "Redirect-mode shares removed per decision D4 for privacy and access control.",
+      "type": "cut"
+    },
+    {
+      "id": "W-101",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Keeps share opened ping endpoint with rate limiting to prevent count inflation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-102",
+      "nodes": [],
+      "reason": "Device fingerprinting on share page removed per privacy decision D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-103",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Gallery header gets unified Arukura title, Download all, and Select actions.",
+      "type": "kept"
+    },
+    {
+      "id": "W-104",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Adds owner display name and context to gallery header so guests know who shared it.",
+      "type": "new"
+    },
+    {
+      "id": "W-105",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Replaces stat chips with one plain facts line showing photo, video, and size counts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-106",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Keeps expiry notice integrated into the gallery header facts line.",
+      "type": "kept"
+    },
+    {
+      "id": "W-107",
+      "nodes": [
+        "GAL.header",
+        "GAL.download"
+      ],
+      "reason": "Adds one-click Download all button with size and ZIP limit details in header.",
+      "type": "new"
+    },
+    {
+      "id": "W-108",
+      "nodes": [
+        "GAL.header",
+        "GAL.download"
+      ],
+      "reason": "Replaces raw HTTP codes and policy jargon with plain user-facing error messages.",
+      "type": "kept"
+    },
+    {
+      "id": "W-109",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Keeps non-blocking error feedback for gallery actions without auto-hiding errors too fast.",
+      "type": "kept"
+    },
+    {
+      "id": "W-110",
+      "nodes": [
+        "GAL.theme",
+        "GAL.header"
+      ],
+      "reason": "Makes gallery dark-mode by default with a light/dark toggle for photo viewing.",
+      "type": "new"
+    },
+    {
+      "id": "W-111",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Simplifies toolbar to one row (Sort, Show, Size) collapsing into View menu on phones.",
+      "type": "kept"
+    },
+    {
+      "id": "W-112",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Keeps Sort control in toolbar with full-folder consistency and per-share scope.",
+      "type": "kept"
+    },
+    {
+      "id": "W-113",
+      "nodes": [
+        "GAL.toolbar",
+        "GAL.grid"
+      ],
+      "reason": "Keeps Show filter in toolbar and adds empty-filter message with clear-filter button.",
+      "type": "kept"
+    },
+    {
+      "id": "W-114",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Kept by owner decision (T5); moves into the View menu, and the wheel no longer changes it while scrolling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-115",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Kept by owner decision (T5); moves into the View menu and is hidden on touch.",
+      "type": "moved"
+    },
+    {
+      "id": "W-116",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Consolidates phone View options into one View menu/sheet instead of split controls.",
+      "type": "kept"
+    },
+    {
+      "id": "W-117",
+      "nodes": [
+        "GAL.toolbar"
+      ],
+      "reason": "Keeps smart scroll-aware sticky toolbar behavior on phones.",
+      "type": "kept"
+    },
+    {
+      "id": "W-118",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Updates folder navigation to clean /s/:slug/:folderPath URLs with collapsible breadcrumbs.",
+      "type": "kept"
+    },
+    {
+      "id": "W-119",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Shows a clear notice when a deep-linked folder no longer exists before falling back.",
+      "type": "kept"
+    },
+    {
+      "id": "W-120",
+      "nodes": [
+        "GAL.folders",
+        "PUB.state"
+      ],
+      "reason": "Routes mid-browse share expiry/pause to the shared closed state screen.",
+      "type": "kept"
+    },
+    {
+      "id": "W-121",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Keeps 5-minute listing cache and fixes cache key after token refresh.",
+      "type": "kept"
+    },
+    {
+      "id": "W-122",
+      "nodes": [
+        "GAL.grid",
+        "GAL.folders"
+      ],
+      "reason": "Keeps slow-load navigation skeleton for folders and tiles.",
+      "type": "kept"
+    },
+    {
+      "id": "W-123",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Improves empty share/folder state with owner context and next steps.",
+      "type": "kept"
+    },
+    {
+      "id": "W-124",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Keeps helpful hint when a level contains only subfolders.",
+      "type": "kept"
+    },
+    {
+      "id": "W-125",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Fixes multi-folder section headings to show accurate total counts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-126",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Displays full folder names cleanly and removes stuck loading bars when stats fail.",
+      "type": "kept"
+    },
+    {
+      "id": "W-127",
+      "nodes": [
+        "GAL.folders"
+      ],
+      "reason": "Keeps folder cards/rows with cover thumbnail, full name, counts, and last change.",
+      "type": "kept"
+    },
+    {
+      "id": "W-128",
+      "nodes": [],
+      "reason": "Mouse-only folder hover card removed; counts and dates live directly on folder rows.",
+      "type": "cut"
+    },
+    {
+      "id": "W-129",
+      "nodes": [
+        "SYS.api",
+        "GAL.grid"
+      ],
+      "reason": "Keeps Save-Data-aware thumbnail warming with bounded payload sizes.",
+      "type": "kept"
+    },
+    {
+      "id": "W-130",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Fixes Load next paging token refresh and accurate subfolder-aware item totals.",
+      "type": "kept"
+    },
+    {
+      "id": "W-131",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Keeps justified photo/video grid layout with 2 px gaps and virtualization for large sets.",
+      "type": "kept"
+    },
+    {
+      "id": "W-132",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Keeps no-preview fallback tile and ensures failed thumbnails still work cleanly in viewer.",
+      "type": "kept"
+    },
+    {
+      "id": "W-133",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Shows clean duration badge bottom-right on video tiles without unfinished VID/video chips.",
+      "type": "kept"
+    },
+    {
+      "id": "W-134",
+      "nodes": [
+        "GAL.grid",
+        "GAL.download"
+      ],
+      "reason": "Cleans up non-media file cards and avoids accidental instant downloads without feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-135",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Makes gallery tiles keyboard-focusable with arrow navigation, Enter to open, and Esc/Ctrl+A.",
+      "type": "kept"
+    },
+    {
+      "id": "W-136",
+      "nodes": [
+        "GAL.grid"
+      ],
+      "reason": "Keeps optional video preview playback without hidden Shift-scrub quirks.",
+      "type": "kept"
+    },
+    {
+      "id": "W-137",
+      "nodes": [
+        "GAL.grid",
+        "SYS.jobs"
+      ],
+      "reason": "Respects Save-Data for video metadata preloading and poster capture.",
+      "type": "kept"
+    },
+    {
+      "id": "W-138",
+      "nodes": [],
+      "reason": "Custom cursor follower and GSAP bounce effects removed per v3 design language.",
+      "type": "cut"
+    },
+    {
+      "id": "W-139",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Simplifies share tracking to folder, file, download, and error events without click coordinates.",
+      "type": "kept"
+    },
+    {
+      "id": "W-140",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Opens deep-linked viewer cleanly from gallery tiles with smooth transition.",
+      "type": "kept"
+    },
+    {
+      "id": "W-141",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Syncs viewer state to /s/:slug/:folderPath*?item=:fileId so browser Back closes the viewer.",
+      "type": "kept"
+    },
+    {
+      "id": "W-142",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Adds copy/share link button for the currently viewed file in the viewer.",
+      "type": "new"
+    },
+    {
+      "id": "W-143",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Fixes keyboard shortcuts when toolbar buttons have focus and adds Space/M video shortcuts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-144",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps swipe, pinch, double-tap zoom, and swipe-down-to-close gestures in viewer.",
+      "type": "kept"
+    },
+    {
+      "id": "W-145",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Loads full-resolution original when zooming in on any device.",
+      "type": "kept"
+    },
+    {
+      "id": "W-146",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps progressive thumbnail-to-preview-to-original loading with clean loading indicator.",
+      "type": "kept"
+    },
+    {
+      "id": "W-147",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps ±2 neighbour preloading in viewer, extending warm-up to adjacent videos.",
+      "type": "kept"
+    },
+    {
+      "id": "W-148",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps rapid-browsing thumbnail-pinning mode when flicking quickly.",
+      "type": "kept"
+    },
+    {
+      "id": "W-149",
+      "nodes": [],
+      "reason": "Engineering-jargon asset-ladder status pill removed; replaced by plain loading hint.",
+      "type": "cut"
+    },
+    {
+      "id": "W-150",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Replaces heavy-only original button with clear preview/original status and opt-in load.",
+      "type": "kept"
+    },
+    {
+      "id": "W-151",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Fixes preview error notice copy and adds direct download fallback on failure.",
+      "type": "kept"
+    },
+    {
+      "id": "W-152",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Streamlines viewer top bar to Close, file name, Info, Download, and overflow menu.",
+      "type": "kept"
+    },
+    {
+      "id": "W-153",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Adds dark gradient scrim behind viewer top bar so icons stay readable on bright photos.",
+      "type": "new"
+    },
+    {
+      "id": "W-154",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps viewer caption bar with clean separators and post-rotation dimensions.",
+      "type": "kept"
+    },
+    {
+      "id": "W-155",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Simplifies file info drawer copy, fixes paged position counts, and manages focus.",
+      "type": "kept"
+    },
+    {
+      "id": "W-156",
+      "nodes": [
+        "GAL.viewer",
+        "ADM.share"
+      ],
+      "reason": "Hides GPS coordinates in viewer info panel unless owner enables it per share.",
+      "type": "kept"
+    },
+    {
+      "id": "W-157",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Trims EXIF panel to camera, lens, exposure, and date with clean formatting.",
+      "type": "kept"
+    },
+    {
+      "id": "W-158",
+      "nodes": [],
+      "reason": "Right-edge hover trigger for info panel removed; prevented accidental popups near Next arrow.",
+      "type": "cut"
+    },
+    {
+      "id": "W-159",
+      "nodes": [
+        "GAL.viewer",
+        "GAL.download"
+      ],
+      "reason": "Makes viewer Download action clearly state original vs smaller preview and file size.",
+      "type": "kept"
+    },
+    {
+      "id": "W-160",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Adds plain original vs preview indicator next to Download in viewer.",
+      "type": "new"
+    },
+    {
+      "id": "W-161",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Moves rotate left/right/reset into viewer overflow menu and updates caption dimensions.",
+      "type": "kept"
+    },
+    {
+      "id": "W-162",
+      "nodes": [],
+      "reason": "Skip ±10 toolbar buttons removed; filmstrip covers jumping between items.",
+      "type": "cut"
+    },
+    {
+      "id": "W-163",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Replaces Swiper filmstrip with CSS scroll-snap row, updated on paging and hidden on phones.",
+      "type": "kept"
+    },
+    {
+      "id": "W-164",
+      "nodes": [],
+      "reason": "Filmstrip size slider removed; unnecessary layout knob cluttering the viewer.",
+      "type": "cut"
+    },
+    {
+      "id": "W-165",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Fixes viewer end-of-page loading with status indicator and token refresh.",
+      "type": "kept"
+    },
+    {
+      "id": "W-166",
+      "nodes": [],
+      "reason": "22-style motion settings panel removed; v3 uses one subtle transition respecting reduced motion.",
+      "type": "cut"
+    },
+    {
+      "id": "W-167",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Updates keyboard/gesture guide inside viewer overflow menu with accurate shortcuts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-168",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Keeps fullscreen toggle in viewer, hiding when unsupported and catching errors.",
+      "type": "kept"
+    },
+    {
+      "id": "W-169",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Aligns mobile viewer controls with streamlined top bar and accessible overflow menu.",
+      "type": "kept"
+    },
+    {
+      "id": "W-170",
+      "nodes": [
+        "GAL.viewer",
+        "GAL.grid"
+      ],
+      "reason": "Restores focus and scroll position to the last viewed tile when closing viewer.",
+      "type": "new"
+    },
+    {
+      "id": "W-171",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Fixes viewer video player time formatting, mute memory, HD state, and arrow keys.",
+      "type": "kept"
+    },
+    {
+      "id": "W-172",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Replaces clipped optimising/original note with plain status in video player.",
+      "type": "kept"
+    },
+    {
+      "id": "W-173",
+      "nodes": [
+        "GAL.viewer"
+      ],
+      "reason": "Replaces raw browser video error with plain message and reliable original download.",
+      "type": "kept"
+    },
+    {
+      "id": "W-174",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Keeps essential view/download usage beacons and drops beacons for cut viewer controls.",
+      "type": "kept"
+    },
+    {
+      "id": "W-175",
+      "nodes": [
+        "GAL.toolbar",
+        "GAL.download"
+      ],
+      "reason": "Moves download format choice into View menu with clear size labels and fallback notice.",
+      "type": "moved"
+    },
+    {
+      "id": "W-176",
+      "nodes": [
+        "GAL.grid",
+        "GAL.select"
+      ],
+      "reason": "Keeps desktop tile select circle with clear active selection mode banner.",
+      "type": "kept"
+    },
+    {
+      "id": "W-177",
+      "nodes": [
+        "GAL.grid",
+        "GAL.select"
+      ],
+      "reason": "Fixes phone selection so tapping Select mode lets taps select instead of opening viewer.",
+      "type": "kept"
+    },
+    {
+      "id": "W-178",
+      "nodes": [
+        "GAL.select"
+      ],
+      "reason": "Keeps long-press drag selection inside explicit Select mode on touch devices.",
+      "type": "kept"
+    },
+    {
+      "id": "W-179",
+      "nodes": [
+        "GAL.header",
+        "GAL.select"
+      ],
+      "reason": "Adds visible Select button in gallery header so phone users can enter selection mode.",
+      "type": "new"
+    },
+    {
+      "id": "W-180",
+      "nodes": [
+        "GAL.select"
+      ],
+      "reason": "Fixes Select all / Clear labels and paged-folder warning in selection bar.",
+      "type": "kept"
+    },
+    {
+      "id": "W-181",
+      "nodes": [
+        "GAL.select"
+      ],
+      "reason": "Clarifies cross-folder selection count and moves desktop summary into sticky selection bar.",
+      "type": "kept"
+    },
+    {
+      "id": "W-182",
+      "nodes": [
+        "GAL.select"
+      ],
+      "reason": "Adds sticky selection bar with count, size, Select all, Clear, and Download on desktop and phones.",
+      "type": "new"
+    },
+    {
+      "id": "W-183",
+      "nodes": [
+        "GAL.download",
+        "GAL.select"
+      ],
+      "reason": "States ZIP limits upfront, removes policy jargon, and handles mid-stream failures cleanly.",
+      "type": "kept"
+    },
+    {
+      "id": "W-184",
+      "nodes": [
+        "GAL.select",
+        "GAL.download"
+      ],
+      "reason": "Disables or explains selection download when owner turns off ZIP downloads.",
+      "type": "kept"
+    },
+    {
+      "id": "W-185",
+      "nodes": [
+        "GAL.download"
+      ],
+      "reason": "Adds visible ZIP preparation progress and completion/error state.",
+      "type": "new"
+    },
+    {
+      "id": "W-186",
+      "nodes": [
+        "GAL.download",
+        "GAL.grid"
+      ],
+      "reason": "Keeps single-file download with immediate feedback and clear blocked-file reason.",
+      "type": "kept"
+    },
+    {
+      "id": "W-187",
+      "nodes": [
+        "GAL.download"
+      ],
+      "reason": "Adds plain save-to-Photos guidance for iOS and Android guests after downloading.",
+      "type": "new"
+    },
+    {
+      "id": "W-188",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Simplifies admin sign-in to centred card with Google primary and token behind disclosure.",
+      "type": "kept"
+    },
+    {
+      "id": "W-189",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Fixes admin sign-in copy to state accurate 7-day session and lockout behaviour.",
+      "type": "kept"
+    },
+    {
+      "id": "W-190",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Disables Unlock button while admin token login request is in flight.",
+      "type": "kept"
+    },
+    {
+      "id": "W-191",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Adds loading state during /api/admin/me check so sign-in card does not flash.",
+      "type": "kept"
+    },
+    {
+      "id": "W-192",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Shows session-expired message when 401 returns admin to sign-in.",
+      "type": "kept"
+    },
+    {
+      "id": "W-193",
+      "nodes": [
+        "ADM.sys.conn",
+        "SYS.api"
+      ],
+      "reason": "Adds active admin sessions list and Sign out everywhere action in system settings.",
+      "type": "new"
+    },
+    {
+      "id": "W-194",
+      "nodes": [
+        "ADM.home",
+        "ADM.signin"
+      ],
+      "reason": "Fixes Lock dashboard / Sign out label consistency and error handling across viewports.",
+      "type": "kept"
+    },
+    {
+      "id": "W-195",
+      "nodes": [
+        "ADM.home",
+        "ADM.drops",
+        "ADM.shares"
+      ],
+      "reason": "Collapses 10+ nav items into 5 real-link destinations: Home, Drops, Shares, People, System.",
+      "type": "merged"
+    },
+    {
+      "id": "W-196",
+      "nodes": [
+        "ADM.home",
+        "ADM.sys.pipes"
+      ],
+      "reason": "5-item navigation fits cleanly on mobile without missing Pipelines or overflowing.",
+      "type": "merged"
+    },
+    {
+      "id": "W-197",
+      "nodes": [
+        "ADM.drop",
+        "ADM.share"
+      ],
+      "reason": "Shows clear link-not-found state for invalid /admin/drops/:id or /shares/:id URLs.",
+      "type": "kept"
+    },
+    {
+      "id": "W-198",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Surfaces live connection status and stale-data warning cleanly on desktop and mobile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-199",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Replaces destructive 15 s card rebuilds with targeted updates and WebSocket push.",
+      "type": "kept"
+    },
+    {
+      "id": "W-200",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Replaces infinite skeleton on overview failure with inline error and retry action.",
+      "type": "kept"
+    },
+    {
+      "id": "W-201",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Consolidates shifting stat cards into one fixed row of 4 numbers with consistent labels.",
+      "type": "kept"
+    },
+    {
+      "id": "W-202",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Fixes 30-day chart local-timezone grouping, axes, hover/keyboard values, and copy.",
+      "type": "kept"
+    },
+    {
+      "id": "W-203",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Persists selected 30-day chart metric in URL or storage on admin Home.",
+      "type": "kept"
+    },
+    {
+      "id": "W-204",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Moves live transfers into compact top table on Home and fixes href='#' link bug.",
+      "type": "kept"
+    },
+    {
+      "id": "W-205",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Keeps recent activity plain list on Home with clean loading and error states.",
+      "type": "kept"
+    },
+    {
+      "id": "W-206",
+      "nodes": [
+        "ADM.home",
+        "ADM.drops",
+        "ADM.shares"
+      ],
+      "reason": "Adds single non-blocking toast/status feedback for admin actions and failures.",
+      "type": "new"
+    },
+    {
+      "id": "W-207",
+      "nodes": [
+        "ADM.drops",
+        "ADM.shares"
+      ],
+      "reason": "Standardizes native <dialog> confirm modal without Cancel on error alerts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-208",
+      "nodes": [
+        "ADM.drop",
+        "ADM.share"
+      ],
+      "reason": "Lazy-loads QR library on demand and handles clipboard failures in QR modal.",
+      "type": "kept"
+    },
+    {
+      "id": "W-209",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Adds system light/dark mode support to admin via shared v3 tokens.",
+      "type": "new"
+    },
+    {
+      "id": "W-210",
+      "nodes": [
+        "ADM.home",
+        "ADM.drops",
+        "ADM.shares"
+      ],
+      "reason": "Replaces oversized eyebrow headers and slide-in animations with compact page headers.",
+      "type": "merged"
+    },
+    {
+      "id": "W-212",
+      "nodes": [
+        "ADM.drops"
+      ],
+      "reason": "Replaces drop cards with compact table (Name, Status, Files, Size, Activity, Expires, menu).",
+      "type": "kept"
+    },
+    {
+      "id": "W-213",
+      "nodes": [
+        "ADM.drops"
+      ],
+      "reason": "Separates expired/archived drops cleanly as table filter or collapsible section.",
+      "type": "kept"
+    },
+    {
+      "id": "W-214",
+      "nodes": [
+        "ADM.drops"
+      ],
+      "reason": "Keeps Copy link action in Drops table with persistent toast feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-215",
+      "nodes": [
+        "ADM.drops"
+      ],
+      "reason": "Keeps Open Drive folder action in Drops menu with clear fallback when uncreated.",
+      "type": "kept"
+    },
+    {
+      "id": "W-216",
+      "nodes": [
+        "ADM.drops",
+        "ADM.drop"
+      ],
+      "reason": "Fixes Pause/Resume error checking and adds confirmation feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-217",
+      "nodes": [
+        "ADM.drops",
+        "ADM.drop"
+      ],
+      "reason": "Fixes Archive/Unarchive error checking and exposes Archive in drop detail settings.",
+      "type": "kept"
+    },
+    {
+      "id": "W-218",
+      "nodes": [
+        "ADM.drops",
+        "ADM.drop"
+      ],
+      "reason": "Keeps Delete drop action in table menu and detail Settings with clean cleanup.",
+      "type": "kept"
+    },
+    {
+      "id": "W-219",
+      "nodes": [
+        "ADM.drops",
+        "ADM.shares",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Adds undo or typed confirmation for destructive admin actions like delete and orphan sweep.",
+      "type": "new"
+    },
+    {
+      "id": "W-220",
+      "nodes": [
+        "ADM.drop",
+        "ADM.drops"
+      ],
+      "reason": "Adds Expire now / Close link action to end a drop immediately while keeping history.",
+      "type": "new"
+    },
+    {
+      "id": "W-221",
+      "nodes": [
+        "ADM.form"
+      ],
+      "reason": "Moves drop creation to unified single-column create/edit form with folder validation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-222",
+      "nodes": [
+        "ADM.form"
+      ],
+      "reason": "Unifies form defaults, fixes notification toggle logic, and replaces raw knobs with presets.",
+      "type": "kept"
+    },
+    {
+      "id": "W-223",
+      "nodes": [
+        "ADM.form",
+        "ADM.drop"
+      ],
+      "reason": "Fixes drop-created confirmation to show copy status and avoid duplicate share prompts.",
+      "type": "kept"
+    },
+    {
+      "id": "W-224",
+      "nodes": [
+        "ADM.drop",
+        "ADM.form"
+      ],
+      "reason": "Keeps Share this drop's folder flow with inline error display instead of button-label hack.",
+      "type": "kept"
+    },
+    {
+      "id": "W-225",
+      "nodes": [
+        "ADM.form"
+      ],
+      "reason": "Fixes Drive folder picker multi-select Done button and root-folder consistency.",
+      "type": "kept"
+    },
+    {
+      "id": "W-226",
+      "nodes": [
+        "ADM.drop",
+        "ADM.drops"
+      ],
+      "reason": "Offers to trash an empty Drive folder when deleting its drop link.",
+      "type": "new"
+    },
+    {
+      "id": "W-227",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Fixes sign-in-required chip, load errors, and adds Archive/Delete to drop detail.",
+      "type": "kept"
+    },
+    {
+      "id": "W-228",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Shows full paged upload history in drop detail Uploads tab with consistent dates.",
+      "type": "kept"
+    },
+    {
+      "id": "W-229",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Keeps top uploaders and live-now summary in drop detail Uploads tab.",
+      "type": "kept"
+    },
+    {
+      "id": "W-230",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Fixes upload row Open action so failed lookups re-enable the button and report errors.",
+      "type": "kept"
+    },
+    {
+      "id": "W-231",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Keeps Move to Drive trash action in Uploads tab with toast error feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-232",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Adds busy state and error reporting to Sync from Drive in drop detail.",
+      "type": "kept"
+    },
+    {
+      "id": "W-233",
+      "nodes": [
+        "ADM.drop"
+      ],
+      "reason": "Moves upload sessions debug view into dedicated Sessions tab on drop detail.",
+      "type": "moved"
+    },
+    {
+      "id": "W-234",
+      "nodes": [
+        "ADM.drop",
+        "ADM.form"
+      ],
+      "reason": "Moves drop settings editor to Settings tab using unified form sections and safe expiry.",
+      "type": "moved"
+    },
+    {
+      "id": "W-235",
+      "nodes": [
+        "ADM.drop",
+        "ADM.form"
+      ],
+      "reason": "Isolates Clear password from unsaved form fields and adds confirmation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-236",
+      "nodes": [
+        "ADM.shares"
+      ],
+      "reason": "Replaces share cards with compact table (Name, Status, Files, Size, Activity, Expires, menu).",
+      "type": "kept"
+    },
+    {
+      "id": "W-237",
+      "nodes": [
+        "ADM.shares",
+        "ADM.share"
+      ],
+      "reason": "Moves recent viewers list into share detail Viewers tab.",
+      "type": "moved"
+    },
+    {
+      "id": "W-238",
+      "nodes": [
+        "ADM.shares"
+      ],
+      "reason": "Keeps Copy, QR, and Share actions in Shares table menu with toast feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-239",
+      "nodes": [
+        "ADM.share",
+        "ADM.shares"
+      ],
+      "reason": "Adds confirmation and error checking to Sign-in toggle in share Settings.",
+      "type": "kept"
+    },
+    {
+      "id": "W-240",
+      "nodes": [
+        "ADM.shares",
+        "ADM.share"
+      ],
+      "reason": "Fixes Pause/Resume and Archive error checking and feedback on Shares.",
+      "type": "kept"
+    },
+    {
+      "id": "W-241",
+      "nodes": [
+        "ADM.shares",
+        "ADM.share"
+      ],
+      "reason": "Fixes Delete share response check and adds cleanup of cached media/stats.",
+      "type": "kept"
+    },
+    {
+      "id": "W-242",
+      "nodes": [
+        "ADM.share",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces alert() error handling on Process now with inline/toast feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-243",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Moves Make RAW previews trigger from Shares header into System Pipelines.",
+      "type": "moved"
+    },
+    {
+      "id": "W-244",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Moves Clear orphaned media maintenance tool from Shares header into System Pipelines with confirm.",
+      "type": "moved"
+    },
+    {
+      "id": "W-245",
+      "nodes": [
+        "ADM.form"
+      ],
+      "reason": "Unifies share creation into single-column ADM.form with validation and clear copy feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-246",
+      "nodes": [
+        "ADM.form"
+      ],
+      "reason": "Fixes pasted folder IDs being dropped when combined with browsed folders.",
+      "type": "kept"
+    },
+    {
+      "id": "W-247",
+      "nodes": [
+        "ADM.share"
+      ],
+      "reason": "Redirect mode is cut (D4); existing redirect shares get a one-time migration notice in Share settings.",
+      "type": "cut"
+    },
+    {
+      "id": "W-248",
+      "nodes": [
+        "ADM.share",
+        "ADM.form"
+      ],
+      "reason": "Moves share editing from modal into share Settings tab using unified ADM.form.",
+      "type": "moved"
+    },
+    {
+      "id": "W-249",
+      "nodes": [
+        "ADM.share"
+      ],
+      "reason": "Adds /admin/shares/:id detail page with Files, Viewers, and Settings tabs.",
+      "type": "new"
+    },
+    {
+      "id": "W-250",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Folds Live tab header and Refresh snapshot into Home live transfers section.",
+      "type": "merged"
+    },
+    {
+      "id": "W-251",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Folds live throughput/remaining metrics into Home live transfers table with accurate counts.",
+      "type": "merged"
+    },
+    {
+      "id": "W-252",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Surfaces active transfer count on Home without a separate Live nav tab.",
+      "type": "merged"
+    },
+    {
+      "id": "W-253",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Renders live transfers as a compact table on Home without 1 s DOM replacement.",
+      "type": "merged"
+    },
+    {
+      "id": "W-254",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Fixes live session dismiss error checking and confirmation inside Home live table.",
+      "type": "merged"
+    },
+    {
+      "id": "W-255",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Keeps Drive folder link in Home live table with clear handling when folder is uncreated.",
+      "type": "merged"
+    },
+    {
+      "id": "W-256",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Keeps last-completed summary when no live transfers are running on Home.",
+      "type": "merged"
+    },
+    {
+      "id": "W-257",
+      "nodes": [
+        "ADM.home"
+      ],
+      "reason": "Makes recent finished sessions clickable to open drop detail from Home.",
+      "type": "merged"
+    },
+    {
+      "id": "W-258",
+      "nodes": [
+        "ADM.people",
+        "ADM.home"
+      ],
+      "reason": "Folds standalone Activity tab into Home recent list and People timelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-259",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes visitor vs people counts and error classification inside People view.",
+      "type": "merged"
+    },
+    {
+      "id": "W-260",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Moves activity type filtering into People/Home views with accurate event categories.",
+      "type": "merged"
+    },
+    {
+      "id": "W-261",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps free-text search across person, link, and file in People view.",
+      "type": "merged"
+    },
+    {
+      "id": "W-262",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Cleans up kind/person/link filters without internal device/visit IDs.",
+      "type": "merged"
+    },
+    {
+      "id": "W-263",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps date range paging in People timeline without silently hiding loaded older days.",
+      "type": "merged"
+    },
+    {
+      "id": "W-264",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes sort options in People view so inactive sorts do not silently fail.",
+      "type": "merged"
+    },
+    {
+      "id": "W-265",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps Clear filters action resetting all active filters in People view.",
+      "type": "merged"
+    },
+    {
+      "id": "W-266",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Simplifies Activity lenses into People list/profile and Home recent activity.",
+      "type": "merged"
+    },
+    {
+      "id": "W-267",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps CSV export of filtered events with empty-result guard.",
+      "type": "merged"
+    },
+    {
+      "id": "W-268",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Adds error feedback when manual activity refresh fails.",
+      "type": "merged"
+    },
+    {
+      "id": "W-269",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Groups activity sessions by local midnight instead of UTC midnight.",
+      "type": "merged"
+    },
+    {
+      "id": "W-270",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Uses server-provided person key and separates admin lock actions from errors.",
+      "type": "merged"
+    },
+    {
+      "id": "W-271",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes race condition when deep-linking directly to a person profile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-272",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Replaces internal event names with plain human-readable labels in timeline.",
+      "type": "merged"
+    },
+    {
+      "id": "W-273",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes Load earlier days so fetched events are not immediately filtered out.",
+      "type": "merged"
+    },
+    {
+      "id": "W-274",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Renders anonymous events cleanly without dead profile buttons.",
+      "type": "merged"
+    },
+    {
+      "id": "W-275",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes clicking anonymous row so it does not open empty People search.",
+      "type": "merged"
+    },
+    {
+      "id": "W-276",
+      "nodes": [
+        "ADM.people",
+        "ADM.sys.log",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Gives person profiles, filtered views, and jobs real bookmarkable URLs.",
+      "type": "new"
+    },
+    {
+      "id": "W-277",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Replaces card grid with People table and removes fingerprint-based identity logic.",
+      "type": "kept"
+    },
+    {
+      "id": "W-278",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Replaces raw status codes and swallowed errors with plain error messages in People.",
+      "type": "kept"
+    },
+    {
+      "id": "W-279",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Hides People list search/sort controls when viewing an individual profile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-280",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Aligns People summary counts so headcounts and Google accounts add up cleanly.",
+      "type": "kept"
+    },
+    {
+      "id": "W-281",
+      "nodes": [],
+      "reason": "AI merge suggestions panel removed with LLM identity stitching under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-282",
+      "nodes": [],
+      "reason": "Suggestion merge button removed with LLM identity stitching under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-283",
+      "nodes": [],
+      "reason": "Broken suggestion dismiss link removed with LLM identity stitching under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-284",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Replaces person card grid with compact People table using plain identity labels.",
+      "type": "kept"
+    },
+    {
+      "id": "W-285",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps collapsed anonymous visits disclosure separate from signed-in People.",
+      "type": "kept"
+    },
+    {
+      "id": "W-286",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Shows plain ban types and notes cookie-ban limits in blocked list.",
+      "type": "kept"
+    },
+    {
+      "id": "W-287",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Gives person profile its own /admin/people/:id URL and handles missing keys cleanly.",
+      "type": "kept"
+    },
+    {
+      "id": "W-288",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Adds confirmation, clean error dialog, and plain labels to identity unlink chips.",
+      "type": "kept"
+    },
+    {
+      "id": "W-289",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Adds confirmation and styled error handling to manual profile merge.",
+      "type": "kept"
+    },
+    {
+      "id": "W-290",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Replaces native prompt/alert on block/unblock with native <dialog> and plain copy.",
+      "type": "kept"
+    },
+    {
+      "id": "W-291",
+      "nodes": [],
+      "reason": "Block fingerprint button removed because fingerprinting is retired under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-292",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps per-person upload/view/download totals on person profile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-293",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Fixes swallowed profile error state and removes fingerprint risk-flag jargon.",
+      "type": "kept"
+    },
+    {
+      "id": "W-294",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps Drop links used and Shares viewed links on person profile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-295",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Keeps per-person chronological timeline on person profile.",
+      "type": "kept"
+    },
+    {
+      "id": "W-296",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Moves Image archive under /admin/system/images with presets and reliable job state.",
+      "type": "moved"
+    },
+    {
+      "id": "W-297",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Reports errors when loading known folders in Image archive instead of silent empty select.",
+      "type": "kept"
+    },
+    {
+      "id": "W-298",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps Drive link paste input with inline validation in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-299",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps shared Drive folder picker in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-300",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps recent/picked folder chips and warns when removing a folder clears the scan.",
+      "type": "kept"
+    },
+    {
+      "id": "W-301",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps folder scan table with prominent 5000-file cap notice and plain errors.",
+      "type": "kept"
+    },
+    {
+      "id": "W-302",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Simplifies Image archive recipes to clear presets with live size estimates.",
+      "type": "kept"
+    },
+    {
+      "id": "W-303",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Moves overlapping encoding knobs behind Custom preset in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-304",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps Keep / Remove GPS / Strip metadata options in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-305",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps file-type chips with scan counts in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-306",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Replaces runner/CPU jargon on speed slider with plain copy in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-307",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps safe skip rules and tucks regex exclusion under advanced options.",
+      "type": "kept"
+    },
+    {
+      "id": "W-308",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Fixes duplicate element ID so Skip recently modified days actually filters files.",
+      "type": "kept"
+    },
+    {
+      "id": "W-309",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps reversible Copy and Archive originals modes in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-310",
+      "nodes": [],
+      "reason": "Irreversible Replace mode removed per D5; Copy and Archive modes remain safely reversible.",
+      "type": "cut"
+    },
+    {
+      "id": "W-311",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps opt-in Email me a digest toggle for Image archive jobs.",
+      "type": "kept"
+    },
+    {
+      "id": "W-312",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps Try it on one photo preview with clearer size and encoder notes.",
+      "type": "kept"
+    },
+    {
+      "id": "W-313",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps impact card with plain skip reasons aligned to server rules.",
+      "type": "kept"
+    },
+    {
+      "id": "W-314",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Cleans up failed job-start state and replaces GITHUB_TOKEN jargon with plain error.",
+      "type": "kept"
+    },
+    {
+      "id": "W-315",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps recurring Image archive rules without hard-coded timezone or place names.",
+      "type": "kept"
+    },
+    {
+      "id": "W-316",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Adds error handling on rule load and confirmation before running rules manually.",
+      "type": "kept"
+    },
+    {
+      "id": "W-317",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Fixes Load recipe so visible sliders and toggles sync with loaded rule values.",
+      "type": "kept"
+    },
+    {
+      "id": "W-318",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Replaces native confirm on rule delete with styled <dialog> and undo support.",
+      "type": "kept"
+    },
+    {
+      "id": "W-319",
+      "nodes": [
+        "ADM.sys.images",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Shows Image archive job history cleanly without internal job IDs.",
+      "type": "kept"
+    },
+    {
+      "id": "W-320",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps safe job pause and resume controls in Image archive.",
+      "type": "kept"
+    },
+    {
+      "id": "W-321",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Replaces native confirm on job cancel with styled <dialog>.",
+      "type": "kept"
+    },
+    {
+      "id": "W-322",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Replaces native confirm on job undo and surfaces undo progress persistently.",
+      "type": "kept"
+    },
+    {
+      "id": "W-323",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Replaces native confirm and folder-path jargon on layout switch with styled <dialog>.",
+      "type": "kept"
+    },
+    {
+      "id": "W-324",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Keeps output folder and runner log links without hard-coded repo URL.",
+      "type": "kept"
+    },
+    {
+      "id": "W-325",
+      "nodes": [
+        "ADM.sys.images"
+      ],
+      "reason": "Reports fetch errors when loading per-file results for an Image archive job.",
+      "type": "kept"
+    },
+    {
+      "id": "W-326",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Folds Video previews tab into System Pipelines jobs view without coverage tree.",
+      "type": "merged"
+    },
+    {
+      "id": "W-327",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Surfaces video preview coverage stats inside System Pipelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-328",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Fixes Run now response checking and removes GitHub runner jargon in Pipelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-329",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Adds confirmation dialog before stopping an active video preview run.",
+      "type": "merged"
+    },
+    {
+      "id": "W-330",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Deduplicates redundant Rescan buttons inside System Pipelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-331",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Shows plain run state and dynamic schedule time without runner/worker jargon.",
+      "type": "merged"
+    },
+    {
+      "id": "W-332",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Removes secret/PAT scope jargon from missing-token note in Pipelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-333",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Fixes Skipped/Failed column label and preserves open file lists across refreshes.",
+      "type": "merged"
+    },
+    {
+      "id": "W-334",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Shows live transcoding progress in Pipelines without runner/shard jargon.",
+      "type": "merged"
+    },
+    {
+      "id": "W-335",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Removes depth-3 video preview limitation and misleading error styling.",
+      "type": "merged"
+    },
+    {
+      "id": "W-336",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Simplifies manual preview triggering inside System Pipelines without tree-rebuild bugs.",
+      "type": "merged"
+    },
+    {
+      "id": "W-337",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Keeps Retry failed previews action inside System Pipelines.",
+      "type": "merged"
+    },
+    {
+      "id": "W-338",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Moves Pipelines to /admin/system/pipelines with push updates instead of destructive polling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-339",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces jargon-heavy Running now banner with plain pipeline status.",
+      "type": "kept"
+    },
+    {
+      "id": "W-340",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces share index card jargon with plain status in Pipelines jobs table.",
+      "type": "kept"
+    },
+    {
+      "id": "W-341",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces native alert and updates Pipelines row immediately on Process now.",
+      "type": "kept"
+    },
+    {
+      "id": "W-342",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Keeps recent share-index jobs history without collapsing on refresh.",
+      "type": "kept"
+    },
+    {
+      "id": "W-343",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Fixes RAW/HEIC preview button label flip after triggering run in Pipelines.",
+      "type": "kept"
+    },
+    {
+      "id": "W-344",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Adds confirmation and styled error handling to run cancel without GitHub jargon.",
+      "type": "kept"
+    },
+    {
+      "id": "W-345",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Keeps WebP thumbnail job summary in Pipelines with cleaner empty copy.",
+      "type": "kept"
+    },
+    {
+      "id": "W-346",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Keeps video preview and image archive summaries in Pipelines with link to Images.",
+      "type": "kept"
+    },
+    {
+      "id": "W-347",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces Drive change-feed jargon and fleeting status with plain feedback.",
+      "type": "kept"
+    },
+    {
+      "id": "W-348",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Adds confirmation and persistent progress for Clear orphaned media in Pipelines.",
+      "type": "kept"
+    },
+    {
+      "id": "W-349",
+      "nodes": [
+        "ADM.sys.pipes"
+      ],
+      "reason": "Unifies all background jobs into one push-updated Pipelines table with plain states.",
+      "type": "new"
+    },
+    {
+      "id": "W-350",
+      "nodes": [
+        "ADM.home",
+        "ADM.people",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Replaces all 10 browser-native alert/confirm/prompt dialogs with native <dialog>.",
+      "type": "merged"
+    },
+    {
+      "id": "W-351",
+      "nodes": [
+        "ADM.home",
+        "ADM.sys.pipes",
+        "ADM.people"
+      ],
+      "reason": "Adds styled confirmations and undo support across all destructive admin actions.",
+      "type": "new"
+    },
+    {
+      "id": "W-352",
+      "nodes": [
+        "ADM.sys.log",
+        "ADM.home"
+      ],
+      "reason": "Syncs unread error count server-side and surfaces errors on System without stale 0s.",
+      "type": "kept"
+    },
+    {
+      "id": "W-353",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Moves Alerts & log to /admin/system/log with alerts first and full log toggle.",
+      "type": "moved"
+    },
+    {
+      "id": "W-354",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Persists log area and level filters in /admin/system/log URL.",
+      "type": "kept"
+    },
+    {
+      "id": "W-355",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Keeps manual log refresh button in System log.",
+      "type": "kept"
+    },
+    {
+      "id": "W-356",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Preserves stack-trace line breaks, text selection, and filtered empty states in log.",
+      "type": "kept"
+    },
+    {
+      "id": "W-357",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Adds clipboard error feedback and clearer selection scope in log toolbar.",
+      "type": "kept"
+    },
+    {
+      "id": "W-358",
+      "nodes": [
+        "ADM.sys.log"
+      ],
+      "reason": "Preserves already-loaded log rows when loading older entries fails.",
+      "type": "kept"
+    },
+    {
+      "id": "W-359",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Sends upload-started mail asynchronously with escaped text, plain-text twin, and deep link.",
+      "type": "kept"
+    },
+    {
+      "id": "W-360",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Persists pending upload digests in DO storage so deploys do not drop emails.",
+      "type": "kept"
+    },
+    {
+      "id": "W-361",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Fixes client-error mail rate-limit key bypass and hard-coded host in log deep link.",
+      "type": "kept"
+    },
+    {
+      "id": "W-362",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Adds plain-text twin and dynamic host deep link to /admin/system/images.",
+      "type": "kept"
+    },
+    {
+      "id": "W-363",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Avoids noisy empty nightly preview emails and links to /admin/system/pipelines.",
+      "type": "kept"
+    },
+    {
+      "id": "W-364",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Adds error catching and logging to scheduled image-archive rule cron.",
+      "type": "kept"
+    },
+    {
+      "id": "W-365",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Moves scheduled share-index and stalled-job recovery into reliable Workflows.",
+      "type": "kept"
+    },
+    {
+      "id": "W-366",
+      "nodes": [
+        "SYS.jobs",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Keeps Drive permission revoke retry job and surfaces failures in Pipelines.",
+      "type": "kept"
+    },
+    {
+      "id": "W-367",
+      "nodes": [],
+      "reason": "AI identity stitching cron and broken dismiss endpoint removed under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-368",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Replaces self-posting index chain with Workflows and fixes partial-completion status.",
+      "type": "kept"
+    },
+    {
+      "id": "W-369",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Decouples Drive change-feed polling from guest gallery page views.",
+      "type": "kept"
+    },
+    {
+      "id": "W-370",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Persists pending LiveTracker completions, opens, and digests in DO storage.",
+      "type": "kept"
+    },
+    {
+      "id": "W-371",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Persists upload digest queue in DO storage so restarts do not drop emails.",
+      "type": "kept"
+    },
+    {
+      "id": "W-372",
+      "nodes": [
+        "DEV.tooling"
+      ],
+      "reason": "CI lint and test workflow; closest system node, though CI belongs to repo tooling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-373",
+      "nodes": [
+        "DEV.tooling"
+      ],
+      "reason": "Manual deep-review workflow; closest system node, though CI belongs to repo tooling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-374",
+      "nodes": [
+        "DEV.tooling"
+      ],
+      "reason": "PR review workflow; closest system node, though CI belongs to repo tooling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-375",
+      "nodes": [
+        "DEV.tooling"
+      ],
+      "reason": "Skylos static analysis workflow; closest system node, though CI belongs to repo tooling.",
+      "type": "moved"
+    },
+    {
+      "id": "W-376",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Hardens image-archive runner workflow with scoped credentials and pinned actions.",
+      "type": "kept"
+    },
+    {
+      "id": "W-377",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Removes depth-3 limit and uses scoped runner credentials in video-preview workflow.",
+      "type": "kept"
+    },
+    {
+      "id": "W-378",
+      "nodes": [
+        "SYS.jobs"
+      ],
+      "reason": "Aligns RAW/HEIC preview and thumb workflow with scoped credentials and reporting.",
+      "type": "kept"
+    },
+    {
+      "id": "W-379",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Removes ?token= query-string auth from transcoder WebSocket endpoint.",
+      "type": "kept"
+    },
+    {
+      "id": "W-380",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Authenticates uploader progress WebSocket so live sessions cannot be spoofed.",
+      "type": "kept"
+    },
+    {
+      "id": "W-381",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Keeps cookie-authenticated admin live WebSocket endpoint.",
+      "type": "kept"
+    },
+    {
+      "id": "W-382",
+      "nodes": [],
+      "reason": "Unused HTTP progress fallback endpoint removed; uploader uses authenticated WebSocket.",
+      "type": "cut"
+    },
+    {
+      "id": "W-383",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Adds PKCE/browser-bound state to viewer Google OAuth to prevent login CSRF.",
+      "type": "kept"
+    },
+    {
+      "id": "W-384",
+      "nodes": [
+        "SYS.api",
+        "ADM.signin"
+      ],
+      "reason": "Adds revocable admin sessions and fails closed on rate-limit errors.",
+      "type": "kept"
+    },
+    {
+      "id": "W-385",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Persists rate-limit and PIN-attempt counters in DO storage instead of memory.",
+      "type": "kept"
+    },
+    {
+      "id": "W-386",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Enforces auth, linkState, and dropLink ownership checks on /api/complete.",
+      "type": "kept"
+    },
+    {
+      "id": "W-387",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Strips uploader names, file IDs, and timestamps from /api/preflight responses.",
+      "type": "kept"
+    },
+    {
+      "id": "W-388",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Uses converging find-or-create and reliable KV write for lazy drop folder creation.",
+      "type": "kept"
+    },
+    {
+      "id": "W-389",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Distinguishes Drive 401/429/5xx errors from not-found in driveFileMeta.",
+      "type": "kept"
+    },
+    {
+      "id": "W-390",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Removes 'dev' key fallback and deduplicates folderFid hashing helper.",
+      "type": "kept"
+    },
+    {
+      "id": "W-391",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Fixes inline original Cache-Control to private/no-store so revoked shares do not linger.",
+      "type": "kept"
+    },
+    {
+      "id": "W-392",
+      "nodes": [],
+      "reason": "Legacy unused thumbnail route removed; gallery uses signed /api/share/media URLs.",
+      "type": "cut"
+    },
+    {
+      "id": "W-393",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Updates stats KV TTL when extending links so stats do not expire early.",
+      "type": "kept"
+    },
+    {
+      "id": "W-394",
+      "nodes": [
+        "SYS.jobs",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Fixes pagination/encoding in duplicate-folder merge helper or removes dead code.",
+      "type": "kept"
+    },
+    {
+      "id": "W-395",
+      "nodes": [
+        "DEV.tooling"
+      ],
+      "reason": "Switches local wrangler dev off remote production KV to safe local/fixture storage.",
+      "type": "moved"
+    },
+    {
+      "id": "W-396",
+      "nodes": [
+        "SYS.api",
+        "ADM.sys.pipes"
+      ],
+      "reason": "Exposes needed maintenance endpoints in System Pipelines or removes unused ones.",
+      "type": "kept"
+    },
+    {
+      "id": "W-397",
+      "nodes": [
+        "ADM.sys.pipes",
+        "SYS.api"
+      ],
+      "reason": "Surfaces share-index jobs, status, gaps, and dedupe controls in System Pipelines.",
+      "type": "new"
+    },
+    {
+      "id": "W-398",
+      "nodes": [],
+      "reason": "Completed one-off preview migration routes removed from Worker router.",
+      "type": "cut"
+    },
+    {
+      "id": "W-399",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Updates RAW/HEIC runner endpoints to use scoped credentials and direct uploads.",
+      "type": "kept"
+    },
+    {
+      "id": "W-400",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Updates video-preview runner endpoints to use scoped credentials and avoid Worker buffering.",
+      "type": "kept"
+    },
+    {
+      "id": "W-401",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Updates image-archive runner endpoints with scoped credentials and durable job state.",
+      "type": "kept"
+    },
+    {
+      "id": "W-402",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Keeps operational open/upload/view beacons with rate limiting and drops trekker noise.",
+      "type": "kept"
+    },
+    {
+      "id": "W-403",
+      "nodes": [],
+      "reason": "Fingerprinting scripts and /api/hello removed under D3; first-party cookie remains.",
+      "type": "cut"
+    },
+    {
+      "id": "W-404",
+      "nodes": [],
+      "reason": "Microsoft Clarity session replay removed from all pages including /admin under D3.",
+      "type": "cut"
+    },
+    {
+      "id": "W-405",
+      "nodes": [],
+      "reason": "Cloudflare Web Analytics beacon removed to keep only first-party operational events.",
+      "type": "cut"
+    },
+    {
+      "id": "W-406",
+      "nodes": [
+        "SYS.api"
+      ],
+      "reason": "Keeps strict CSP nonces and adds hashed asset caching for faster module loads.",
+      "type": "kept"
+    },
+    {
+      "id": "W-407",
+      "nodes": [
+        "PUB.landing",
+        "DROP.list",
+        "GAL.grid"
+      ],
+      "reason": "Moves global public.js helpers into shared ES modules lib/dom.js and lib/format.js.",
+      "type": "moved"
+    },
+    {
+      "id": "W-408",
+      "nodes": [
+        "PUB.state"
+      ],
+      "reason": "Moves blocked-guest screen into shared state page with owner contact and mid-visit handling.",
+      "type": "new"
+    },
+    {
+      "id": "W-409",
+      "nodes": [
+        "DROP.gate",
+        "DROP.header"
+      ],
+      "reason": "Adds Google account display and switcher to drop gate and header.",
+      "type": "new"
+    },
+    {
+      "id": "W-410",
+      "nodes": [
+        "DROP.summary",
+        "PUB.state"
+      ],
+      "reason": "Distinguishes per-file size limit from link caps with plain copy.",
+      "type": "kept"
+    },
+    {
+      "id": "W-411",
+      "nodes": [
+        "DROP.summary",
+        "DROP.done"
+      ],
+      "reason": "Adds queue-level stop state when link closes or Drive fills mid-upload.",
+      "type": "new"
+    },
+    {
+      "id": "W-412",
+      "nodes": [
+        "DROP.gate",
+        "DROP.summary"
+      ],
+      "reason": "Shows plain notes when blocked storage disables resume or cookies block sign-in.",
+      "type": "new"
+    },
+    {
+      "id": "W-413",
+      "nodes": [
+        "GAL.toolbar",
+        "GAL.grid"
+      ],
+      "reason": "Adds file-name search input to gallery toolbar/View controls.",
+      "type": "new"
+    },
+    {
+      "id": "W-414",
+      "nodes": [
+        "GAL.header"
+      ],
+      "reason": "Shows signed-in Google account and sign-out/switch control inside gallery header.",
+      "type": "new"
+    },
+    {
+      "id": "W-415",
+      "nodes": [
+        "GAL.folders",
+        "GAL.download"
+      ],
+      "reason": "Adds one-tap folder ZIP download with folder-named archive.",
+      "type": "new"
+    },
+    {
+      "id": "W-416",
+      "nodes": [
+        "GAL.download"
+      ],
+      "reason": "Warns before large ZIP limits and offers split/per-folder fallback on failure.",
+      "type": "new"
+    },
+    {
+      "id": "W-417",
+      "nodes": [
+        "ADM.sys.conn",
+        "ADM.home"
+      ],
+      "reason": "Adds Drive connection health status, last-contact time, and reconnect flow in System settings.",
+      "type": "new"
+    },
+    {
+      "id": "W-418",
+      "nodes": [
+        "ADM.share",
+        "ADM.form"
+      ],
+      "reason": "Adds per-share Show photo location setting (off by default) in share Settings.",
+      "type": "new"
+    },
+    {
+      "id": "W-419",
+      "nodes": [
+        "ADM.sys.conn"
+      ],
+      "reason": "Adds editable owner profile, contact info, and default link settings in System settings.",
+      "type": "new"
+    },
+    {
+      "id": "W-420",
+      "nodes": [
+        "ADM.drops",
+        "ADM.shares"
+      ],
+      "reason": "Adds search/filter to Drops and Shares tables and cross-links paired drops/shares.",
+      "type": "new"
+    },
+    {
+      "id": "W-421",
+      "nodes": [
+        "ADM.signin"
+      ],
+      "reason": "Improves unauthorized Google account error copy to name account and prompt switch.",
+      "type": "kept"
+    },
+    {
+      "id": "W-422",
+      "nodes": [
+        "ADM.people"
+      ],
+      "reason": "Adds confirmed Delete guest data action on person profile to match Privacy Policy.",
+      "type": "new"
+    },
+    {
+      "id": "W-423",
+      "nodes": [
+        "SYS.email",
+        "SYS.deeplink"
+      ],
+      "reason": "Adds owner alert emails when Drive disconnects or a link auto-pauses at limit.",
+      "type": "new"
+    },
+    {
+      "id": "W-424",
+      "nodes": [
+        "SYS.api"
+      ],
+      "type": "new",
+      "reason": "One ban check covers every guest route, including complete, progress and tracking."
+    }
+  ],
+  "unplaced": [],
+  "flows": [
+    {
+      "asIs": [
+        {
+          "action": "Open /d/:slug; page fetches GET /api/link/:slug and shows Google sign-in or PIN gate if required.",
+          "errors": [
+            {
+              "recovery": "DEAD END",
+              "result": "404 shows 'This link is not available.' with only 'Back to losthusky/drop' (/) which has no guest upload path.",
+              "trigger": "Invalid or deleted slug (404)",
+              "wIds": [
+                "W-001",
+                "W-021"
+              ]
+            },
+            {
+              "recovery": "Ask collector for correct code and retry inline.",
+              "result": "403 shows 'That code didn't match. Check with the collector and try again.' and shakes card; 429 starts countdown without disabling button.",
+              "trigger": "Wrong PIN or 429 rate limit",
+              "wIds": [
+                "W-029",
+                "W-030"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "Drag-and-drop listener is not installed until showMain(), so browser navigates away to the dropped file.",
+              "trigger": "File dragged onto gate before unlock",
+              "wIds": [
+                "W-032"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "Server returns unstyled 403 'Access blocked' HTML with no owner name or contact.",
+              "trigger": "Banned email, device cookie, or fingerprint",
+              "wIds": [
+                "W-408"
+              ]
+            }
+          ],
+          "result": "Gate unlocks and calls showMain(), revealing header, 'Sending as' name field, and drop zone board.",
+          "screen": "/d/:slug (public/drop.js)",
+          "src": [
+            "public/drop.js:37-65",
+            "public/drop.js:84-133",
+            "public/drop.js:173-226"
+          ],
+          "wIds": [
+            "W-018",
+            "W-020",
+            "W-021",
+            "W-022",
+            "W-023",
+            "W-025",
+            "W-026",
+            "W-027",
+            "W-028",
+            "W-029",
+            "W-030",
+            "W-032",
+            "W-408"
+          ]
+        },
+        {
+          "action": "Enter sender name in 'Sending as' (or use read-only Google name) and add files via board, picker, or page drop.",
+          "errors": [
+            {
+              "recovery": "Enter name and re-select or re-drop the files.",
+              "result": "pickerGate() shows toast 'Add your name first' and discards the dropped/picked files.",
+              "trigger": "Adding files with empty name field",
+              "wIds": [
+                "W-040"
+              ]
+            }
+          ],
+          "result": "addFiles() queues non-empty, non-duplicate files, runs POST /api/preflight, and starts pump().",
+          "screen": "/d/:slug (public/drop.js)",
+          "src": [
+            "public/drop.js:254-293",
+            "public/drop.js:376-388",
+            "public/drop.js:390-468",
+            "public/drop.js:473-513"
+          ],
+          "wIds": [
+            "W-034",
+            "W-035",
+            "W-039",
+            "W-040",
+            "W-041",
+            "W-042",
+            "W-043",
+            "W-044",
+            "W-045",
+            "W-046"
+          ]
+        },
+        {
+          "action": "Monitor batch progress in scoreboard, bench seats, and log; wait for failed file and click retry.",
+          "errors": [
+            {
+              "recovery": "Click per-row 'retry' button; avoid 'Retry N failed' if skipped files exist because retryAll() re-uploads skipped and canceled files.",
+              "result": "Transient errors retry with backoff; permanent or exhausted errors show inline error + toast and move to 'failed' chip.",
+              "trigger": "Chunk PUT or /api/session failure",
+              "wIds": [
+                "W-048",
+                "W-049",
+                "W-055",
+                "W-056"
+              ]
+            },
+            {
+              "recovery": "Resume queue manually only after owner raises limit (notice stays visible).",
+              "result": "Any 413 (including single oversize file) pauses entire queue and shows persistent budget notice.",
+              "trigger": "Oversize file or link budget reached (413)",
+              "wIds": [
+                "W-036",
+                "W-054",
+                "W-410"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "Remaining queued files fail individually with toasts telling user to tap retry, which cannot succeed on a closed link.",
+              "trigger": "Link paused or expired mid-upload (403/410)",
+              "wIds": [
+                "W-411"
+              ]
+            }
+          ],
+          "result": "retried file re-queues via retryItem() -> pump() -> putChunk() -> finalizeComplete() and moves to 'in Drive'.",
+          "screen": "/d/:slug (public/drop-queue.js, public/drop-render.js)",
+          "src": [
+            "public/drop.js:321-328",
+            "public/drop-queue.js:129-188",
+            "public/drop-queue.js:190-294",
+            "public/drop-queue.js:371-453",
+            "public/drop-render.js:146-176"
+          ],
+          "wIds": [
+            "W-036",
+            "W-047",
+            "W-048",
+            "W-049",
+            "W-050",
+            "W-051",
+            "W-054",
+            "W-055",
+            "W-056",
+            "W-057",
+            "W-068",
+            "W-410",
+            "W-411"
+          ]
+        },
+        {
+          "action": "Wait for all files in batch to finish uploading and verifying.",
+          "errors": [
+            {
+              "recovery": "DEAD END",
+              "result": "If any file is canceled or failed, completed remains false, done card never appears, and clock stays '--:--'.",
+              "trigger": "One or more files canceled or failed",
+              "wIds": [
+                "W-052",
+                "W-084"
+              ]
+            }
+          ],
+          "result": "done-card appears with 'In {owner}'s Drive', 'You can close this page now.', and 'Add more files' (no per-file receipt).",
+          "screen": "/d/:slug (public/drop-render.js)",
+          "src": [
+            "public/drop-render.js:178-211",
+            "public/drop-render.js:413-426"
+          ],
+          "wIds": [
+            "W-052",
+            "W-083",
+            "W-084",
+            "W-085",
+            "W-086"
+          ]
+        }
+      ],
+      "name": "guest-drop",
+      "toBe": [
+        {
+          "action": "Open /d/:slug; check link state and pass Google sign-in or PIN gate if required.",
+          "answers4": "Shows owner name, sign-in/PIN or closed reason, expiry/status, and /d/:slug context.",
+          "errors": [
+            {
+              "recovery": "PUB.state explains why (expired/paused/not found/banned) and gives owner contact.",
+              "result": "Guest sees calm shared state screen instead of marketing home link or bare 403.",
+              "trigger": "Expired, paused, 404, or banned link",
+              "wIds": [
+                "W-011",
+                "W-021",
+                "W-022",
+                "W-023",
+                "W-408"
+              ]
+            },
+            {
+              "recovery": "Inline error with account switch or cooldown timer with disabled submit button.",
+              "result": "Wrong PIN or OAuth error shown inline without shake; drop on gate is held until unlocked.",
+              "trigger": "Wrong PIN, 429, or file dropped on gate",
+              "wIds": [
+                "W-029",
+                "W-030",
+                "W-032",
+                "W-409"
+              ]
+            },
+            {
+              "trigger": "Cookies blocked on a Google sign-in link",
+              "result": "Gate explains sign-in cannot finish without cookies",
+              "recovery": "Use the PIN path if the link has one, or allow cookies and retry",
+              "wIds": [
+                "W-412"
+              ]
+            }
+          ],
+          "result": "Gate unlocks to the single-column drop page.",
+          "screen": "DROP.gate",
+          "wIds": [
+            "W-018",
+            "W-026",
+            "W-027",
+            "W-031",
+            "W-032",
+            "W-409"
+          ]
+        },
+        {
+          "action": "Review drop header (owner, title, purpose, expiry, size limit) and enter/confirm name in 'Your name'.",
+          "answers4": "Header names owner, purpose, expiry/limit; name field sits above drop zone.",
+          "errors": [
+            {
+              "recovery": "Highlight name field inline before upload starts; keep already-added files in queue.",
+              "result": "Empty name does not discard added files.",
+              "trigger": "Name empty when upload starts",
+              "wIds": [
+                "W-039",
+                "W-040"
+              ]
+            }
+          ],
+          "result": "Sender name is ready to label uploads.",
+          "screen": "DROP.header",
+          "wIds": [
+            "W-034",
+            "W-035",
+            "W-039",
+            "W-040"
+          ]
+        },
+        {
+          "action": "Drag or choose a batch of files or a folder into the drop zone.",
+          "answers4": "Header keeps owner and limits visible; picker shows drag/choose file actions.",
+          "errors": [
+            {
+              "recovery": "Reject oversize/disallowed files inline in DROP.list with reason before sending bytes.",
+              "result": "Valid files continue uploading without pausing the queue.",
+              "trigger": "Oversize or disallowed file in batch",
+              "wIds": [
+                "W-035",
+                "W-036",
+                "W-410"
+              ]
+            },
+            {
+              "recovery": "Re-adding a previously canceled file queues it normally.",
+              "result": "Canceled files are not miscounted as duplicates.",
+              "trigger": "Re-adding canceled file",
+              "wIds": [
+                "W-045"
+              ]
+            }
+          ],
+          "result": "DROP.engine dedupes, runs preflight, and starts chunked resumable uploads.",
+          "screen": "DROP.picker",
+          "wIds": [
+            "W-036",
+            "W-041",
+            "W-042",
+            "W-043",
+            "W-044",
+            "W-045",
+            "W-046"
+          ]
+        },
+        {
+          "action": "Watch progress in summary bar and file table; click Retry on a failed file row.",
+          "answers4": "Header retains owner and expiry; summary and table show live progress and Retry.",
+          "errors": [
+            {
+              "recovery": "Show inline offline banner and auto-resume only queued/interrupted files on reconnect.",
+              "result": "Skipped and canceled files stay untouched during reconnect or Retry failed.",
+              "trigger": "Network drop or Retry all clicked",
+              "wIds": [
+                "W-049",
+                "W-050"
+              ]
+            },
+            {
+              "recovery": "Show queue-level stop summary of what arrived vs failed and who to contact.",
+              "result": "User is not told to retry on a closed link or full Drive.",
+              "trigger": "Link closed or Drive full mid-upload",
+              "wIds": [
+                "W-411"
+              ]
+            },
+            {
+              "trigger": "Limit reached, owner raises it",
+              "result": "Resume clears the limit notice and the queue continues",
+              "recovery": "Press Resume",
+              "wIds": [
+                "W-054"
+              ]
+            },
+            {
+              "trigger": "Ban lands or Drive disconnects mid-batch",
+              "result": "Queue stops; summary lists what arrived and what did not",
+              "recovery": "PUB.state names the owner to contact",
+              "wIds": [
+                "W-408",
+                "W-417"
+              ]
+            }
+          ],
+          "result": "Failed row retries in place and moves to Done.",
+          "screen": "DROP.list",
+          "wIds": [
+            "W-047",
+            "W-048",
+            "W-049",
+            "W-050",
+            "W-051",
+            "W-055",
+            "W-066",
+            "W-067",
+            "W-068",
+            "W-053",
+            "W-064",
+            "W-054"
+          ]
+        },
+        {
+          "action": "Complete batch and review receipt.",
+          "answers4": "Receipt names owner's Drive, delivered/failed counts, Send more button, and finished status.",
+          "errors": [
+            {
+              "recovery": "Show finished-with-exceptions receipt listing delivered, skipped, canceled, and failed with Retry.",
+              "result": "Guest sees exact outcome even when some files failed or were canceled.",
+              "trigger": "Batch finishes with canceled or failed files",
+              "wIds": [
+                "W-052",
+                "W-084"
+              ]
+            }
+          ],
+          "result": "DROP.done confirms all files are in owner's Drive with per-file receipt and 'Send more'.",
+          "screen": "DROP.done",
+          "wIds": [
+            "W-083",
+            "W-084",
+            "W-086"
+          ]
+        }
+      ]
+    },
+    {
+      "asIs": [
+        {
+          "action": "Open /s/:slug; fetch GET /api/share/meta/:slug and enter PIN on gate if required.",
+          "errors": [
+            {
+              "recovery": "Re-enter correct PIN inline.",
+              "result": "Wrong PIN shows lowercase 'wrong PIN' / 'Wrong password.' and shakes gate; 429 shows 'Too many attempts. Try again in Ns.'.",
+              "trigger": "Wrong PIN or 429 rate limit",
+              "wIds": [
+                "W-097"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "Expired or missing link shows 'This share is not available.' / 'This share has closed.' with no owner contact and only 'Back to losthusky/drop'.",
+              "trigger": "Expired or 404 share link",
+              "wIds": [
+                "W-088",
+                "W-089"
+              ]
+            },
+            {
+              "recovery": "Sign in with Google first, then submit PIN.",
+              "result": "When both Google sign-in and PIN are required, PIN input is shown with no submit button; Enter says 'Please sign in with Google first.'.",
+              "trigger": "Share requires Google sign-in and PIN while signed out",
+              "wIds": [
+                "W-098"
+              ]
+            }
+          ],
+          "result": "Valid PIN unlocks share and renders gallery grid and toolbar (no owner name shown).",
+          "screen": "/s/:slug (public/share.js)",
+          "src": [
+            "public/share.js:107-156",
+            "public/share.js:181-267"
+          ],
+          "wIds": [
+            "W-087",
+            "W-088",
+            "W-089",
+            "W-090",
+            "W-094",
+            "W-097",
+            "W-098",
+            "W-099",
+            "W-104"
+          ]
+        },
+        {
+          "action": "Use toolbar 'Show' filter and 'Sort' selects to filter and reorder items.",
+          "errors": [
+            {
+              "recovery": "Change 'Show' select back to 'everything' manually (no empty-filter prompt).",
+              "result": "Folder with no matching items renders a blank grid with no message or clear-filter button.",
+              "trigger": "Filter matches zero items in current folder",
+              "wIds": [
+                "W-113"
+              ]
+            },
+            {
+              "recovery": "Open toolbar horizontally or scroll; select is partially cut off on 375 px.",
+              "result": "At 375 px, 'Show: everything' is clipped at right edge of toolbar.",
+              "trigger": "Viewport width 375 px",
+              "wIds": [
+                "W-111"
+              ]
+            }
+          ],
+          "result": "Grid re-renders filtered/sorted items; server sorts (new/old/size) reload paged folders.",
+          "screen": "/s/:slug (public/share.js)",
+          "src": [
+            "public/share.js:308-318",
+            "public/share.js:570-597",
+            "public/share.js:909-929"
+          ],
+          "wIds": [
+            "W-111",
+            "W-112",
+            "W-113",
+            "W-114",
+            "W-116",
+            "W-413"
+          ]
+        },
+        {
+          "action": "Click a media tile to open PhotoSwipe viewer (no deep-linked file URL exists).",
+          "errors": [
+            {
+              "recovery": "DEAD END",
+              "result": "Opening viewer pushes no history state or file URL; browser Back navigates underlying folder while viewer stays open.",
+              "trigger": "Open viewer or press browser Back to close viewer",
+              "wIds": [
+                "W-141",
+                "W-142"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "Tiles are <figure> elements without tabindex, so keyboard users cannot open any photo.",
+              "trigger": "Navigate grid by keyboard",
+              "wIds": [
+                "W-135"
+              ]
+            },
+            {
+              "recovery": "Check connection and click tile again.",
+              "result": "Dynamic import failure shows toast 'Could not open the viewer'.",
+              "trigger": "Viewer module fails to load",
+              "wIds": [
+                "W-140"
+              ]
+            }
+          ],
+          "result": "Viewer opens full-screen with ~15 toolbar icons, filmstrip, and info panel (which exposes GPS).",
+          "screen": "/s/:slug (public/share-viewer.js)",
+          "src": [
+            "public/share.js:1262-1263",
+            "public/share.js:1322-1334",
+            "public/share-viewer.js:105-197",
+            "public/share-viewer.js:246-270"
+          ],
+          "wIds": [
+            "W-135",
+            "W-140",
+            "W-141",
+            "W-142",
+            "W-143",
+            "W-146",
+            "W-152",
+            "W-155",
+            "W-156"
+          ]
+        },
+        {
+          "action": "Multi-select tiles via hover check on desktop or tap/long-press at 375 px.",
+          "errors": [
+            {
+              "recovery": "Use undocumented 420 ms long-press drag-select to enter selection mode on touch.",
+              "result": "At 375 px, .g-check has opacity:0 and pointer-events:none until body.selecting, so tapping select corner opens viewer instead.",
+              "trigger": "Tap select circle on touch device at 375 px",
+              "wIds": [
+                "W-177",
+                "W-178",
+                "W-179"
+              ]
+            },
+            {
+              "recovery": "DEAD END",
+              "result": "When allowZip is false, selection still works and shows 'N selected' with no download button or explanation.",
+              "trigger": "Select files on a share with ZIP disabled",
+              "wIds": [
+                "W-184"
+              ]
+            }
+          ],
+          "result": "Desktop shows selection count in toolbar (no sticky bar); 375 px shows bottom mobile-select-bar.",
+          "screen": "/s/:slug (public/share-select.js, public/style.css)",
+          "src": [
+            "public/share.js:1312-1323",
+            "public/share-select.js:20-169",
+            "public/style.css:4314-4326"
+          ],
+          "wIds": [
+            "W-176",
+            "W-177",
+            "W-178",
+            "W-179",
+            "W-180",
+            "W-181",
+            "W-182",
+            "W-184"
+          ]
+        },
+        {
+          "action": "Click 'Download N as zip' / 'Zip N' to create ZIP ticket and download archive.",
+          "errors": [
+            {
+              "recovery": "DEAD END",
+              "result": "Server slices to first 1000 files silently; mid-stream Drive read error aborts stream and browser download fails with no page message.",
+              "trigger": ">1000 files selected or Drive read fails mid-stream",
+              "wIds": [
+                "W-416"
+              ]
+            },
+            {
+              "recovery": "Deselect blocked files or download allowed files individually.",
+              "result": "If all selected files are blocked, toast says 'Zip blocked'.",
+              "trigger": "All selected files blocked by safety policy",
+              "wIds": [
+                "W-183"
+              ]
+            }
+          ],
+          "result": "createServerZipTicket() posts /api/share/zip-ticket and triggers browser download of <share>.zip.",
+          "screen": "/s/:slug (public/share-select.js, src/share-zip.js)",
+          "src": [
+            "public/share-select.js:171-213",
+            "src/share-zip.js:30-45",
+            "src/share-zip.js:110-125"
+          ],
+          "wIds": [
+            "W-107",
+            "W-183",
+            "W-185",
+            "W-415",
+            "W-416"
+          ]
+        },
+        {
+          "action": "Interact with a non-media file or item with no preview/broken thumbnail.",
+          "errors": [
+            {
+              "recovery": "Use 'Retry stream' or 'Download original' in video error panel.",
+              "result": "Unplayable video shows error panel with raw browser error text and 'Retry stream' / 'Download original'.",
+              "trigger": "Video codec unsupported or stream fails",
+              "wIds": [
+                "W-173"
+              ]
+            },
+            {
+              "recovery": "Close broken slide and use tile download icon.",
+              "result": "Failed image thumbnail switches tile to plain icon card, but item stays in lightboxItems and opens blank/broken viewer slide.",
+              "trigger": "Thumbnail load fails",
+              "wIds": [
+                "W-132",
+                "W-151"
+              ]
+            }
+          ],
+          "result": "Non-media plain card (PDF/ZIP/FILE) triggers downloadFile() immediately on click with no preview or confirmation.",
+          "screen": "/s/:slug (public/share.js, public/share-viewer-video.js)",
+          "src": [
+            "public/share.js:1247-1249",
+            "public/share.js:1302-1310",
+            "public/share.js:1333-1363",
+            "public/share-viewer-video.js:121-125"
+          ],
+          "wIds": [
+            "W-132",
+            "W-133",
+            "W-134",
+            "W-151",
+            "W-173"
+          ]
+        }
+      ],
+      "name": "guest-gallery",
+      "toBe": [
+        {
+          "action": "Open /s/:slug; handle closed/expired link in PUB.state or enter PIN in GAL.gate.",
+          "answers4": "Gate/state names owner, share title, PIN or expiry reason, and contact/retry action.",
+          "errors": [
+            {
+              "recovery": "PUB.state shows 'This link has expired.' with owner name and contact.",
+              "result": "Expired or missing share shows consistent state card instead of marketing home link.",
+              "trigger": "Expired or 404 share link",
+              "wIds": [
+                "W-088",
+                "W-089",
+                "W-090"
+              ]
+            },
+            {
+              "recovery": "Show inline error without shake; enforce persistent lockout with disabled submit button; sequence sign-in before PIN.",
+              "result": "Guest knows exact reason and wait time, and cannot submit PIN before sign-in.",
+              "trigger": "Wrong PIN, 429 lockout, or auth+PIN order",
+              "wIds": [
+                "W-097",
+                "W-098",
+                "W-099"
+              ]
+            }
+          ],
+          "result": "Valid PIN unlocks gallery on neutral dark surface.",
+          "screen": "GAL.gate",
+          "wIds": [
+            "W-087",
+            "W-094",
+            "W-097",
+            "W-098",
+            "W-110",
+            "W-095"
+          ]
+        },
+        {
+          "action": "Filter and sort items in GAL.toolbar (or 'View' menu at 375 px).",
+          "answers4": "Header shows owner, counts, expiry, Download all/Select; toolbar shows current folder/filter.",
+          "errors": [
+            {
+              "recovery": "Show empty-filter state with 'Clear filter' button.",
+              "result": "Zero-match filter never leaves a blank grid.",
+              "trigger": "Filter matches zero items",
+              "wIds": [
+                "W-113"
+              ]
+            }
+          ],
+          "result": "Justified grid updates without toolbar overflow at 375 px.",
+          "screen": "GAL.toolbar",
+          "wIds": [
+            "W-103",
+            "W-104",
+            "W-106",
+            "W-111",
+            "W-112",
+            "W-113",
+            "W-114",
+            "W-116",
+            "W-413"
+          ]
+        },
+        {
+          "action": "Open deep-linked viewer /s/:slug/:folderPath*?item=:fileId from keyboard or click.",
+          "answers4": "Top bar: share title and owner (whose), Download/Info (do), expiry (status), folder + item position (where)",
+          "errors": [
+            {
+              "recovery": "Browser Back closes viewer and returns focus to the last viewed tile.",
+              "result": "URL updates to /s/:slug/:folderPath*?item=:fileId and Back never navigates the hidden gallery behind it.",
+              "trigger": "Browser Back or Escape pressed in viewer",
+              "wIds": [
+                "W-135",
+                "W-141",
+                "W-170"
+              ]
+            },
+            {
+              "recovery": "Show inline retry and direct Download original fallback.",
+              "result": "Missing preview never leaves a blank stage with misleading upgrade text.",
+              "trigger": "Viewer preview fails to load",
+              "wIds": [
+                "W-151"
+              ]
+            },
+            {
+              "trigger": "Share expires or Drive disconnects while browsing",
+              "result": "Gallery switches to PUB.state",
+              "recovery": "PUB.state names the owner and next step",
+              "wIds": [
+                "W-417"
+              ]
+            }
+          ],
+          "result": "Deep-linked viewer opens with scrim, simple top bar, optional info (GPS off by default), and scroll-snap filmstrip.",
+          "screen": "GAL.viewer",
+          "wIds": [
+            "W-135",
+            "W-140",
+            "W-141",
+            "W-142",
+            "W-152",
+            "W-153",
+            "W-155",
+            "W-156",
+            "W-414"
+          ]
+        },
+        {
+          "action": "Multi-select items on desktop (hover check) or at 375 px (explicit 'Select' button in GAL.header).",
+          "answers4": "Selection bar shows count, size, Download/Clear; header and crumbs keep owner/location.",
+          "errors": [
+            {
+              "recovery": "Hide Select mode when ZIP downloads are disabled, or show why download is unavailable.",
+              "result": "Guest never selects items only to find no download action.",
+              "trigger": "ZIP disabled on share",
+              "wIds": [
+                "W-184"
+              ]
+            }
+          ],
+          "result": "Sticky GAL.select bar appears on both desktop and 375 px with count, size, Select all, Clear, Download.",
+          "screen": "GAL.select",
+          "wIds": [
+            "W-176",
+            "W-177",
+            "W-179",
+            "W-180",
+            "W-181",
+            "W-182"
+          ]
+        },
+        {
+          "action": "Trigger ZIP download via GAL.select or 'Download all' in GAL.header.",
+          "answers4": "Download UI shows progress, size limits, and fallback within owner's share context.",
+          "errors": [
+            {
+              "recovery": "State 1000-file/size limits up front and offer split/per-folder ZIP fallback on error.",
+              "result": "Guest gets clear progress and a working fallback if ZIP is too large or fails mid-stream.",
+              "trigger": "ZIP exceeds limit or fails mid-stream",
+              "wIds": [
+                "W-183",
+                "W-185",
+                "W-415",
+                "W-416"
+              ]
+            }
+          ],
+          "result": "ZIP downloads with visible preparation progress and size.",
+          "screen": "GAL.download",
+          "wIds": [
+            "W-107",
+            "W-183",
+            "W-185",
+            "W-415",
+            "W-416",
+            "W-187"
+          ]
+        },
+        {
+          "action": "Open or click a file with no preview (PDF, ZIP, RAW/broken thumb, unplayable video).",
+          "answers4": "Tile/viewer states no preview available, file name/size, Download button, and share context.",
+          "errors": [
+            {
+              "recovery": "Show plain-language message ('This video can't play in your browser') with Retry and Download original.",
+              "result": "Guest always has a clear explanation and direct download without raw browser/HTTP errors.",
+              "trigger": "Unplayable video or missing thumbnail",
+              "wIds": [
+                "W-132",
+                "W-173"
+              ]
+            }
+          ],
+          "result": "GAL.grid no-preview tile or GAL.viewer fallback clearly offers Download with file size.",
+          "screen": "GAL.grid",
+          "wIds": [
+            "W-132",
+            "W-134",
+            "W-151",
+            "W-173"
+          ]
+        }
+      ]
+    },
+    {
+      "asIs": [
+        {
+          "action": "Open /admin; sign in via 'Sign in with Google' or admin token field + 'Unlock'.",
+          "errors": [
+            {
+              "recovery": "Wait for cooldown and re-enter token (avoid double-click).",
+              "result": "Wrong token shows inline error; Unlock stays enabled so double-click burns 2 of 5 tries; copy wrongly claims 30-day session (actually 7).",
+              "trigger": "Wrong token or double-click Unlock",
+              "wIds": [
+                "W-189",
+                "W-190"
+              ]
+            },
+            {
+              "recovery": "Click 'Sign in with Google' and choose ADMIN_EMAIL account.",
+              "result": "Unauthorized Google account redirects to /admin?adminSigninError=unauthorized Google account.",
+              "trigger": "Wrong Google account chosen",
+              "wIds": [
+                "W-421"
+              ]
+            },
+            {
+              "recovery": "Sign in again; unsaved form state may be hidden behind sign-in card.",
+              "result": "15 s overview poll 401 swaps back to sign-in card with no expiry message.",
+              "trigger": "Admin session expires mid-use",
+              "wIds": [
+                "W-192"
+              ]
+            }
+          ],
+          "result": "Dashboard unlocks, connects WS /api/admin/live, and polls GET /api/admin/overview every 15 s.",
+          "screen": "/admin (public/admin.js)",
+          "src": [
+            "public/admin.js:81-87",
+            "public/admin.js:211-247",
+            "public/admin.js:255-272",
+            "public/admin.js:326-345"
+          ],
+          "wIds": [
+            "W-188",
+            "W-189",
+            "W-190",
+            "W-191",
+            "W-192",
+            "W-404",
+            "W-421"
+          ]
+        },
+        {
+          "action": "Open 'New drop link' or 'New share link', fill label/folders/options, and submit.",
+          "errors": [
+            {
+              "recovery": "Click × on picker dialog to close manually; avoid mixing pasted IDs with browsed folders.",
+              "result": "Share folder picker never closes after Add and has no Done button; pasted folder IDs are silently dropped if any folder was browsed.",
+              "trigger": "Picking multiple folders for a share link",
+              "wIds": [
+                "W-225",
+                "W-246"
+              ]
+            },
+            {
+              "recovery": "Fix validation or server error shown inline and resubmit.",
+              "result": "Inline error appears in #create-err or #share-err.",
+              "trigger": "Create request fails",
+              "wIds": [
+                "W-221",
+                "W-245"
+              ]
+            }
+          ],
+          "result": "POST /api/admin/links or /api/admin/shares creates link, auto-copies URL, and shows success card or QR modal.",
+          "screen": "/admin/create or /admin/new-share (public/admin-links.js, public/admin-shares.js)",
+          "src": [
+            "public/admin-links.js:84-92",
+            "public/admin-links.js:211-219",
+            "public/admin-links.js:345-399",
+            "public/admin-shares.js:157-192"
+          ],
+          "wIds": [
+            "W-221",
+            "W-222",
+            "W-223",
+            "W-225",
+            "W-245",
+            "W-246"
+          ]
+        },
+        {
+          "action": "Open Overview 'Live now' or /admin/live to watch active uploads in real time.",
+          "errors": [
+            {
+              "recovery": "Click 'Refresh snapshot' or wait for automatic 1–15 s reconnect.",
+              "result": "WebSocket disconnect flips sidebar pill to 'live updates off' (hidden on mobile).",
+              "trigger": "Admin WebSocket drops",
+              "wIds": [
+                "W-198"
+              ]
+            },
+            {
+              "recovery": "Use pointer or wait until transfer finishes; keyboard focus cannot stay on card buttons.",
+              "result": "updateLiveRow() rewrites innerHTML every 1 s, destroying hover and keyboard focus on detail/Drive/dismiss buttons.",
+              "trigger": "1 s live tick while interacting with a session card",
+              "wIds": [
+                "W-253"
+              ]
+            }
+          ],
+          "result": "Live metrics, session cards, per-file bars, and 'Finished this hour' update from WebSocket snapshot/patches.",
+          "screen": "/admin/live (public/admin-live.js, public/admin.js)",
+          "src": [
+            "public/admin.js:274-277",
+            "public/admin.js:357-409",
+            "public/admin-live.js:5-32",
+            "public/admin-live.js:83-97"
+          ],
+          "wIds": [
+            "W-198",
+            "W-199",
+            "W-204",
+            "W-250",
+            "W-251",
+            "W-253",
+            "W-254",
+            "W-256",
+            "W-257",
+            "W-381"
+          ]
+        },
+        {
+          "action": "Find who uploaded what via /admin/links/<slug> Upload history or /admin/activity Uploads chip.",
+          "errors": [
+            {
+              "recovery": "Navigate back to /admin/links and click a valid link.",
+              "result": "Invalid /admin/links/<slug> fails silently and renders Overview while keeping the bad URL.",
+              "trigger": "Open bad or deleted drop slug URL",
+              "wIds": [
+                "W-197"
+              ]
+            },
+            {
+              "recovery": "Use search box or Uploads table in drop detail instead of anonymous profile link.",
+              "result": "Clicking 'anonymous' in Activity per-person view clears People search with no profile.",
+              "trigger": "Click anonymous row in Activity per-person view",
+              "wIds": [
+                "W-275"
+              ]
+            }
+          ],
+          "result": "Upload history table shows File, Uploader, Size, Uploaded; Activity shows per-visit/table/per-person events.",
+          "screen": "/admin/links/:slug or /admin/activity (public/admin-detail.js, public/admin-activity-tools.js)",
+          "src": [
+            "public/admin.js:316-324",
+            "public/admin-detail.js:24-38",
+            "public/admin-detail.js:73-102",
+            "public/admin-detail.js:165-193",
+            "public/admin-activity-tools.js:11-39"
+          ],
+          "wIds": [
+            "W-197",
+            "W-228",
+            "W-229",
+            "W-258",
+            "W-260",
+            "W-261",
+            "W-269",
+            "W-275"
+          ]
+        },
+        {
+          "action": "Inspect upload failures in /admin/links/<slug> Upload sessions and system errors in /admin/logs.",
+          "errors": [
+            {
+              "recovery": "Reload /admin/logs without clicking 'older…'.",
+              "result": "If 'older…' fetch fails, error replaces entire log body and discards already-loaded rows.",
+              "trigger": "Click 'older…' in /admin/logs while offline or on 5xx",
+              "wIds": [
+                "W-358"
+              ]
+            },
+            {
+              "recovery": "Check network and click Refresh manually.",
+              "result": "Failed upload-sessions fetch is swallowed and displays 'No upload events recorded yet.'.",
+              "trigger": "GET /api/admin/upload-sessions/:slug fails",
+              "wIds": [
+                "W-233"
+              ]
+            }
+          ],
+          "result": "Expandable session logs show per-file errors/retries; Alerts & log shows unread 24h errors and expandable JSON details.",
+          "screen": "/admin/links/:slug & /admin/logs (public/admin-detail.js, public/admin-logs.js)",
+          "src": [
+            "public/admin-detail.js:103-107",
+            "public/admin-detail.js:150-163",
+            "public/admin-logs.js:44-69",
+            "public/admin-logs.js:93-176"
+          ],
+          "wIds": [
+            "W-233",
+            "W-352",
+            "W-353",
+            "W-354",
+            "W-356",
+            "W-357",
+            "W-358"
+          ]
+        },
+        {
+          "action": "Revoke access by clicking Pause or Delete on a drop/share card or in drop detail.",
+          "errors": [
+            {
+              "recovery": "DEAD END",
+              "result": "toggleLinkPause(), toggleSharePause(), and deleteShare() never check response.ok or catch errors; failed revoke shows no error and admin assumes link is stopped.",
+              "trigger": "PATCH/DELETE fails or is offline on Pause or Share Delete",
+              "wIds": [
+                "W-216",
+                "W-240",
+                "W-241"
+              ]
+            }
+          ],
+          "result": "Pause sets disabled=true; Delete opens confirmAction() dialog and deletes link (Drive files stay put).",
+          "screen": "/admin/links or /admin/shares (public/admin-links.js, public/admin-shares.js)",
+          "src": [
+            "public/admin-links.js:317-344",
+            "public/admin-shares.js:125-155"
+          ],
+          "wIds": [
+            "W-207",
+            "W-216",
+            "W-217",
+            "W-218",
+            "W-219",
+            "W-239",
+            "W-240",
+            "W-241"
+          ]
+        }
+      ],
+      "name": "admin",
+      "toBe": [
+        {
+          "action": "Open /admin and sign in via 'Sign in with Google' (primary) or token disclosure.",
+          "errors": [
+            {
+              "recovery": "Select ADMIN_EMAIL account in Google chooser or use token disclosure.",
+              "result": "Plain error copy for wrong Google account or rate-limited token; Unlock disabled while submitting.",
+              "trigger": "Wrong Google account, wrong token, or 429",
+              "wIds": [
+                "W-188",
+                "W-190",
+                "W-421"
+              ]
+            },
+            {
+              "recovery": "Show 'Your session expired, sign in again' while preserving context.",
+              "result": "Admin sees why sign-in reappeared; accurate 7-day session copy.",
+              "trigger": "Session expires mid-work",
+              "wIds": [
+                "W-189",
+                "W-192"
+              ]
+            }
+          ],
+          "result": "Dashboard unlocks to ADM.home with 5-item navigation (Home, Drops, Shares, People, System).",
+          "screen": "ADM.signin",
+          "wIds": [
+            "W-188",
+            "W-189",
+            "W-190",
+            "W-192",
+            "W-195",
+            "W-421"
+          ]
+        },
+        {
+          "action": "Click 'New drop' in ADM.drops or 'New share' in ADM.shares and complete ADM.form.",
+          "answers4": null,
+          "errors": [
+            {
+              "recovery": "Inline validation for required label/folders and contrast-checked accent on save.",
+              "result": "Folder picker closes cleanly or has Done; pasted + browsed folders both preserved.",
+              "trigger": "Missing required fields or multi-folder selection",
+              "wIds": [
+                "W-221",
+                "W-225",
+                "W-245",
+                "W-246"
+              ]
+            }
+          ],
+          "result": "Link is created with grouped Basics/Access/Limits/Appearance/Notifications sections and URL copied with feedback.",
+          "screen": "ADM.form",
+          "wIds": [
+            "W-206",
+            "W-221",
+            "W-222",
+            "W-223",
+            "W-225",
+            "W-245",
+            "W-246"
+          ]
+        },
+        {
+          "action": "Watch live transfers in ADM.home top table or ADM.drop Sessions tab.",
+          "errors": [
+            {
+              "recovery": "Show stale-data banner if WebSocket disconnects and reconnect automatically.",
+              "result": "In-place DOM updates preserve hover and keyboard focus on every action button.",
+              "trigger": "WebSocket disconnect or 1 s live update",
+              "wIds": [
+                "W-198",
+                "W-253"
+              ]
+            }
+          ],
+          "result": "Live transfers update in place with active sessions, speed, and ETA.",
+          "screen": "ADM.home",
+          "wIds": [
+            "W-198",
+            "W-204",
+            "W-250",
+            "W-251",
+            "W-252",
+            "W-253",
+            "W-256"
+          ]
+        },
+        {
+          "action": "Check who uploaded what in ADM.drop (Uploads tab) or ADM.people (/admin/people/:id).",
+          "errors": [
+            {
+              "recovery": "Show 'Link not found' / 'Person not found' state with back link instead of silent fallback.",
+              "result": "Bad detail URLs never silently render Overview or empty device lists.",
+              "trigger": "Unknown slug or person ID, or API failure",
+              "wIds": [
+                "W-197",
+                "W-287",
+                "W-293"
+              ]
+            }
+          ],
+          "result": "Sortable/searchable Uploads table and bookmarkable person profiles show uploads, views, and links used.",
+          "screen": "ADM.drop",
+          "wIds": [
+            "W-197",
+            "W-228",
+            "W-229",
+            "W-258",
+            "W-260",
+            "W-276",
+            "W-287",
+            "W-294"
+          ]
+        },
+        {
+          "action": "Inspect background job failures in ADM.sys.pipes and error logs in ADM.sys.log.",
+          "errors": [
+            {
+              "recovery": "Keep loaded rows on 'older…' failure and show inline retry; distinguish empty filter from empty log.",
+              "result": "URL-persisted filters and Alerts-first default view surface unread errors and Drive health issues immediately.",
+              "trigger": "Log/pipeline fetch fails or filter matches zero rows",
+              "wIds": [
+                "W-233",
+                "W-338",
+                "W-349",
+                "W-358",
+                "W-417"
+              ]
+            }
+          ],
+          "result": "Unified pipelines table and log viewer show plain job states, error details, and Drive connection health.",
+          "screen": "ADM.sys.log",
+          "wIds": [
+            "W-233",
+            "W-338",
+            "W-349",
+            "W-352",
+            "W-353",
+            "W-354",
+            "W-356",
+            "W-358",
+            "W-417"
+          ]
+        },
+        {
+          "action": "Revoke access via '…' menu (Pause, Expire now, Delete) in ADM.drop / ADM.share, or ban in ADM.people.",
+          "errors": [
+            {
+              "recovery": "Check response status and show toast on failure; never claim success when request fails.",
+              "result": "Failed pause/delete keeps previous state and surfaces error toast.",
+              "trigger": "Pause, expire, or delete request fails",
+              "wIds": [
+                "W-206",
+                "W-216",
+                "W-240",
+                "W-241"
+              ]
+            }
+          ],
+          "result": "Styled <dialog> confirms irreversible actions; toast confirms revoke; ADM.people supports ban/data removal.",
+          "screen": "ADM.share",
+          "wIds": [
+            "W-206",
+            "W-207",
+            "W-216",
+            "W-218",
+            "W-219",
+            "W-220",
+            "W-240",
+            "W-241",
+            "W-290",
+            "W-350",
+            "W-351",
+            "W-422"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "system-reentry",
+      "asIs": [
+        {
+          "n": 1,
+          "screen": "e-mail",
+          "action": "Owner gets an upload, alert or job e-mail and follows its link",
+          "result": "Link opens an /admin tab; old tab names only",
+          "wIds": [
+            "W-359",
+            "W-360",
+            "W-361",
+            "W-362",
+            "W-363"
+          ],
+          "errors": [
+            {
+              "trigger": "Drive disconnected or link paused at budget",
+              "result": "No e-mail is sent",
+              "recovery": "DEAD END",
+              "wIds": [
+                "W-423"
+              ]
+            }
+          ]
+        }
+      ],
+      "toBe": [
+        {
+          "n": 1,
+          "screen": "SYS.email",
+          "action": "Owner follows a link in an upload, alert, job, budget or Drive e-mail",
+          "result": "Lands on the one matching admin URL",
+          "wIds": [
+            "W-359",
+            "W-360",
+            "W-361",
+            "W-362",
+            "W-363",
+            "W-423"
+          ],
+          "errors": []
+        },
+        {
+          "n": 2,
+          "screen": "SYS.deeplink",
+          "action": "Signed-out owner opens the link",
+          "result": "ADM.signin with ?next= returns to the same tab after sign-in",
+          "wIds": [
+            "W-192"
+          ],
+          "errors": [
+            {
+              "trigger": "Target was deleted",
+              "result": "Not-found state with a way back",
+              "recovery": "Back to the list",
+              "wIds": [
+                "W-197"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
