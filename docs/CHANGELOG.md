@@ -26,8 +26,10 @@ no live page links these files yet.
   `v3-feedback.js` (toast, confirm dialog). User text goes through
   `textContent` only.
 - Fixture pages `/__v3/{controls,inputs,feedback,display}.html`. Each set was
-  scored against its Figma master; every set scored 7 or higher after one fix
-  pass.
+  scored against its Figma master. Display needed one fix pass (Avatar was
+  6, then 7). Controls, inputs and feedback scored 7 or higher first time;
+  a check of the controls notes against the Figma spec found the CSS already
+  matched.
 - `scripts/v3-components-test.mjs` fails if a v3 stylesheet uses a variable
   that is not a v3 token or a raw colour, if a Figma set has no `.c-*` block,
   or if PIN input accepts non-digits.
