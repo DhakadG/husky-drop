@@ -75,9 +75,10 @@
         <span class="c-banner__text t-body-small">You’re offline. Uploads resume on their own when you’re back.</span>
         <button type="button" class="c-banner__close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
       </div>
-      <div class="c-banner is-resume hidden" id="resume-banner">
-        <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>
-        <span class="c-banner__text t-body-small">Coming back to finish? Choose the same files again. Those already sent are skipped.</span>
+      <div class="c-notice is-accent hidden" id="resume-banner">
+        <svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg>
+        <span class="c-notice__text t-body-small">You were sending files when this tab closed. Choose them again to send the rest; files already sent are skipped.</span>
+        <button type="button" class="c-notice__action" id="resume-pick">Choose files</button>
       </div>
       <h1 class="t-display d3-headline" id="headline">Send your photos</h1>
       <p class="t-body-small d3-fact" id="drive-line"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Full quality, straight to Google Drive</span></p>
@@ -100,6 +101,25 @@
         </label>
       </div>
       <p class="t-caption d3-meta" id="meta"></p>
+
+      <!-- Upload phase (body[data-phase] is not "ready"): progress card, one notice, hint. -->
+      <section class="d3-up d3-progress-card" aria-label="Upload progress">
+        <svg class="chart-svg d3-ring" viewBox="0 0 128 128" aria-hidden="true"><circle class="d3-ring-track" cx="64" cy="64" r="58"/><circle class="d3-ring-fill" id="up-ring-fill" cx="64" cy="64" r="58"/></svg>
+        <div class="d3-up-text">
+          <p class="t-display d3-up-count" id="up-count">0 of 0</p>
+          <p class="t-body-small d3-up-sub" id="up-sub"></p>
+        </div>
+        <p class="t-body-small d3-up-speed" id="up-speed"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span></span></p>
+        <div class="d3-up-actions">
+          <button class="c-button is-secondary" id="pause-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg>Pause</button>
+          <button class="c-button is-secondary" id="add-more-files" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Add more</button>
+          <button class="c-button is-secondary hidden" id="add-more-folder" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Folder</button>
+        </div>
+        <button class="d3-up-cancel" id="cancel-all" type="button" aria-label="Cancel all"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+      </section>
+      <div class="c-notice is-err d3-up hidden" id="up-notice" role="alert"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small"></span></div>
+      <div class="c-notice is-warn d3-up hidden" id="budget-notice" role="status"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small">This drop is full. Files already sent are safe.</span></div>
+      <p class="t-caption d3-up d3-hint-keep"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#info"/></svg><span>Keep this tab open. Closing it pauses; reopening resumes.</span></p>
     </div>
 
     <div class="d3-stage">
@@ -117,31 +137,16 @@
       </div>
       <input id="picker" type="file" multiple class="hidden" aria-label="Choose files" /><input id="folderpicker" type="file" webkitdirectory multiple class="hidden" aria-label="Choose a folder" />
 
-      <!-- Upload phase: the engine's ids, plain until the uploading screens are reskinned. -->
-      <section class="d3-panel d3-progress" id="scoreboard" aria-label="Upload progress">
-        <div class="d3-row t-caption"><span id="sb-tag">live</span><span id="sb-lanes"></span><span id="sb-speed"></span></div>
-        <div class="d3-row"><b class="t-title"><span id="sb-made">0</span><span id="sb-of">/0</span></b><span class="t-body-small">in Drive</span><span class="t-body-small" id="sb-clock">--:--</span><span class="t-caption" id="sb-clock-sub">estimating</span></div>
-        <div class="d3-row t-caption"><b id="sb-sent">0 B</b><span id="sb-sent-sub">of 0 B</span></div>
-        <div id="sb-chart" hidden></div>
-        <svg class="chart-svg" viewBox="0 0 72 20" hidden aria-hidden="true"><polyline id="sb-spark" points="" /></svg>
-        <div class="c-notice is-warn hidden" id="budget-notice" role="status"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small">This link reached its limit. Files already sent are safe.</span></div>
-      </section>
-
-      <section class="d3-panel hidden" id="bench" aria-label="Uploading now">
-        <div class="d3-row">
-          <button class="c-button is-ghost is-s" id="cancel-all" type="button">Cancel all</button>
-          <button class="c-button is-secondary is-s" id="pause-all" type="button">Pause</button>
-          <button class="c-button is-secondary is-s hidden" id="add-more-folder" type="button">Folder</button>
-          <button class="c-button is-primary is-s" id="add-more-files" type="button">Add files</button>
+      <section class="d3-files hidden" id="log" aria-label="Files">
+        <div class="d3-files-head">
+          <h2 class="t-heading">Files</h2>
+          <div class="d3-tabs" id="log-filters" role="tablist" aria-label="Show files"></div>
         </div>
-        <div id="seats" hidden></div>
-      </section>
-
-      <section class="d3-panel hidden" id="log" aria-label="Files by status">
-        <div class="d3-row"><h2 class="t-heading">Files</h2><button class="c-button is-danger is-s hidden" id="retry-all" type="button"></button></div>
-        <div class="d3-row" id="log-filters" role="group" aria-label="Show files that are"></div>
         <div class="d3-list" id="list" aria-live="polite"></div>
-        <p class="t-caption hidden" id="log-more"></p>
+        <div class="d3-files-foot">
+          <button class="d3-more t-body-small hidden" id="log-more" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span></span></button>
+          <button class="c-button is-danger is-s hidden" id="retry-all" type="button"></button>
+        </div>
       </section>
 
       <section id="done-card" class="d3-panel hidden">
@@ -150,6 +155,11 @@
         <button class="c-button is-primary is-s" id="add-more" type="button">Add more files</button>
       </section>
 
+      <!-- Engine ids the v3 design has no place for (the v2 scoreboard, bench and Drive tray). -->
+      <div hidden>
+        <section id="scoreboard"><span id="sb-tag"></span><span id="sb-lanes"></span><span id="sb-speed"></span><span id="sb-made"></span><span id="sb-of"></span><span id="sb-clock"></span><span id="sb-clock-sub"></span><b id="sb-sent"></b><span id="sb-sent-sub"></span><div id="sb-chart"></div><svg class="chart-svg"><polyline id="sb-spark" points="" /></svg></section>
+        <section id="bench"><div id="seats"></div></section>
+      </div>
       <div class="hidden" id="tray" aria-hidden="true"><span id="tray-slot"></span><span id="tray-path"></span><ol id="tray-arrivals"></ol></div>
     </div>
   </section>
