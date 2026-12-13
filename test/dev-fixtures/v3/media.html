@@ -1,0 +1,128 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Media — Arukura v3</title><link rel="stylesheet" href="/tokens-v3.css"><link rel="stylesheet" href="/v3-controls.css"><link rel="stylesheet" href="/v3-media.css"></head>
+<body class="v3-paper"><main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+  <section id="photo-tile" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Photo tile</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile" aria-label="Landscape photo"><img src="/api/fixtures/media/landscape.png" alt=""></button>
+        <span class="t-caption">Badge=None</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-video" aria-label="Video, 0:42"><img src="/api/fixtures/media/portrait.jpg" alt=""><span class="c-photo-tile-badge"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg>0:42</span></button>
+        <span class="t-caption">Badge=Video</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-live" aria-label="Live photo"><img src="/api/fixtures/media/landscape.png" alt=""><span class="c-photo-tile-badge"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg>LIVE</span></button>
+        <span class="t-caption">Badge=Live</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-favourite" aria-label="Favourite photo"><img src="/api/fixtures/media/portrait.jpg" alt=""><span class="c-photo-tile-badge"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg></span></button>
+        <span class="t-caption">Badge=Favourite</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-new" aria-label="New photo"><img src="/api/fixtures/media/landscape.png" alt=""><span class="c-photo-tile-badge">New</span></button>
+        <span class="t-caption">Badge=New</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-selected" aria-selected="true" aria-label="Selected photo"><img src="/api/fixtures/media/portrait.jpg" alt=""><span class="c-photo-tile-badge"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg></span></button>
+        <span class="t-caption">Badge=Selected</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-unavailable-offline" aria-label="Not saved offline"><img src="/api/fixtures/media/landscape.png" alt=""><span class="c-photo-tile-message"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>Not saved offline</span></button>
+        <span class="t-caption">Badge=Unavailable offline</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-preparing-preview" aria-label="Preparing preview"><img src="/api/fixtures/media/portrait.jpg" alt=""><span class="c-photo-tile-message"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#hourglass"/></svg>Preparing preview</span></button>
+        <span class="t-caption">Badge=Preparing preview</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-unsupported" aria-label=".PSD · no preview"><img src="/api/fixtures/media/landscape.png" alt=""><span class="c-photo-tile-message"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg>.PSD · no preview</span></button>
+        <span class="t-caption">Badge=Unsupported</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-raw-jpg" aria-label="RAW + JPG photo"><img src="/api/fixtures/media/portrait.jpg" alt=""><span class="c-photo-tile-badge">RAW + JPG</span></button>
+        <span class="t-caption">Badge=RAW+JPG</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-photo-tile is-duplicate" aria-label="Duplicate photo, ×3"><img src="/api/fixtures/media/landscape.png" alt=""><span class="c-photo-tile-badge">×3</span></button>
+        <span class="t-caption">Badge=Duplicate</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="folder-card" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Folder card</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <a href="#folder-card" class="c-folder-card"><span class="c-folder-card-thumb"><img src="/api/fixtures/media/landscape.png" alt=""></span><span class="c-folder-card-text"><span class="c-folder-card-title t-label">Trips</span><span class="c-folder-card-meta t-caption">6,240 items</span></span><svg class="ico3 c-folder-card-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+        <span class="t-caption">State=Default</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <a href="#folder-card" class="c-folder-card is-new-items"><span class="c-folder-card-badge">12 new</span><span class="c-folder-card-thumb"><img src="/api/fixtures/media/portrait.jpg" alt=""></span><span class="c-folder-card-text"><span class="c-folder-card-title t-label">Trips</span><span class="c-folder-card-meta t-caption">6,240 items</span></span><svg class="ico3 c-folder-card-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+        <span class="t-caption">State=New items</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <a href="#folder-card" class="c-folder-card is-shortcut"><span class="c-folder-card-thumb"><img src="/api/fixtures/media/landscape.png" alt=""></span><span class="c-folder-card-text"><span class="c-folder-card-title t-label">Trips</span><span class="c-folder-card-meta t-caption">6,240 items</span></span><span class="c-folder-card-icon-badge"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#external"/></svg></span><svg class="ico3 c-folder-card-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+        <span class="t-caption">State=Shortcut</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <a href="#folder-card" class="c-folder-card is-shared-with-me"><span class="c-folder-card-thumb"><img src="/api/fixtures/media/portrait.jpg" alt=""></span><span class="c-folder-card-text"><span class="c-folder-card-title t-label">Trips</span><span class="c-folder-card-meta t-caption">From Rahul · 412 items</span></span><svg class="ico3 c-folder-card-shared" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><svg class="ico3 c-folder-card-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+        <span class="t-caption">State=Shared with me</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-folder-card is-no-access" aria-disabled="true"><span class="c-folder-card-thumb"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#lock"/></svg></span><span class="c-folder-card-text"><span class="c-folder-card-title t-label">Trips</span><span class="c-folder-card-meta t-caption">Ask the owner for access</span></span></button>
+        <span class="t-caption">State=No access</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-folder-card is-loading" aria-busy="true" aria-label="Loading folder"><span class="c-folder-card-thumb"></span><span class="c-folder-card-lines"><span class="c-folder-card-line"></span><span class="c-folder-card-line"></span></span></div>
+        <span class="t-caption">State=Loading</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="skeleton" style="margin-bottom:var(--space-40)">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Skeleton</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-skeleton is-grid" aria-busy="true" aria-label="Loading photos"><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span><span class="c-skeleton-tile"></span></div>
+        <span class="t-caption">Kind=Grid</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-skeleton is-rows" aria-busy="true" aria-label="Loading entries">
+          <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+          <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+          <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+          <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
+        </div>
+        <span class="t-caption">Kind=Rows</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-skeleton is-load-more-failed"><svg class="ico3 c-skeleton-alert" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="t-body-small">Couldn’t load older entries.</span><button type="button" class="c-skeleton-retry"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg>Retry</button></div>
+        <span class="t-caption">Kind=Load more failed</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="empty-block">
+    <h2 class="t-title" style="margin:0 0 var(--space-16)">Empty block</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-empty-block is-empty-folder"><img class="c-empty-block-art" src="/art-v3/empty-folder.svg" width="64" height="64" alt=""><h3 class="c-empty-block-title t-heading">Nothing in this folder yet</h3><p class="c-empty-block-body t-body-small">Lena hasn’t added files here.</p><button type="button" class="c-button is-secondary">Back to album</button></div>
+        <span class="t-caption">Kind=Empty folder</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-empty-block is-no-results"><img class="c-empty-block-art" src="/art-v3/no-results.svg" width="64" height="64" alt=""><h3 class="c-empty-block-title t-heading">No matches for “sunset”</h3><p class="c-empty-block-body t-body-small">Try a shorter word or clear the filter.</p><button type="button" class="c-button is-secondary">Clear search</button></div>
+        <span class="t-caption">Kind=No results</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-empty-block is-first-run"><img class="c-empty-block-art" src="/art-v3/first-run.svg" width="64" height="64" alt=""><h3 class="c-empty-block-title t-heading">Create your first drop</h3><p class="c-empty-block-body t-body-small">A drop is a link guests use to send you files.</p><button type="button" class="c-button is-primary">New drop</button></div>
+        <span class="t-caption">Kind=First run</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-empty-block is-load-failed"><img class="c-empty-block-art" src="/art-v3/offline.svg" width="64" height="64" alt=""><h3 class="c-empty-block-title t-heading">Couldn’t load this page</h3><p class="c-empty-block-body t-body-small">Check your connection and try again.</p><button type="button" class="c-button is-secondary">Retry</button></div>
+        <span class="t-caption">Kind=Load failed</span>
+      </div>
+    </div>
+  </section>
+</main>
+</body></html>

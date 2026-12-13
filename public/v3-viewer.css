@@ -1,0 +1,356 @@
+/* Arukura v3 viewer and selection components (Figma Components v2). Spec: docs/v3/_discovery/components-2b.json. */
+
+.c-viewer-bar {
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  color: var(--color-on-scrim);
+}
+
+.c-viewer-top {
+  color-scheme: dark;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--space-56);
+  padding: 0 var(--space-16);
+  box-sizing: border-box;
+  background-color: var(--color-scrim);
+  color: var(--color-on-scrim);
+}
+
+.c-viewer-top-meta {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+}
+
+.c-viewer-top-title {
+  font: 600 13px/18px var(--font-sans);
+  color: var(--color-on-scrim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-viewer-top-sub {
+  color: var(--color-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-viewer-top-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.c-viewer-top-name {
+  color: var(--color-on-scrim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-viewer-top-count {
+  color: var(--color-text-3);
+  white-space: nowrap;
+  flex: none;
+}
+
+.c-viewer-filmstrip {
+  color-scheme: dark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 80px;
+  padding: 14px var(--space-16);
+  box-sizing: border-box;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.c-viewer-thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-2);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-viewer-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  transition: opacity var(--dur-fast);
+}
+
+.c-viewer-thumb:hover:not(:disabled):not([aria-disabled="true"]) img,
+.c-viewer-thumb[data-state="hover"] img,
+.c-viewer-thumb:active:not(:disabled):not([aria-disabled="true"]) img,
+.c-viewer-thumb[data-state="pressed"] img,
+.c-viewer-thumb[aria-current="true"] img,
+.c-viewer-thumb[aria-selected="true"] img {
+  opacity: 1;
+}
+
+.c-viewer-thumb[aria-current="true"],
+.c-viewer-thumb[aria-selected="true"] {
+  border-color: var(--color-accent);
+}
+
+.c-viewer-thumb:focus-visible,
+.c-viewer-thumb[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-viewer-thumb:disabled,
+.c-viewer-thumb[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.c-viewer-thumb[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.c-viewer-scrubber {
+  color-scheme: dark;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: min(640px, 100%);
+  height: 44px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-scrim);
+  color: var(--color-on-photo);
+}
+
+.c-viewer-scrubber-time {
+  color: var(--color-on-photo);
+  white-space: nowrap;
+  flex: none;
+}
+
+.c-viewer-scrubber-duration {
+  color: var(--color-text-3);
+  white-space: nowrap;
+  flex: none;
+}
+
+.c-viewer-scrubber-track {
+  position: relative;
+  flex: 1;
+  min-width: var(--space-48);
+  height: 4px;
+  border-radius: var(--radius-media);
+  background-color: color-mix(in srgb, var(--color-on-photo) 28%, transparent);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-viewer-scrubber-track::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
+.c-viewer-scrubber-track:focus-visible,
+.c-viewer-scrubber-track[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-viewer-scrubber-progress {
+  position: relative;
+  width: var(--scrubber-progress, 33%);
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-accent);
+}
+
+.c-viewer-scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  margin-right: -6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-on-photo);
+  box-shadow: var(--elevation-control);
+}
+
+.c-viewer-info {
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: min(340px, 100%);
+  padding: var(--space-24);
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.c-viewer-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.c-viewer-info-title {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.c-viewer-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.c-viewer-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.c-viewer-info-row dt {
+  color: var(--color-text-3);
+}
+
+.c-viewer-info-row dd {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.c-viewer-info-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-40);
+  padding: var(--space-12);
+  box-sizing: border-box;
+  border-radius: 10px;
+  background-color: var(--color-surface-2);
+  color: var(--color-text-3);
+}
+
+.c-viewer-info-notice .ico3 {
+  width: 16px;
+  height: 16px;
+}
+
+.c-selection-dock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: min(520px, 100%);
+  min-height: var(--space-56);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-overlay);
+  color: var(--color-text);
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-selection-dock-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--color-text);
+}
+
+.c-selection-dock.is-selected .c-selection-dock-label,
+.c-selection-dock.is-preparing .c-selection-dock-label {
+  color: var(--color-text);
+}
+
+.c-selection-dock.is-over-cap .c-selection-dock-icon {
+  color: var(--color-warn);
+}
+
+.c-selection-dock.is-failed .c-selection-dock-icon {
+  color: var(--color-err);
+}
+
+.c-selection-dock-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.c-selection-dock-ring {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: block;
+}
+
+.c-selection-dock-ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 3;
+}
+
+.c-selection-dock-ring-fill {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.c-selection-dock-progress {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border);
+  overflow: hidden;
+}
+
+.c-selection-dock-progress-fill {
+  height: 100%;
+  width: var(--dock-progress, 64%);
+  border-radius: inherit;
+  background-color: var(--color-accent);
+}
