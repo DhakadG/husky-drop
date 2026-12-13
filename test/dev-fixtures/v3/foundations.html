@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arukura v3 - Foundations</title>
+<link rel="stylesheet" href="/tokens-v3.css">
+<style>
+  body { margin: 0; font-family: var(--font-sans); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-32); }
+  h2 { margin: var(--space-48) 0 var(--space-16); }
+  .grid { display: grid; gap: var(--space-16); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  .c8 { grid-template-columns: repeat(8, 1fr); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: var(--space-16); }
+  .stack { display: grid; gap: var(--space-16); }
+  .sw { height: 56px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: var(--space-8); }
+  .dim { color: var(--color-text-3); }
+  .ic { display: grid; justify-items: center; gap: var(--space-8); padding: var(--space-12); }
+  .row { display: flex; align-items: center; gap: var(--space-16); }
+  .row span { width: 96px; }
+  .bar { height: 12px; background: var(--color-accent); display: block; }
+  .box { width: 64px; height: 64px; background: var(--color-surface-2); border: 1px solid var(--color-border-strong); margin-bottom: var(--space-8); }
+  section[data-theme] { margin-top: var(--space-48); }
+</style>
+</head>
+<body class="v3-paper">
+<main style="position:relative;z-index:1">
+<div class="wrap">
+<h1 class="t-display">Arukura v3 — Foundations</h1>
+<h2 class="t-title">Colour</h2><div class="grid c4">
+<div class="card"><div class="sw" style="background:var(--color-bg)"></div><div class="t-label">--color-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface)"></div><div class="t-label">--color-surface</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface-2)"></div><div class="t-label">--color-surface-2</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface-raised)"></div><div class="t-label">--color-surface-raised</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-border)"></div><div class="t-label">--color-border</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-border-strong)"></div><div class="t-label">--color-border-strong</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text)"></div><div class="t-label">--color-text</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text-2)"></div><div class="t-label">--color-text-2</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text-3)"></div><div class="t-label">--color-text-3</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent)"></div><div class="t-label">--color-accent</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-hover)"></div><div class="t-label">--color-accent-hover</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-pressed)"></div><div class="t-label">--color-accent-pressed</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-text)"></div><div class="t-label">--color-accent-text</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-focus-ring)"></div><div class="t-label">--color-focus-ring</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-ok)"></div><div class="t-label">--color-ok</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-warn)"></div><div class="t-label">--color-warn</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-err)"></div><div class="t-label">--color-err</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-ok-bg)"></div><div class="t-label">--color-ok-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-warn-bg)"></div><div class="t-label">--color-warn-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-err-bg)"></div><div class="t-label">--color-err-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-scrim)"></div><div class="t-label">--color-scrim</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-selection)"></div><div class="t-label">--color-selection</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-on-photo)"></div><div class="t-label">--color-on-photo</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-on-scrim)"></div><div class="t-label">--color-on-scrim</div><div class="t-caption dim">swatch</div></div>
+</div><h2 class="t-title">Type</h2><div class="card stack">
+<div><div class="t-micro dim">.t-display</div><div class="t-display">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-display-mobile</div><div class="t-display-mobile">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-title</div><div class="t-title">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-heading</div><div class="t-heading">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-body</div><div class="t-body">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-control</div><div class="t-control">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-body-small</div><div class="t-body-small">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-numeric</div><div class="t-numeric">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-label</div><div class="t-label">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-caption</div><div class="t-caption">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-micro</div><div class="t-micro">Drop files into Drive</div></div>
+</div><h2 class="t-title">Icons</h2><div class="grid c8">
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg><div class="t-micro">arrow-left</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-right"/></svg><div class="t-micro">arrow-right</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-up"/></svg><div class="t-micro">arrow-up</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-left"/></svg><div class="t-micro">chevron-left</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><div class="t-micro">chevron-right</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><div class="t-micro">chevron-down</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg><div class="t-micro">close</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><div class="t-micro">more</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><div class="t-micro">search</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><div class="t-micro">sliders</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><div class="t-micro">sort</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#filter"/></svg><div class="t-micro">filter</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><div class="t-micro">plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><div class="t-micro">check</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><div class="t-micro">check-circle</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><div class="t-micro">x-circle</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><div class="t-micro">alert</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#info"/></svg><div class="t-micro">info</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><div class="t-micro">copy</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><div class="t-micro">link</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#external"/></svg><div class="t-micro">external</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><div class="t-micro">upload</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><div class="t-micro">download</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg><div class="t-micro">file</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg><div class="t-micro">file-text</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-plus"/></svg><div class="t-micro">file-plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><div class="t-micro">folder</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><div class="t-micro">folder-plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg><div class="t-micro">archive</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg><div class="t-micro">image</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><div class="t-micro">images</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><div class="t-micro">video</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg><div class="t-micro">play</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg><div class="t-micro">pause</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg><div class="t-micro">retry</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg><div class="t-micro">trash</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg><div class="t-micro">wifi-off</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#lock"/></svg><div class="t-micro">lock</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><div class="t-micro">key</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#ban"/></svg><div class="t-micro">ban</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><div class="t-micro">clock</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><div class="t-micro">calendar</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><div class="t-micro">users</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg><div class="t-micro">user</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><div class="t-micro">activity</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><div class="t-micro">drive</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><div class="t-micro">home</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><div class="t-micro">inbox</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><div class="t-micro">share</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg><div class="t-micro">settings</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg><div class="t-micro">eye</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><div class="t-micro">eye-off</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg><div class="t-micro">mail</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#qr"/></svg><div class="t-micro">qr</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg><div class="t-micro">live</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg><div class="t-micro">list</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><div class="t-micro">grid</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#maximize"/></svg><div class="t-micro">maximize</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume"/></svg><div class="t-micro">volume</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg><div class="t-micro">globe</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#hourglass"/></svg><div class="t-micro">hourglass</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chart"/></svg><div class="t-micro">chart</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#edit"/></svg><div class="t-micro">edit</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg><div class="t-micro">logout</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#zip"/></svg><div class="t-micro">zip</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><div class="t-micro">heart</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#star"/></svg><div class="t-micro">star</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><div class="t-micro">map-pin</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#camera"/></svg><div class="t-micro">camera</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg><div class="t-micro">refresh</div></div>
+</div><h2 class="t-title">Space</h2><div class="card stack">
+<div class="row"><span class="t-caption">--space-2</span><i class="bar" style="width:var(--space-2)"></i></div>
+<div class="row"><span class="t-caption">--space-4</span><i class="bar" style="width:var(--space-4)"></i></div>
+<div class="row"><span class="t-caption">--space-8</span><i class="bar" style="width:var(--space-8)"></i></div>
+<div class="row"><span class="t-caption">--space-12</span><i class="bar" style="width:var(--space-12)"></i></div>
+<div class="row"><span class="t-caption">--space-16</span><i class="bar" style="width:var(--space-16)"></i></div>
+<div class="row"><span class="t-caption">--space-20</span><i class="bar" style="width:var(--space-20)"></i></div>
+<div class="row"><span class="t-caption">--space-24</span><i class="bar" style="width:var(--space-24)"></i></div>
+<div class="row"><span class="t-caption">--space-32</span><i class="bar" style="width:var(--space-32)"></i></div>
+<div class="row"><span class="t-caption">--space-40</span><i class="bar" style="width:var(--space-40)"></i></div>
+<div class="row"><span class="t-caption">--space-48</span><i class="bar" style="width:var(--space-48)"></i></div>
+<div class="row"><span class="t-caption">--space-56</span><i class="bar" style="width:var(--space-56)"></i></div>
+<div class="row"><span class="t-caption">--space-64</span><i class="bar" style="width:var(--space-64)"></i></div>
+</div><h2 class="t-title">Radius</h2><div class="grid c8">
+<div><div class="box" style="border-radius:var(--radius-media)"></div><div class="t-caption">--radius-media</div></div>
+<div><div class="box" style="border-radius:var(--radius-thumb)"></div><div class="t-caption">--radius-thumb</div></div>
+<div><div class="box" style="border-radius:var(--radius-sm)"></div><div class="t-caption">--radius-sm</div></div>
+<div><div class="box" style="border-radius:var(--radius-control)"></div><div class="t-caption">--radius-control</div></div>
+<div><div class="box" style="border-radius:var(--radius-md)"></div><div class="t-caption">--radius-md</div></div>
+<div><div class="box" style="border-radius:var(--radius-card)"></div><div class="t-caption">--radius-card</div></div>
+<div><div class="box" style="border-radius:var(--radius-sheet)"></div><div class="t-caption">--radius-sheet</div></div>
+<div><div class="box" style="border-radius:var(--radius-pill)"></div><div class="t-caption">--radius-pill</div></div>
+</div><h2 class="t-title">Elevation</h2><div class="grid c4">
+<div class="card" style="box-shadow:var(--elevation-control);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-control</div></div>
+<div class="card" style="box-shadow:var(--elevation-card);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-card</div></div>
+<div class="card" style="box-shadow:var(--elevation-overlay);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-overlay</div></div>
+<div class="card" style="box-shadow:var(--elevation-photo);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-photo</div></div>
+</div>
+</div>
+<section data-theme="dark" class="v3-paper" style="background:var(--color-bg);color:var(--color-text)">
+<div class="wrap">
+<h1 class="t-display">Arukura v3 — Foundations (dark)</h1>
+<h2 class="t-title">Colour</h2><div class="grid c4">
+<div class="card"><div class="sw" style="background:var(--color-bg)"></div><div class="t-label">--color-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface)"></div><div class="t-label">--color-surface</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface-2)"></div><div class="t-label">--color-surface-2</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-surface-raised)"></div><div class="t-label">--color-surface-raised</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-border)"></div><div class="t-label">--color-border</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-border-strong)"></div><div class="t-label">--color-border-strong</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text)"></div><div class="t-label">--color-text</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text-2)"></div><div class="t-label">--color-text-2</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-text-3)"></div><div class="t-label">--color-text-3</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent)"></div><div class="t-label">--color-accent</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-hover)"></div><div class="t-label">--color-accent-hover</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-pressed)"></div><div class="t-label">--color-accent-pressed</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-accent-text)"></div><div class="t-label">--color-accent-text</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-focus-ring)"></div><div class="t-label">--color-focus-ring</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-ok)"></div><div class="t-label">--color-ok</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-warn)"></div><div class="t-label">--color-warn</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-err)"></div><div class="t-label">--color-err</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-ok-bg)"></div><div class="t-label">--color-ok-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-warn-bg)"></div><div class="t-label">--color-warn-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-err-bg)"></div><div class="t-label">--color-err-bg</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-scrim)"></div><div class="t-label">--color-scrim</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-selection)"></div><div class="t-label">--color-selection</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-on-photo)"></div><div class="t-label">--color-on-photo</div><div class="t-caption dim">swatch</div></div>
+<div class="card"><div class="sw" style="background:var(--color-on-scrim)"></div><div class="t-label">--color-on-scrim</div><div class="t-caption dim">swatch</div></div>
+</div><h2 class="t-title">Type</h2><div class="card stack">
+<div><div class="t-micro dim">.t-display</div><div class="t-display">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-display-mobile</div><div class="t-display-mobile">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-title</div><div class="t-title">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-heading</div><div class="t-heading">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-body</div><div class="t-body">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-control</div><div class="t-control">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-body-small</div><div class="t-body-small">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-numeric</div><div class="t-numeric">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-label</div><div class="t-label">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-caption</div><div class="t-caption">Drop files into Drive</div></div>
+<div><div class="t-micro dim">.t-micro</div><div class="t-micro">Drop files into Drive</div></div>
+</div><h2 class="t-title">Icons</h2><div class="grid c8">
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg><div class="t-micro">arrow-left</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-right"/></svg><div class="t-micro">arrow-right</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-up"/></svg><div class="t-micro">arrow-up</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-left"/></svg><div class="t-micro">chevron-left</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><div class="t-micro">chevron-right</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><div class="t-micro">chevron-down</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg><div class="t-micro">close</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><div class="t-micro">more</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><div class="t-micro">search</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><div class="t-micro">sliders</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><div class="t-micro">sort</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#filter"/></svg><div class="t-micro">filter</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><div class="t-micro">plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><div class="t-micro">check</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><div class="t-micro">check-circle</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><div class="t-micro">x-circle</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><div class="t-micro">alert</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#info"/></svg><div class="t-micro">info</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><div class="t-micro">copy</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><div class="t-micro">link</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#external"/></svg><div class="t-micro">external</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><div class="t-micro">upload</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><div class="t-micro">download</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg><div class="t-micro">file</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg><div class="t-micro">file-text</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-plus"/></svg><div class="t-micro">file-plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><div class="t-micro">folder</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><div class="t-micro">folder-plus</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg><div class="t-micro">archive</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg><div class="t-micro">image</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><div class="t-micro">images</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><div class="t-micro">video</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg><div class="t-micro">play</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg><div class="t-micro">pause</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg><div class="t-micro">retry</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg><div class="t-micro">trash</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg><div class="t-micro">wifi-off</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#lock"/></svg><div class="t-micro">lock</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><div class="t-micro">key</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#ban"/></svg><div class="t-micro">ban</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><div class="t-micro">clock</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><div class="t-micro">calendar</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><div class="t-micro">users</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg><div class="t-micro">user</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><div class="t-micro">activity</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><div class="t-micro">drive</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><div class="t-micro">home</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><div class="t-micro">inbox</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><div class="t-micro">share</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg><div class="t-micro">settings</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg><div class="t-micro">eye</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><div class="t-micro">eye-off</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg><div class="t-micro">mail</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#qr"/></svg><div class="t-micro">qr</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg><div class="t-micro">live</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg><div class="t-micro">list</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><div class="t-micro">grid</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#maximize"/></svg><div class="t-micro">maximize</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume"/></svg><div class="t-micro">volume</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg><div class="t-micro">globe</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#hourglass"/></svg><div class="t-micro">hourglass</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chart"/></svg><div class="t-micro">chart</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#edit"/></svg><div class="t-micro">edit</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg><div class="t-micro">logout</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#zip"/></svg><div class="t-micro">zip</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><div class="t-micro">heart</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#star"/></svg><div class="t-micro">star</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><div class="t-micro">map-pin</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#camera"/></svg><div class="t-micro">camera</div></div>
+<div class="card ic"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg><div class="t-micro">refresh</div></div>
+</div><h2 class="t-title">Space</h2><div class="card stack">
+<div class="row"><span class="t-caption">--space-2</span><i class="bar" style="width:var(--space-2)"></i></div>
+<div class="row"><span class="t-caption">--space-4</span><i class="bar" style="width:var(--space-4)"></i></div>
+<div class="row"><span class="t-caption">--space-8</span><i class="bar" style="width:var(--space-8)"></i></div>
+<div class="row"><span class="t-caption">--space-12</span><i class="bar" style="width:var(--space-12)"></i></div>
+<div class="row"><span class="t-caption">--space-16</span><i class="bar" style="width:var(--space-16)"></i></div>
+<div class="row"><span class="t-caption">--space-20</span><i class="bar" style="width:var(--space-20)"></i></div>
+<div class="row"><span class="t-caption">--space-24</span><i class="bar" style="width:var(--space-24)"></i></div>
+<div class="row"><span class="t-caption">--space-32</span><i class="bar" style="width:var(--space-32)"></i></div>
+<div class="row"><span class="t-caption">--space-40</span><i class="bar" style="width:var(--space-40)"></i></div>
+<div class="row"><span class="t-caption">--space-48</span><i class="bar" style="width:var(--space-48)"></i></div>
+<div class="row"><span class="t-caption">--space-56</span><i class="bar" style="width:var(--space-56)"></i></div>
+<div class="row"><span class="t-caption">--space-64</span><i class="bar" style="width:var(--space-64)"></i></div>
+</div><h2 class="t-title">Radius</h2><div class="grid c8">
+<div><div class="box" style="border-radius:var(--radius-media)"></div><div class="t-caption">--radius-media</div></div>
+<div><div class="box" style="border-radius:var(--radius-thumb)"></div><div class="t-caption">--radius-thumb</div></div>
+<div><div class="box" style="border-radius:var(--radius-sm)"></div><div class="t-caption">--radius-sm</div></div>
+<div><div class="box" style="border-radius:var(--radius-control)"></div><div class="t-caption">--radius-control</div></div>
+<div><div class="box" style="border-radius:var(--radius-md)"></div><div class="t-caption">--radius-md</div></div>
+<div><div class="box" style="border-radius:var(--radius-card)"></div><div class="t-caption">--radius-card</div></div>
+<div><div class="box" style="border-radius:var(--radius-sheet)"></div><div class="t-caption">--radius-sheet</div></div>
+<div><div class="box" style="border-radius:var(--radius-pill)"></div><div class="t-caption">--radius-pill</div></div>
+</div><h2 class="t-title">Elevation</h2><div class="grid c4">
+<div class="card" style="box-shadow:var(--elevation-control);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-control</div></div>
+<div class="card" style="box-shadow:var(--elevation-card);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-card</div></div>
+<div class="card" style="box-shadow:var(--elevation-overlay);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-overlay</div></div>
+<div class="card" style="box-shadow:var(--elevation-photo);background:var(--color-surface-raised);height:96px"><div class="t-caption">--elevation-photo</div></div>
+</div>
+</div>
+</section>
+</main>
+</body>
+</html>

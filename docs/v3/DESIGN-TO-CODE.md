@@ -80,7 +80,7 @@ Each PR cites its screen IDs, W-IDs and sitemap nodes, updates `docs/API.md` and
 
 | # | PR | Screens | Notes |
 | --- | --- | --- | --- |
-| 1 | Tokens and icons | Foundations v2 | CSS custom properties from `design-tokens-a2.json` (light and dark), Figtree as WOFF2, paper grain, SVG sprite from the 70 icons. Check: CSS matches JSON |
+| 1 | Tokens and icons (done) | Foundations v2 | CSS custom properties from `tokens-v3.json` (Figma export; supersedes `design-tokens-a2.json`) (light and dark), Figtree as WOFF2, paper grain, SVG sprite from the 70 icons. Check: CSS matches JSON |
 | 2 | Components | Components v2, Band F | Button, chip, switch, tile, folder card, search field, banner, toast, dialog, sheet, dock as vanilla JS + CSS modules. One fixture page shows all variants |
 | 3 | Guest drop | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
 | 4 | State pages | State pages + ST-* | One template, 12 variants |
