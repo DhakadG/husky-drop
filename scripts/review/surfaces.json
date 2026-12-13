@@ -245,6 +245,8 @@
       "public/drop-trekker.js",
       "public/adaptive-concurrency.js",
       "public/drop-utils.js",
+      "public/drop-gate-v3.js",
+      "public/drop-icons-v3.js",
       "src/drop-api.js"
     ],
     "html": [
