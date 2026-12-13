@@ -816,7 +816,7 @@
       "strokeWeight": 1,
       "children": [
         { "icon": "icon/link", "size": 18 },
-        { "text": "arukura.losthusky.qzz.io/d/himachal-26", "style": "arukura/Body small", "fill": "color/text-2" },
+        { "text": "arukura.losthusky.qzz.io/d/example-trip", "style": "arukura/Body small", "fill": "color/text-2" },
         { "name": "Copy", "w": 86, "h": 44, "layout": "HORIZONTAL", "padding": [0, 14, 0, 14], "gap": 6, "radius": 0, "fill": "color/surface-2", "children": [
           { "icon": "icon/copy", "size": 16 },
           { "text": "Copy", "style": "arukura/Control", "fill": "color/text" }
@@ -837,7 +837,7 @@
       "strokeWeight": 1,
       "children": [
         { "icon": "icon/link", "size": 18 },
-        { "text": "arukura.losthusky.qzz.io/d/himachal-26", "style": "arukura/Body small", "fill": "color/text-2" },
+        { "text": "arukura.losthusky.qzz.io/d/example-trip", "style": "arukura/Body small", "fill": "color/text-2" },
         { "name": "Copy", "w": 99, "h": 44, "layout": "HORIZONTAL", "padding": [0, 14, 0, 14], "gap": 6, "radius": 0, "fill": "color/ok-bg", "children": [
           { "icon": "icon/check", "size": 16 },
           { "text": "Copied", "style": "arukura/Control", "fill": "color/ok" }
