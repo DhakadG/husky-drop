@@ -24,7 +24,7 @@ function install() {
   const v2 = window.uiIcon;
   window.uiIcon = (name, cls = "ico") => {
     if (!ICON3[name]) return v2(name, cls);
-    const c = cls === "ico" ? "ico3" : `ico3 ${cls.replace(/^ico\b/, "")}`.trim();
+    const c = cls === "ico" ? "ico3" : `ico3 ${cls}`;
     return `<svg class="${c}" aria-hidden="true"><use href="/icons-v3.svg#${ICON3[name]}"></use></svg>`;
   };
 
@@ -51,14 +51,20 @@ function install() {
   offline(!navigator.onLine);
   for (const b of document.querySelectorAll(".d3-offline .c-banner__close")) b.addEventListener("click", () => b.parentElement.classList.add("hidden"));
 
-  $("who").addEventListener("input", () => { if ($("who").value.trim()) release(); });
+  // Held files go once the name is finished (blur or Enter), not on the
+  // first keystroke: the name labels the Drive folder.
+  $("who").addEventListener("change", release);
+  $("who").addEventListener("keydown", (e) => e.key === "Enter" && release());
   $("report-btn").addEventListener("click", reportProblem);
 }
 
 // Files that came in before they could go: hold them, say so, send them as
 // soon as the gate opens and a name is there.
 function hold(files) {
-  if (!files?.length) return;
+  // Only a gate that can still open holds files: loading, password, or the
+  // ready screen. Closed links and the Google round trip would lose them.
+  const state = $("gate").classList.contains("hidden") ? "ready" : $("gate").dataset.state;
+  if (!files?.length || !["loading", "pin", "ready"].includes(state)) return;
   held.push(...files);
   release();
 }

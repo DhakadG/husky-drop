@@ -24,6 +24,9 @@ for (const [f, s] of sources) {
 assert.ok(!/drop-(court|bench|batch|trekker)/.test(html), "drop-v3.html must not load the court, bench, batch or trekker");
 assert.match(html, /<html lang="en" data-ui="3">/, "drop-v3.html must set data-ui=3 so drop.js takes the v3 paths");
 
+// v3 serves Figtree from /fonts; the page CSP must let it load.
+assert.match(await read("src/util.js"), /"font-src 'self'/, "the CSP font-src must allow 'self' for /fonts/figtree");
+
 const tokens = JSON.parse(await read("docs/v3/tokens-v3.json"));
 const v3Icons = new Set(Array.isArray(tokens.icons) ? tokens.icons : Object.keys(tokens.icons));
 for (const [from, to] of Object.entries(ICON3)) assert.ok(v3Icons.has(to), `drop-icons-v3.js maps ${from} to ${to}, which is not a v3 icon`);

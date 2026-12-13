@@ -27,6 +27,8 @@ DRP-ready-{loading,name,offline}, at 1200 and 375.
 - **Offline and blocked cookies are said up front.** The offline banner
   shows on the gate as well as the ready screen, and the sign-in gate warns
   when the browser blocks cookies.
+- **CSP.** `font-src` now allows `'self'`: v3 serves Figtree from `/fonts`,
+  and production blocked it (the fixture server's CSP already allowed it).
 - **Checks.** `drop-v3-test` fails if a module that runs on the v3 page
   looks up an id the page lacks, if the page loads the court, or if an icon
   mapping points outside the v3 set. `smoke-test` covers the `?ui=3`
@@ -34,6 +36,9 @@ DRP-ready-{loading,name,offline}, at 1200 and 375.
 - **Spec gaps.** Figma's "4 tries left" needs a count `/api/verify` does not
   return yet, so the message has no count. The 375 ready frame shows "A
   whole folder"; phones still get no folder picker, as before. The
+  Figma's cookies frame is the password gate ("use the password
+  instead"); here the warning sits on the sign-in gate, since a link that
+  needs Google has no password fallback. The
   uploading screens (PR 3b) and the receipt (PR 3c) come next; until then
   the upload phase on the v3 page is plain.
 
