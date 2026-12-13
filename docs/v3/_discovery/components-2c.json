@@ -1,0 +1,6 @@
+{
+ "_source": "Figma Components v2 (294:7265): KPI tile 294:8170, Live session 294:8203, Log line 294:8232. Lists the sets and variants the check expects; read values from Figma by node ID.",
+ "KPI tile": ["Kind=Plain", "Kind=Spark", "Kind=Alert"],
+ "Live session": ["State=Active", "State=Stale"],
+ "Log line": ["Level=Error", "Level=Warn", "Level=Info"]
+}
