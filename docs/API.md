@@ -78,6 +78,14 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 
 ## Public
 
+### `GET /d/:slug` (page)
+
+Serves the drop page, `drop.html`. With `?ui=3` it serves `drop-v3.html`
+instead: the Arukura v3 design, opt-in while it is built. Both pages run the
+same upload engine and call the same endpoints below; only the markup
+differs. Any other `ui` value, and every `/s/` link, is unaffected. The Google
+sign-in round trip returns to `/d/:slug` without the parameter.
+
 ### `GET /api/link/:slug`
 
 Returns:

@@ -20,7 +20,7 @@ export const SECURITY_HEADERS = {
     "default-src 'self'",
     "script-src 'self' https://static.cloudflareinsights.com https://*.clarity.ms https://fpjscdn.net",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "font-src 'self' https://fonts.gstatic.com",
     "connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://api.resend.com https://cloudflareinsights.com https://*.clarity.ms https://fpjscdn.net https://*.fpjs.io",
     "img-src 'self' data: blob: https:",
     "worker-src 'self' blob:",

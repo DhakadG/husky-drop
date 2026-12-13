@@ -26,11 +26,12 @@ import { resumeKey, loadResumeRecords, maybeShowResumeBanner, hideResumeBanner }
 import { crumb, installErrorReporting, reportProblem } from "./drop-report.js";
 import { schedulePaint, trayArrivals } from "./drop-render.js";
 import { connectLive, acquireWakeLock, startCountdown } from "./drop-live.js";
-import { toast, clamp } from "./drop-utils.js";
+import { toast, clamp, V3 } from "./drop-utils.js";
 import { installCourt } from "./drop-court.js";
 import { buildBench, benchOnState, seatItem } from "./drop-bench.js";
 import { installBatch, throwBatch } from "./drop-batch.js";
 import { identify } from "./identity.js";
+import * as g3 from "./drop-gate-v3.js";
 
 // Drop page: boot, the pre-upload gate, main-page setup, pickers and the
 // add-files entry point. Engine and views live in drop-*.js.
@@ -49,7 +50,8 @@ async function init() {
   if (st.link.expired) return showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
   if (st.link.paused && st.link.budgetHit) return showGone("budget reached", "This drop reached its upload budget.", "Files already delivered are safe. Ask the collector to raise the limit or reopen the link.");
   if (st.link.paused) return showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
-  document.title = `${st.link.label} - LostHusky's DropBox`;
+  document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
+  if (V3) g3.paintOwner();
   applyTheme(st.link.theme || {});
   applySettings(st.link.settings || {});
   logOpenOnce();
@@ -84,7 +86,7 @@ export function showGate(state, { icon = "circle-alert", tone = "", eyebrow = ""
 export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "err", retry = false } = {}) {
   showGate("closed", {
     icon, tone, eyebrow, title, sub,
-    body: retry
+    body: V3 ? g3.goneBody(retry) : retry
       ? `<button class="btn" id="gate-retry" type="button">${uiIcon("refresh-cw")}Try again</button><a class="btn ghost" href="/">Back to losthusky/drop</a>`
       : `<a class="btn ghost" href="/">${uiIcon("arrow-left")}Back to losthusky/drop</a>`,
   });
@@ -95,10 +97,11 @@ export function showSignIn() {
   showGate("signin", {
     icon: "user-round",
     eyebrow: st.link.ownerName ? `${st.link.ownerName} is collecting` : "identified upload",
-    title: st.link.label,
-    sub: "Sign in with Google so your files are labelled with your name. We only read your name and email; nothing is posted or shared.",
-    body: `<button class="btn google-btn" id="auth-go" type="button">${uiIcon("google-g", "ico-brand")}Continue with Google</button>`,
+    title: V3 ? "Sign in to send your photos" : st.link.label,
+    sub: V3 ? "Use Google so your files arrive with your name on them." : "Sign in with Google so your files are labelled with your name. We only read your name and email; nothing is posted or shared.",
+    body: V3 ? g3.signinBody() : `<button class="btn google-btn" id="auth-go" type="button">${uiIcon("google-g", "ico-brand")}Continue with Google</button>`,
   });
+  if (V3) g3.cookiesBlocked();
   const signinError = new URLSearchParams(location.search).get("signinError");
   if (signinError) $("gate-err").textContent = signinError;
   $("auth-go").addEventListener("click", () => {
@@ -113,9 +116,9 @@ export function showPinGate() {
   showGate("pin", {
     icon: "lock-keyhole",
     eyebrow: st.link.ownerName ? `${st.link.ownerName} is collecting` : "protected drop",
-    title: st.link.label,
-    sub: digits ? "Enter the code the collector shared with you." : "Enter the password the collector shared with you.",
-    body: `<label class="gate-field"><span>${digits ? "Drop code" : "Password"}</span><span class="gate-input"><input id="pin" type="password" inputmode="${digits ? "numeric" : "text"}" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="${digits ? "• • • •" : "Enter password"}" aria-describedby="gate-err" /><button class="icon-btn" id="pin-eye" type="button" aria-label="show code" aria-pressed="false">${uiIcon("eye")}</button></span></label><button class="btn" id="pin-go" type="button">${uiIcon("log-in")}Open drop</button>`,
+    title: V3 ? "This drop is locked" : st.link.label,
+    sub: V3 ? g3.pinSub(digits) : digits ? "Enter the code the collector shared with you." : "Enter the password the collector shared with you.",
+    body: V3 ? g3.pinBody(digits) : `<label class="gate-field"><span>${digits ? "Drop code" : "Password"}</span><span class="gate-input"><input id="pin" type="password" inputmode="${digits ? "numeric" : "text"}" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="${digits ? "• • • •" : "Enter password"}" aria-describedby="gate-err" /><button class="icon-btn" id="pin-eye" type="button" aria-label="show code" aria-pressed="false">${uiIcon("eye")}</button></span></label><button class="btn" id="pin-go" type="button">${uiIcon("log-in")}Open drop</button>`,
   });
   const input = $("pin");
   input.focus();
@@ -152,7 +155,7 @@ export function applySettings(settings) {
 export function applyTheme(theme) {
   document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
   document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
-  if (theme.backgroundUrl) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;
+  if (theme.backgroundUrl && !V3) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;
   if (theme.logoUrl) {
     $("link-logo").src = theme.logoUrl;
     $("link-logo").classList.remove("hidden");
@@ -183,7 +186,7 @@ export async function tryPin() {
   go.innerHTML = `${uiIcon("loader-circle", "ico-spin")}Checking…`;
   const ok = await verifyPinValue(candidate);
   go.disabled = false;
-  go.innerHTML = `${uiIcon("log-in")}Open drop`;
+  go.innerHTML = V3 ? "Unlock drop" : `${uiIcon("log-in")}Open drop`;
   if (!ok) {
     input.select();
     $("gate").classList.remove("shake");
@@ -220,7 +223,8 @@ export async function verifyPinValue(candidate) {
   } else if (r.status === 403 && /paused/i.test(d.error || "")) {
     showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
   } else {
-    err.textContent = r.status === 403 ? "That code didn't match. Check with the collector and try again." : d.error || "Couldn't check the code. Try again.";
+    const wrong = V3 ? `That ${st.link.pinDigits !== false ? "code" : "password"} didn’t work. Check it and try again.` : "That code didn't match. Check with the collector and try again.";
+    err.textContent = r.status === 403 ? wrong : d.error || "Couldn't check the code. Try again.";
   }
   return false;
 }
@@ -275,7 +279,17 @@ export function showMain() {
     if ((e.key === "Enter" || e.key === " ") && pickerGate()) picker.click();
   });
   // The court: rim and net under the glass, the bench of upload lanes, and
-  // drops accepted anywhere on the page.
+  // drops accepted anywhere on the page. The v3 page has none of these;
+  // drop-gate-v3.js takes the drops.
+  if (!V3) installCourtPage(zone);
+  picker.addEventListener("change", () => {
+    addFiles(picker.files);
+    picker.value = "";
+  });
+  showMainRest();
+}
+
+function installCourtPage(zone) {
   buildBench();
   st.onState = benchOnState;
   installCourt({ board: zone, tray: $("tray"), onMade: schedulePaint, onIngest: trayArrivals });
@@ -287,11 +301,9 @@ export function showMain() {
       return true;
     },
   });
-  picker.addEventListener("change", () => {
-    addFiles(picker.files);
-    picker.value = "";
-  });
+}
 
+function showMainRest() {
   const folderPicker = $("folderpicker");
   const folderBtn = $("folder-btn");
   // The admin already chose the folder layout when per-uploader folders are
@@ -312,7 +324,7 @@ export function showMain() {
     });
   }
 
-  $("report-btn")?.addEventListener("click", reportProblem);
+  if (!V3) $("report-btn")?.addEventListener("click", reportProblem);
 
   $("seats").addEventListener("click", (e) => {
     const item = e.target.closest("[data-act='cancel']") && seatItem(e.target);
@@ -354,6 +366,10 @@ export function showMain() {
       e.returnValue = "";
     }
   });
+  if (V3) {
+    g3.paintOwner();
+    g3.release();
+  }
 }
 
 function setupPromo() {
@@ -375,6 +391,10 @@ function setupPromo() {
 
 export function pickerGate() {
   const name = $("who").value.trim();
+  if (!name && V3) {
+    g3.needName();
+    return false;
+  }
   if (!name) {
     toast("Add your name first", "This keeps the Drive folder and admin history organized.", "warn");
     $("who").focus();
@@ -445,7 +465,7 @@ export function addFiles(files) {
   for (let i = 0; i < queue.length; i++) if (queue[i].state === "queued") queue[i] = waiting[w++];
   st.lastQueueNotice = "";
   if (!st.startedAt || !queue.some((q) => q.state === "uploading" || q.state === "queued")) st.startedAt = Date.now();
-  throwBatch(fresh.map((item) => item.file));
+  if (!V3) throwBatch(fresh.map((item) => item.file));
   connectLive();
   schedulePaint();
   // Upload spec §1.2: one batched preflight before a byte leaves. Files the
