@@ -1,0 +1,310 @@
+/* Arukura v3 admin components (Figma Components v2). Spec: docs/v3/_discovery/components-2c.json. */
+
+@keyframes v3-live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.c-kpi-tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 220px;
+  max-width: 100%;
+  padding: var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.c-kpi-tile.is-alert {
+  border-color: var(--color-err);
+}
+
+.c-kpi-tile-label {
+  margin: 0;
+  color: var(--color-text-3);
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+}
+
+.c-kpi-tile-value {
+  margin: 0;
+  color: var(--color-text);
+  font: 600 24px/30px var(--font-sans);
+  letter-spacing: -0.48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-kpi-tile.is-alert .c-kpi-tile-value {
+  color: var(--color-err);
+}
+
+.c-kpi-tile .chart-svg {
+  display: block;
+  flex: none;
+  width: 180px;
+  max-width: 100%;
+  height: 28px;
+}
+
+.c-kpi-tile-delta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--color-ok);
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+}
+
+.c-kpi-tile.is-alert .c-kpi-tile-delta {
+  color: var(--color-err);
+}
+
+.c-kpi-tile-delta .ico3 {
+  width: 14px;
+  height: 14px;
+}
+
+.c-live-session {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 520px;
+  max-width: 100%;
+  padding: var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.c-live-session-avatar,
+.c-live-session .c-avatar {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-2);
+  color: var(--color-text-2);
+  font: 500 13px/18px var(--font-sans);
+  letter-spacing: 0px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.c-live-session-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.c-live-session-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.c-live-session-name {
+  flex: none;
+  color: var(--color-text);
+  font: 600 13px/18px var(--font-sans);
+  letter-spacing: 0px;
+  white-space: nowrap;
+}
+
+.c-live-session-dest {
+  min-width: 0;
+  color: var(--color-text-3);
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-live-session-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-media);
+  background-color: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.c-live-session-fill {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-accent);
+}
+
+.c-live-session.is-stale .c-live-session-fill {
+  background-color: var(--color-border-strong);
+}
+
+.c-live-session-status {
+  margin: 0;
+  color: var(--color-text-2);
+  font: 500 14px/20px var(--font-sans);
+  letter-spacing: 0px;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-live-session-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-selection);
+  color: var(--color-accent);
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+  white-space: nowrap;
+}
+
+.c-live-session-pill::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  animation: v3-live-dot-pulse var(--dur-shared) ease-in-out infinite alternate;
+}
+
+.c-live-session.is-stale .c-live-session-pill {
+  background-color: var(--color-warn-bg);
+  color: var(--color-warn);
+}
+
+.c-live-session.is-stale .c-live-session-pill::before {
+  display: none;
+  animation: none;
+}
+
+.c-log-line {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  width: 820px;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px var(--space-12);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-log-line:hover:not(:disabled):not([aria-disabled="true"]),
+.c-log-line[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-log-line:active:not(:disabled):not([aria-disabled="true"]),
+.c-log-line[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-log-line:focus-visible,
+.c-log-line[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-log-line:disabled,
+.c-log-line[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.c-log-line[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.c-log-line-time {
+  flex: none;
+  color: var(--color-text-3);
+  font: 500 14px/20px var(--font-sans);
+  letter-spacing: 0px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.c-log-line-level {
+  flex: none;
+  width: var(--space-56);
+  color: var(--color-text-3);
+  font: 600 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+  white-space: nowrap;
+}
+
+.c-log-line.is-error .c-log-line-level {
+  color: var(--color-err);
+}
+
+.c-log-line.is-warn .c-log-line-level {
+  color: var(--color-warn);
+}
+
+.c-log-line.is-info .c-log-line-level {
+  color: var(--color-text-3);
+}
+
+.c-log-line-message {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  font: 400 14px/20px var(--font-sans);
+  letter-spacing: -0.07px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-log-line-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-live-session-pill::before {
+    animation: none;
+  }
+}
