@@ -4,6 +4,28 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 media and navigation components (PR 2b)
+
+Eleven more Figma sets, built from `docs/v3/_discovery/components-2b.json`.
+Additive: no live page links them yet.
+
+- `v3-media.css`: Photo tile (11 badges), Folder card, Skeleton, Empty block.
+  `v3-nav.css`: Breadcrumb, Library rail, Library tab bar, Admin rail, Tab
+  bar. Each rail or bar is one structure; the active item is
+  `aria-current="page"`. `v3-viewer.css`: viewer top bar, filmstrip,
+  scrubber, info drawer, and the Selection dock.
+- **State art** `public/art-v3/*.svg`: the 12 Figma `art/*` drawings, used
+  by Empty block. The Figma export dropped the variable on the tinted
+  discs; they are set back to `color/selection` (`#135861` at 16 %).
+  These are fixed light-theme colours; dark versions come with the screens
+  that need them.
+- Fixture pages `/__v3/{media,nav,viewer}.html`, scored against Figma.
+  Photo tile scores 6: the reviewer wanted square tiles with larger
+  corners, but Figma specifies 200 × 150 with a 4 px radius, so the build
+  follows Figma.
+- `v3-components-test.mjs` now covers both spec files. It accepts
+  `var(--x, fallback)`, which marks a component input set at runtime.
+
 ## 2026-12-14 — Arukura v3 primitives (PR 2a)
 
 The first 16 of the 30 Figma component sets, built from a spec extracted from

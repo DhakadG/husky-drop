@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arukura v3 — Navigation Components</title>
+  <link rel="stylesheet" href="/tokens-v3.css">
+  <link rel="stylesheet" href="/v3-nav.css">
+</head>
+<body class="v3-paper">
+  <main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+
+    <section id="breadcrumb" style="margin-bottom:var(--space-48)">
+      <h2 class="t-title">Breadcrumb</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="#">Himachal trip 2026</a></li>
+              <li class="c-breadcrumb-ellipsis"><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><button type="button" aria-label="Show intermediate items">…</button></li>
+              <li><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><a href="#">Day 1 · Manali</a></li>
+              <li><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><span aria-current="page">Old town</span></li>
+            </ol>
+          </nav>
+          <span class="t-caption">Size=Desktop</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-breadcrumb is-truncated" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="#">Himachal trip 2026</a></li>
+              <li class="c-breadcrumb-ellipsis"><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><button type="button" aria-label="Show intermediate items">…</button></li>
+              <li><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><a href="#">Day 1 · Manali</a></li>
+              <li><svg class="ico3 c-breadcrumb-sep" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg><span aria-current="page">Old town</span></li>
+            </ol>
+          </nav>
+          <span class="t-caption">Size=Truncated</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-breadcrumb is-mobile" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg><span>Day 1 · Manali</span></a></li>
+            </ol>
+          </nav>
+          <span class="t-caption">Size=Mobile</span>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="library-rail" style="margin-bottom:var(--space-48)">
+      <h2 class="t-title">Library rail</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Timeline</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Folders</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Videos</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Favourites</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=People</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-rail" aria-label="Library navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge">38</span></a></li>
+            </ul>
+            <div class="c-rail-section">
+              <h3 class="c-rail-section-label">MY DRIVE</h3>
+              <ul class="c-rail-list">
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Trips</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Family</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Camera uploads</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drop inbox</span></a></li>
+                <li><a class="c-rail-sublink" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+              </ul>
+            </div>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-storage">
+              <div class="c-rail-storage-head"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><span>Drive storage</span></div>
+              <progress class="c-rail-storage-bar" value="312" max="2048" aria-label="Drive storage">312 GB of 2 TB used</progress>
+              <span class="c-rail-storage-meta">312 GB of 2 TB used</span>
+            </div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <a class="c-rail-user-link" href="#">Admin ›</a>
+              </div>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Duplicates</span>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="library-tab-bar" style="margin-bottom:var(--space-48)">
+      <h2 class="t-title">Library tab bar</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-tab-bar" aria-label="Library tabs">
+            <a href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></a>
+          </nav>
+          <span class="t-caption">Active=Timeline</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-tab-bar" aria-label="Library tabs">
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+            <a href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></a>
+          </nav>
+          <span class="t-caption">Active=Folders</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-tab-bar" aria-label="Library tabs">
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+            <a href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></a>
+          </nav>
+          <span class="t-caption">Active=Search</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-tab-bar" aria-label="Library tabs">
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+            <a href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></a>
+          </nav>
+          <span class="t-caption">Active=Favourites</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-library-tab-bar" aria-label="Library tabs">
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+            <a href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+            <a href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></a>
+          </nav>
+          <span class="t-caption">Active=More</span>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="admin-rail" style="margin-bottom:var(--space-48)">
+      <h2 class="t-title">Admin rail</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Home</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Drops</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Shares</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=People</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=System</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-admin-rail" aria-label="Admin navigation">
+            <div class="c-rail-brand">
+              <a class="c-rail-mark" href="#"><svg class="c-rail-mark-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2.5L2.5 8.5V16.5C2.5 17.3284 3.17157 18 4 18H16C16.8284 18 17.5 17.3284 17.5 16.5V8.5L10 2.5ZM6 10.5H14V12.5H6V10.5Z"/></svg><span>Arukura</span></a>
+            </div>
+            <ul class="c-rail-list">
+              <li><a class="c-rail-link" href="#" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" aria-hidden="true"></span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+              <li><a class="c-rail-link" href="#"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" aria-hidden="true"></span></a></li>
+            </ul>
+            <div class="c-rail-spacer"></div>
+            <div class="c-rail-footer">
+              <span class="c-rail-avatar" aria-hidden="true">L</span>
+              <div class="c-rail-user">
+                <span class="c-rail-user-name">Lena</span>
+                <span class="c-rail-status"><span class="c-rail-status-dot" aria-hidden="true"></span>Drive connected</span>
+              </div>
+              <button class="c-rail-logout" type="button" aria-label="Log out"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#logout"/></svg></button>
+            </div>
+          </nav>
+          <span class="t-caption">Active=Library</span>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="tab-bar">
+      <h2 class="t-title">Tab bar</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-24);align-items:flex-start;margin-top:var(--space-16)">
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-tab-bar" aria-label="Admin tabs">
+            <a href="#" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" aria-hidden="true"></span></span><span>Home</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" aria-hidden="true"></span></span><span>System</span></a>
+          </nav>
+          <span class="t-caption">Active=Home</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-tab-bar" aria-label="Admin tabs">
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" aria-hidden="true"></span></span><span>Home</span></a>
+            <a href="#" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" aria-hidden="true"></span></span><span>System</span></a>
+          </nav>
+          <span class="t-caption">Active=Drops</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-tab-bar" aria-label="Admin tabs">
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" aria-hidden="true"></span></span><span>Home</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
+            <a href="#" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" aria-hidden="true"></span></span><span>System</span></a>
+          </nav>
+          <span class="t-caption">Active=Shares</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-tab-bar" aria-label="Admin tabs">
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" aria-hidden="true"></span></span><span>Home</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
+            <a href="#" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" aria-hidden="true"></span></span><span>System</span></a>
+          </nav>
+          <span class="t-caption">Active=People</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:var(--space-8)">
+          <nav class="c-tab-bar" aria-label="Admin tabs">
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" aria-hidden="true"></span></span><span>Home</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
+            <a href="#"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
+            <a href="#" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" aria-hidden="true"></span></span><span>System</span></a>
+          </nav>
+          <span class="t-caption">Active=System</span>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
