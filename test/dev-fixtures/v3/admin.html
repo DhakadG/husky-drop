@@ -1,0 +1,103 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin — Arukura v3</title><link rel="stylesheet" href="/tokens-v3.css"><link rel="stylesheet" href="/v3-admin.css"></head>
+<body class="v3-paper"><main style="position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:var(--space-32)">
+  <section id="kpi-tile">
+    <h2 class="t-title">KPI tile</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-24);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-kpi-tile">
+          <span class="c-kpi-tile-label t-caption">Delivered this month</span>
+          <span class="c-kpi-tile-value t-title">128.4 GB</span>
+          <span class="c-kpi-tile-delta t-caption">+12% vs Nov</span>
+        </div>
+        <span class="t-caption">Kind=Plain</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-kpi-tile is-spark">
+          <span class="c-kpi-tile-label t-caption">Files this week</span>
+          <span class="c-kpi-tile-value t-title">1,284</span>
+          <svg class="chart-svg" viewBox="0 0 180 28" aria-hidden="true"><polyline points="2,22 32,18 62,20 92,13 122,15 152,8 178,10" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="c-kpi-tile-delta t-caption">+86 today</span>
+        </div>
+        <span class="t-caption">Kind=Spark</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-kpi-tile is-alert">
+          <span class="c-kpi-tile-label t-caption">Needs attention</span>
+          <span class="c-kpi-tile-value t-title">1</span>
+          <span class="c-kpi-tile-delta t-caption"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span>Share index job failed</span></span>
+        </div>
+        <span class="t-caption">Kind=Alert</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="live-session">
+    <h2 class="t-title">Live session</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-24);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-live-session">
+          <span class="c-live-session-avatar t-label">G</span>
+          <div class="c-live-session-body">
+            <div class="c-live-session-head">
+              <span class="c-live-session-name">Guest</span>
+              <span class="c-live-session-dest t-caption">→ Summer trip</span>
+            </div>
+            <div class="c-live-session-track" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Upload progress" style="--progress: 68%"><span class="c-live-session-fill"></span></div>
+            <span class="c-live-session-status t-numeric">28 of 40 · 2.4 GB · 3 min left</span>
+          </div>
+          <span class="c-live-session-pill t-caption">14.2 MB/s</span>
+        </div>
+        <span class="t-caption">State=Active</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <div class="c-live-session is-stale">
+          <span class="c-live-session-avatar t-label">G</span>
+          <div class="c-live-session-body">
+            <div class="c-live-session-head">
+              <span class="c-live-session-name">Guest</span>
+              <span class="c-live-session-dest t-caption">→ Summer trip</span>
+            </div>
+            <div class="c-live-session-track" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Upload progress" style="--progress: 68%"><span class="c-live-session-fill"></span></div>
+            <span class="c-live-session-status t-numeric">No update for 2 min · 28 of 40</span>
+          </div>
+          <span class="c-live-session-pill t-caption">Stale</span>
+        </div>
+        <span class="t-caption">State=Stale</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="log-line">
+    <h2 class="t-title">Log line</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-24);margin:var(--space-16) 0 var(--space-40)">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-log-line is-error" aria-expanded="false">
+          <span class="c-log-line-time t-numeric">12:04:18</span>
+          <span class="c-log-line-level">Error</span>
+          <span class="c-log-line-message t-body-small">Upload chunk rejected: Drive returned 403 quota</span>
+          <svg class="ico3 c-log-line-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg>
+        </button>
+        <span class="t-caption">Level=Error</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-log-line is-warn" aria-expanded="false">
+          <span class="c-log-line-time t-numeric">12:03:51</span>
+          <span class="c-log-line-level">Warn</span>
+          <span class="c-log-line-message t-body-small">Preview job slow: 48 s for 12 files</span>
+          <svg class="ico3 c-log-line-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg>
+        </button>
+        <span class="t-caption">Level=Warn</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)">
+        <button type="button" class="c-log-line is-info" aria-expanded="false">
+          <span class="c-log-line-time t-numeric">12:01:02</span>
+          <span class="c-log-line-level">Info</span>
+          <span class="c-log-line-message t-body-small">Share index rebuilt: 214 files</span>
+          <svg class="ico3 c-log-line-chevron" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg>
+        </button>
+        <span class="t-caption">Level=Info</span>
+      </div>
+    </div>
+  </section>
+</main>
+</body></html>

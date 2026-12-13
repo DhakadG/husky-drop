@@ -134,7 +134,7 @@ Arukura v3 foundations sit beside these and no live page links them yet:
 `icons-v3.svg` (70 Figma masters), `fonts/figtree-latin-wght.woff2` and
 `grain-v3.png` (written by `scripts/grain-v3.mjs`). Components: `v3-controls.css`,
 `v3-inputs.css` + `.js`, `v3-feedback.css` + `.js`, `v3-display.css`, `v3-media.css`, `v3-nav.css`,
-`v3-viewer.css`; state art in `art-v3/`.
+`v3-viewer.css`, `v3-admin.css`; state art in `art-v3/`.
 
 ### `scripts/` — tests, runners, tools
 
