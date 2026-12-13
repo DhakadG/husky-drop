@@ -1,0 +1,2077 @@
+{
+ "generated": "2026-12-13",
+ "source": "Figma Screens v2 (294:8321), frames with plugin data sid",
+ "count": 230,
+ "screens": [
+  {
+   "id": "ADM-dropform-375",
+   "node": "297:41650",
+   "label": "Admin 375 · new drop",
+   "viewport": 375,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "new drop",
+   "content": "Admin New drop form with Title Himachal trip 2026, Drive folder Photos › Himachal, Closes on 19 Dec 2026, and an Access section."
+  },
+  {
+   "id": "ADM-form-limits-1440",
+   "node": "297:41909",
+   "label": "Admin 1440 · drop form · limits",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "limits",
+   "content": "Admin drop form, limits section, inside the admin shell with navigation tabs and the Lena account."
+  },
+  {
+   "id": "ADM-form-notify-1440",
+   "node": "297:41988",
+   "label": "Admin 1440 · drop form · appearance and notifications",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "appearance and notifications",
+   "content": "Admin drop form, appearance and notifications section, inside the admin shell with navigation tabs and the Lena account."
+  },
+  {
+   "id": "ADM-log-375",
+   "node": "297:41751",
+   "label": "Admin 375 · system log",
+   "viewport": 375,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "system log",
+   "content": "Admin system log with timed entries, including an Error for a rejected upload chunk (403 quota) and a Warn for a slow preview job."
+  },
+  {
+   "id": "ADM-person-375",
+   "node": "297:41482",
+   "label": "Admin 375 · person",
+   "viewport": 375,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "person",
+   "content": "Admin person page for Rahul Mehta with 86 uploads, 214 views and 2 devices, noting he sent 86 files to Himachal trip 2026."
+  },
+  {
+   "id": "ADM-settings-375",
+   "node": "297:41835",
+   "label": "Admin 375 · settings",
+   "viewport": 375,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "settings",
+   "content": "Admin settings with Display name Lena, an optional contact link, and options Show photo location and Allow downloads."
+  },
+  {
+   "id": "ADM-share-375",
+   "node": "297:41566",
+   "label": "Admin 375 · share detail",
+   "viewport": 375,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "share detail",
+   "content": "Admin share detail for Himachal trip 2026 with link address, Copy button, tabs Files, Viewers, Comments and Settings, and folder Day 1 · Manali."
+  },
+  {
+   "id": "ALB-01-1440",
+   "node": "296:32824",
+   "label": "Owner 1440 · set album cover",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "set album cover",
+   "content": "Album Himachal trip 2026 shared as an album with the cover set to automatic, in the set cover state."
+  },
+  {
+   "id": "ALB-01-375",
+   "node": "296:32990",
+   "label": "Owner 375 · set album cover",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "set album cover",
+   "content": "Album Himachal trip 2026 shared as an album with the cover set to automatic, in the set cover state."
+  },
+  {
+   "id": "ALB-02-1440",
+   "node": "296:33105",
+   "label": "Owner 1440 · reorder folders",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "reorder folders",
+   "content": "Folder order screen for Himachal trip 2026: drag to set the order guests see, listing Day 1 · Manali and Day 2 · Solang."
+  },
+  {
+   "id": "ALB-02-375",
+   "node": "296:33250",
+   "label": "Owner 375 · reorder folders",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "reorder folders",
+   "content": "Folder order screen for Himachal trip 2026: drag to set the order guests see, listing Day 1 · Manali and Day 2 · Solang."
+  },
+  {
+   "id": "ALB-03-1440",
+   "node": "296:33339",
+   "label": "Owner 1440 · sort menu",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "sort menu",
+   "content": "Album Himachal trip 2026 shown sorted by date taken, oldest first, in the sort menu state."
+  },
+  {
+   "id": "ALB-03-375",
+   "node": "296:33492",
+   "label": "Owner 375 · sort menu",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "sort menu",
+   "content": "Album Himachal trip 2026 shown sorted by date taken, oldest first, in the sort menu state."
+  },
+  {
+   "id": "CAP-01-1440",
+   "node": "296:39554",
+   "label": "Admin 1440 · daily upload cap",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "daily upload cap",
+   "content": "Admin Home banner saying Google allows 750 GB of uploads per day and 712 GB are used today, with a Details button."
+  },
+  {
+   "id": "CAP-01-375",
+   "node": "296:39631",
+   "label": "Admin 375 · daily upload cap",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "daily upload cap",
+   "content": "Admin Home banner saying Google allows 750 GB of uploads per day and 712 GB are used today, with a Details button."
+  },
+  {
+   "id": "CMT-01-1440",
+   "node": "296:37372",
+   "label": "Viewer 1440 · comments",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments",
+   "content": "Viewer on IMG_2041.JPG with a Comments · 4 panel, a Like · 12 button, and a comment from Priya two hours ago."
+  },
+  {
+   "id": "CMT-01-375",
+   "node": "296:37452",
+   "label": "Viewer 375 · comments",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments",
+   "content": "Viewer on IMG_2041.JPG with a Comments · 4 panel, a Like · 12 button, and a comment from Priya two hours ago."
+  },
+  {
+   "id": "CMT-02-1440",
+   "node": "296:37537",
+   "label": "Viewer 1440 · comments, add your name",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments, add your name",
+   "content": "Viewer comment panel asking for a name, with a Your name field, a Comment button, and a note that Lena can hide or delete comments."
+  },
+  {
+   "id": "CMT-02-375",
+   "node": "296:37591",
+   "label": "Viewer 375 · comments, add your name",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments, add your name",
+   "content": "Viewer comment panel asking for a name, with a Your name field, a Comment button, and a note that Lena can hide or delete comments."
+  },
+  {
+   "id": "CMT-03-1440",
+   "node": "296:37650",
+   "label": "Viewer 1440 · liked",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "liked",
+   "content": "Viewer on IMG_2041.JPG showing Liked · 13 and Comments · 4, with Priya's comment listed."
+  },
+  {
+   "id": "CMT-03-375",
+   "node": "296:37730",
+   "label": "Viewer 375 · liked",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "liked",
+   "content": "Viewer on IMG_2041.JPG showing Liked · 13 and Comments · 4, with Priya's comment listed."
+  },
+  {
+   "id": "CMT-04-1440",
+   "node": "296:37815",
+   "label": "Viewer 1440 · no comments yet",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "no comments yet",
+   "content": "Viewer comment panel with no comments yet, a prompt to say something about the photo, and the line Commenting as Priya."
+  },
+  {
+   "id": "CMT-04-375",
+   "node": "296:37864",
+   "label": "Viewer 375 · no comments yet",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "no comments yet",
+   "content": "Viewer comment panel with no comments yet, a prompt to say something about the photo, and the line Commenting as Priya."
+  },
+  {
+   "id": "CMT-05-1440",
+   "node": "296:37918",
+   "label": "Viewer 1440 · comments off",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments off",
+   "content": "Viewer comment panel saying Lena turned comments off for this album while likes still work."
+  },
+  {
+   "id": "CMT-05-375",
+   "node": "296:37964",
+   "label": "Viewer 375 · comments off",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comments off",
+   "content": "Viewer comment panel saying Lena turned comments off for this album while likes still work."
+  },
+  {
+   "id": "CMT-06-1440",
+   "node": "296:38015",
+   "label": "Viewer 1440 · comment waiting to send",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comment waiting to send",
+   "content": "Viewer with an offline banner and a comment from Priya marked waiting to send: Printing this one for my wall."
+  },
+  {
+   "id": "CMT-06-375",
+   "node": "296:38076",
+   "label": "Viewer 375 · comment waiting to send",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "comment waiting to send",
+   "content": "Viewer with an offline banner and a comment from Priya marked waiting to send: Printing this one for my wall."
+  },
+  {
+   "id": "CMT-07-1440",
+   "node": "296:38145",
+   "label": "Admin 1440 · moderate comments",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "moderate comments",
+   "content": "Admin comments tab for Himachal trip 2026 with Comments · 14, a comment from Rahul on IMG_2041, and a Hide button."
+  },
+  {
+   "id": "CMT-07-375",
+   "node": "296:38264",
+   "label": "Admin 375 · moderate comments",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "moderate comments",
+   "content": "Admin comments tab for Himachal trip 2026 with Comments · 14, a comment from Rahul on IMG_2041, and a Hide button."
+  },
+  {
+   "id": "CMT-08-1440",
+   "node": "296:38370",
+   "label": "Admin 1440 · share settings, social",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "share settings, social",
+   "content": "Admin share settings with a Likes and favourites option and a Comments option where guests add a name and the owner can hide or delete."
+  },
+  {
+   "id": "CMT-08-375",
+   "node": "296:38479",
+   "label": "Admin 375 · share settings, social",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "share settings, social",
+   "content": "Admin share settings with a Likes and favourites option and a Comments option where guests add a name and the owner can hide or delete."
+  },
+  {
+   "id": "DRP-gate-cookies-1440",
+   "node": "299:42504",
+   "label": "Drop 1440 · gate · cookies blocked",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "cookies blocked",
+   "content": "Drop gate for Himachal trip 2026 with a Password field, labelled as the cookies blocked state."
+  },
+  {
+   "id": "DRP-gate-dropped-1440",
+   "node": "299:42602",
+   "label": "Drop 1440 · gate · files dropped",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "files dropped",
+   "content": "Drop gate for Himachal trip 2026 with a Password field, labelled as the state where files were dropped on the gate."
+  },
+  {
+   "id": "DRP-gate-dropped-375",
+   "node": "299:42704",
+   "label": "Drop 375 · gate · files dropped",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "files dropped",
+   "content": "Drop gate for Himachal trip 2026 with a Password field, labelled as the state where files were dropped on the gate."
+  },
+  {
+   "id": "DRP-gate-loading-1440",
+   "node": "299:42962",
+   "label": "Drop 1440 · gate · loading",
+   "viewport": 1440,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "loading",
+   "content": "Loading frame for the drop gate with no visible text."
+  },
+  {
+   "id": "DRP-gate-loading-375",
+   "node": "299:42999",
+   "label": "Drop 375 · gate · loading",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "loading",
+   "content": "Loading frame for the drop gate with no visible text."
+  },
+  {
+   "id": "DRP-gate-locked-1440",
+   "node": "299:42456",
+   "label": "Drop 1440 · gate · locked",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "locked",
+   "content": "Drop gate for Himachal trip 2026 with a Password field, labelled as the locked state."
+  },
+  {
+   "id": "DRP-gate-offline-1440",
+   "node": "299:42552",
+   "label": "Drop 1440 · gate · offline",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "offline",
+   "content": "Drop gate with an offline banner saying uploads resume when the connection is back, above a Password field."
+  },
+  {
+   "id": "DRP-gate-offline-375",
+   "node": "299:42650",
+   "label": "Drop 375 · gate · offline",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "offline",
+   "content": "Drop gate with an offline banner saying uploads resume when the connection is back, above a Password field."
+  },
+  {
+   "id": "DRP-gate-wrong-1440",
+   "node": "299:42408",
+   "label": "Drop 1440 · gate · wrong password",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "wrong password",
+   "content": "Drop gate for Himachal trip 2026 with a Password field asking for the password Lena sent, labelled as the wrong password state."
+  },
+  {
+   "id": "DRP-ready-loading-1440",
+   "node": "299:43036",
+   "label": "Drop 1440 · ready · loading",
+   "viewport": 1440,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "loading",
+   "content": "Loading frame for the drop page with no visible text."
+  },
+  {
+   "id": "DRP-ready-loading-375",
+   "node": "299:43073",
+   "label": "Drop 375 · ready · loading",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "loading",
+   "content": "Loading frame for the drop page with no visible text."
+  },
+  {
+   "id": "DRP-ready-name-1440",
+   "node": "299:42893",
+   "label": "Drop 1440 · ready · name needed",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "name needed",
+   "content": "Drop page Send Lena your photos with a Your name field saying it tells Lena who sent them, in the name needed state."
+  },
+  {
+   "id": "DRP-ready-offline-1440",
+   "node": "299:42756",
+   "label": "Drop 1440 · ready · offline",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "offline",
+   "content": "Drop page Send Lena your photos with an offline banner and a Your name field, saying files go to Lena's Google Drive."
+  },
+  {
+   "id": "DRP-ready-offline-375",
+   "node": "299:42827",
+   "label": "Drop 375 · ready · offline",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "offline",
+   "content": "Drop page Send Lena your photos with an offline banner and a Your name field, saying files go to Lena's Google Drive."
+  },
+  {
+   "id": "DRP-receipt-all-1440",
+   "node": "299:44368",
+   "label": "Drop 1440 · receipt · all arrived",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "all arrived",
+   "content": "Receipt page saying All 40 files arrived in Lena's Google Drive, with Message Lena and Report a problem."
+  },
+  {
+   "id": "DRP-receipt-failed-1440",
+   "node": "299:44427",
+   "label": "Drop 1440 · receipt · nothing arrived",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "nothing arrived",
+   "content": "Receipt page saying none of the 40 files arrived because the connection dropped, listing VID_0318.MOV with a Try all 40 again button."
+  },
+  {
+   "id": "DRP-up-closed-1440",
+   "node": "299:43782",
+   "label": "Drop 1440 · uploading · link closed",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "link closed",
+   "content": "Upload screen at 28 of 40 with a Stopped status, labelled as the link closed state."
+  },
+  {
+   "id": "DRP-up-drive-1440",
+   "node": "299:43647",
+   "label": "Drop 1440 · uploading · Drive problem",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "Drive problem",
+   "content": "Upload screen at 28 of 40 with a Waiting for Drive status."
+  },
+  {
+   "id": "DRP-up-duplicate-1440",
+   "node": "299:44078",
+   "label": "Drop 1440 · uploading · already sent",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "already sent",
+   "content": "Upload screen at 28 of 40 with progress text, labelled as the already sent state."
+  },
+  {
+   "id": "DRP-up-duplicate-375",
+   "node": "299:44290",
+   "label": "Drop 375 · uploading · already sent",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "already sent",
+   "content": "Upload screen at 28 of 40 with progress text, labelled as the already sent state."
+  },
+  {
+   "id": "DRP-up-limit-1440",
+   "node": "299:43512",
+   "label": "Drop 1440 · uploading · link full",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "link full",
+   "content": "Upload screen at 28 of 40 with a Stopped status, labelled as the link full state."
+  },
+  {
+   "id": "DRP-up-oversize-1440",
+   "node": "299:43239",
+   "label": "Drop 1440 · uploading · file too big",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "file too big",
+   "content": "Upload screen at 28 of 40, 2.4 of 3.4 GB, 14.2 MB/s, with a Pause button, in the file too big state."
+  },
+  {
+   "id": "DRP-up-paused-1440",
+   "node": "299:43110",
+   "label": "Drop 1440 · uploading · paused",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "paused",
+   "content": "Upload screen for Priya Sharma at 28 of 40, with a Resume button and the text Nothing is sending."
+  },
+  {
+   "id": "DRP-up-queued-1440",
+   "node": "299:43917",
+   "label": "Drop 1440 · uploading · queued",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "queued",
+   "content": "Upload screen at 0 of 40 reading Starting, 3.4 GB to send, with 14.2 MB/s and 4 at a time."
+  },
+  {
+   "id": "DRP-up-queued-375",
+   "node": "299:44212",
+   "label": "Drop 375 · uploading · queued",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "queued",
+   "content": "Upload screen at 0 of 40 reading Starting, 3.4 GB to send, with 14.2 MB/s and 4 at a time."
+  },
+  {
+   "id": "DRP-up-resume-1440",
+   "node": "299:43374",
+   "label": "Drop 1440 · uploading · resume",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "resume",
+   "content": "Upload screen at 28 of 40, 2.4 of 3.4 GB, with a Pause button, labelled as the resume state."
+  },
+  {
+   "id": "DUP-01-1440",
+   "node": "296:30966",
+   "label": "Owner 1440 · scanning",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "scanning",
+   "content": "Duplicates page checking 27,500 files for exact copies, comparing checksums at 12,400 of 27,500."
+  },
+  {
+   "id": "DUP-01-375",
+   "node": "296:31102",
+   "label": "Owner 375 · scanning",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "scanning",
+   "content": "Duplicates page checking 27,500 files for exact copies, comparing checksums at 12,400 of 27,500."
+  },
+  {
+   "id": "DUP-02-1440",
+   "node": "296:31182",
+   "label": "Owner 1440 · groups",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "groups",
+   "content": "Duplicates list of 38 groups, 4.2 GB to free, exact copies only, with VID_0318.MOV as 2 copies and a Trash 1 copy button."
+  },
+  {
+   "id": "DUP-02-375",
+   "node": "296:31382",
+   "label": "Owner 375 · groups",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "groups",
+   "content": "Duplicates list of 38 groups, 4.2 GB to free, exact copies only, with VID_0318.MOV as 2 copies and a Trash 1 copy button."
+  },
+  {
+   "id": "DUP-03-1440",
+   "node": "296:31520",
+   "label": "Owner 1440 · compare",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "compare",
+   "content": "Duplicates compare view for IMG_2041.HEIC with 3 copies, folder paths, one copy marked Keeping, and a note that the bytes are identical."
+  },
+  {
+   "id": "DUP-03-375",
+   "node": "296:31662",
+   "label": "Owner 375 · compare",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "compare",
+   "content": "Duplicates compare view for IMG_2041.HEIC with 3 copies, folder paths, one copy marked Keeping, and a note that the bytes are identical."
+  },
+  {
+   "id": "DUP-04-1440",
+   "node": "296:31728",
+   "label": "Owner 1440 · trash confirm",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "trash confirm",
+   "content": "Duplicates group IMG_2041.HEIC with 3 copies of 4.1 MB, one folder marked Keep (oldest) and another with a Trash button."
+  },
+  {
+   "id": "DUP-04-375",
+   "node": "296:31876",
+   "label": "Owner 375 · trash confirm",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "trash confirm",
+   "content": "Duplicates group IMG_2041.HEIC with 3 copies of 4.1 MB, one folder marked Keep (oldest) and another with a Trash button."
+  },
+  {
+   "id": "DUP-05-1440",
+   "node": "296:31968",
+   "label": "Owner 1440 · not duplicates",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "not duplicates",
+   "content": "Duplicates page at 37 groups, with IMG_2050.JPG having the same name and size but a different checksum, and a Not duplicates button."
+  },
+  {
+   "id": "DUP-05-375",
+   "node": "296:32113",
+   "label": "Owner 375 · not duplicates",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "not duplicates",
+   "content": "Duplicates page at 37 groups, with IMG_2050.JPG having the same name and size but a different checksum, and a Not duplicates button."
+  },
+  {
+   "id": "DUP-06-1440",
+   "node": "296:32202",
+   "label": "Owner 1440 · undo",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "undo",
+   "content": "Duplicates page at 37 groups with 4.19 GB left to free, listing VID_0318.MOV with Keep (oldest) and Trash buttons."
+  },
+  {
+   "id": "DUP-06-375",
+   "node": "296:32341",
+   "label": "Owner 375 · undo",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "undo",
+   "content": "Duplicates page at 37 groups with 4.19 GB left to free, listing VID_0318.MOV with Keep (oldest) and Trash buttons."
+  },
+  {
+   "id": "DUP-07-1440",
+   "node": "296:32424",
+   "label": "Owner 1440 · none found",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "none found",
+   "content": "Duplicates page saying 27,500 files were checked on 13 Dec and no duplicates were found, with a Back to album button."
+  },
+  {
+   "id": "DUP-07-375",
+   "node": "296:32543",
+   "label": "Owner 375 · none found",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "none found",
+   "content": "Duplicates page saying 27,500 files were checked on 13 Dec and no duplicates were found, with a Back to album button."
+  },
+  {
+   "id": "DUP-08-1440",
+   "node": "296:32606",
+   "label": "Owner 1440 · cannot trash",
+   "viewport": 1440,
+   "row": "Library · duplicates and album order",
+   "state": "cannot trash",
+   "content": "Duplicates group IMG_0912.JPG with 2 copies, one belonging to Rahul, with a Can't trash button."
+  },
+  {
+   "id": "DUP-08-375",
+   "node": "296:32743",
+   "label": "Owner 375 · cannot trash",
+   "viewport": 375,
+   "row": "Library · duplicates and album order",
+   "state": "cannot trash",
+   "content": "Duplicates group IMG_0912.JPG with 2 copies, one belonging to Rahul, with a Can't trash button."
+  },
+  {
+   "id": "FAV-01-1440",
+   "node": "296:34624",
+   "label": "Gallery 1440 · favourites",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "favourites",
+   "content": "Wedding album for Sana and Kabir showing 12 favourites and a hint to tap the heart on any photo, which Lena can see."
+  },
+  {
+   "id": "FAV-01-375",
+   "node": "296:34697",
+   "label": "Gallery 375 · favourites",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "favourites",
+   "content": "Wedding album for Sana and Kabir showing 12 favourites and a hint to tap the heart on any photo, which Lena can see."
+  },
+  {
+   "id": "FAV-02-1440",
+   "node": "296:34763",
+   "label": "Gallery 1440 · favourites only",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "favourites only",
+   "content": "Wedding album filtered to Favourites, with a Favourites · 12 heading."
+  },
+  {
+   "id": "FAV-02-375",
+   "node": "296:34847",
+   "label": "Gallery 375 · favourites only",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "favourites only",
+   "content": "Wedding album filtered to Favourites, with a Favourites · 12 heading."
+  },
+  {
+   "id": "FAV-03-1440",
+   "node": "296:34926",
+   "label": "Gallery 1440 · download favourites",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "download favourites",
+   "content": "Wedding album in the Favourites view with a Preparing ZIP line at 64% and 3.9 GB, and a Cancel button."
+  },
+  {
+   "id": "FAV-03-375",
+   "node": "296:34999",
+   "label": "Gallery 375 · download favourites",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "download favourites",
+   "content": "Wedding album in the Favourites view with a Preparing ZIP line at 64% and 3.9 GB, and a Cancel button."
+  },
+  {
+   "id": "FAV-04-1440",
+   "node": "296:38575",
+   "label": "Admin 1440 · guest picks",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "guest picks",
+   "content": "Admin guest picks tab for Wedding · Sana & Kabir with Picks · 3 guests, Sana with 42 favourites, and a Download picks button."
+  },
+  {
+   "id": "FAV-04-375",
+   "node": "296:38739",
+   "label": "Admin 375 · guest picks",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "guest picks",
+   "content": "Admin guest picks tab for Wedding · Sana & Kabir with Picks · 3 guests, Sana with 42 favourites, and a Download picks button."
+  },
+  {
+   "id": "GAL-all-1440",
+   "node": "300:45519",
+   "label": "Gallery 1440 · album · all selected",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "all selected",
+   "content": "Gallery selection bar saying All 232 selected, with Clear and Download buttons."
+  },
+  {
+   "id": "GAL-empty-1440",
+   "node": "297:41089",
+   "label": "Gallery 1440 · empty album",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "empty album",
+   "content": "Album saying Nothing in this folder yet and Lena has not added files here, with a Back to album button."
+  },
+  {
+   "id": "GAL-folder-1440",
+   "node": "300:45197",
+   "label": "Gallery 1440 · album · inside a folder",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "inside a folder",
+   "content": "Gallery album inside folder Day 3 · Spiti, with Search this album, Select, an All · 6.1 GB download, and subfolder Old town."
+  },
+  {
+   "id": "GAL-gate-locked-1440",
+   "node": "300:45151",
+   "label": "Gallery 1440 · gate · locked",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "locked",
+   "content": "Gallery PIN gate saying too many tries and to try again in 58 seconds, with an Unlock gallery button."
+  },
+  {
+   "id": "GAL-gate-wrong-1440",
+   "node": "300:45105",
+   "label": "Gallery 1440 · gate · wrong PIN",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "wrong PIN",
+   "content": "Gallery PIN gate for Himachal trip 2026 saying the PIN did not work and 4 tries are left, with an Unlock gallery button."
+  },
+  {
+   "id": "GAL-loaderr-1440",
+   "node": "297:41136",
+   "label": "Gallery 1440 · couldn’t load",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "couldn’t load",
+   "content": "Album saying it could not load this page and to check the connection, with a Retry button."
+  },
+  {
+   "id": "GAL-offline-1440",
+   "node": "297:41183",
+   "label": "Gallery 1440 · offline",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "offline",
+   "content": "Album with an offline banner and tiles tagged Not saved offline."
+  },
+  {
+   "id": "GAL-search-1440",
+   "node": "300:45358",
+   "label": "Gallery 1440 · album · search",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "search",
+   "content": "Gallery album search for tent with 7 matches, plus Select and an All · 6.1 GB download."
+  },
+  {
+   "id": "GAL-skeleton-1440",
+   "node": "297:41043",
+   "label": "Gallery 1440 · loading",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "loading",
+   "content": "Himachal trip 2026 album header with View, Select and Download all controls, in the loading state."
+  },
+  {
+   "id": "GAL-zipcap-1440",
+   "node": "297:41332",
+   "label": "Gallery 1440 · ZIP over 1,000 files",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "ZIP over 1,000 files",
+   "content": "Album notice that 1,240 files exceed the download limit of 1,000, with a By folder option."
+  },
+  {
+   "id": "GAL-zipfail-1440",
+   "node": "297:41409",
+   "label": "Gallery 1440 · ZIP failed",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "ZIP failed",
+   "content": "Album notice that the ZIP stopped with 14 files missing, with a Retry button."
+  },
+  {
+   "id": "GAL-zipprep-1440",
+   "node": "297:41258",
+   "label": "Gallery 1440 · ZIP preparing",
+   "viewport": 1440,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "ZIP preparing",
+   "content": "Album with Preparing ZIP progress at 64% and 3.9 GB, and a Cancel button."
+  },
+  {
+   "id": "LIB-01-1440",
+   "node": "296:22145",
+   "label": "Owner 1440 · folders",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "folders",
+   "content": "Library root for My Drive with 18,420 photos, 1,206 videos and 312 GB, and folder cards Himachal trip 2026 and Wedding · Sana & Kabir."
+  },
+  {
+   "id": "LIB-01-375",
+   "node": "296:22525",
+   "label": "Owner 375 · folders",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "folders",
+   "content": "Library root for My Drive with 18,420 photos, 1,206 videos and 312 GB, and folder cards Himachal trip 2026 and Wedding · Sana & Kabir."
+  },
+  {
+   "id": "LIB-02-1440",
+   "node": "296:22347",
+   "label": "Owner 1440 · folder drill-down",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "folder drill-down",
+   "content": "Library folder Day 3 · Spiti with 2 folders, 96 photos and 6 videos, listing subfolders Kaza sunset and Key monastery."
+  },
+  {
+   "id": "LIB-02-375",
+   "node": "296:22664",
+   "label": "Owner 375 · folder drill-down",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "folder drill-down",
+   "content": "Library folder Day 3 · Spiti with 2 folders, 96 photos and 6 videos, listing subfolders Kaza sunset and Key monastery."
+  },
+  {
+   "id": "LIB-03-1440",
+   "node": "296:25622",
+   "label": "Owner 1440 · search, recent",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "search, recent",
+   "content": "Library search opened on Recent searches, including Himachal trip 2026, camera: Fujifilm X-T5 and Sana, Nov 2026, with a Videos suggestion."
+  },
+  {
+   "id": "LIB-03-375",
+   "node": "296:25805",
+   "label": "Owner 375 · search, recent",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "search, recent",
+   "content": "Library search opened on Recent searches, including Himachal trip 2026, camera: Fujifilm X-T5 and Sana, Nov 2026, with a Videos suggestion."
+  },
+  {
+   "id": "LIB-04-1440",
+   "node": "296:25898",
+   "label": "Owner 1440 · search, typing",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "search, typing",
+   "content": "Library search typing Hima, with 4 suggestions including folders Himachal trip 2026 and Himachal trip 2026 / Day 3 · Spiti."
+  },
+  {
+   "id": "LIB-04-375",
+   "node": "296:26055",
+   "label": "Owner 375 · search, typing",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "search, typing",
+   "content": "Library search typing Hima, with 4 suggestions including folders Himachal trip 2026 and Himachal trip 2026 / Day 3 · Spiti."
+  },
+  {
+   "id": "LIB-05-1440",
+   "node": "296:26125",
+   "label": "Owner 1440 · search results",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "search results",
+   "content": "Library search results for Himachal: 1 folder, 38 photos and 6 videos, with Date, Camera and People filters."
+  },
+  {
+   "id": "LIB-05-375",
+   "node": "296:26321",
+   "label": "Owner 375 · search results",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "search results",
+   "content": "Library search results for Himachal: 1 folder, 38 photos and 6 videos, with Date, Camera and People filters."
+  },
+  {
+   "id": "LIB-06-1440",
+   "node": "296:26453",
+   "label": "Owner 1440 · no results",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "no results",
+   "content": "Library search for Zanskar with a Videos filter shows No matches and a Clear search button."
+  },
+  {
+   "id": "LIB-06-375",
+   "node": "296:26597",
+   "label": "Owner 375 · no results",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "no results",
+   "content": "Library search for Zanskar with a Videos filter shows No matches and a Clear search button."
+  },
+  {
+   "id": "LIB-07-1440",
+   "node": "296:26676",
+   "label": "Owner 1440 · filters only",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "filters only",
+   "content": "Library search using filters only, showing 64 photos, the note No search words, just filters, and chips Sana, Nov 2026 and a wedding folder."
+  },
+  {
+   "id": "LIB-07-375",
+   "node": "296:26842",
+   "label": "Owner 375 · filters only",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "filters only",
+   "content": "Library search using filters only, showing 64 photos, the note No search words, just filters, and chips Sana, Nov 2026 and a wedding folder."
+  },
+  {
+   "id": "LIB-08-1440",
+   "node": "296:26946",
+   "label": "Owner 1440 · index building",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "index building",
+   "content": "Library search for Sony A7 with a notice that files are still being read: 1,420 of 4,800."
+  },
+  {
+   "id": "LIB-08-375",
+   "node": "296:27093",
+   "label": "Owner 375 · index building",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "index building",
+   "content": "Library search for Sony A7 with a notice that files are still being read: 1,420 of 4,800."
+  },
+  {
+   "id": "LIB-09-1440",
+   "node": "296:27178",
+   "label": "Owner 1440 · partly indexed",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "partly indexed",
+   "content": "Library search for Sana with 22 matches and a notice that Shared with me is not read yet, with a Read now button."
+  },
+  {
+   "id": "LIB-09-375",
+   "node": "296:27317",
+   "label": "Owner 375 · partly indexed",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "partly indexed",
+   "content": "Library search for Sana with 22 matches and a notice that Shared with me is not read yet, with a Read now button."
+  },
+  {
+   "id": "LIB-10-1440",
+   "node": "296:27396",
+   "label": "Owner 1440 · index stale",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "index stale",
+   "content": "Library search with a notice that search details were last read 3 days ago, with a Refresh button."
+  },
+  {
+   "id": "LIB-10-375",
+   "node": "296:27534",
+   "label": "Owner 375 · index stale",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "index stale",
+   "content": "Library search with a notice that search details were last read 3 days ago, with a Refresh button."
+  },
+  {
+   "id": "LIB-11-1440",
+   "node": "296:27608",
+   "label": "Owner 1440 · filters panel",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "filters panel",
+   "content": "Library search with a filters panel open beside the Timeline view for March 2026."
+  },
+  {
+   "id": "LIB-11-375",
+   "node": "296:27872",
+   "label": "Owner 375 · filters panel",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "filters panel",
+   "content": "Library search with a filters panel open beside the Timeline view for March 2026."
+  },
+  {
+   "id": "LIB-12-1440",
+   "node": "296:28075",
+   "label": "Owner 1440 · active filter chips",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "active filter chips",
+   "content": "Library search with filter chips Fujifilm X-T5, Sana and Nov 2026, showing 64 photos from Wedding · Sana & Kabir and 2 more folders."
+  },
+  {
+   "id": "LIB-12-375",
+   "node": "296:28257",
+   "label": "Owner 375 · active filter chips",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "active filter chips",
+   "content": "Library search with filter chips Fujifilm X-T5, Sana and Nov 2026, showing 64 photos from Wedding · Sana & Kabir and 2 more folders."
+  },
+  {
+   "id": "LIB-13-1440",
+   "node": "296:28373",
+   "label": "Owner 1440 · tag people",
+   "viewport": 1440,
+   "row": "Library · search and filters",
+   "state": "tag people",
+   "content": "Library People list for tagging, saying tags are private to the owner, with Sana at 212 and Kabir at 198."
+  },
+  {
+   "id": "LIB-13-375",
+   "node": "296:28565",
+   "label": "Owner 375 · tag people",
+   "viewport": 375,
+   "row": "Library · search and filters",
+   "state": "tag people",
+   "content": "Library People list for tagging, saying tags are private to the owner, with Sana at 212 and Kabir at 198."
+  },
+  {
+   "id": "LIB-14-1440",
+   "node": "296:28692",
+   "label": "Owner 1440 · selecting",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "selecting",
+   "content": "Library folder Day 1 · Manali in select mode, with 4 selected of 86."
+  },
+  {
+   "id": "LIB-14-375",
+   "node": "296:28882",
+   "label": "Owner 375 · selecting",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "selecting",
+   "content": "Library folder Day 1 · Manali in select mode, with 4 selected of 86."
+  },
+  {
+   "id": "LIB-15-1440",
+   "node": "296:28988",
+   "label": "Owner 1440 · trash confirm",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "trash confirm",
+   "content": "Library folder Day 1 · Manali with 4 items selected, labelled as the trash confirmation state."
+  },
+  {
+   "id": "LIB-15-375",
+   "node": "296:29156",
+   "label": "Owner 375 · trash confirm",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "trash confirm",
+   "content": "Library folder Day 1 · Manali with 4 items selected, labelled as the trash confirmation state."
+  },
+  {
+   "id": "LIB-15b-1440",
+   "node": "296:29263",
+   "label": "Owner 1440 · trashed, undo",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "trashed, undo",
+   "content": "Library folder Day 1 · Manali now showing 82 items, labelled as the state after trashing with undo."
+  },
+  {
+   "id": "LIB-15b-375",
+   "node": "296:29416",
+   "label": "Owner 375 · trashed, undo",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "trashed, undo",
+   "content": "Library folder Day 1 · Manali now showing 82 items, labelled as the state after trashing with undo."
+  },
+  {
+   "id": "LIB-16-1440",
+   "node": "296:22769",
+   "label": "Owner 1440 · empty folder",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "empty folder",
+   "content": "Library folder Day 5 · Return is empty, with Back to album, Create drop link here and Upload options."
+  },
+  {
+   "id": "LIB-16-375",
+   "node": "296:22908",
+   "label": "Owner 375 · empty folder",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "empty folder",
+   "content": "Library folder Day 5 · Return is empty, with Back to album, Create drop link here and Upload options."
+  },
+  {
+   "id": "LIB-17-1440",
+   "node": "296:22987",
+   "label": "Owner 1440 · only documents",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "only documents",
+   "content": "Library folder Bookings has no photos or videos, so its 6 files show as a list, such as Hotel Manali.pdf and Train tickets.pdf."
+  },
+  {
+   "id": "LIB-17-375",
+   "node": "296:23160",
+   "label": "Owner 375 · only documents",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "only documents",
+   "content": "Library folder Bookings has no photos or videos, so its 6 files show as a list, such as Hotel Manali.pdf and Train tickets.pdf."
+  },
+  {
+   "id": "LIB-18-1440",
+   "node": "296:23273",
+   "label": "Owner 1440 · large folder, load more",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "large folder, load more",
+   "content": "Library folder Camera uploads with 8,911 items, showing 1 to 200, and a Load 200 more button."
+  },
+  {
+   "id": "LIB-18-375",
+   "node": "296:23426",
+   "label": "Owner 375 · large folder, load more",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "large folder, load more",
+   "content": "Library folder Camera uploads with 8,911 items, showing 1 to 200, and a Load 200 more button."
+  },
+  {
+   "id": "LIB-19-1440",
+   "node": "296:23527",
+   "label": "Owner 1440 · deep breadcrumb",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "deep breadcrumb",
+   "content": "Library folder Raw exports for Kabir's family album, five levels deep, with 64 photos."
+  },
+  {
+   "id": "LIB-19-375",
+   "node": "296:23661",
+   "label": "Owner 375 · deep breadcrumb",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "deep breadcrumb",
+   "content": "Library folder Raw exports for Kabir's family album, five levels deep, with 64 photos."
+  },
+  {
+   "id": "LIB-20-1440",
+   "node": "296:23740",
+   "label": "Owner 1440 · no access subfolder",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "no access subfolder",
+   "content": "Library folder Office offsite, shared with me, with subfolder Day 1 and a Finance folder that needs access from Rahul."
+  },
+  {
+   "id": "LIB-20-375",
+   "node": "296:23884",
+   "label": "Owner 375 · no access subfolder",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "no access subfolder",
+   "content": "Library folder Office offsite, shared with me, with subfolder Day 1 and a Finance folder that needs access from Rahul."
+  },
+  {
+   "id": "LIB-21-1440",
+   "node": "296:23968",
+   "label": "Owner 1440 · shortcuts",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "shortcuts",
+   "content": "Library folder Family with 3 shortcuts, 1 broken, including Mum's phone backup and Diwali 2026."
+  },
+  {
+   "id": "LIB-21-375",
+   "node": "296:24116",
+   "label": "Owner 375 · shortcuts",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "shortcuts",
+   "content": "Library folder Family with 3 shortcuts, 1 broken, including Mum's phone backup and Diwali 2026."
+  },
+  {
+   "id": "LIB-22-1440",
+   "node": "296:24204",
+   "label": "Owner 1440 · shared with me",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "shared with me",
+   "content": "Library Shared with me list of folders from others, such as Office offsite from Rahul, Goa 2025 from Priya and College reunion from Ananya."
+  },
+  {
+   "id": "LIB-22-375",
+   "node": "296:24344",
+   "label": "Owner 375 · shared with me",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "shared with me",
+   "content": "Library Shared with me list of folders from others, such as Office offsite from Rahul, Goa 2025 from Priya and College reunion from Ananya."
+  },
+  {
+   "id": "LIB-23-1440",
+   "node": "296:24428",
+   "label": "Owner 1440 · long names",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "long names",
+   "content": "Library folders with very long names cut to one line, with the full name shown on hover and in Info."
+  },
+  {
+   "id": "LIB-23-375",
+   "node": "296:24570",
+   "label": "Owner 375 · long names",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "long names",
+   "content": "Library folders with very long names cut to one line, with the full name shown on hover and in Info."
+  },
+  {
+   "id": "LIB-24-1440",
+   "node": "296:24650",
+   "label": "Owner 1440 · RAW + JPEG pairs",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "RAW + JPEG pairs",
+   "content": "Library folder Day 2 · Solang where 64 photos shot as RAW + JPEG show once as pairs, tagged RAW + JPG."
+  },
+  {
+   "id": "LIB-24-375",
+   "node": "296:24801",
+   "label": "Owner 375 · RAW + JPEG pairs",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "RAW + JPEG pairs",
+   "content": "Library folder Day 2 · Solang where 64 photos shot as RAW + JPEG show once as pairs, tagged RAW + JPG."
+  },
+  {
+   "id": "LIB-25-1440",
+   "node": "296:24893",
+   "label": "Owner 1440 · video preview preparing",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "video preview preparing",
+   "content": "Library Videos view with 18 videos and 3 previews preparing, with tiles tagged Preparing preview and a 0:42 length."
+  },
+  {
+   "id": "LIB-25-375",
+   "node": "296:25059",
+   "label": "Owner 375 · video preview preparing",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "video preview preparing",
+   "content": "Library Videos view with 18 videos and 3 previews preparing, with tiles tagged Preparing preview and a 0:42 length."
+  },
+  {
+   "id": "LIB-26-1440",
+   "node": "296:25166",
+   "label": "Owner 1440 · unsupported files",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "unsupported files",
+   "content": "Library folder Edits with 42 photos and 3 files without a preview, such as .PSD files tagged no preview."
+  },
+  {
+   "id": "LIB-26-375",
+   "node": "296:25317",
+   "label": "Owner 375 · unsupported files",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "unsupported files",
+   "content": "Library folder Edits with 42 photos and 3 files without a preview, such as .PSD files tagged no preview."
+  },
+  {
+   "id": "LIB-27-1440",
+   "node": "296:29510",
+   "label": "Owner 1440 · Drive disconnected",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "Drive disconnected",
+   "content": "Library banner saying Google Drive is disconnected and uploads and galleries are paused, with Reconnect and Reconnect Google Drive buttons."
+  },
+  {
+   "id": "LIB-27-375",
+   "node": "296:29635",
+   "label": "Owner 375 · Drive disconnected",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "Drive disconnected",
+   "content": "Library banner saying Google Drive is disconnected and uploads and galleries are paused, with Reconnect and Reconnect Google Drive buttons."
+  },
+  {
+   "id": "LIB-28-1440",
+   "node": "296:29704",
+   "label": "Owner 1440 · Drive rate limit",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "Drive rate limit",
+   "content": "Library banner saying Google Drive is slowing the app down, with Retry now, and an error that older entries could not load (120 of 214)."
+  },
+  {
+   "id": "LIB-28-375",
+   "node": "296:29860",
+   "label": "Owner 375 · Drive rate limit",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "Drive rate limit",
+   "content": "Library banner saying Google Drive is slowing the app down, with Retry now, and an error that older entries could not load (120 of 214)."
+  },
+  {
+   "id": "LIB-29-1440",
+   "node": "296:29957",
+   "label": "Owner 1440 · offline",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "offline",
+   "content": "Library offline banner on folder Day 1 · Manali, with Cached 3 hours ago and tiles tagged Not saved offline."
+  },
+  {
+   "id": "LIB-29-375",
+   "node": "296:30112",
+   "label": "Owner 375 · offline",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "offline",
+   "content": "Library offline banner on folder Day 1 · Manali, with Cached 3 hours ago and tiles tagged Not saved offline."
+  },
+  {
+   "id": "LIB-30-1440",
+   "node": "296:25411",
+   "label": "Owner 1440 · loading",
+   "viewport": 1440,
+   "row": "Library · browse",
+   "state": "loading",
+   "content": "Library loading state where only the tab labels Timeline, Folders, Search, Favourites and More are visible."
+  },
+  {
+   "id": "LIB-30-375",
+   "node": "296:25543",
+   "label": "Owner 375 · loading",
+   "viewport": 375,
+   "row": "Library · browse",
+   "state": "loading",
+   "content": "Library loading state where only the tab labels Timeline, Folders, Search, Favourites and More are visible."
+  },
+  {
+   "id": "LIB-31-1440",
+   "node": "296:30208",
+   "label": "Owner 1440 · share selection as album",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "share selection as album",
+   "content": "Library folder Day 1 · Manali with 4 selected, labelled as sharing the selection as an album."
+  },
+  {
+   "id": "LIB-31-375",
+   "node": "296:30393",
+   "label": "Owner 375 · share selection as album",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "share selection as album",
+   "content": "Library folder Day 1 · Manali with 4 selected, labelled as sharing the selection as an album."
+  },
+  {
+   "id": "LIB-32-1440",
+   "node": "296:30522",
+   "label": "Owner 1440 · drop link into folder",
+   "viewport": 1440,
+   "row": "Library · select, act and errors",
+   "state": "drop link into folder",
+   "content": "Library folder Day 1 · Manali with 86 items, labelled as creating a drop link into this folder."
+  },
+  {
+   "id": "LIB-32-375",
+   "node": "296:30689",
+   "label": "Owner 375 · drop link into folder",
+   "viewport": 375,
+   "row": "Library · select, act and errors",
+   "state": "drop link into folder",
+   "content": "Library folder Day 1 · Manali with 86 items, labelled as creating a drop link into this folder."
+  },
+  {
+   "id": "LIB-more-375",
+   "node": "300:46023",
+   "label": "Owner 375 · More sheet",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "More sheet",
+   "content": "Library More sheet over the My Drive folders view showing 18,420 photos, 1,206 videos and 312 GB."
+  },
+  {
+   "id": "LIV-01-1440",
+   "node": "296:35300",
+   "label": "Gallery 1440 · live photos",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "live photos",
+   "content": "Himachal album grid with LIVE tags on photos, a 0:42 length tag, and a note that live photos play when pressed and held."
+  },
+  {
+   "id": "LIV-01-375",
+   "node": "296:35361",
+   "label": "Gallery 375 · live photos",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "live photos",
+   "content": "Himachal album grid with LIVE tags on photos, a 0:42 length tag, and a note that live photos play when pressed and held."
+  },
+  {
+   "id": "LIV-02-1440",
+   "node": "296:36932",
+   "label": "Viewer 1440 · live photo playing",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live photo playing",
+   "content": "Viewer on IMG_3310.HEIC at 12 / 214 with the label LIVE · playing while held."
+  },
+  {
+   "id": "LIV-02-375",
+   "node": "296:36978",
+   "label": "Viewer 375 · live photo playing",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live photo playing",
+   "content": "Viewer on IMG_3310.HEIC at 12 / 214 with the label LIVE · playing while held."
+  },
+  {
+   "id": "LIV-03-1440",
+   "node": "296:37014",
+   "label": "Viewer 1440 · live, motion off",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live, motion off",
+   "content": "Viewer on IMG_3310.HEIC at 12 / 214 with the label Motion off · still only."
+  },
+  {
+   "id": "LIV-03-375",
+   "node": "296:37059",
+   "label": "Viewer 375 · live, motion off",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live, motion off",
+   "content": "Viewer on IMG_3310.HEIC at 12 / 214 with the label Motion off · still only."
+  },
+  {
+   "id": "LIV-04-1440",
+   "node": "296:37094",
+   "label": "Viewer 1440 · live, clip missing",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live, clip missing",
+   "content": "Viewer on IMG_3311.HEIC at 12 / 214 saying the motion clip is not in the album, so only the still shows."
+  },
+  {
+   "id": "LIV-04-375",
+   "node": "296:37140",
+   "label": "Viewer 375 · live, clip missing",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "live, clip missing",
+   "content": "Viewer on IMG_3311.HEIC at 12 / 214 saying the motion clip is not in the album, so only the still shows."
+  },
+  {
+   "id": "NEW-01-1440",
+   "node": "296:35067",
+   "label": "Gallery 1440 · new since last visit",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "new since last visit",
+   "content": "Himachal album with a banner saying 26 new since the last visit on 8 Dec, a Show new button, and New tags on tiles."
+  },
+  {
+   "id": "NEW-01-375",
+   "node": "296:35130",
+   "label": "Gallery 375 · new since last visit",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "new since last visit",
+   "content": "Himachal album with a banner saying 26 new since the last visit on 8 Dec, a Show new button, and New tags on tiles."
+  },
+  {
+   "id": "NEW-02-1440",
+   "node": "296:35188",
+   "label": "Gallery 1440 · new divider",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "new divider",
+   "content": "Himachal album grid with New tags on recent tiles and a divider labelled Seen on 8 Dec."
+  },
+  {
+   "id": "NEW-02-375",
+   "node": "296:35241",
+   "label": "Gallery 375 · new divider",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "new divider",
+   "content": "Himachal album grid with New tags on recent tiles and a divider labelled Seen on 8 Dec."
+  },
+  {
+   "id": "NEW-03-1440",
+   "node": "296:39018",
+   "label": "Admin 1440 · digest e-mail",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "digest e-mail",
+   "content": "Admin settings for telling viewers about new photos, with one e-mail per album at most once a day and a Show New badges option."
+  },
+  {
+   "id": "NEW-03-375",
+   "node": "296:39096",
+   "label": "Admin 375 · digest e-mail",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "digest e-mail",
+   "content": "Admin settings for telling viewers about new photos, with one e-mail per album at most once a day and a Show New badges option."
+  },
+  {
+   "id": "OFF-01-1440",
+   "node": "296:33601",
+   "label": "Gallery 1440 · save offline",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "save offline",
+   "content": "Album page with a Save this album offline sheet offering a video previews (720p) option and an Only on Wi-Fi option."
+  },
+  {
+   "id": "OFF-01-375",
+   "node": "296:33677",
+   "label": "Gallery 375 · save offline",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "save offline",
+   "content": "Album page with a Save this album offline sheet offering a video previews (720p) option and an Only on Wi-Fi option."
+  },
+  {
+   "id": "OFF-02-1440",
+   "node": "296:33751",
+   "label": "Gallery 1440 · saving",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "saving",
+   "content": "Himachal trip 2026 album showing Saving 46%, with 98 of 232 items and 540 MB of 1.2 GB saved, and a Pause button."
+  },
+  {
+   "id": "OFF-02-375",
+   "node": "296:33812",
+   "label": "Gallery 375 · saving",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "saving",
+   "content": "Himachal trip 2026 album showing Saving 46%, with 98 of 232 items and 540 MB of 1.2 GB saved, and a Pause button."
+  },
+  {
+   "id": "OFF-03-1440",
+   "node": "296:33868",
+   "label": "Gallery 1440 · partly saved",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "partly saved",
+   "content": "Album marked Saved offline: 214 photos saved, 18 video previews skipped on this device, a Save videos button, and Not saved offline tags."
+  },
+  {
+   "id": "OFF-03-375",
+   "node": "296:33933",
+   "label": "Gallery 375 · partly saved",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "partly saved",
+   "content": "Album marked Saved offline: 214 photos saved, 18 video previews skipped on this device, a Save videos button, and Not saved offline tags."
+  },
+  {
+   "id": "OFF-04-1440",
+   "node": "296:33993",
+   "label": "Gallery 1440 · offline, cached",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "offline, cached",
+   "content": "Album marked Saved offline, with an offline banner saying uploads resume when the connection is back."
+  },
+  {
+   "id": "OFF-04-375",
+   "node": "296:34060",
+   "label": "Gallery 375 · offline, cached",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "offline, cached",
+   "content": "Album marked Saved offline, with an offline banner saying uploads resume when the connection is back."
+  },
+  {
+   "id": "OFF-05-1440",
+   "node": "296:34120",
+   "label": "Gallery 1440 · offline, not saved",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "offline, not saved",
+   "content": "Album with a Save offline button and an offline banner, where several tiles are tagged Not saved offline."
+  },
+  {
+   "id": "OFF-05-375",
+   "node": "296:34208",
+   "label": "Gallery 375 · offline, not saved",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "offline, not saved",
+   "content": "Album with a Save offline button and an offline banner, where several tiles are tagged Not saved offline."
+  },
+  {
+   "id": "OFF-06-1440",
+   "node": "296:34289",
+   "label": "Gallery 1440 · storage full",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "storage full",
+   "content": "Album with a notice that the device ran out of space after 92 items, and a Save photos only option."
+  },
+  {
+   "id": "OFF-06-375",
+   "node": "296:34349",
+   "label": "Gallery 375 · storage full",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "storage full",
+   "content": "Album with a notice that the device ran out of space after 92 items, and a Save photos only option."
+  },
+  {
+   "id": "OFF-07-1440",
+   "node": "296:34404",
+   "label": "Gallery 1440 · private browsing",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "private browsing",
+   "content": "Album with a notice that private browsing cannot keep files after the tab closes, next to the Save offline button."
+  },
+  {
+   "id": "OFF-07-375",
+   "node": "296:34459",
+   "label": "Gallery 375 · private browsing",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "private browsing",
+   "content": "Album with a notice that private browsing cannot keep files after the tab closes, next to the Save offline button."
+  },
+  {
+   "id": "OFF-08-1440",
+   "node": "296:34509",
+   "label": "Gallery 1440 · saved copy stale",
+   "viewport": 1440,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "saved copy stale",
+   "content": "Album with an Update offline copy button and a notice that the offline copy is from 8 Dec and 26 photos were added since."
+  },
+  {
+   "id": "OFF-08-375",
+   "node": "296:34569",
+   "label": "Gallery 375 · saved copy stale",
+   "viewport": 375,
+   "row": "Gallery · offline, favourites, new, live",
+   "state": "saved copy stale",
+   "content": "Album with an Update offline copy button and a notice that the offline copy is from 8 Dec and 26 photos were added since."
+  },
+  {
+   "id": "PUB-report-failed-1440",
+   "node": "300:45874",
+   "label": "Drop 1440 · report a problem · failed",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "failed",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem failed state."
+  },
+  {
+   "id": "PUB-report-failed-375",
+   "node": "300:45950",
+   "label": "Drop 375 · report a problem · failed",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "failed",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem failed state."
+  },
+  {
+   "id": "PUB-report-form-1440",
+   "node": "300:45620",
+   "label": "Drop 1440 · report a problem · form",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "form",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem form state."
+  },
+  {
+   "id": "PUB-report-form-375",
+   "node": "300:45691",
+   "label": "Drop 375 · report a problem · form",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "form",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem form state."
+  },
+  {
+   "id": "PUB-report-sent-1440",
+   "node": "300:45759",
+   "label": "Drop 1440 · report a problem · sent",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "sent",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem sent state."
+  },
+  {
+   "id": "PUB-report-sent-375",
+   "node": "300:45815",
+   "label": "Drop 375 · report a problem · sent",
+   "viewport": 375,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "sent",
+   "content": "Drop page Send Lena your photos with a Your name field, in the report a problem sent state."
+  },
+  {
+   "id": "PUB-terms-1440",
+   "node": "297:40992",
+   "label": "Public 1440 · terms",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "terms",
+   "content": "Terms of use page with sections Using a link, Your uploads, Not allowed, Ending access, Changes and Contact."
+  },
+  {
+   "id": "QRC-01-1440",
+   "node": "296:38875",
+   "label": "Admin 1440 · QR code",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "QR code",
+   "content": "Admin QR code for the Himachal trip 2026 drop link, with the link address and Download PNG and Print poster buttons."
+  },
+  {
+   "id": "QRC-01-375",
+   "node": "296:38953",
+   "label": "Admin 375 · QR code",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "QR code",
+   "content": "Admin QR code for the Himachal trip 2026 drop link, with the link address and Download PNG and Print poster buttons."
+  },
+  {
+   "id": "QRC-02-print",
+   "node": "296:39838",
+   "label": "Print A4 · drop poster",
+   "viewport": "print",
+   "row": "Admin · v3 features",
+   "state": "drop poster",
+   "content": "Printable A4 poster titled Send us your photos for Himachal trip 2026, with scan steps, the drop link address and a PIN."
+  },
+  {
+   "id": "QTA-01-1440",
+   "node": "296:39161",
+   "label": "Admin 1440 · Drive storage tile",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "Drive storage tile",
+   "content": "Admin Home Drive storage tile showing 1.41 TB of 2 TB, 70 % used and 590 GB free, next to Files this week at 1,284."
+  },
+  {
+   "id": "QTA-01-375",
+   "node": "296:39229",
+   "label": "Admin 375 · Drive storage tile",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "Drive storage tile",
+   "content": "Admin Home Drive storage tile showing 1.41 TB of 2 TB, 70 % used and 590 GB free, next to Files this week at 1,284."
+  },
+  {
+   "id": "QTA-02-1440",
+   "node": "296:39284",
+   "label": "Admin 1440 · storage nearly full",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "storage nearly full",
+   "content": "Admin Home banner saying Drive is 94 % full (1.88 of 2 TB), with a Review duplicates button and 120 GB free."
+  },
+  {
+   "id": "QTA-02-375",
+   "node": "296:39356",
+   "label": "Admin 375 · storage nearly full",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "storage nearly full",
+   "content": "Admin Home banner saying Drive is 94 % full (1.88 of 2 TB), with a Review duplicates button and 120 GB free."
+  },
+  {
+   "id": "QTA-03-1440",
+   "node": "296:39415",
+   "label": "Admin 1440 · storage full",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "storage full",
+   "content": "Admin Home banner saying Drive is full and drop links are paused, with a Free up space button and a stale transfer for Priya Sharma."
+  },
+  {
+   "id": "QTA-03-375",
+   "node": "296:39491",
+   "label": "Admin 375 · storage full",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "storage full",
+   "content": "Admin Home banner saying Drive is full and drop links are paused, with a Free up space button and a stale transfer for Priya Sharma."
+  },
+  {
+   "id": "R2V-01-1440",
+   "node": "296:37176",
+   "label": "Viewer 1440 · video preview preparing",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "video preview preparing",
+   "content": "Viewer on VID_0322.MOV saying a playable preview is being prepared, about 2 minutes, with Download original (1.4 GB) and Open in Drive."
+  },
+  {
+   "id": "R2V-01-375",
+   "node": "296:37219",
+   "label": "Viewer 375 · video preview preparing",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "video preview preparing",
+   "content": "Viewer on VID_0322.MOV saying a playable preview is being prepared, about 2 minutes, with Download original (1.4 GB) and Open in Drive."
+  },
+  {
+   "id": "R2V-02-1440",
+   "node": "296:39695",
+   "label": "Admin 1440 · preview jobs",
+   "viewport": 1200,
+   "row": "Admin · v3 features",
+   "state": "preview jobs",
+   "content": "Admin System video previews panel with 6 preparing, 212 ready and 1 failed, where VID_0400.MKV failed because HEVC 10-bit is not supported."
+  },
+  {
+   "id": "R2V-02-375",
+   "node": "296:39773",
+   "label": "Admin 375 · preview jobs",
+   "viewport": 375,
+   "row": "Admin · v3 features",
+   "state": "preview jobs",
+   "content": "Admin System video previews panel with 6 preparing, 212 ready and 1 failed, where VID_0400.MKV failed because HEVC 10-bit is not supported."
+  },
+  {
+   "id": "SLD-01-1440",
+   "node": "296:36417",
+   "label": "Viewer 1440 · slideshow playing",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow playing",
+   "content": "Slideshow playing, with a caption reading Slideshow, 5 s, music off."
+  },
+  {
+   "id": "SLD-01-375",
+   "node": "296:36429",
+   "label": "Viewer 375 · slideshow playing",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow playing",
+   "content": "Slideshow playing, with a caption reading Slideshow, 5 s, music off."
+  },
+  {
+   "id": "SLD-02-1440",
+   "node": "296:36441",
+   "label": "Viewer 1440 · slideshow controls",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow controls",
+   "content": "Slideshow with controls shown and a position label reading 6 / 214 · Day 1."
+  },
+  {
+   "id": "SLD-02-375",
+   "node": "296:36483",
+   "label": "Viewer 375 · slideshow controls",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow controls",
+   "content": "Slideshow with controls shown and a position label reading 6 / 214 · Day 1."
+  },
+  {
+   "id": "SLD-03-1440",
+   "node": "296:36525",
+   "label": "Viewer 1440 · slideshow settings",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow settings",
+   "content": "Slideshow settings with time per photo choices 3 s, 5 s and 10 s, plus Music and Play videos in full options."
+  },
+  {
+   "id": "SLD-03-375",
+   "node": "296:36611",
+   "label": "Viewer 375 · slideshow settings",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow settings",
+   "content": "Slideshow settings with time per photo choices 3 s, 5 s and 10 s, plus Music and Play videos in full options."
+  },
+  {
+   "id": "SLD-04-1440",
+   "node": "296:36700",
+   "label": "Viewer 1440 · slideshow video",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow video",
+   "content": "Slideshow on video VID_0318.MOV at 7 / 214, with a note that the video plays to the end and a 0:12 / 0:42 timer."
+  },
+  {
+   "id": "SLD-04-375",
+   "node": "296:36746",
+   "label": "Viewer 375 · slideshow video",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow video",
+   "content": "Slideshow on video VID_0318.MOV at 7 / 214, with a note that the video plays to the end and a 0:12 / 0:42 timer."
+  },
+  {
+   "id": "SLD-05-1440",
+   "node": "296:36792",
+   "label": "Viewer 1440 · slideshow end",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow end",
+   "content": "End of slideshow reading That's all 214, Himachal trip 2026, 18 min, with Play again and Back to album buttons."
+  },
+  {
+   "id": "SLD-05-375",
+   "node": "296:36815",
+   "label": "Viewer 375 · slideshow end",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow end",
+   "content": "End of slideshow reading That's all 214, Himachal trip 2026, 18 min, with Play again and Back to album buttons."
+  },
+  {
+   "id": "SLD-06-1440",
+   "node": "296:36838",
+   "label": "Viewer 1440 · slideshow, reduced motion",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow, reduced motion",
+   "content": "Slideshow at 6 / 214 with a note that reduced motion makes photos change without a fade or pan."
+  },
+  {
+   "id": "SLD-06-375",
+   "node": "296:36885",
+   "label": "Viewer 375 · slideshow, reduced motion",
+   "viewport": 375,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "slideshow, reduced motion",
+   "content": "Slideshow at 6 / 214 with a note that reduced motion makes photos change without a fade or pan."
+  },
+  {
+   "id": "ST-budget-1440",
+   "node": "297:40924",
+   "label": "State 1440 · budget",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "budget",
+   "content": "State page saying this link is full after reaching its 50 GB limit, with a Tell Lena it's full button."
+  },
+  {
+   "id": "ST-closed-1440",
+   "node": "297:40890",
+   "label": "State 1440 · closed",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "closed",
+   "content": "State page saying this link is closed because Lena stopped collecting files, with Ask Lena for a new link and Report a problem."
+  },
+  {
+   "id": "ST-paused-1440",
+   "node": "297:40856",
+   "label": "State 1440 · paused",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "paused",
+   "content": "State page saying Lena paused this link, uploads are on hold and sent files are safe, with Ask Lena and Report a problem."
+  },
+  {
+   "id": "ST-ratelimit-1440",
+   "node": "297:40958",
+   "label": "State 1440 · too many tries",
+   "viewport": 1200,
+   "row": "Gaps · desktop states, terms, phone admin",
+   "state": "too many tries",
+   "content": "State page saying Too many tries, wait a minute, with a Try again in 0:58 countdown and Report a problem."
+  },
+  {
+   "id": "VWR-07-1440",
+   "node": "296:37252",
+   "label": "Viewer 1440 · video playing",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "video playing",
+   "content": "Viewer playing VID_0318.MOV at 12 / 214, with a 0:14 of 0:42 timer."
+  },
+  {
+   "id": "VWR-08-1440",
+   "node": "296:37294",
+   "label": "Viewer 1440 · video can’t play",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "video can’t play",
+   "content": "Viewer on VID_0400.MKV saying the video cannot play in the browser (MKV with HEVC 10-bit), with Download original (2.1 GB)."
+  },
+  {
+   "id": "VWR-09-1440",
+   "node": "296:37333",
+   "label": "Viewer 1440 · photo failed",
+   "viewport": 1440,
+   "row": "Viewer · slideshow, live, comments",
+   "state": "photo failed",
+   "content": "Viewer on IMG_2041.JPG saying the photo could not load because Drive did not answer in time, with a Try again button."
+  },
+  {
+   "id": "VWR-deeplink-1440",
+   "node": "300:45584",
+   "label": "Viewer 1440 · deep link",
+   "viewport": 1200,
+   "row": "Gaps · drop flow twins and missing states",
+   "state": "deep link",
+   "content": "Viewer opened by direct link on IMG_2041.JPG at 12 / 214, with arrow keys and keyboard hints."
+  }
+ ]
+}
