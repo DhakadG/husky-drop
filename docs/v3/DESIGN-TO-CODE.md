@@ -81,7 +81,9 @@ Each PR cites its screen IDs, W-IDs and sitemap nodes, updates `docs/API.md` and
 | # | PR | Screens | Notes |
 | --- | --- | --- | --- |
 | 1 | Tokens and icons (done) | Foundations v2 | CSS custom properties from `tokens-v3.json` (Figma export; supersedes `design-tokens-a2.json`) (light and dark), Figtree as WOFF2, paper grain, SVG sprite from the 70 icons. Check: CSS matches JSON |
-| 2 | Components | Components v2, Band F | Button, chip, switch, tile, folder card, search field, banner, toast, dialog, sheet, dock as vanilla JS + CSS modules. One fixture page shows all variants |
+| 2a | Component primitives (done) | Components v2 | Button, Icon button, Filter chip, Switch, Checkbox, Search, PIN, Copy link, Notice, Banner, Toast, Dialog, Menu, Tabs, Status, Avatar. `public/v3-{controls,inputs,feedback,display}.css`. No Sheet set exists in Figma |
+| 2b | Media and navigation components | Components v2, Band F | Photo tile, Folder card, Selection dock, Viewer bar, Breadcrumb, Empty block, Skeleton, Library rail and tab bar, Admin rail, Tab bar |
+| 2c | Admin components | Components v2 | KPI tile, Live session, Log line |
 | 3 | Guest drop | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
 | 4 | State pages | State pages + ST-* | One template, 12 variants |
 | 5 | Guest gallery | Gallery rows + GAL-* | Album, folders, View sheet, selection, ZIP states |

@@ -4,6 +4,37 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 primitives (PR 2a)
+
+The first 16 of the 30 Figma component sets, built from a spec extracted from
+Figma (`docs/v3/_discovery/components-2a.json`). Like PR 1 it is additive:
+no live page links these files yet.
+
+- **Four stylesheets, one per group**, so each stays small:
+  `v3-controls.css` (Button, Icon button, Filter chip, Switch, Checkbox),
+  `v3-inputs.css` (Search field, PIN input, Copy link), `v3-feedback.css`
+  (Notice, Banner, Toast, Dialog, Menu) and `v3-display.css` (Tabs, Status,
+  Avatar). Blocks are `.c-<set>` with `.is-<variant>` modifiers.
+- **States follow the Figma "State layers" recipe**: a 2 px focus ring with a
+  2 px gap on `:focus-visible` only, disabled at 42 % opacity, neutral hover
+  `surface-2` and pressed `border`. These became tokens (`--focus-width`,
+  `--focus-gap`, `--disabled-opacity`). Each pseudo-class also accepts a
+  `data-state` attribute so fixture pages can show every Figma variant at once.
+- **Native elements first**: `<dialog>` for Dialog, the `popover` attribute for
+  Menu, a checkbox with `role="switch"` for Switch.
+- **Two small modules**: `v3-inputs.js` (PIN entry, copy link) and
+  `v3-feedback.js` (toast, confirm dialog). User text goes through
+  `textContent` only.
+- Fixture pages `/__v3/{controls,inputs,feedback,display}.html`. Each set was
+  scored against its Figma master. Display needed one fix pass (Avatar was
+  6, then 7). Controls, inputs and feedback scored 7 or higher first time;
+  a check of the controls notes against the Figma spec found the CSS already
+  matched.
+- `scripts/v3-components-test.mjs` fails if a v3 stylesheet uses a variable
+  that is not a v3 token or a raw colour, if a Figma set has no `.c-*` block,
+  or if PIN input accepts non-digits.
+- No Sheet component: Figma has no Sheet set, so §5's list was wrong.
+
 ## 2026-12-14 — Arukura v3 foundations: tokens, Figtree, icons, grain
 
 First design-to-code PR for Arukura v3 (`docs/v3/DESIGN-TO-CODE.md` §5, PR 1).

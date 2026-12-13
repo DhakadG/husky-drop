@@ -1,0 +1,343 @@
+/* Arukura v3 inputs (Figma Components v2). Spec: docs/v3/_discovery/components-2a.json. */
+
+/* Search field */
+.c-search-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 320px;
+  max-width: 100%;
+  font-family: var(--font-sans);
+}
+
+.c-search-field.is-collapsed {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.c-search-field.is-collapsed:hover:not(:disabled),
+.c-search-field.is-collapsed[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-search-field.is-collapsed:active:not(:disabled),
+.c-search-field.is-collapsed[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-search-field.is-collapsed:focus-visible,
+.c-search-field.is-collapsed[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-search-field.is-collapsed:disabled,
+.c-search-field.is-collapsed[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.c-search-field.is-collapsed .ico3 {
+  width: 20px;
+  height: 20px;
+}
+
+.c-search-field__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 40px;
+  padding: 0 var(--space-12);
+  box-sizing: border-box;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-3);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+}
+
+.c-search-field__box .ico3 {
+  width: 18px;
+  height: 18px;
+}
+
+.c-search-field:focus-within .c-search-field__box,
+.c-search-field[data-state="focus"] .c-search-field__box {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.c-search-field:has(.c-search-field__input:disabled) .c-search-field__box,
+.c-search-field[aria-disabled="true"] .c-search-field__box {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.c-search-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--color-text);
+  font: 400 16px/24px var(--font-sans);
+  letter-spacing: -0.16px;
+  outline: none;
+}
+
+.c-search-field__input::placeholder {
+  color: var(--color-text-3);
+  opacity: 1;
+}
+
+.c-search-field__input::-webkit-search-decoration,
+.c-search-field__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.c-search-field__clear {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+
+.c-search-field__clear::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
+}
+
+.c-search-field:has(.c-search-field__input:placeholder-shown) .c-search-field__clear {
+  display: none;
+}
+
+.c-search-field__clear:hover:not(:disabled),
+.c-search-field__clear[data-state="hover"] {
+  color: var(--color-text);
+}
+
+.c-search-field__clear:focus-visible,
+.c-search-field__clear[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-search-field__hint {
+  margin: 0;
+  color: var(--color-text-3);
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.12px;
+}
+
+.c-search-field.is-no-match .c-search-field__hint {
+  color: var(--color-text-2);
+}
+
+/* PIN input */
+.c-pin-input {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  font-family: var(--font-sans);
+}
+
+.c-pin-input__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.c-pin-input__cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 64px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font: 600 24px/30px var(--font-sans);
+  letter-spacing: -0.48px;
+  text-align: center;
+  caret-color: var(--color-accent);
+  outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), opacity var(--dur-fast);
+}
+
+.c-pin-input__cell:focus,
+.c-pin-input__cell[data-state="focus"] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.c-pin-input__cell:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-pin-input__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-text);
+}
+
+.c-pin-input__caret {
+  width: 2px;
+  height: 24px;
+  background-color: var(--color-accent);
+}
+
+.c-pin-input.is-wrong .c-pin-input__cell {
+  border-color: var(--color-err);
+  box-shadow: none;
+}
+
+.c-pin-input.is-locked .c-pin-input__cell,
+.c-pin-input__cell:disabled,
+.c-pin-input__cell[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.c-pin-input__msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-2);
+  font: 400 14px/20px var(--font-sans);
+  letter-spacing: -0.07px;
+}
+
+.c-pin-input__msg .ico3 {
+  width: 16px;
+  height: 16px;
+}
+
+.c-pin-input.is-wrong .c-pin-input__msg {
+  color: var(--color-err);
+}
+
+/* Copy link */
+.c-copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 440px;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 0 0 var(--space-12);
+  box-sizing: border-box;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+}
+
+.c-copy-link > .ico3 {
+  width: 18px;
+  height: 18px;
+}
+
+.c-copy-link__url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-2);
+  font: 400 14px/20px var(--font-sans);
+  letter-spacing: -0.07px;
+}
+
+.c-copy-link__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  border-left: 1px solid var(--color-border-strong);
+  border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font: 500 15px/20px var(--font-sans);
+  letter-spacing: -0.12px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.c-copy-link__btn .ico3 {
+  width: 16px;
+  height: 16px;
+}
+
+.c-copy-link__ico-check {
+  display: none;
+}
+
+.c-copy-link[data-copied] .c-copy-link__ico-copy {
+  display: none;
+}
+
+.c-copy-link[data-copied] .c-copy-link__ico-check {
+  display: block;
+}
+
+.c-copy-link__btn:hover:not(:disabled),
+.c-copy-link__btn[data-state="hover"] {
+  background-color: var(--color-border);
+}
+
+.c-copy-link__btn:active:not(:disabled),
+.c-copy-link__btn[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-copy-link__btn:focus-visible,
+.c-copy-link__btn[data-state="focus"] {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-copy-link__btn:disabled,
+.c-copy-link__btn[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.c-copy-link[data-copied] .c-copy-link__btn {
+  background-color: var(--color-ok-bg);
+  color: var(--color-ok);
+}
