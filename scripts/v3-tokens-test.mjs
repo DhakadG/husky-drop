@@ -49,4 +49,10 @@ const font = await read("public/fonts/figtree-latin-wght.woff2", null);
 assert.equal(font.subarray(0, 4).toString("ascii"), "wOF2", "font is woff2");
 
 for (const [k, v] of Object.entries(tokens.state)) has(`--${k}: ${v};`, "state token");
+const fallback = css.slice(css.indexOf("@supports not (color: light-dark("));
+assert.ok(fallback.length > 20, "light-dark() fallback block exists");
+for (const [mode, sel] of [["light", ":root {"], ["dark", '[data-theme="dark"] {']]) {
+  const part = fallback.slice(fallback.indexOf(sel));
+  for (const [k, v] of Object.entries(tokens.color[mode])) assert.ok(part.includes(`--color-${k}: ${v};`), `fallback ${mode} --color-${k}`);
+}
 console.log("v3-tokens-test: ok");

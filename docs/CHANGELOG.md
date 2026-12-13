@@ -4,6 +4,20 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — v3 guards before the first live screen
+
+Two gaps that would bite as soon as a live page links the v3 files.
+
+- **`light-dark()` fallback.** Browsers older than Safari 17.5 or Chrome 123
+  do not support it, so every `--color-*` was invalid and guests saw
+  unstyled colours. `tokens-v3.css` now ends with an
+  `@supports not (color: light-dark(…))` block: light values on `:root`,
+  dark values under `data-theme="dark"`. Generated from `tokens-v3.json`;
+  `v3-tokens-test` checks both halves.
+- **v3 icon references are checked.** `icon-audit-test` covers only
+  `icons.svg`. `v3-components-test` now fails if any `icons-v3.svg#name` in
+  `public/` or the v3 fixtures has no symbol.
+
 ## 2026-12-14 — Arukura v3 admin components (PR 2c)
 
 The last three Figma component sets, so all 30 are now built.

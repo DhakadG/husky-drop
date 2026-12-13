@@ -30,4 +30,10 @@ const { digitsOnly } = await import(new URL("public/v3-inputs.js", root));
 assert.equal(digitsOnly(" 12a-3 4"), "1234", "PIN keeps digits only");
 assert.equal(digitsOnly(null), "", "PIN tolerates empty input");
 for (const f of ["v3-inputs.js", "v3-feedback.js"]) assert.doesNotMatch(await read(`public/${f}`), /innerHTML|insertAdjacentHTML/, `${f}: user text must go through textContent`);
+// Every icons-v3.svg#name used in public/ or the v3 fixtures must exist in the sprite.
+const sprite = await read("public/icons-v3.svg");
+const ids = new Set([...sprite.matchAll(/<symbol id="([a-z0-9-]+)"/g)].map((m) => m[1]));
+const users = [...(await readdir(new URL("public/", root))).filter((f) => /\.(html|js)$/.test(f)).map((f) => `public/${f}`),
+  ...(await readdir(new URL("test/dev-fixtures/v3/", root))).map((f) => `test/dev-fixtures/v3/${f}`)];
+for (const f of users) for (const [, n] of (await read(f)).matchAll(/icons-v3\.svg#([a-z0-9-]+)/g)) assert.ok(ids.has(n), `${f}: icons-v3.svg#${n} does not exist`);
 console.log(`v3-components-test: ok (${files.length} files)`);

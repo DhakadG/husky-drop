@@ -84,6 +84,8 @@ Each PR cites its screen IDs, W-IDs and sitemap nodes, updates `docs/API.md` and
 | 2a | Component primitives (done) | Components v2 | Button, Icon button, Filter chip, Switch, Checkbox, Search, PIN, Copy link, Notice, Banner, Toast, Dialog, Menu, Tabs, Status, Avatar. `public/v3-{controls,inputs,feedback,display}.css`. No Sheet set exists in Figma |
 | 2b | Media and navigation components (done) | Components v2, Band F | Photo tile, Folder card, Selection dock, Viewer bar, Breadcrumb, Empty block, Skeleton, Library rail and tab bar, Admin rail, Tab bar |
 | 2c | Admin components (done) | Components v2 | KPI tile, Live session, Log line |
+
+Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over the ~500-line guideline. The two rails and the two tab bars share one structure, so shared selector lists should trim nav. Do this when a screen PR next touches them.
 | 3 | Guest drop | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
 | 4 | State pages | State pages + ST-* | One template, 12 variants |
 | 5 | Guest gallery | Gallery rows + GAL-* | Album, folders, View sheet, selection, ZIP states |
