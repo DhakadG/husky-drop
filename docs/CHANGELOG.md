@@ -4,6 +4,24 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 admin components (PR 2c)
+
+The last three Figma component sets, so all 30 are now built.
+Additive: no live page links them yet.
+
+- `v3-admin.css`: KPI tile (plain, sparkline, alert), Live session (active
+  with a pulsing dot, stale), Log line (error, warn, info). The log line is
+  a `<button aria-expanded>` so it can expand later. Live session progress
+  is a runtime input: `style="--progress: 68%"`.
+- The pulse stops under reduced motion. The sparkline is drawn in the
+  fixture page only, as `svg.chart-svg`, so no glyph SVG lands in
+  `public/`.
+- Fixture page `/__v3/admin.html`, scored against Figma: 7–8 for every
+  set. The reviewer said the timestamp was monospace; it is Figtree with
+  tabular numerals, as Figma specifies.
+- The spec was read straight from Figma (6 KB). Only the set and variant
+  names are kept, in `components-2c.json`, for the check.
+
 ## 2026-12-14 — Arukura v3 media and navigation components (PR 2b)
 
 Eleven more Figma sets, built from `docs/v3/_discovery/components-2b.json`.

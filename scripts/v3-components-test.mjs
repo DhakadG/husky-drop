@@ -23,9 +23,9 @@ for (const f of files) {
   }
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, `${f}: raw colour; use a --color-* token`);
 }
-const spec = Object.assign({}, ...(await Promise.all(["2a", "2b"].map(async (b) => JSON.parse(await read(`docs/v3/_discovery/components-${b}.json`))))));
+const spec = Object.assign({}, ...(await Promise.all(["2a", "2b", "2c"].map(async (b) => JSON.parse(await read(`docs/v3/_discovery/components-${b}.json`))))));
 const kebab = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-for (const set of Object.keys(spec)) assert.match(all, new RegExp(`\\.c-${kebab(set)}\\b`), `no .c-${kebab(set)} block for Figma set ${set}`);
+for (const set of Object.keys(spec).filter((k) => !k.startsWith("_"))) assert.match(all, new RegExp(`\\.c-${kebab(set)}\\b`), `no .c-${kebab(set)} block for Figma set ${set}`);
 const { digitsOnly } = await import(new URL("public/v3-inputs.js", root));
 assert.equal(digitsOnly(" 12a-3 4"), "1234", "PIN keeps digits only");
 assert.equal(digitsOnly(null), "", "PIN tolerates empty input");
