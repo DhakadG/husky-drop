@@ -11,7 +11,12 @@ order, every time:
 > site. You must do both.
 
 The production site is **https://dropbox.losthusky.qzz.io** (Cloudflare Worker
-`husky-drop`, custom domain configured in `wrangler.jsonc`).
+`husky-drop`, custom domains configured in `wrangler.jsonc`). It also serves
+**https://arukura.losthusky.qzz.io**.
+
+Moving hosts: change `routes` and `SELF_ORIGIN` in `wrangler.jsonc`, the
+`HUSKY_ORIGIN` lines in `.github/workflows/transcode-*.yml`, and the Google
+redirect URIs (below).
 
 ---
 
@@ -105,8 +110,13 @@ Optional non-secret analytics vars can live in `wrangler.jsonc` under `vars`:
 "CLARITY_PROJECT_ID": "microsoft-clarity-project-id"
 ```
 
-For admin Google sign-in, add this authorized redirect URI in Google Cloud:
-`https://dropbox.losthusky.qzz.io/api/admin/auth/callback`.
+For Google sign-in, add these authorized redirect URIs in Google Cloud, for
+each host that should offer it (admin, then share-link viewers):
+
+- `https://dropbox.losthusky.qzz.io/api/admin/auth/callback`
+- `https://dropbox.losthusky.qzz.io/api/auth/callback`
+- `https://arukura.losthusky.qzz.io/api/admin/auth/callback`
+- `https://arukura.losthusky.qzz.io/api/auth/callback`
 
 ---
 
