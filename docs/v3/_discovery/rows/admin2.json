@@ -1,0 +1,2102 @@
+[
+  {
+    "feature": "Activity: tab page at /admin/activity",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "page",
+    "what": "Admin opens Activity -> a filterable feed of every drop and share event (opens, uploads, views, downloads, errors), drawn from the 15 s overview poll.",
+    "status": "works",
+    "verdict": "change",
+    "good": "One place that answers who did what, when, on which link.",
+    "lacks": "It is one of 13 nav destinations; it re-renders from the overview poll every 15 s instead of fetching its own paged data.",
+    "observed": "live+code",
+    "evidence": "admin.js:266, admin.js:311-313, admin-activity.js:55, admin-activity-default-1440.png, admin-activity-default-375.png, admin-activity-populated-1440.png",
+    "v3refs": "F:admin.html#2, F:admin.js#1, B:live-analytics#2, B:applog#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: stats strip (people, opens, uploaded, views, downloads, errors)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Filtered events -> six counters for the current filter set.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Counters that follow the active filters.",
+    "lacks": "Anonymous visits count as separate 'people' (one per browser session), so the people number is inflated. Errors also counts admin lock actions.",
+    "observed": "live+code",
+    "evidence": "admin-activity-tools.js:90-95, admin-activity-populated-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: type chips (All, Uploads, Opens, Views, Downloads, Errors)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Chip click -> feed limited to that event group. Admin finds who uploaded what in two clicks (Activity, Uploads).",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Two-click path from the nav to every upload with person, link and file name.",
+    "lacks": "The Uploads chip also shows link opens and auto-pauses; Errors also shows admin lock and global-lock actions, so the red error count is wrong.",
+    "observed": "live+code",
+    "evidence": "admin.html:327-332, admin.js:198-204, admin-activity-tools.js:12, admin-activity-populated-1440.png",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "Activity: search box",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Typed text -> events whose person, e-mail, link, slug, file, message, OS or place contains it.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Free-text search across person, link and file.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin.html:336, admin.js:205-208, admin-activity-tools.js:37-38, admin-activity-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: kind / person / link filters",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Three selects -> feed limited to drop or share or admin events, one person, one link.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Filtering by person and by link.",
+    "lacks": "Person options use internal labels such as 'Device abc123' and 'Visit abc123'. The option lists are rebuilt from the loaded set on every render.",
+    "observed": "live+code",
+    "evidence": "admin.html:340, admin-activity-tools.js:45-47, admin-activity-tools.js:109-110, admin-activity-default-1440.png",
+    "v3refs": "F:admin-activity.js",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: date range select (today / 3 / 7 / 14 days)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Range choice -> feed limited to that window; widening it pulls up to 5 earlier 3-day pages.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Widening the range fetches the missing days by itself.",
+    "lacks": "Nothing older than 14 days can ever be shown, and the range silently hides anything 'Load earlier days' fetched beyond it.",
+    "observed": "live+code",
+    "evidence": "admin.html:343, admin-activity-tools.js:36, admin-activity-tools.js:49-62, GET /api/admin/events?before=&days=3",
+    "v3refs": "B:applog#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: sort select (newest / oldest / most events)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Sort choice -> feed order.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Newest/oldest ordering.",
+    "lacks": "'most events' only works in the per-person view; in the sessions and table views it silently falls back to newest first.",
+    "observed": "code-only",
+    "evidence": "admin.html:344, admin-activity-tools.js:48",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: clear filters link",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> all filters reset.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "One click back to the unfiltered feed.",
+    "lacks": "It does not reset the view (sessions / table / per person), so the page can still look filtered.",
+    "observed": "code-only",
+    "evidence": "admin-activity-tools.js:71-79",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: view toggle (sessions / table / per person)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Toggle -> the same filtered events as day sessions, a flat table, or one row per person.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Three lenses on the same data: by visit, raw table, by person.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin.html:346, admin-activity-tools.js:80-86, admin-activity-populated-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: CSV export",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> downloads the filtered events as a CSV file, whatever the view.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Export of exactly the filtered set.",
+    "lacks": "An empty result still downloads a file holding only the header row, with no message.",
+    "observed": "live+code",
+    "evidence": "admin-activity-tools.js:146-154, admin.html:321, admin-activity-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: refresh button",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> re-runs the overview fetch and redraws the feed.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Manual refresh, disabled while running.",
+    "lacks": "If the refresh fails, nothing is shown; the admin keeps looking at stale data.",
+    "observed": "live+code",
+    "evidence": "admin-activity-tools.js:63-69, admin.html:321, GET /api/admin/overview",
+    "v3refs": "F:admin.js#1",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: sessions view grouped by day",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Events -> day sections ('Today · dd/mm/yyyy', 'N visitors'), each holding one card per person.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Day-by-day grouping with a visitor count; empty copy 'No activity yet.' / 'No activity matches these filters.'",
+    "lacks": "Days are cut at UTC midnight, not local midnight: for an admin in India, events from 00:00 to 05:29 local time sit under the previous day, and 'Today' only starts at 05:30.",
+    "observed": "live+code",
+    "evidence": "admin-activity.js:55, admin-activity.js:66-70, admin-activity.js:100-106, admin-activity-populated-1440.png",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "1. In IST, have a guest open a drop link at 01:00 local time. 2. Open /admin/activity in sessions view. 3. The event is listed under 'Yesterday', not 'Today'.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: session card (expand / collapse)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Card per person per day -> avatar, name, typed names, kind tags, place, OS, time range, counts; expands to a timeline.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "One compact card per visit with expand state kept across re-renders.",
+    "lacks": "Cards turn red for admin lock actions as if they were errors. The person grouping key is re-derived in the browser instead of coming from the server, so it can disagree with People.",
+    "observed": "live+code",
+    "evidence": "admin-activity.js:117-151, admin-activity-populated-1440.png",
+    "v3refs": "F:admin-activity.js",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: 'profile' link from a session card",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> switches to People and opens that person's profile.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Jump from an event straight to the person behind it.",
+    "lacks": "On a People tab that has not loaded yet, two list loads race the profile load; the list can draw last and replace the profile the admin asked for.",
+    "observed": "code-only",
+    "evidence": "admin-activity.js:136, admin-activity.js:141-145, admin-people.js:57-59, admin.js:309",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "1. Reload /admin/activity (People not yet visited). 2. Expand a session card and click 'profile'. 3. On a slow connection the People list appears instead of the profile.",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "Activity: timeline rows inside a card",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Events of one visit -> rows with type label, kind, link, OS, time.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Per-visit chronological detail.",
+    "lacks": "Event types without a friendly label leak their internal names, e.g. 'Media view end', 'Upload session created'.",
+    "observed": "live+code",
+    "evidence": "admin-activity.js:172-178, admin-activity.js:186-200, admin-activity-populated-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Overview: recent activity mini feed (top 5)",
+    "area": "Admin – overview",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Latest events -> five rows on the Overview tab, rendered by the activity module.",
+    "status": "works",
+    "verdict": "change",
+    "good": "A glanceable 'what just happened' list on the home page.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-activity.js:58-63, admin-activity.js:214-217, admin-overview-default-1440.png",
+    "v3refs": "U:§4.5#2",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: 'Load earlier days' button",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> fetches the 3 days before the oldest loaded day and adds them to the feed.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Paging back through history; errors shown inline ('Could not load earlier activity.').",
+    "lacks": "With the default 3-day range the fetched older events are filtered straight back out, so the button appears to do nothing. The button only exists in the sessions view.",
+    "observed": "code-only",
+    "evidence": "admin-activity.js:230-252, admin-activity-tools.js:36, admin.js:209, GET /api/admin/events?before=<day>&days=3",
+    "v3refs": "B:applog#3",
+    "severity": "high",
+    "repro": "1. Open /admin/activity with range 'last 3 days'. 2. Click 'Load earlier days'. 3. The label flashes 'Loading…' and the feed is unchanged; older events only appear after widening the range.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: table view (when, who, what, where, detail, device)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Filtered events -> a flat table capped at 500 rows, with a note to narrow filters or export.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Dense scan-able table and an honest '500 of N' cap note.",
+    "lacks": "The 'who' cell for an anonymous event is a button that does nothing.",
+    "observed": "code-only",
+    "evidence": "admin-activity-tools.js:113-120",
+    "v3refs": "U:§3.2#4",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Activity: per-person view",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Filtered events -> one row per person with events, opens, uploaded, views, downloads, errors, links, devices, last seen.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Per-person totals answer 'who uploaded what' at a glance.",
+    "lacks": "Clicking the 'anonymous' row tries to open a person that does not exist and silently clears the People search instead.",
+    "observed": "code-only",
+    "evidence": "admin-activity-tools.js:122-144, admin-people-profile.js:64-75",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "1. Activity -> per person view with anonymous visits present. 2. Click 'anonymous'. 3. People tab opens with an empty search and no profile.",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "Admin: person, filter and job views have no URL",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "flow",
+    "what": "Tabs have real paths (/admin/activity, /admin/people …), but an open person profile, Activity filters and view, log filters and an image job are not in the URL.",
+    "status": "missing",
+    "verdict": "new",
+    "good": "Tab switching already pushes real paths and handles back/forward.",
+    "lacks": "Back from a profile leaves People instead of returning to the list; a profile, a filtered activity view or a filtered log cannot be bookmarked, shared or middle-clicked open. Nav items are buttons, so middle-click on a tab opens nothing.",
+    "observed": "code-only",
+    "evidence": "admin.js:210, admin.js:311-313, admin-people-profile.js:64, admin-activity-tools.js:41-86, admin-logs.js:98-100",
+    "v3refs": "F:admin.html#3, U:§4.5#1",
+    "severity": "medium",
+    "repro": "",
+    "need": "Admin can refresh, go back, bookmark or open in a new tab any person, filtered list or job and land on the same view.",
+    "checks": [
+      "AD-4"
+    ]
+  },
+  {
+    "feature": "People: tab page (person grid) at /admin/people",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "page",
+    "what": "Visit -> people seen in the last 90 days as cards, plus suggestions, unsigned visits and blocked lists.",
+    "status": "works",
+    "verdict": "change",
+    "good": "One list of everyone who touched a link, newest first.",
+    "lacks": "Rebuilt from raw events on every request, so it is slow; much of the identity model depends on fingerprinting that v3 removes.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:16-111, GET /api/admin/people?days=90, admin-people-default-1440.png, admin-people-default-375.png, O25",
+    "v3refs": "F:admin-people.js#1, B:identity#2, D3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: loading and error states",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Load -> 4-card skeleton; failure -> alert icon with the raw message.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Skeleton while loading.",
+    "lacks": "Errors read like 'people 500'. A failing bans or suggestions request is swallowed and looks like 'nothing blocked' / 'nothing pending'.",
+    "observed": "code-only",
+    "evidence": "admin-people.js:16, admin-people.js:42-53",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: search and sort header",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Search (name, e-mail, place, link) and sort (recent / uploaded / viewed / errors) -> filtered, ordered grid.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Search by name or e-mail; sort by uploaded.",
+    "lacks": "The search and sort stay visible on a profile, and typing in search throws the open profile away without warning.",
+    "observed": "live+code",
+    "evidence": "admin.html:270, admin-people.js:24-26, admin-people-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: summary strip",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "People list -> counts of people, Google accounts, uploaded, unsigned visits, blocked.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "A one-line headcount.",
+    "lacks": "'people' excludes one-off visits while 'Google accounts' counts across everyone, so the numbers do not add up.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:72, admin-people-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: suggested merges panel + 'run now'",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Nightly LLM stitch (or 'run now') -> suggested 'this device is that e-mail' pairs with a confidence %.",
+    "status": "confusing",
+    "verdict": "cut",
+    "good": "None",
+    "lacks": "Depends on LLM identity stitching, which is removed. Empty copy names secret keys; 'run now' gives no progress or result; missing key raises a native alert ('Set the GEMINI_API_KEY … worker secret first.').",
+    "observed": "live+code",
+    "evidence": "admin-people.js:80-85, admin-people.js:91-96, POST /api/admin/people/suggestions, admin-people-default-1440.png, O25",
+    "v3refs": "F:admin-people.js#1, D3, F:admin.js#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "People: suggestion 'merge' button",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> links the device to the e-mail and deletes the suggestion.",
+    "status": "buggy",
+    "verdict": "cut",
+    "good": "None",
+    "lacks": "No confirmation and no undo for a permanent identity link; neither response is checked, so a failed merge looks like success. The % tag reuses the drop/admin colours, which mean something else elsewhere.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:84-90, POST /api/admin/people/merge, DELETE /api/admin/people/suggestions, admin-people-default-1440.png, O25",
+    "v3refs": "D3",
+    "severity": "medium",
+    "repro": "1. Make /api/admin/people/merge return 500 (e.g. offline worker). 2. Click 'merge' on a suggestion. 3. The suggestion disappears and no error is shown.",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "People: suggestion 'dismiss' link",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> should remove the suggestion.",
+    "status": "buggy",
+    "verdict": "cut",
+    "good": "None",
+    "lacks": "Dismiss never works because the server does not read the request body; the suggestion stays.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:84-88, DELETE /api/admin/people/suggestions, admin-people-default-1440.png, O25",
+    "v3refs": "H9, B:live-diagnostics#1, D3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: person card grid",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Person -> card with avatar, name, kind, devices, place, uploads, views, last seen, 'blocked' tag; click opens profile.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Scannable person cards with uploads and last seen.",
+    "lacks": "Kind labels are internal ('device, no sign-in', 'one visit', 'typed name'). Empty copy 'Nobody matches.' is fine.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:98-111, admin-people-default-1440.png, admin-people-default-375.png",
+    "v3refs": "U:§3.2#4",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "People: 'N visits without sign-in' disclosure",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Collapsed list of anonymous visits with event counts.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Anonymous traffic is kept apart from real people.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-people.js:75, admin-people-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: blocked list with 'unblock'",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Collapsed list of bans -> each with an 'unblock' link.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "All bans visible in one place with one-click unblock.",
+    "lacks": "Ban kinds show as raw codes (email / device / fp). The UI never says a device ban is undone by clearing cookies.",
+    "observed": "live+code",
+    "evidence": "admin-people.js:76, DELETE /api/admin/bans, admin-people-default-1440.png",
+    "v3refs": "B:identity#3, D3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: person profile view",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Card click -> profile inline in the People tab: back to 'all people', header, first/last seen, events, places.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Everything about one person on one screen.",
+    "lacks": "It replaces the list rather than opening alongside it, has no URL of its own, and an unknown key silently drops the admin back on the list with the key typed in search.",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:64-102, GET /api/admin/people/:key, admin-people-profiledrawer-1440.png, admin-people-profiledrawer-375.png, O25",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-2",
+      "AD-4"
+    ]
+  },
+  {
+    "feature": "People: identity chips with unlink ✕",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "'also known as' chips -> ✕ unlinks that identity from the person.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Seeing every e-mail and device that belongs to one person.",
+    "lacks": "Unlink fires on one click with no confirmation and no undo; failures show a native alert that says 'merge failed' even for unlink. Chips show internal ids ('device 1a2b3c4d', 'fp …', 'session …').",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:14-18, admin-people-profile.js:32-41, POST /api/admin/people/merge, admin-people-profiledrawer-1440.png",
+    "v3refs": "F:admin-people.js#2, F:admin.js#3, D3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5",
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "People: 'same person as … merge' (unsigned profiles)",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Pick a known person + 'merge' -> links this anonymous profile to them permanently.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Manual merge for an obvious duplicate.",
+    "lacks": "No confirmation, no undo; errors come as a native alert.",
+    "observed": "code-only",
+    "evidence": "admin-people-profile.js:14-18, admin-people-profile.js:42-43, admin-people.js:33, POST /api/admin/people/merge",
+    "v3refs": "F:admin-people.js#2, F:admin.js#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5",
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "People: block / unblock account or device cookie",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Block -> native prompt for a reason, then a ban on the e-mail or cookie; unblock is immediate.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Blocking a bad actor from all links in two clicks; optional reason.",
+    "lacks": "Uses a native prompt ('Block {kind} {value}? Reason (optional):') and a native alert ('ban update failed'). 'block cookie' is jargon, and the UI never says a cookie ban is beaten by clearing cookies.",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:12, admin-people-profile.js:20-29, admin-people-profile.js:88, POST/DELETE /api/admin/bans, admin-people-profiledrawer-1440.png",
+    "v3refs": "F:admin-people.js#2, F:admin.js#3, B:identity#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "People: 'block fingerprint' button",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> bans a browser fingerprint.",
+    "status": "works",
+    "verdict": "cut",
+    "good": "None",
+    "lacks": "Fingerprinting is removed in v3, so there is nothing to block.",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:20-29, admin-people-profile.js:60, admin-people-profiledrawer-1440.png",
+    "v3refs": "D3, F:admin-people.js#1",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: profile stat cards",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Person -> files uploaded, share opens / views / downloads, devices, client errors.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Per-person totals for uploads and downloads.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:90-95, admin-people-profiledrawer-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "People: profile devices list",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Person -> one card per device: OS, browser, risk flags, place, network, screen, timezone, language, hardware, visits, last page.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "OS, browser, place and last-seen per device.",
+    "lacks": "If the profile request fails, the error is swallowed and the page shows 'No device details yet - recorded from the next visit on.' and 'no events', so an outage looks like empty data. Risk flags are jargon (tor, anti-detect, ASN, 'suspect 37', datacenter) and largely come from fingerprinting.",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:47-62, admin-people-profile.js:103-106, admin-people-profiledrawer-1440.png",
+    "v3refs": "D3",
+    "severity": "high",
+    "repro": "1. Open a person profile. 2. Make GET /api/admin/people/:key fail (offline or 500). 3. Devices shows 'No device details yet - recorded from the next visit on.' and the timeline 'no events'; no error appears.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "People: 'Drop links used' and 'Shares viewed' lists",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Person -> links they uploaded to and shares they viewed, each opening the link detail or share editor.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Direct hop from a person to the links they used.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:98-99, admin-people-profiledrawer-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-2"
+    ]
+  },
+  {
+    "feature": "People: profile timeline",
+    "area": "Admin – people/activity",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Person -> chronological event list; 'no events' when empty.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Full history of one person.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-people-profile.js:109-111, admin-people-profiledrawer-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: tab page at /admin/images",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "page",
+    "what": "Three-step page (Sources, Recipe, Originals) with a sticky impact card, recurring rules and job history.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Plan-before-run: scan Drive metadata, see the impact, then start.",
+    "lacks": "About fifteen knobs where three presets ('Archive copies', 'Web size', 'Custom') would do; job state lives in one KV blob that can lose writes.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:67-76, admin-images.js:93-149, admin-images-default-1440.png, admin-images-default-375.png",
+    "v3refs": "F:admin-previews.js#3, B:images#3, U:§4.5#5",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: known-folder select",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Select -> adds a share or drop-link folder as a source.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Pick from folders the app already knows about.",
+    "lacks": "If loading the list fails, the select silently shows only its placeholder. Loading is slow on tab open.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:98, admin-images.js:226-234, admin-images.js:415-419, GET /api/admin/images/sources, admin-images-default-1440.png",
+    "v3refs": "B:images#4",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: paste Drive link + 'add'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Pasted folder link (Enter or 'add') -> folder added as a source, or an inline reason it failed.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Clear inline errors: 'not a Drive folder link', 'folder not found', 'can't reach the server'.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:98, admin-images.js:255-264, GET /api/admin/drive/folders?parent=, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: 'browse Drive' folder picker",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> the shared Drive folder picker modal; the chosen folder is added.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Reuses the same picker as the link forms.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:98, admin-images.js:421, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: recent and picked folder chips",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Up to 8 recently used folders as quick chips; picked folders as removable chips ('No folders picked yet.').",
+    "status": "works",
+    "verdict": "keep",
+    "good": "One-click re-pick of recent folders.",
+    "lacks": "Removing a picked folder also clears the scan and exclusions without saying so.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:45-57, admin-images.js:238-254, admin-images.js:468, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: 'Scan' + folder tree",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "flow",
+    "what": "Scan -> table of folders with include checkbox, images, size, types, already done, will process.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Untick a sub-folder to leave it out; per-folder counts before anything runs.",
+    "lacks": "When the scan hits the 5000-file cap, only small header text says so. Errors read like 'scan 500'.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:100, admin-images.js:181-196, admin-images.js:265-282, POST /api/admin/images/scan",
+    "v3refs": "B:images#2",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: recipe preset cards",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Preset (Web archive, ~2.5 MB each, Recompress only, Print-safe, Smallest) -> sets the recipe and shows 'N files -> ~size'.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Presets with a live size estimate per preset.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:12-18, admin-images.js:170-174, admin-images.js:451-456, admin-images-default-1440.png",
+    "v3refs": "F:admin-previews.js#3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: encoding knobs (resolution cap, quality, format, size target)",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Cards and inputs -> max megapixels, JPEG quality 50–95, output format, optional per-photo MB target.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Fine control for the 'Custom' case.",
+    "lacks": "Four overlapping controls; quality is silently ignored when a size target is set. Belongs behind a 'Custom' preset.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:20-26, admin-images.js:106-110, admin-images.js:163, admin-images.js:399-402, admin-images-default-1440.png",
+    "v3refs": "F:admin-previews.js#3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: metadata cards (Keep / Remove GPS / Strip)",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Choice -> keeps, drops location from, or strips metadata in processed copies.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "A one-click way to drop GPS from archived photos.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:27-31, admin-images.js:113, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: file-type chips",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Chips with counts -> which image types are processed.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Counts per type from the scan.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:114, admin-images.js:169, admin-images.js:458, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: processing speed slider",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "1–8 parallel files -> how hard the runner works.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "A gentle default.",
+    "lacks": "Copy is jargon ('runner (4 cores)', 'Drive link saturates', 'CPU-bound', 'network-bound').",
+    "observed": "live+code",
+    "evidence": "admin-images.js:38, admin-images.js:116, admin-images.js:400, admin-images-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: protections and skip rules",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Toggles (only if smaller, skip RAW with .xmp, largest first), 'Skip files under N MB', 'Exclude names matching' regex.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Safe defaults: never write a bigger file, leave edited RAWs alone. Invalid regex says 'invalid regex - ignored'.",
+    "lacks": "A raw regex field is an expert tool in plain view.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:65, admin-images.js:117-126, admin-images.js:401-412, admin-images.js:430-435",
+    "v3refs": "F:admin-previews.js#3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: 'Skip files modified in the last N days'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Number of days -> recently edited photos should be left alone.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "The intent: never touch photos still being worked on.",
+    "lacks": "The control does nothing: it shares its id with the recent-folders strip, so its value is never read and every recent file is still processed.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:99, admin-images.js:125, admin-images.js:403, admin-images-plan.js:28",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "1. Scan a folder with photos modified this week. 2. Set 'Skip files modified in the last' to 30. 3. The impact card shows no 'modified in the last 30 days' skips and the job processes them.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: originals mode Copy / Archive",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Mode card -> write compressed copies beside originals, or move originals to _archive/ and put copies in their place.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Both modes are reversible by job undo.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:33-37, admin-images.js:132, admin-images.js:457, admin-images-default-1440.png",
+    "v3refs": "D5",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Image archive: Replace mode + 'Type REPLACE' confirmation",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Replace card -> overwrites originals in Drive; start is blocked until 'REPLACE' is typed.",
+    "status": "works",
+    "verdict": "cut",
+    "good": "None",
+    "lacks": "Overwrites originals with no undo in the app. The typed confirmation is not cleared after a start, and a Replace-mode rule can be re-run later with no confirmation at all.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:33-37, admin-images.js:134, admin-images.js:162, admin-images.js:351, admin-images-rules.js:42-50, admin-images-default-1440.png",
+    "v3refs": "D5, B:images#1",
+    "severity": "high",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Image archive: 'Email me a digest' toggle",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Toggle -> an e-mail summary when the job finishes.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Opt-in completion mail.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-images.js:133, admin-images-default-1440.png",
+    "v3refs": "B:images#6",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: 'Try it on one photo' compare",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "flow",
+    "what": "Largest or random photo -> downloads it, encodes it in the browser, shows a before/after slider with a 1:1 toggle.",
+    "status": "works",
+    "verdict": "change",
+    "good": "See the quality before committing a whole folder.",
+    "lacks": "Downloads the full original into the browser (up to 270 MB). The browser encoder differs from the real one (AVIF falls back to JPEG), noted only in small print.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:135-137, admin-images.js:285-301, admin-images-plan.js:97-129, GET /api/admin/images/source/:id",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: impact card",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Scan + recipe -> files to process, before/after size bar, savings, ETA, skip reasons, largest files.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Instant answer for any recipe before running; honest empty copy explaining the scan reads metadata only.",
+    "lacks": "Estimates are heuristics but only a '~' marks them; skip reasons are internal phrases ('no worthwhile saving', 'over 270 MB'). The estimator duplicates server rules and can drift.",
+    "observed": "live+code",
+    "evidence": "admin-images.js:198-223, admin-images-plan.js:22-90, admin-images-default-1440.png",
+    "v3refs": "F:admin-previews.js#2",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: 'Start' / 'Queue after running job'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> plans the job, then starts it (or queues it behind the running one).",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "One button that plans and starts; queues instead of clashing with a running job.",
+    "lacks": "If planning succeeds but starting fails, a stuck 'waiting for start' job is left behind with only cancel offered. Without the GitHub token the reply is jargon ('No GITHUB_TOKEN on the worker…').",
+    "observed": "code-only",
+    "evidence": "admin-images.js:201, admin-images.js:221, admin-images.js:349-366, POST /api/admin/images/plan, POST /api/admin/images/jobs/:id/start",
+    "v3refs": "D8",
+    "severity": "medium",
+    "repro": "1. Scan and pick a recipe. 2. Make the start call fail (e.g. a job already pausing). 3. Click Start: an error flashes and a 'waiting for start' job stays in history.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: save recurring rule",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Name + daily/weekly/monthly + 'Save as rule' -> the current recipe runs on a schedule.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Recurring archive without re-entering the recipe.",
+    "lacks": "Help text hard-codes '04:15 IST'; the placeholder contains a real place name.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:143-146, admin-images-rules.js:31-40, POST /api/admin/images/rules",
+    "v3refs": "D8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: rule 'run now' / 'pause' / 'enable'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Rule row buttons -> start a job from the rule now, or pause/enable its schedule.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Manual trigger and pause per rule.",
+    "lacks": "'run now' has no confirmation, even for a rule that overwrites originals. A failed rule list load shows 'No rules yet.'.",
+    "observed": "code-only",
+    "evidence": "admin-images-rules.js:25-29, admin-images-rules.js:42-50, POST /api/admin/images/rules/:id/run",
+    "v3refs": "D5",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Image archive: rule 'load recipe'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> copies the rule's recipe into the form.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Edit a rule by loading its recipe.",
+    "lacks": "Only the hidden config changes: sliders, number inputs and protection toggles keep their old values, so the form shows one recipe while another would run.",
+    "observed": "code-only",
+    "evidence": "admin-images-rules.js:53-68",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "1. Save a rule with quality 70. 2. Move the quality slider to 90. 3. Click 'load recipe' on the rule: the slider still shows 90 while the next Start uses 70.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: rule 'delete'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> native confirm 'Delete rule \"{name}\"?' then deletes the rule.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Asks before deleting.",
+    "lacks": "Native browser confirm; no undo.",
+    "observed": "code-only",
+    "evidence": "admin-images-rules.js:51, DELETE /api/admin/images/rules/:id",
+    "v3refs": "F:admin.js#3, U:§3.2#8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5",
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Image archive: jobs panel 'Progress & history'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Job list -> cards with roots, mode, settings, status chip, progress bar, stats and a status note; polls every 20 s while running.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Plain status notes ('stops after the current files', 'cancelled - files already written stay').",
+    "lacks": "Shows internal job ids and settings shorthand ('×4', 'q82'). Errors read 'jobs 500'.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:87, admin-images.js:148, admin-images.js:304-331, GET /api/admin/images/jobs",
+    "v3refs": "B:images#3, F:admin-previews.js#4, D8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: job 'pause' / 'resume'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> pauses after the current files, or resumes where it left off.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Safe pause/resume with clear notes.",
+    "lacks": "",
+    "observed": "code-only",
+    "evidence": "admin-images.js:313-314, admin-images.js:340-348, POST /api/admin/images/jobs/:id/pause, POST /api/admin/images/jobs/:id/resume",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: job 'cancel'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> native confirm 'Cancel this job? Files already written stay as they are.' then cancels.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Confirmation text says exactly what stays.",
+    "lacks": "Native browser confirm.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:315, admin-images.js:341, POST /api/admin/images/jobs/:id/cancel",
+    "v3refs": "F:admin.js#3, U:§3.2#8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "Image archive: job 'undo'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> native confirm, then copies go to Drive trash and archived originals move back, in a loop with progress in the button.",
+    "status": "works",
+    "verdict": "change",
+    "good": "A real undo for copy and archive jobs.",
+    "lacks": "Native confirm; progress shows only in the button label and is lost if the admin leaves the tab.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:316, admin-images.js:380-394, POST /api/admin/images/jobs/:id/undo",
+    "v3refs": "D5, F:admin.js#3",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5",
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Image archive: job 'switch to archive / copy'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> native confirm, then converts a finished job between copy and archive layouts.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Reversible layout switch after the fact.",
+    "lacks": "Native confirm with folder-name jargon ('_archive/', '_compressed/').",
+    "observed": "code-only",
+    "evidence": "admin-images.js:317, admin-images.js:367-379, POST /api/admin/images/jobs/:id/convert",
+    "v3refs": "F:admin.js#3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "Image archive: 'output folder' and 'runner log' links",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Links -> the Drive output folder and the GitHub run log.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Direct path to the results.",
+    "lacks": "The runner-log link hard-codes the GitHub repo.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:318-319",
+    "v3refs": "B:images#6",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Image archive: job 'files' list",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> per-file results with 'all' / 'failed only' / 'close'.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Per-file before/after size and failure reasons.",
+    "lacks": "If the request fails, nothing happens and no error is shown.",
+    "observed": "code-only",
+    "evidence": "admin-images.js:320, admin-images.js:332-339, GET /api/admin/images/jobs/:id/items",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "1. Open a job card. 2. Go offline. 3. Click 'files': nothing appears, no message.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: tab page at /admin/previews",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "page",
+    "what": "Stats, a runs panel, a live transcoding monitor, Drive folder coverage and failed files for video previews.",
+    "status": "works",
+    "verdict": "change",
+    "good": "One place to see preview coverage and kick off transcoding.",
+    "lacks": "Built around a folder-coverage tree that v3 drops; has its own poll timers; skeleton copy differs between HTML and JS ('Scanning folders…' vs 'Scanning Drive folders…').",
+    "observed": "live+code",
+    "evidence": "admin.html:211-252, admin-previews.js:60-83, admin-previews-default-1440.png, admin-previews-default-375.png",
+    "v3refs": "F:admin-previews.js#1, F:admin-previews.js#4, U:§4.5#5",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: stat cards",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Overview -> videos in shares, previews ready (n · %), waiting, failed (3 tries), preview storage; live ticks update them.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Coverage at a glance with live counters; full-tab error 'Could not load preview status.'.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:260-301, admin-previews.js:118, GET /api/admin/previews/overview, admin-previews-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: 'Run now' (videos limit, runners)",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Limit and runner count + 'Run now' -> starts a transcode run, or queues for the nightly run.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Manual run with a size limit.",
+    "lacks": "The response status is never checked: a server error without a reason flashes 'queued for the nightly run', which looks like success. 'runners' is GitHub jargon.",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:313-362, admin-previews.js:727-741, POST /api/admin/previews/run, admin-previews-default-1440.png",
+    "v3refs": "F:admin-previews.js#1",
+    "severity": "high",
+    "repro": "1. Make POST /api/admin/previews/run return 500 with no 'reason'. 2. Click 'Run now'. 3. The button says 'queued for the nightly run'.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: 'Stop run'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> cancels the running transcode run ('stopping…').",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "One-click stop.",
+    "lacks": "No confirmation before throwing away in-flight work.",
+    "observed": "code-only",
+    "evidence": "admin-previews.js:313-362, POST /api/admin/previews/cancel",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Video previews: 'Rescan' buttons",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> refreshes run status and re-crawls Drive coverage.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Manual re-crawl.",
+    "lacks": "Two 'Rescan' buttons (runs panel and coverage) do the same thing.",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:313-362, admin-previews.js:430-458, GET /api/admin/previews/overview?fresh=1, admin-previews-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: run state pill + 'open on GitHub'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "State -> 'transcoding · N of N runners', 'run in progress', or 'idle · next scheduled run in … (03:00 IST)'.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Says when the next automatic run is.",
+    "lacks": "Schedule time is hard-coded; runner/worker counts are jargon.",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:321-325, admin-previews-default-1440.png",
+    "v3refs": "B:previews#5, D8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: queue line and no-token note",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Queued folders/files for the next run; when no GitHub token is set, a note that 'Run now' needs one.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Says what is waiting.",
+    "lacks": "The note names secrets and token scopes ('GITHUB_TOKEN … fine-grained PAT, Actions: read & write').",
+    "observed": "code-only",
+    "evidence": "admin-previews.js:327-332",
+    "v3refs": "B:auth#5",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: runs table + 'Retry this run's failures'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Past runs -> trigger, started, done, skipped, size in -> out, status, file list, retry failures.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "History with one-click retry of a run's failures.",
+    "lacks": "The 'Skipped' column actually holds failures; a cancelled run reads 'stopped'; an open file list collapses every 20 s because the panel is redrawn.",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:356-386, POST /api/admin/previews/retry, admin-previews-default-1440.png",
+    "v3refs": "F:admin-previews.js#4",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: live 'Transcoding now' monitor",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "WebSocket ticks -> percent done, shrunk, rate, left, failed, a progress bar, per-worker cards and 'just finished'.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Real-time progress pushed over the socket.",
+    "lacks": "Jargon ('R1·W2', runners, workers, shards) and a percent with three decimals.",
+    "observed": "code-only",
+    "evidence": "admin-previews.js:238-258, admin-previews.js:506-581, admin.js:389, admin.js:398",
+    "v3refs": "F:admin-previews.js#4, D8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: coverage loading, error and crawl notes",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Coverage crawl -> 'Scanning Drive folders…', 'Could not scan Drive folders' + 'Retry scan', or notes on unreadable / too-deep folders.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Error copy that says the rest of the page still works, with a retry.",
+    "lacks": "Videos more than 3 folders deep are never previewed; the warning about them is styled as an error.",
+    "observed": "code-only",
+    "evidence": "admin-previews.js:179-202, admin-previews.js:396-403, GET /api/admin/previews/coverage",
+    "v3refs": "B:previews#1",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: coverage toolbar, folder rows and 'Process selected'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Folder tree -> search, filters (All / Waiting / Failed / Done), shift-click and drag selection, per-folder 'process', 'Process selected'.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Picking specific folders to process first.",
+    "lacks": "'Waiting' also lists failed folders; the selection count includes videos that already used their 3 tries; typing in search redraws the whole section.",
+    "observed": "live+code",
+    "evidence": "admin-previews.js:430-458, admin-previews.js:467-486, admin-previews.js:638-688, POST /api/admin/previews/run {folderIds}, admin-previews-default-1440.png",
+    "v3refs": "F:admin-previews.js#1",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Video previews: failed files 'Retry all' / 'retry'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> clears failure counts so the next run picks them up.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Clear result copy ('cleared - picked up next run'); hidden when nothing failed.",
+    "lacks": "",
+    "observed": "code-only",
+    "evidence": "admin-previews.js:490-500, POST /api/admin/previews/retry",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: tab page and auto-refresh",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "page",
+    "what": "/admin/pipelines -> cards for share index, RAW previews, thumbnails, video previews, image archive, Drive change feed, orphan sweep; refreshes every 10 s while busy, 30 s idle.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Every background job on one page with its last result.",
+    "lacks": "Each refresh rebuilds the whole page: open 'Recent jobs' / 'Reported runs' sections snap shut, and in-progress button feedback (sweep progress, Check now result) disappears. Errors replace everything with 'HTTP 500'.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:28-40, admin-pipelines.js:66-72, admin.html:264, GET /api/admin/pipelines, admin-pipelines-default-1440.png, admin-pipelines-default-375.png",
+    "v3refs": "B:pipelines#1, F:admin-previews.js#4, U:§4.5#5",
+    "severity": "medium",
+    "repro": "1. Open /admin/pipelines while a job runs. 2. Expand 'Recent jobs'. 3. Within 10 s it collapses again.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: 'Running now' / 'Nothing running' banner",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Active work -> one line listing it, or the next scheduled work.",
+    "status": "works",
+    "verdict": "change",
+    "good": "A single answer to 'is anything running?'.",
+    "lacks": "Hard-coded schedule text; active items read like 'indexing (warm, chunk 4)'.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:66-72, admin-pipelines-default-1440.png",
+    "v3refs": "D8",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: share index card",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Per share -> files, indexed (partial / changes pending), state (busy phase or last status, trigger, age, error).",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Per-share index freshness.",
+    "lacks": "Heavy jargon: chunk, subrequests, full walk, targeted, warm, phase, R2.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:74-77, admin-pipelines-default-1440.png",
+    "v3refs": "B:share-index#3, D8",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: per-share 'Process now'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> starts a full Drive re-index of that share.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Manual re-index per share.",
+    "lacks": "Failure shows a native alert ('Could not start indexing.'); success refreshes the overview, not this tab, so the row still says 'Process now' for up to 30 s.",
+    "observed": "code-only",
+    "evidence": "admin-pipelines.js:76, admin.js:548, admin-shares.js:78-83, POST /api/admin/share-index/run",
+    "v3refs": "F:admin.js#3",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "Pipelines: 'Recent jobs' disclosure",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Collapsed list of recent share-index jobs.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Recent history per pipeline.",
+    "lacks": "Shows internal job ids; collapses on every refresh.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:77, admin-pipelines-default-1440.png",
+    "v3refs": "U:§4.5#5",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: RAW / HEIC previews card + 'Run now'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Counts made / pending / kept as original, recent GitHub runs, and a button that starts the runner.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Clear counts including 'kept as original'.",
+    "lacks": "After a click the button relabels itself 'Make RAW previews' (the Shares tab label) instead of 'Run now'.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:80-86, admin-shares.js:86-95, POST /api/admin/share-index/previews/run, admin-pipelines-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "1. Pipelines -> RAW / HEIC previews -> 'Run now'. 2. Wait 6 s. 3. The button reads 'Make RAW previews'.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: GitHub runs list + 'Cancel'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Per pipeline -> recent runs with status, event, duration, runner dots, and a Cancel button.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Run status without leaving the app.",
+    "lacks": "Cancel has no confirmation; failure is a native alert ('Could not cancel that run.'). Raw GitHub states; 'GITHUB_TOKEN not set' copy.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:50-63, admin-pipelines.js:126-131, POST /api/admin/pipelines/cancel, admin-pipelines-default-1440.png",
+    "v3refs": "F:admin.js#3, D8",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5",
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Pipelines: WebP thumbnails card",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Reported thumbnail runs -> made, already WebP, failed, size before -> after.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Per-run savings.",
+    "lacks": "Empty copy talks about the tab's own history ('runs before this tab existed did not report').",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:88-96, admin-pipelines-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: Video previews and Image archive summary cards",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Ready / failed / queued and the active or last image job, each with GitHub runs and an 'Open …' button to the full tab.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Summary with a hop to the detail tab.",
+    "lacks": "",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:98-110, admin.js:576, admin-pipelines-default-1440.png",
+    "v3refs": "U:§4.5#5",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: Drive change feed 'Check now'",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> polls Drive for changes and reports 'N changes, N shares' or 'Anchored'.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Manual change check.",
+    "lacks": "Jargon (changes.list, anchored, re-anchored); the result vanishes after 4 s or at the next refresh.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:112-116, admin-pipelines.js:133-143, POST /api/admin/share-index/check-changes, admin-pipelines-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Pipelines: 'Clear orphaned media' (R2 sweep)",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> pages through stored media and deletes objects nothing references, showing 'Sweeping… N checked' then 'Removed N orphans of N'.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Reports how many were checked and removed.",
+    "lacks": "Deletes stored files with no confirmation and no undo. Its progress and result label are lost when the page auto-refreshes mid-sweep.",
+    "observed": "live+code",
+    "evidence": "admin-pipelines.js:118-122, admin-shares.js:97-123, POST /api/admin/media/orphans, admin-pipelines-default-1440.png",
+    "v3refs": "F:admin-links.js#3",
+    "severity": "medium",
+    "repro": "1. Click 'Clear orphaned media' on Pipelines. 2. Wait past the 10–30 s refresh. 3. The button is back to its idle label and the result is never shown.",
+    "need": "",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Pipelines: one jobs table with plain states",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "All pipelines -> one table of jobs with states such as walking, warming, done, retrying, failed.",
+    "status": "should-exist",
+    "verdict": "new",
+    "good": "None",
+    "lacks": "",
+    "observed": "code-only",
+    "evidence": "admin-pipelines.js:66-122, docs/v3 U:§4.5#5",
+    "v3refs": "U:§4.5#5, D8, B:pipelines#1",
+    "severity": "medium",
+    "repro": "",
+    "need": "Admin sees every background job and its plain-language state in one list, updated by push instead of polling.",
+    "checks": []
+  },
+  {
+    "feature": "Admin: native alert / confirm / prompt dialogs (10)",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Ten browser-native dialogs reachable from these tabs.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Destructive image-job actions already ask first, and their confirm text is specific.",
+    "lacks": "Browser dialogs block the page, cannot be styled, and show raw text. List: admin-people.js:94 alert; admin-people-profile.js:16 alert; admin-people-profile.js:21 prompt; admin-people-profile.js:24 alert; admin-images.js:341 confirm; admin-images.js:368 confirm; admin-images.js:381 confirm; admin-images-rules.js:51 confirm; admin-pipelines.js:129 alert; admin-shares.js:81 alert (Pipelines 'Process now').",
+    "observed": "code-only",
+    "evidence": "admin-people.js:94, admin-people-profile.js:16, admin-people-profile.js:21, admin-people-profile.js:24, admin-images.js:341, admin-images.js:368, admin-images.js:381, admin-images-rules.js:51, admin-pipelines.js:129, admin-shares.js:81",
+    "v3refs": "F:admin.js#3, F:admin-people.js#2, U:§3.2#8",
+    "severity": "medium",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-5"
+    ]
+  },
+  {
+    "feature": "Admin: confirm or undo for every destructive action",
+    "area": "Admin – pipelines/previews/images",
+    "role": [
+      "Admin"
+    ],
+    "kind": "flow",
+    "what": "Destructive actions -> a styled confirm stating what is lost, plus undo where possible.",
+    "status": "missing",
+    "verdict": "new",
+    "good": "Image jobs already offer a real undo.",
+    "lacks": "Orphan sweep, GitHub run cancel, preview 'Stop run', people merge/unlink and Replace-rule 'run now' have no confirmation; rule delete and people merges have no undo.",
+    "observed": "code-only",
+    "evidence": "admin-shares.js:97-123, admin-pipelines.js:126-131, admin-previews.js:313-362, admin-people.js:86-90, admin-people-profile.js:14-18, admin-images-rules.js:42-51",
+    "v3refs": "U:§3.2#8, D5",
+    "severity": "medium",
+    "repro": "",
+    "need": "Admin cannot delete or rewire data by a stray click, and can take back a mistake.",
+    "checks": [
+      "AD-6"
+    ]
+  },
+  {
+    "feature": "Logs: nav alerts badge",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Unread errors in the last 24 h -> a count on the nav item, refreshed every 15 s.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Errors surface without opening the log.",
+    "lacks": "Counts only within the latest 100 errors; 'read' is stored per browser, so another device shows everything unread; a failed fetch shows 0.",
+    "observed": "live+code",
+    "evidence": "admin.html:107, admin-logs.js:44-60, GET /api/admin/logs?level=error&limit=100, admin-logs-default-1440.png",
+    "v3refs": "F:admin-logs.js",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Logs: alerts strip (unread errors, area chips, mark all read)",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "section",
+    "what": "Unread errors -> 'N unread errors in the last 24 h', per-area chips, top 5, 'mark all read'.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Alerts-first summary; area chip jumps to a filtered log; calm empty copy.",
+    "lacks": "Should be the default view, with the full log behind a 'show all log lines' toggle.",
+    "observed": "live+code",
+    "evidence": "admin-logs.js:61-69, admin-logs.js:138-152, admin-logs-default-1440.png, admin-logs-default-375.png",
+    "v3refs": "F:admin-logs.js",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Logs: area and level filters",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Area select (client errors, image archive, video previews …) and level select -> filtered log.",
+    "status": "works",
+    "verdict": "change",
+    "good": "Filter by area and severity.",
+    "lacks": "Area list is hard-coded; filters are not kept in the URL.",
+    "observed": "live+code",
+    "evidence": "admin.html:276, admin-logs.js:98-99, GET /api/admin/logs?limit=200&area=&level=&before=, admin-logs-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": [
+      "AD-4"
+    ]
+  },
+  {
+    "feature": "Logs: 'refresh' button",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> reloads the log.",
+    "status": "works",
+    "verdict": "keep",
+    "good": "Manual reload.",
+    "lacks": "The list itself never refreshes on its own.",
+    "observed": "live+code",
+    "evidence": "admin.html:276, admin-logs.js:100, admin-logs-default-1440.png",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Logs: log rows with detail",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "component",
+    "what": "Log entry -> time (relative, full in tooltip), area, message, expandable JSON detail; read rows dimmed.",
+    "status": "confusing",
+    "verdict": "change",
+    "good": "Readable relative times with full time on hover; plain connection-error copy.",
+    "lacks": "Rows grab the mouse for selection, so message text cannot be selected normally. Stack traces lose their line breaks. 'Nothing logged yet.' also shows when filters hide everything.",
+    "observed": "live+code",
+    "evidence": "admin-logs.js:76, admin-logs.js:159-170, admin-logs-default-1440.png",
+    "v3refs": "B:applog#2, B:applog#1",
+    "severity": "low",
+    "repro": "",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Logs: selection toolbar (select all, copy, mark read, clear)",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click / shift-click / drag rows -> copy them as text or mark them read.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Bulk copy of log lines for a bug report.",
+    "lacks": "If the clipboard write is refused, nothing is shown. 'select all' covers only loaded rows.",
+    "observed": "code-only",
+    "evidence": "admin-logs.js:71-91, admin-logs.js:116-137",
+    "v3refs": "none",
+    "severity": "low",
+    "repro": "1. Open /admin/logs in a context where clipboard access is denied. 2. Select rows, click 'copy'. 3. No 'copied' and no error.",
+    "need": "",
+    "checks": []
+  },
+  {
+    "feature": "Logs: 'older…' paging",
+    "area": "Admin – logs",
+    "role": [
+      "Admin"
+    ],
+    "kind": "control",
+    "what": "Click -> loads the next 200 older entries below the current ones.",
+    "status": "buggy",
+    "verdict": "change",
+    "good": "Paging back through history.",
+    "lacks": "If loading older entries fails, the error replaces the whole list and the rows already loaded are lost.",
+    "observed": "code-only",
+    "evidence": "admin-logs.js:114, admin-logs.js:160-174",
+    "v3refs": "none",
+    "severity": "medium",
+    "repro": "1. Load the log until 'older…' appears. 2. Go offline. 3. Click 'older…': the whole list is replaced by an error.",
+    "need": "",
+    "checks": []
+  }
+]

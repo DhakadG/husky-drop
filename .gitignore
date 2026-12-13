@@ -21,3 +21,12 @@ review-out/
 
 # generated knowledge graph (graphify update .)
 graphify-out/
+
+# v3 discovery captures from the signed-in prod admin (may hold guest data)
+docs/v3/_discovery/raw/
+docs/v3/_discovery/screenshots/
+
+# v3 audit specs with open security findings: local only until fixed
+docs/v3/01-backend.md
+docs/v3/02-frontend.md
+docs/v3/03-tooling.md
