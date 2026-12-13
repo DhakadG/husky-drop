@@ -20,9 +20,11 @@ Additive: no live page links them yet.
   These are fixed light-theme colours; dark versions come with the screens
   that need them.
 - Fixture pages `/__v3/{media,nav,viewer}.html`, scored against Figma.
-  Photo tile scores 6: the reviewer wanted square tiles with larger
-  corners, but Figma specifies 200 × 150 with a 4 px radius, so the build
-  follows Figma.
+  Photo tile scores 6 after two passes. Every remaining note contradicts
+  the Figma spec or the CSS, so the build follows Figma:
+  - "square tiles, larger corners": Figma is 200 × 150 with a 4 px radius.
+  - "filled play icon": no rule fills it; Figma icons are outlines.
+  - "RAW + JPG should be a pill": it is, 20 px high with 3/7 px padding.
 - `v3-components-test.mjs` now covers both spec files. It accepts
   `var(--x, fallback)`, which marks a component input set at runtime.
 
