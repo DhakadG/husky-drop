@@ -645,6 +645,14 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     requestPath = "/share.html";
     isFixtureShare = true;
   } else if (decodedPath.startsWith("/d/")) {
+    // ?fx=<state> adds test/dev-fixtures/v3/drop-fx.js, which fakes an upload
+    // in that state so a headless screenshot can show it.
+    if (new URL(request.url || "/", `http://${HOST}`).searchParams.get("fx")) {
+      const html = (await fs.promises.readFile(path.join(publicRoot, "drop-v3.html"), "utf8")).replace("</body>", '<script type="module" src="/__v3/drop-fx.js"></script></body>');
+      response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": FIXTURE_CSP });
+      response.end(html);
+      return;
+    }
     requestPath = "/drop-v3.html";
   } else if (decodedPath.startsWith("/s/")) {
     sendStatus(response, 404, "Not Found");
