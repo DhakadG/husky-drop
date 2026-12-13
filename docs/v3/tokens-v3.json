@@ -1,0 +1,56 @@
+{
+  "source": "Figma file yexo1dZKy0wzCaqS8uWooD: variable collections arukura/color-light, arukura/color-dark, arukura/scale; text styles arukura/*; effect styles arukura/shadow/*. Exported 2026-12-14. public/tokens-v3.css must match this file (scripts/v3-tokens-test.mjs).",
+  "font": {
+    "family": "Figtree",
+    "stack": "\"Figtree\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "file": "/fonts/figtree-latin-wght.woff2",
+    "weights": "400 700"
+  },
+  "color": {
+    "light": {
+      "bg": "#f8f6f2", "surface": "#fdfcf9", "surface-2": "#efece4", "surface-raised": "#ffffff",
+      "border": "#e3ded4", "border-strong": "#857f76",
+      "text": "#191816", "text-2": "#4a4640", "text-3": "#635e56",
+      "accent": "#135861", "accent-hover": "#0e464d", "accent-pressed": "#0a353b", "accent-text": "#ffffff",
+      "focus-ring": "#135861",
+      "ok": "#196b40", "warn": "#825000", "err": "#b3261e",
+      "ok-bg": "#e5f2ea", "warn-bg": "#f8eed8", "err-bg": "#fceae8",
+      "scrim": "#191816b8", "selection": "#13586129", "on-photo": "#ffffff", "on-scrim": "#f5f2ec"
+    },
+    "dark": {
+      "bg": "#161514", "surface": "#1e1d1b", "surface-2": "#272523", "surface-raised": "#2d2b28",
+      "border": "#32302c", "border-strong": "#7b7872",
+      "text": "#f3f1ed", "text-2": "#bdb9b1", "text-3": "#9a968e",
+      "accent": "#58bac4", "accent-hover": "#71c7d0", "accent-pressed": "#47a7b1", "accent-text": "#101718",
+      "focus-ring": "#58bac4",
+      "ok": "#4dc287", "warn": "#e0ae48", "err": "#f57b71",
+      "ok-bg": "#15281e", "warn-bg": "#2b2212", "err-bg": "#2e1816",
+      "scrim": "#0e0d0cc4", "selection": "#58bac433", "on-photo": "#ffffff", "on-scrim": "#f5f2ec"
+    }
+  },
+  "space": { "2": 2, "4": 4, "8": 8, "12": 12, "16": 16, "20": 20, "24": 24, "32": 32, "40": 40, "48": 48, "56": 56, "64": 64 },
+  "radius": { "media": 2, "thumb": 4, "sm": 8, "control": 12, "md": 12, "card": 16, "sheet": 20, "pill": 999 },
+  "motionMs": { "press": 120, "fast": 120, "exit": 150, "base": 180, "enter": 220, "grace": 250, "shared": 260 },
+  "ease": { "shared": "cubic-bezier(0.28, 0.84, 0.42, 1)" },
+  "text": {
+    "display":        { "weight": 600, "size": 34, "line": 40, "tracking": -0.85 },
+    "display-mobile": { "weight": 600, "size": 28, "line": 34, "tracking": -0.62 },
+    "title":          { "weight": 600, "size": 24, "line": 30, "tracking": -0.48 },
+    "heading":        { "weight": 600, "size": 18, "line": 24, "tracking": -0.27 },
+    "body":           { "weight": 400, "size": 16, "line": 24, "tracking": -0.16 },
+    "control":        { "weight": 500, "size": 15, "line": 20, "tracking": -0.12 },
+    "body-small":     { "weight": 400, "size": 14, "line": 20, "tracking": -0.07 },
+    "numeric":        { "weight": 500, "size": 14, "line": 20, "tracking": 0 },
+    "label":          { "weight": 500, "size": 13, "line": 18, "tracking": 0 },
+    "caption":        { "weight": 500, "size": 12, "line": 16, "tracking": 0.12 },
+    "micro":          { "weight": 500, "size": 11, "line": 14, "tracking": 0.22 }
+  },
+  "shadow": {
+    "control": "0 1px 2px 0 rgb(26 23 23 / 0.04)",
+    "card": "0 1px 2px 0 rgb(26 23 23 / 0.04), 0 8px 24px -6px rgb(26 23 23 / 0.04)",
+    "overlay": "0 1px 2px 0 rgb(26 23 23 / 0.06), 0 12px 32px -4px rgb(26 23 23 / 0.12)",
+    "photo": "0 1px 3px 0 rgb(26 23 23 / 0.08)"
+  },
+  "grain": { "file": "/grain-v3.png", "tile": 128, "light": { "opacity": 0.028, "blend": "multiply" }, "dark": { "opacity": 0.018, "blend": "screen" } },
+  "icons": ["arrow-left","arrow-right","arrow-up","chevron-left","chevron-right","chevron-down","close","more","search","sliders","sort","filter","plus","check","check-circle","x-circle","alert","info","copy","link","external","upload","download","file","file-text","file-plus","folder","folder-plus","archive","image","images","video","play","pause","retry","trash","wifi-off","lock","key","ban","clock","calendar","users","user","activity","drive","home","inbox","share","settings","eye","eye-off","mail","qr","live","list","grid","maximize","volume","globe","hourglass","chart","edit","logout","zip","heart","star","map-pin","camera","refresh"]
+}
