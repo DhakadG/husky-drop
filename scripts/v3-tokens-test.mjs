@@ -48,4 +48,5 @@ assert.ok(grain.length < 20000, `grain ${grain.length} bytes, want < 20000`);
 const font = await read("public/fonts/figtree-latin-wght.woff2", null);
 assert.equal(font.subarray(0, 4).toString("ascii"), "wOF2", "font is woff2");
 
+for (const [k, v] of Object.entries(tokens.state)) has(`--${k}: ${v};`, "state token");
 console.log("v3-tokens-test: ok");

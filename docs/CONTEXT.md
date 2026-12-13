@@ -132,7 +132,8 @@ HTML pages: `index.html`, `admin.html`, `drop.html`, `share.html`,
 Arukura v3 foundations sit beside these and no live page links them yet:
 `tokens-v3.css` (from `docs/v3/tokens-v3.json`, the Figma export),
 `icons-v3.svg` (70 Figma masters), `fonts/figtree-latin-wght.woff2` and
-`grain-v3.png` (written by `scripts/grain-v3.mjs`).
+`grain-v3.png` (written by `scripts/grain-v3.mjs`). Components: `v3-controls.css`,
+`v3-inputs.css` + `.js`, `v3-feedback.css` + `.js`, `v3-display.css`.
 
 ### `scripts/` — tests, runners, tools
 
@@ -152,7 +153,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `docs-test.mjs` | doc links resolve, and every path this file names still exists |
 | `review-test.mjs` | the deep-review tooling: surfaces name real files, sharding covers each file once, unchanged targets are skipped |
 | `dev-fixture-server.mjs` (+ its test) | a local server with fake media so the share page can run with no Drive credentials; `/__v3/*` serves design fixture pages from `test/dev-fixtures/v3/` |
-| `v3-tokens-test.mjs`, `grain-v3.mjs` | v3 tokens, sprite, grain and font must match `docs/v3/tokens-v3.json`; the grain generator |
+| `v3-tokens-test.mjs`, `v3-components-test.mjs`, `grain-v3.mjs` | v3 tokens, sprite, grain and font must match `docs/v3/tokens-v3.json`; the grain generator |
 | `build-icons.mjs`, `get-refresh-token.mjs`, `migrate-r2.mjs` | tools, not tests |
 | `review/run.mjs`, `review/queue.mjs`, `review/mark.mjs`, `review/render.mjs`, `review/prompts.mjs`, `review/surfaces.json` | the whole-file and whole-surface review pass ([REVIEW.md](REVIEW.md)) |
 | `transcode-share-previews.mjs`, `transcode-share-thumbs.mjs`, `transcode-images.mjs`, `transcode-previews.mjs`, `lib/image-decode.mjs` | what the GitHub runners execute |

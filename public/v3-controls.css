@@ -1,0 +1,446 @@
+/* Arukura v3 controls (Figma Components v2 + Band F). Spec: docs/v3/_discovery/components-2a.json. */
+
+.c-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-text);
+  font: 500 15px/20px var(--font-sans);
+  letter-spacing: -0.12px;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-button .ico3 {
+  width: 18px;
+  height: 18px;
+}
+
+.c-button.is-s {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 var(--space-12);
+}
+
+.c-button.is-s::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.c-button.is-primary {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.c-button.is-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-primary[data-state="hover"] {
+  background-color: var(--color-accent-hover);
+}
+
+.c-button.is-primary:active:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-primary[data-state="pressed"] {
+  background-color: var(--color-accent-pressed);
+}
+
+.c-button.is-secondary {
+  background-color: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.c-button.is-secondary:hover:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-secondary[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-button.is-secondary:active:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-secondary[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-button.is-subtle {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.c-button.is-subtle:hover:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-subtle[data-state="hover"] {
+  background-color: var(--color-border);
+}
+
+.c-button.is-subtle:active:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-subtle[data-state="pressed"] {
+  background-color: var(--color-border-strong);
+}
+
+.c-button.is-danger {
+  background-color: var(--color-err);
+  color: var(--color-accent-text);
+}
+
+.c-button.is-danger:hover:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-danger[data-state="hover"] {
+  background-color: color-mix(in srgb, var(--color-err) 88%, var(--color-text));
+}
+
+.c-button.is-danger:active:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-danger[data-state="pressed"] {
+  background-color: color-mix(in srgb, var(--color-err) 76%, var(--color-text));
+}
+
+.c-button.is-ghost {
+  background-color: transparent;
+  color: var(--color-accent);
+}
+
+.c-button.is-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-ghost[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-button.is-ghost:active:not(:disabled):not([aria-disabled="true"]),
+.c-button.is-ghost[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-icon-button::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.c-icon-button .ico3 {
+  width: 20px;
+  height: 20px;
+}
+
+.c-icon-button:hover:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button[data-state="hover"],
+.c-icon-button.is-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-ghost[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-icon-button:active:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button[data-state="pressed"],
+.c-icon-button.is-ghost:active:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-ghost[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-icon-button.is-subtle {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.c-icon-button.is-subtle:hover:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-subtle[data-state="hover"] {
+  background-color: var(--color-border);
+}
+
+.c-icon-button.is-subtle:active:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-subtle[data-state="pressed"] {
+  background-color: var(--color-border-strong);
+}
+
+.c-icon-button.is-on-photo {
+  background-color: var(--color-scrim);
+  color: var(--color-on-photo);
+}
+
+.c-icon-button.is-on-photo:hover:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-on-photo[data-state="hover"],
+.c-icon-button.is-on-photo:active:not(:disabled):not([aria-disabled="true"]),
+.c-icon-button.is-on-photo[data-state="pressed"] {
+  background-color: var(--color-scrim);
+}
+
+.c-filter-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text);
+  font: 500 15px/20px var(--font-sans);
+  letter-spacing: -0.12px;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-filter-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.c-filter-chip .ico3 {
+  width: 14px;
+  height: 14px;
+}
+
+.c-filter-chip:not(.is-removable) .c-filter-chip-close {
+  display: none;
+}
+
+.c-filter-chip.is-removable {
+  padding-right: var(--space-8);
+}
+
+.c-filter-chip:hover:not(:disabled):not([aria-disabled="true"]),
+.c-filter-chip[data-state="hover"] {
+  background-color: var(--color-surface-2);
+}
+
+.c-filter-chip:active:not(:disabled):not([aria-disabled="true"]),
+.c-filter-chip[data-state="pressed"] {
+  background-color: var(--color-border);
+}
+
+.c-filter-chip[aria-pressed="true"] {
+  background-color: var(--color-selection);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.c-filter-chip[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]),
+.c-filter-chip[aria-pressed="true"][data-state="hover"] {
+  background-color: var(--color-selection);
+  border-color: var(--color-accent-hover);
+}
+
+.c-filter-chip[aria-pressed="true"]:active:not(:disabled):not([aria-disabled="true"]),
+.c-filter-chip[aria-pressed="true"][data-state="pressed"] {
+  background-color: var(--color-selection);
+  border-color: var(--color-accent-pressed);
+}
+
+.c-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.c-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.c-switch-track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border-strong);
+  transition:
+    background-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  transition: left var(--dur-fast) var(--ease-shared);
+}
+
+.c-switch input:checked + .c-switch-track {
+  background-color: var(--color-accent);
+}
+
+.c-switch input:checked + .c-switch-track::after {
+  left: 19px;
+}
+
+.c-switch:hover:not(:has(input:disabled)):not([aria-disabled="true"]) input:not(:checked) + .c-switch-track,
+.c-switch[data-state="hover"] input:not(:checked) + .c-switch-track {
+  background-color: var(--color-text-3);
+}
+
+.c-switch:hover:not(:has(input:disabled)):not([aria-disabled="true"]) input:checked + .c-switch-track,
+.c-switch[data-state="hover"] input:checked + .c-switch-track {
+  background-color: var(--color-accent-hover);
+}
+
+.c-switch:active:not(:has(input:disabled)):not([aria-disabled="true"]) input:checked + .c-switch-track,
+.c-switch[data-state="pressed"] input:checked + .c-switch-track {
+  background-color: var(--color-accent-pressed);
+}
+
+.c-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 400 14px/20px var(--font-sans);
+  letter-spacing: -0.07px;
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.c-checkbox input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-thumb);
+  background-color: var(--color-surface);
+  cursor: inherit;
+  transition:
+    background-color var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.c-checkbox input::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.c-checkbox input:checked,
+.c-checkbox input:indeterminate {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.c-checkbox input:checked:not(:indeterminate)::after {
+  width: 16px;
+  height: 16px;
+  opacity: 1;
+  background-color: var(--color-accent-text);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5L9.5 17L19 7.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5L9.5 17L19 7.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+
+.c-checkbox input:indeterminate::after {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--color-accent-text);
+  opacity: 1;
+}
+
+.c-checkbox:hover:not(:has(input:disabled)):not([aria-disabled="true"]) input:not(:checked):not(:indeterminate),
+.c-checkbox[data-state="hover"] input:not(:checked):not(:indeterminate) {
+  background-color: var(--color-surface-2);
+}
+
+.c-checkbox:hover:not(:has(input:disabled)):not([aria-disabled="true"]) input:is(:checked, :indeterminate),
+.c-checkbox[data-state="hover"] input:is(:checked, :indeterminate) {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.c-button:focus-visible,
+.c-button[data-state="focus"],
+.c-icon-button:focus-visible,
+.c-icon-button[data-state="focus"],
+.c-filter-chip:focus-visible,
+.c-filter-chip[data-state="focus"],
+.c-switch input:focus-visible + .c-switch-track,
+.c-switch[data-state="focus"] .c-switch-track,
+.c-checkbox input:focus-visible,
+.c-checkbox[data-state="focus"] input {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.c-button:disabled,
+.c-button[aria-disabled="true"],
+.c-icon-button:disabled,
+.c-icon-button[aria-disabled="true"],
+.c-filter-chip:disabled,
+.c-filter-chip[aria-disabled="true"],
+.c-switch:has(input:disabled),
+.c-switch[aria-disabled="true"],
+.c-checkbox:has(input:disabled),
+.c-checkbox[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.c-button[aria-disabled="true"],
+.c-icon-button[aria-disabled="true"],
+.c-filter-chip[aria-disabled="true"],
+.c-switch[aria-disabled="true"],
+.c-checkbox[aria-disabled="true"] {
+  pointer-events: none;
+}
