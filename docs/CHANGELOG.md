@@ -4,6 +4,36 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 foundations: tokens, Figtree, icons, grain
+
+First design-to-code PR for Arukura v3 (`docs/v3/DESIGN-TO-CODE.md` §5, PR 1).
+Additive: no live page links these files yet, so production looks the same.
+Each screen adopts them in its own PR.
+
+- **`docs/v3/tokens-v3.json`** is the token source, exported from the Figma
+  variables (`arukura/color-light`, `arukura/color-dark`, `arukura/scale`),
+  text styles and shadow styles. Figma wins over `design-tokens-a2.json`,
+  which had prose in place of some values and lacked `on-scrim`.
+- **`public/tokens-v3.css`** declares each colour once with `light-dark()`,
+  so light and dark cannot drift. It follows the OS theme, and
+  `data-theme="light|dark"` overrides it. Names are `--color-*`, `--space-*`,
+  `--radius-*`, `--elevation-*` and `--dur-*`, because the v2 stylesheet
+  already uses `--accent` and `--shadow-card`. Type roles are `.t-*`
+  classes. Reduced motion zeroes every duration.
+- **Figtree** is the only family in the v3 frames (7,999 text layers,
+  weights 400–600). It is self-hosted as one 20 KB variable WOFF2 (Latin,
+  OFL, from `@fontsource-variable/figtree` 5.3.0). No Noto Sans JP: no v3
+  frame uses it.
+- **`public/icons-v3.svg`**: the 70 Figma icon masters exported as SVG
+  symbols. It is separate from `icons.svg` so existing `<use>` ids stay valid.
+- **Paper grain**: `scripts/grain-v3.mjs` writes a deterministic 128 px
+  grayscale PNG (about 10 KB). The spec asked for 256 px; at 2.8 % opacity
+  the repeat is invisible, and the file is a quarter of the size.
+- **Fixture page** `test/dev-fixtures/v3/foundations.html`, served by the
+  fixture server at `/__v3/`, shows every token in both themes.
+- `scripts/v3-tokens-test.mjs` fails if the CSS, sprite, grain or font drift
+  from the JSON.
+
 ## 2026-12-13 — Second host: arukura.losthusky.qzz.io
 
 The service is being renamed Arukura, so the Worker now also serves
