@@ -67,6 +67,13 @@ if (fx === "queued") totals.sent = 0;
 if (fx === "limit") document.getElementById("budget-notice").classList.remove("hidden");
 if (fx === "resume") document.getElementById("resume-banner").classList.remove("hidden");
 if (fx === "closed") st.active = 0;
+if (fx === "oversize") {
+  // What the engine does on that 413: pause the queue and show the budget notice.
+  document.getElementById("budget-notice").classList.remove("hidden");
+  st.active = 0;
+  st.speedBps = 0;
+  toggleQueuePause();
+}
 if (fx === "paused") {
   st.active = 0;
   st.speedBps = 0;
