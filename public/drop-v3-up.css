@@ -122,6 +122,7 @@ body[data-phase]:not([data-phase="ready"]) .d3-hint-keep { order: 2; }
 .d3-more:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .d3-more .ico3 { width: 16px; height: 16px; color: var(--color-ok); }
 .d3-more .d3-more-chev { color: var(--color-text-2); }
+.d3-more.is-open .d3-more-chev { transform: rotate(180deg); }
 
 @media (max-width: 959px) {
   body[data-phase]:not([data-phase="ready"]) .d3-ready { gap: var(--space-16); }

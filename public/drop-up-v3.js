@@ -10,6 +10,13 @@ const ROWS = 150; // a list longer than this is a scroll no one reads
 const DONE_TAIL = 2; // finished files kept at the bottom of "All"
 const PHONE_ROWS = 3; // unfinished rows a phone shows before "+ N waiting"
 const phone = matchMedia("(max-width: 959px)");
+let phoneOpen = false; // a phone has no tabs: its summary lines open the whole list in place
+
+// "N more finished" opens Done on a desktop; on a phone it opens or closes the full list.
+export function moreV3() {
+  if (phone.matches) phoneOpen = !phoneOpen;
+  else st.logFilter = "done";
+}
 const RING = 2 * Math.PI * 58; // circumference of the r=58 progress ring
 
 // The server answers an oversize file with 413, which the engine files as a
@@ -84,7 +91,7 @@ function paintNotice() {
   } else if (code("E_QUOTA")) {
     text = `${owner}’s Google Drive is full or disconnected. ${landed} file${landed === 1 ? "" : "s"} arrived; ${rest} are waiting and will retry.`;
     ico = "drive";
-  } else if (big) text = `${big.file.name} is ${fmtBytes(big.file.size)}. This link takes files up to ${fmtBytes(st.link.settings.maxTransferBytes)}, so it was skipped. The rest are sending.`;
+  } else if (big) text = `${big.file.name} is ${fmtBytes(big.file.size)}. This link takes files up to ${fmtBytes(st.link.settings.maxTransferBytes)}, so it was skipped. ${st.queuePaused ? "Press Resume to send the rest." : "The rest are sending."}`;
   const note = $("up-notice");
   note.querySelector("span").textContent = text;
   note.className = `c-notice ${kind} d3-up${text ? "" : " hidden"}`;
@@ -114,18 +121,19 @@ function paintTabs() {
 // in queue order, then the last few finished; the rest fold into "N more
 // finished", which opens the Done tab.
 function paintList() {
-  const v = view();
+  const v = phone.matches ? VIEWS[0] : view();
+  const open = phone.matches && phoneOpen;
   let items;
   let hiddenDone = 0;
   let waiting = 0;
   if (v.key === "all") {
     items = queue.filter((it) => it.state !== "done").slice(0, ROWS);
-    if (phone.matches) {
+    if (phone.matches && !open) {
       waiting = Math.max(0, items.length - PHONE_ROWS);
       items = items.slice(0, PHONE_ROWS);
     }
     const done = queue.filter((it) => it.state === "done");
-    const tail = phone.matches ? 0 : DONE_TAIL;
+    const tail = open ? Math.min(done.length, ROWS) : phone.matches ? 0 : DONE_TAIL;
     if (tail) items.push(...done.slice(-tail));
     hiddenDone = Math.max(0, done.length - tail);
   } else {
@@ -135,8 +143,9 @@ function paintList() {
   }
   reconcile($("list"), items, (item) => item, makeRow, updateRow);
   const more = $("log-more");
-  more.classList.toggle("hidden", !hiddenDone);
-  more.querySelector("span").textContent = `${hiddenDone}${phone.matches ? "" : " more"} finished`;
+  more.classList.toggle("hidden", !hiddenDone && !open);
+  more.classList.toggle("is-open", open);
+  more.querySelector("span").textContent = open ? "Show less" : `${hiddenDone}${phone.matches ? "" : " more"} finished`;
   $("up-waiting").classList.toggle("hidden", !waiting);
   $("up-waiting").lastChild.textContent = `+ ${waiting} more`;
 }

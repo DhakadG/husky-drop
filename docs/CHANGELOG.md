@@ -27,11 +27,16 @@ paused,resume,oversize,limit,drive,closed,duplicate}, at 1200 and 375.
   the file's size against the link's limit: the row says "Too large for this
   link" with no Retry, it sits under Skipped, "Retry N failed" leaves it out,
   and the oversize notice replaces the budget one. The engine still pauses
-  the queue on that 413 (v2 does the same); fixing that is engine work, not
-  this reskin.
+  the queue on that 413 (v2 does the same), so the notice says "Press Resume
+  to send the rest", and the engine's Retry all still re-queues the oversize
+  file, which fails again. Both are engine work, not this reskin.
 - **Phones.** One card row (ring, count, pause, cancel), Add more under it,
   no tabs or "Keep this tab open" hint, three unfinished rows and then
-  "N finished" and "+ N more" inside the list card.
+  "N finished" and "+ N more" inside the list card; either line opens the
+  whole list in place and "Show less" closes it.
+- **Checks.** `drop-v3-test` covers ids and icons; the view's branching
+  (skipped vs failed, notices) is checked by the fixture states
+  `?fx=oversize|closed|drive|duplicate|limit`, shot and scored per screen.
 - **Spec gaps kept on purpose.** Figma has no Folder button or Cancel-all X on
   the desktop card; both stay because the live page has them. Figma's closed
   and Drive frames show rows as Waiting; the engine marks them failed with

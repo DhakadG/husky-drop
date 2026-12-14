@@ -5,6 +5,7 @@ import { filesFromDrop } from "./drop-walk.js";
 import { reportProblem } from "./drop-report.js";
 import { addFiles, pickerGate } from "./drop.js";
 import { schedulePaint } from "./drop-render.js";
+import { moreV3 } from "./drop-up-v3.js";
 
 // The Arukura v3 gate and ready screen (drop-v3.html). drop.js still owns the
 // flow; this module supplies the v3 markup for the gate body, the owner strip,
@@ -57,10 +58,12 @@ function install() {
   $("who").addEventListener("change", release);
   $("who").addEventListener("keydown", (e) => e.key === "Enter" && release());
   $("report-btn").addEventListener("click", reportProblem);
-  $("log-more").addEventListener("click", () => {
-    st.logFilter = "done";
-    schedulePaint();
-  });
+  for (const id of ["log-more", "up-waiting"]) {
+    $(id).addEventListener("click", () => {
+      moreV3();
+      schedulePaint();
+    });
+  }
   $("resume-pick").addEventListener("click", () => pickerGate() && $("picker").click());
 }
 
