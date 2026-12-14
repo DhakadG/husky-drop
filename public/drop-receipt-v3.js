@@ -18,7 +18,11 @@ function sorted() {
   return {
     kept,
     landed: kept.filter(landedState),
-    retry: kept.filter((it) => it.state === "error" && !tooBig(it)),
+    // A "warning" file is in Drive but its log did not record; Retry finishes
+    // that without sending the bytes again.
+    retry: kept.filter((it) => (it.state === "error" && !tooBig(it)) || it.state === "warning"),
+    failed: kept.filter((it) => it.state === "error" && !tooBig(it)),
+    late: kept.filter((it) => it.state === "warning"),
     big: kept.filter(tooBig),
     skipped: kept.filter((it) => it.state === "skipped"),
   };
@@ -34,7 +38,7 @@ export function receiptKind() {
 
 export function paintReceipt(kind) {
   const owner = st.link?.ownerName || "the collector";
-  const { kept, landed, retry, big, skipped } = sorted();
+  const { kept, landed, retry, failed, late, big, skipped } = sorted();
   const n = kept.length;
   const arrived = landed.length - skipped.length; // skipped files were already there: told apart below
 
@@ -46,11 +50,13 @@ export function paintReceipt(kind) {
   let sub;
   if (kind === "all") {
     title = n === 1 ? `Your file is in ${owner}’s Drive` : `All ${n} files are in ${owner}’s Drive`;
-    sub = `${fmtBytes(landed.reduce((b, it) => b + it.file.size, 0))} · sent just now. You can close this page.`;
+    const sent = landed.filter((it) => it.state !== "skipped").reduce((b, it) => b + it.file.size, 0);
+    const was = skipped.length ? ` ${plural(skipped.length, "was", "were")} already there.` : "";
+    sub = `${fmtBytes(sent)} · sent just now.${was} You can close this page.`;
   } else {
     const was = skipped.length ? `${plural(skipped.length, "was", "were")} already in Drive. ` : "";
     const large = big.length ? `${plural(big.length, "was", "were")} too large for this link. ` : "";
-    const again = retry.length ? `${plural(retry.length, "file needs", "files need")} a retry before you close this tab.` : "";
+    const again = failed.length ? `${plural(failed.length, "file needs", "files need")} a retry before you close this tab.` : "";
     if (kind === "some") {
       title = `${arrived} of ${plural(n, "file", "files")} arrived`;
       sub = `${was}${large}${again}`.trim();
@@ -62,16 +68,14 @@ export function paintReceipt(kind) {
   $("receipt-title").textContent = title;
   $("receipt-sub").textContent = sub;
 
-  const card = $("receipt-card");
-  card.classList.toggle("hidden", kind === "all");
-  if (kind !== "all") {
-    const rows = retry.length > ROWS
-      ? [failRow(retry[0], `${plural(retry.length, "file", "files")} · ${fmtBytes(retry.reduce((b, it) => b + it.file.size, 0))}`)]
-      : retry.map((it) => failRow(it, `${it.file.name} · ${fmtBytes(it.file.size)}`));
-    for (const it of big.slice(0, ROWS)) rows.push(note(`${it.file.name} is too large for this link · skipped`));
-    for (const it of skipped.slice(0, ROWS)) rows.push(note(`${it.file.name} was already in Drive · skipped`));
-    card.replaceChildren(...rows);
-  }
+  const rows = failed.length > ROWS
+    ? [failRow(failed[0], `${plural(failed.length, "file", "files")} · ${fmtBytes(failed.reduce((b, it) => b + it.file.size, 0))}`)]
+    : failed.map((it) => failRow(it, `${it.file.name} · ${fmtBytes(it.file.size)}`));
+  for (const it of late.slice(0, ROWS)) rows.push(note(`${it.file.name} is in Drive · its log is delayed, Retry finishes it`));
+  for (const it of big.slice(0, ROWS)) rows.push(note(`${it.file.name} is too large for this link · skipped`));
+  if (kind !== "all") for (const it of skipped.slice(0, ROWS)) rows.push(note(`${it.file.name} was already in Drive · skipped`));
+  $("receipt-card").replaceChildren(...rows);
+  $("receipt-card").classList.toggle("hidden", !rows.length);
 
   const r = retry.length;
   $("receipt-retry").lastChild.textContent = kind === "none" && r > 1 && r === n ? `Try all ${r} again` : `Retry ${plural(r, "file", "files")}`;
@@ -87,13 +91,14 @@ function failRow(it, label) {
 }
 
 // Up to four of the guest's own photos, fanned out; an empty stack keeps the
-// frame. Rebuilt when the queue grows (a second batch brings new photos).
+// frame. Rebuilt when the set of photos changes (a new batch, a cancel).
 function paintStack() {
   const stack = $("receipt-stack");
-  if (stack.dataset.q === String(queue.length)) return;
-  const pics = queue.filter((it) => drawable(it.file)).slice(-4);
+  const pics = queue.filter((it) => it.state !== "canceled" && drawable(it.file)).slice(-4);
+  const key = pics.map((it) => it.file.name).join("/");
+  if (stack.dataset.key === key) return;
   stack.querySelectorAll(".d3-thumb").forEach((el) => el.remove());
-  stack.dataset.q = String(queue.length);
+  stack.dataset.key = key;
   stack.dataset.n = String(pics.length);
   stack.prepend(...pics.map((it) => thumb(it)));
 }
