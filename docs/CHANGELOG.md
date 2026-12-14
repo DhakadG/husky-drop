@@ -23,7 +23,9 @@ DRP-receipt-failed-1440, plus the receipt group they were copied from
   the receipt (they chose not to send them). Files over the link's limit
   are listed as skipped, not as failures, and Retry re-queues only files
   that can still arrive; the engine's Retry all would send the oversize file
-  back for another 413.
+  back for another 413. A file that is in Drive but whose log did not
+  record ("warning") gets a note and stays in Retry, which finishes it
+  without sending the bytes again.
 - **Save receipt** builds a plain-text list of what arrived in the browser and
   downloads it. Nothing is sent anywhere.
 - **Spec gaps kept on purpose.** The Figma all-1440 frame is a broken copy of
