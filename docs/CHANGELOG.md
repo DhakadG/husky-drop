@@ -19,6 +19,11 @@ DRP-receipt-failed-1440, plus the receipt group they were copied from
   check, warning or cross badge, a title and one line, then failed files (one
   summary row past three), skipped files, and Retry. "All arrived" offers
   Send more files and Save receipt.
+- **Canceled and oversize files.** Files the guest canceled are left out of
+  the receipt (they chose not to send them). Files over the link's limit
+  are listed as skipped, not as failures, and Retry re-queues only files
+  that can still arrive; the engine's Retry all would send the oversize file
+  back for another 413.
 - **Save receipt** builds a plain-text list of what arrived in the browser and
   downloads it. Nothing is sent anywhere.
 - **Spec gaps kept on purpose.** The Figma all-1440 frame is a broken copy of
