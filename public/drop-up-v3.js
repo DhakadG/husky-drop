@@ -1,5 +1,6 @@
 import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
+import { paintReceipt, receiptKind } from "./drop-receipt-v3.js";
 
 // The Arukura v3 uploading view (drop-v3.html): a progress card with a ring,
 // one notice for whatever stopped files, and a Files list with tabs. It reads
@@ -38,7 +39,10 @@ export function renderUploadV3() {
   $("log").classList.toggle("hidden", !totals.count);
   if (!totals.count) return;
   const who = $("who").value.trim();
-  if (who) $("collector-name").textContent = `Sending as ${who}`;
+  const kind = receiptKind();
+  document.body.dataset.receipt = kind;
+  if (who) $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
+  if (kind) return paintReceipt(kind);
   paintCard();
   paintNotice();
   paintTabs();
@@ -194,7 +198,7 @@ function updateRow(el, item) {
 }
 
 // Photos the browser can draw get a real thumbnail; the rest get their kind's icon.
-function thumb(item) {
+export function thumb(item) {
   const box = h("span", { class: "d3-thumb", "aria-hidden": "true" });
   const f = item.file;
   if (f instanceof Blob && /^image\/(jpeg|png|webp|gif|avif)$/.test(f.type) && f.size < 25 * 1024 * 1024) {
