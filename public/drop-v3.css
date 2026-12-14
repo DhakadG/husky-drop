@@ -183,11 +183,6 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
 
 .d3-panel { padding: var(--space-16); border-radius: var(--radius-card); background-color: var(--color-surface); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-12); }
 .d3-panel h2, .d3-panel p { margin: 0; }
-.d3-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-body:not([data-phase]) #scoreboard, body[data-phase="ready"] #scoreboard { display: none; }
-.d3-list { display: flex; flex-direction: column; gap: var(--space-4); max-height: 360px; overflow: auto; }
-.file-row { display: flex; flex-direction: row; align-items: center; gap: var(--space-8); padding: var(--space-8); border-radius: var(--radius-sm); background-color: var(--color-surface-2); font: 400 14px/20px var(--font-sans); letter-spacing: -0.07px; }
-.file-row .ico, .file-row .ico3 { width: 16px; height: 16px; }
 
 .toast-stack {
   position: fixed;

@@ -8,14 +8,22 @@ import { h, icon, fileFamily } from "./drop-utils.js";
 
 const ROWS = 150; // a list longer than this is a scroll no one reads
 const DONE_TAIL = 2; // finished files kept at the bottom of "All"
+const PHONE_ROWS = 3; // unfinished rows a phone shows before "+ N waiting"
+const phone = matchMedia("(max-width: 959px)");
 const RING = 2 * Math.PI * 58; // circumference of the r=58 progress ring
 
-const failed = (it) => it.state === "error" || it.state === "canceled" || it.state === "warning";
+// The server answers an oversize file with 413, which the engine files as a
+// budget stop; the file's size against the link's limit tells them apart.
+const tooBig = (it) => it.state === "error" && it.file.size > (st.link?.settings?.maxTransferBytes || Infinity);
+const failed = (it) => (it.state === "error" && !tooBig(it)) || it.state === "canceled" || it.state === "warning";
+const skipped = (it) => it.state === "skipped" || tooBig(it);
+// What "Retry N failed" counts on v3: oversize files are skipped, not failed.
+export const failedV3 = () => queue.filter(failed).length;
 const VIEWS = [
   { key: "all", label: "All", count: () => totals.count },
   { key: "sending", label: "Sending", count: () => totals.uploading, has: (it) => it.state === "uploading" },
-  { key: "failed", label: "Failed", count: () => totals.error + totals.canceled + totals.warning, has: failed },
-  { key: "skipped", label: "Skipped", count: () => totals.skipped, has: (it) => it.state === "skipped", optional: true },
+  { key: "failed", label: "Failed", count: failedV3, has: failed },
+  { key: "skipped", label: "Skipped", count: () => queue.filter(skipped).length, has: skipped, optional: true },
   { key: "done", label: "Done", count: () => totals.done, has: (it) => it.state === "done", newestFirst: true },
 ];
 
@@ -32,17 +40,20 @@ export function renderUploadV3() {
 
 function paintCard() {
   const landed = totals.done + totals.warning + totals.skipped;
-  const frac = totals.bytes ? Math.min(1, totals.sent / totals.bytes) : 0;
+  const bytes = totals.bytes - queue.filter(tooBig).reduce((n, it) => n + it.file.size, 0);
+  const frac = bytes ? Math.min(1, totals.sent / bytes) : 0;
   $("up-ring-fill").style.strokeDashoffset = String(RING * (1 - frac));
   $("up-count").textContent = `${landed} of ${totals.count}`;
-  const left = totals.bytes - totals.sent;
+  const left = bytes - totals.sent;
   let sub;
   if (st.queuePaused) sub = "Paused";
   else if (st.networkPaused) sub = "Waiting for the connection";
-  else if (!totals.sent) sub = `Starting · ${fmtBytes(totals.bytes)} to send`;
-  else sub = `${fmtBytes(totals.sent)} of ${fmtBytes(totals.bytes)}${st.eta != null && left > 0 ? ` · about ${minutes(st.eta)} left` : ""}`;
+  else if (!totals.sent) sub = `Starting · ${fmtBytes(bytes)} to send`;
+  else sub = `${fmtBytes(totals.sent)} of ${fmtBytes(bytes)}${st.eta != null && left > 0 ? ` · about ${minutes(st.eta)} left` : ""}`;
   $("up-sub").textContent = sub;
-  $("up-speed").lastChild.textContent = st.active && st.speedBps
+  const stop = queue.find((it) => it.state === "error" && /^E_(CLOSED|EXPIRED|QUOTA)$/.test(it.errorCode));
+  $("up-speed").lastChild.textContent = stop ? (stop.errorCode === "E_QUOTA" ? "Waiting for Drive" : "Stopped")
+    : st.active && st.speedBps
     ? `${fmtBytes(st.speedBps)}/s · ${Math.min(st.concurrency, MAX_ACTIVE)} at a time`
     : "Nothing is sending";
 }
@@ -60,17 +71,24 @@ function paintNotice() {
     budget.querySelector("span").textContent = `This drop is full. ${landed} file${landed === 1 ? "" : "s"} arrived; the other ${rest} weren’t sent. Tell ${owner} so they can raise the limit.`;
   }
   const code = (c) => queue.find((it) => it.state === "error" && it.errorCode === c);
-  const big = queue.find((it) => it.state === "error" && /too large/i.test(it.stat || ""));
+  const big = queue.find(tooBig);
+  // ponytail: the engine still pauses the queue on that 413; only the wrong notice is hidden here
+  if (big && !queue.some((it) => it.errorCode === "E_BUDGET" && !tooBig(it))) budget.classList.add("hidden");
   let text = "";
-  if (code("E_CLOSED") || code("E_EXPIRED")) text = `${owner} closed this link while you were sending. ${landed} file${landed === 1 ? "" : "s"} arrived and are safe.`;
-  else if (code("E_QUOTA")) text = `${owner}’s Google Drive is full or disconnected. ${landed} file${landed === 1 ? "" : "s"} arrived; ${rest} are waiting and will retry.`;
-  else if (big) {
-    const max = st.link?.settings?.maxTransferBytes;
-    text = `${big.file.name} is ${fmtBytes(big.file.size)}.${max ? ` This link takes files up to ${fmtBytes(max)}, so it was skipped.` : " It is too large for this link."} The rest are sending.`;
-  }
+  let kind = "is-err";
+  let ico = "alert";
+  if (code("E_CLOSED") || code("E_EXPIRED")) {
+    text = `${owner} closed this link while you were sending. ${landed} file${landed === 1 ? "" : "s"} arrived and are safe.`;
+    kind = "is-neutral";
+    ico = "lock";
+  } else if (code("E_QUOTA")) {
+    text = `${owner}’s Google Drive is full or disconnected. ${landed} file${landed === 1 ? "" : "s"} arrived; ${rest} are waiting and will retry.`;
+    ico = "drive";
+  } else if (big) text = `${big.file.name} is ${fmtBytes(big.file.size)}. This link takes files up to ${fmtBytes(st.link.settings.maxTransferBytes)}, so it was skipped. The rest are sending.`;
   const note = $("up-notice");
   note.querySelector("span").textContent = text;
-  note.classList.toggle("hidden", !text);
+  note.className = `c-notice ${kind} d3-up${text ? "" : " hidden"}`;
+  note.querySelector("use").setAttribute("href", `/icons-v3.svg#${ico}`);
 }
 
 function view() {
@@ -99,11 +117,17 @@ function paintList() {
   const v = view();
   let items;
   let hiddenDone = 0;
+  let waiting = 0;
   if (v.key === "all") {
     items = queue.filter((it) => it.state !== "done").slice(0, ROWS);
+    if (phone.matches) {
+      waiting = Math.max(0, items.length - PHONE_ROWS);
+      items = items.slice(0, PHONE_ROWS);
+    }
     const done = queue.filter((it) => it.state === "done");
-    items.push(...done.slice(-DONE_TAIL));
-    hiddenDone = Math.max(0, done.length - DONE_TAIL);
+    const tail = phone.matches ? 0 : DONE_TAIL;
+    if (tail) items.push(...done.slice(-tail));
+    hiddenDone = Math.max(0, done.length - tail);
   } else {
     items = queue.filter(v.has);
     if (v.newestFirst) items.reverse();
@@ -112,7 +136,9 @@ function paintList() {
   reconcile($("list"), items, (item) => item, makeRow, updateRow);
   const more = $("log-more");
   more.classList.toggle("hidden", !hiddenDone);
-  more.lastChild.textContent = `${hiddenDone} more finished`;
+  more.querySelector("span").textContent = `${hiddenDone}${phone.matches ? "" : " more"} finished`;
+  $("up-waiting").classList.toggle("hidden", !waiting);
+  $("up-waiting").lastChild.textContent = `+ ${waiting} more`;
 }
 
 function makeRow(item) {
@@ -148,10 +174,11 @@ function updateRow(el, item) {
     : s === "done" ? "Done"
     : s === "warning" ? "Saved, log delayed"
     : s === "canceled" ? "Canceled"
+    : tooBig(item) ? "Too large for this link"
     : s === "error" ? item.stat || "Didn’t send"
     : "";
   el._state.title = s === "error" && item.errorDetail ? `${item.errorCode || "E_UNKNOWN"} · ${item.errorDetail}` : "";
-  const act = s === "skipped" ? "Upload anyway" : s === "error" || s === "canceled" || s === "warning" ? "Retry" : "";
+  const act = s === "skipped" ? "Upload anyway" : tooBig(item) ? "" : s === "error" || s === "canceled" || s === "warning" ? "Retry" : "";
   el._act.textContent = act;
   el._act.hidden = !act;
   el._x.hidden = !(s === "queued" || s === "uploading");
@@ -161,7 +188,7 @@ function updateRow(el, item) {
 function thumb(item) {
   const box = h("span", { class: "d3-thumb", "aria-hidden": "true" });
   const f = item.file;
-  if (/^image\/(jpeg|png|webp|gif|avif)$/.test(f.type) && f.size < 25 * 1024 * 1024) {
+  if (f instanceof Blob && /^image\/(jpeg|png|webp|gif|avif)$/.test(f.type) && f.size < 25 * 1024 * 1024) {
     const img = h("img", { alt: "", loading: "lazy", decoding: "async" });
     img.src = URL.createObjectURL(f); // ponytail: never revoked; the File already pins the memory
     box.append(img);

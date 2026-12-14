@@ -9,7 +9,13 @@ const fx = new URLSearchParams(location.search).get("fx");
 const MB = 1024 * 1024;
 const until = () => new Promise((r) => { const t = setInterval(() => { if (!document.getElementById("main").classList.contains("hidden")) { clearInterval(t); r(); } }, 50); });
 
-const png = await (await fetch("/api/fixtures/media/landscape-image")).blob().catch(() => null);
+// A small drawn landscape (sky, hills, lake) stands in for the guest's photos.
+const cv = Object.assign(document.createElement("canvas"), { width: 80, height: 80 });
+const g = cv.getContext("2d");
+g.fillStyle = "#9cc3df"; g.fillRect(0, 0, 80, 80);
+g.fillStyle = "#6f8a6a"; g.beginPath(); g.moveTo(0, 50); g.lineTo(28, 22); g.lineTo(50, 44); g.lineTo(80, 26); g.lineTo(80, 80); g.lineTo(0, 80); g.fill();
+g.fillStyle = "#2f74b5"; g.fillRect(0, 58, 80, 22);
+const png = await new Promise((r) => cv.toBlob(r, "image/png"));
 // Rows that are painted get a real image File (padded to its size); the rest
 // are plain objects, so 40 files do not cost 40 real buffers.
 const file = (name, size, real) => {
@@ -21,7 +27,7 @@ const item = (name, size, state, extra = {}, real = true) => ({ file: file(name,
 
 await until();
 document.getElementById("who").value = "Priya Sharma";
-document.getElementById("toasts").hidden = true;
+document.getElementById("toasts").style.display = "none";
 
 const sending = fx !== "queued";
 const rows = [
@@ -33,14 +39,14 @@ const rows = [
 ];
 for (const r of rows) if (r.state === "uploading") r.sent = Math.floor(r.file.size * 0.64);
 if (fx === "duplicate") Object.assign(rows[1], { state: "skipped", sent: 0, stat: "in Drive since 2 Dec" });
-if (fx === "oversize") rows.splice(2, 0, item("DJI_0300.MP4", 24 * 1024 * MB, "error", { stat: "File too large for this link", errorCode: "E_REJECTED" }));
+if (fx === "oversize") rows.splice(2, 0, item("DJI_0300.MP4", 24 * 1024 * MB, "error", { stat: "Upload budget reached", errorCode: "E_BUDGET" }));
 if (fx === "closed" || fx === "drive") {
   const code = fx === "closed" ? "E_EXPIRED" : "E_QUOTA";
   for (const r of rows.slice(2)) Object.assign(r, { state: "error", errorCode: code, stat: fx === "closed" ? "This link has closed" : "The collector's Drive is full" });
 }
-const waiting = Array.from({ length: 33 - rows.length }, (_, i) => item(`IMG_${2050 + i}.JPG`, 4.1 * MB, fx === "queued" ? "queued" : "done", {}, i >= 33 - rows.length - 2));
+const waiting = Array.from({ length: 33 - rows.length }, (_, i) => item(`IMG_${2050 + i}.JPG`, 4.1 * MB, fx === "queued" ? "queued" : "done", {}, fx === "queued" || i >= 33 - rows.length - 2));
 queue.push(...(fx === "queued" ? [...rows, ...waiting] : [...waiting, ...rows]));
-while (queue.length < 40) queue.push(item(`IMG_${2100 + queue.length}.JPG`, 4.1 * MB, "queued", {}, false));
+while (queue.length < 40) queue.push(item(`IMG_${2100 + queue.length}.JPG`, 4.1 * MB, "queued"));
 
 for (const k of ["count", "checking", "queued", "uploading", "done", "error", "warning", "skipped", "canceled", "bytes", "sent"]) totals[k] = 0;
 for (const it of queue) {
@@ -50,6 +56,7 @@ for (const it of queue) {
   totals.sent += it.sent;
 }
 st.startedAt = Date.now() - 60000;
+st.link.settings = { ...st.link.settings, maxTransferBytes: 20 * 1024 * MB };
 if (fx !== "queued") {
   st.active = totals.uploading;
   st.speedBps = 14.2 * MB;
@@ -59,6 +66,7 @@ if (fx !== "queued") {
 if (fx === "queued") totals.sent = 0;
 if (fx === "limit") document.getElementById("budget-notice").classList.remove("hidden");
 if (fx === "resume") document.getElementById("resume-banner").classList.remove("hidden");
+if (fx === "closed") st.active = 0;
 if (fx === "paused") {
   st.active = 0;
   st.speedBps = 0;

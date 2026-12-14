@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/v3-feedback.css" />
 <link rel="stylesheet" href="/v3-media.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/drop-v3-up.css" />
 </head>
 <!-- Arukura v3 drop page, served for /d/:slug?ui=3. It runs the same engine as
      drop.html (drop.js and drop-*.js); <html data-ui="3"> switches the gate,
@@ -111,9 +112,9 @@
         </div>
         <p class="t-body-small d3-up-speed" id="up-speed"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span></span></p>
         <div class="d3-up-actions">
-          <button class="c-button is-secondary" id="pause-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg>Pause</button>
-          <button class="c-button is-secondary" id="add-more-files" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Add more</button>
-          <button class="c-button is-secondary hidden" id="add-more-folder" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Folder</button>
+          <button class="c-button is-secondary is-s" id="pause-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg>Pause</button>
+          <button class="c-button is-secondary is-s" id="add-more-files" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Add more</button>
+          <button class="c-button is-secondary is-s hidden" id="add-more-folder" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Folder</button>
         </div>
         <button class="d3-up-cancel" id="cancel-all" type="button" aria-label="Cancel all"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
       </section>
@@ -144,7 +145,8 @@
         </div>
         <div class="d3-list" id="list" aria-live="polite"></div>
         <div class="d3-files-foot">
-          <button class="d3-more t-body-small hidden" id="log-more" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span></span></button>
+          <button class="d3-more t-body-small hidden" id="log-more" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span></span><svg class="ico3 d3-more-chev" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></button>
+          <p class="d3-more t-body-small hidden" id="up-waiting"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><span></span></p>
           <button class="c-button is-danger is-s hidden" id="retry-all" type="button"></button>
         </div>
       </section>
