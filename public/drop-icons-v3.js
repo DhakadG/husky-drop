@@ -13,6 +13,7 @@ export const ICON3 = {
   "cloud-upload": "upload",
   "eye": "eye",
   "eye-off": "eye-off",
+  "film": "video",
   "folder-plus": "folder-plus",
   "image": "images",
   "loader-circle": "refresh",
