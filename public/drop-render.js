@@ -13,7 +13,7 @@ import { h, icon, toast, V3 } from "./drop-utils.js";
 import { renderBench } from "./drop-bench.js";
 import { pendingShots, setDrive } from "./drop-court.js";
 import { sampleEta, smoothEta } from "./drop-eta.js";
-import { renderUploadV3 } from "./drop-up-v3.js";
+import { failedV3, renderUploadV3 } from "./drop-up-v3.js";
 
 // Rendering. Every fact has one home: the scoreboard owns the totals, the
 // bench owns the files uploading right now, the log lists files by status.
@@ -192,7 +192,7 @@ export function renderSummary() {
   $("bench").classList.toggle("hidden", !inFlight);
   $("pause-all").classList.toggle("hidden", !inFlight);
   $("cancel-all").classList.toggle("hidden", !(totals.queued + totals.uploading));
-  const failed = totals.error + totals.warning + totals.canceled;
+  const failed = V3 ? failedV3() : totals.error + totals.warning + totals.canceled;
   $("retry-all").classList.toggle("hidden", failed === 0);
   $("retry-all").replaceChildren(icon("refresh-cw"), `Retry ${failed} failed`);
 
