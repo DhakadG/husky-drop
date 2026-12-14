@@ -48,6 +48,16 @@ const waiting = Array.from({ length: 33 - rows.length }, (_, i) => item(`IMG_${2
 queue.push(...(fx === "queued" ? [...rows, ...waiting] : [...waiting, ...rows]));
 while (queue.length < 40) queue.push(item(`IMG_${2100 + queue.length}.JPG`, 4.1 * MB, "queued"));
 
+// Receipts: everything settled. "all" landed, "some" with one skipped and one
+// failed, "none" with every file failed.
+if (fx === "all" || fx === "some" || fx === "none") {
+  for (const it of queue) Object.assign(it, { state: "done", sent: it.file.size });
+  if (fx === "some") {
+    Object.assign(queue.find((it) => it.file.name === "IMG_2041.HEIC"), { state: "skipped", sent: 0, stat: "in Drive since 2 Dec" });
+    Object.assign(queue.find((it) => it.file.name === "VID_0318.MOV"), { state: "error", sent: 0, errorCode: "E_NET", stat: "Connection dropped - tap retry" });
+  }
+  if (fx === "none") for (const it of queue) Object.assign(it, { state: "error", sent: 0, errorCode: "E_NET", stat: "Connection dropped - tap retry" });
+}
 for (const k of ["count", "checking", "queued", "uploading", "done", "error", "warning", "skipped", "canceled", "bytes", "sent"]) totals[k] = 0;
 for (const it of queue) {
   totals.count++;
@@ -57,7 +67,8 @@ for (const it of queue) {
 }
 st.startedAt = Date.now() - 60000;
 st.link.settings = { ...st.link.settings, maxTransferBytes: 20 * 1024 * MB };
-if (fx !== "queued") {
+const settled = ["all", "some", "none"].includes(fx);
+if (fx !== "queued" && !settled) {
   st.active = totals.uploading;
   st.speedBps = 14.2 * MB;
   st.eta = 180;
