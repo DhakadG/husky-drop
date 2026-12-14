@@ -6,7 +6,7 @@ import { reportProblem } from "./drop-report.js";
 import { addFiles, pickerGate } from "./drop.js";
 import { schedulePaint } from "./drop-render.js";
 import { moreV3 } from "./drop-up-v3.js";
-import { saveReceipt } from "./drop-receipt-v3.js";
+import { retryReceipt, saveReceipt } from "./drop-receipt-v3.js";
 
 // The Arukura v3 gate and ready screen (drop-v3.html). drop.js still owns the
 // flow; this module supplies the v3 markup for the gate body, the owner strip,
@@ -66,8 +66,11 @@ function install() {
     });
   }
   $("resume-pick").addEventListener("click", () => pickerGate() && $("picker").click());
-  $("receipt-retry").addEventListener("click", () => $("retry-all").click());
-  $("receipt-more").addEventListener("click", () => $("add-more-files").click());
+  $("receipt-retry").addEventListener("click", () => {
+    retryReceipt();
+    schedulePaint();
+  });
+  $("receipt-more").addEventListener("click", () => $("add-more").click());
   $("receipt-save").addEventListener("click", saveReceipt);
 }
 
