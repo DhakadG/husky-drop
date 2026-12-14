@@ -16,6 +16,7 @@ export const ICON3 = {
   "film": "video",
   "folder-plus": "folder-plus",
   "image": "images",
+  "info": "info",
   "loader-circle": "refresh",
   "lock-keyhole": "lock",
   "log-in": "arrow-right",

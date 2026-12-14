@@ -248,6 +248,7 @@
       "public/drop-gate-v3.js",
       "public/drop-icons-v3.js",
       "public/drop-up-v3.js",
+      "public/drop-receipt-v3.js",
       "src/drop-api.js"
     ],
     "html": [
