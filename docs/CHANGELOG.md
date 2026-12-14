@@ -4,6 +4,47 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 drop page: uploading (PR 3b)
+
+The upload phase of the v3 drop page (`?ui=3`). Screens: DRP-up-{queued,
+paused,resume,oversize,limit,drive,closed,duplicate}, at 1200 and 375.
+
+- **One view module.** `drop-up-v3.js` paints a progress card (ring, "N of
+  M", bytes and time left, speed), one notice for whatever stopped files,
+  and a Files list with tabs (All, Sending, Failed, Skipped, Done) and
+  thumbnails. `drop-render.js` hands over to it with a single `V3` check;
+  the queue and its states are untouched.
+- **"All" shows what still needs the guest.** Sending, failed, skipped and
+  waiting files come first, then the last two finished; the rest fold into
+  "N more finished", which opens Done.
+- **Notices come from what actually happened.** A closed link, a full or
+  disconnected Drive and a file over the link's size limit are read from the
+  files' error codes; a full budget keeps its engine-owned notice. The
+  "coming back to finish" banner now has a Choose files button.
+- **Oversize files count as skipped.** The server answers a file over
+  `maxTransferBytes` with 413, which the engine files as a budget stop
+  (`E_BUDGET`, queue paused, budget notice). The v3 view tells them apart by
+  the file's size against the link's limit: the row says "Too large for this
+  link" with no Retry, it sits under Skipped, "Retry N failed" leaves it out,
+  and the oversize notice replaces the budget one. The engine still pauses
+  the queue on that 413 (v2 does the same), so the notice says "Press Resume
+  to send the rest", and the engine's Retry all still re-queues the oversize
+  file, which fails again. Both are engine work, not this reskin.
+- **Phones.** One card row (ring, count, pause, cancel), Add more under it,
+  no tabs or "Keep this tab open" hint, three unfinished rows and then
+  "N finished" and "+ N more" inside the list card; either line opens the
+  whole list in place and "Show less" closes it.
+- **Checks.** `drop-v3-test` covers ids and icons; the view's branching
+  (skipped vs failed, notices) is checked by the fixture states
+  `?fx=oversize|closed|drive|duplicate|limit`, shot and scored per screen.
+- **Spec gaps kept on purpose.** Figma has no Folder button or Cancel-all X on
+  the desktop card; both stay because the live page has them. Figma's closed
+  and Drive frames show rows as Waiting; the engine marks them failed with
+  Retry, which is what the page shows. Videos get a film icon, not a frame.
+- **Fixtures.** `/d/<fx-state>?fx=<state>` adds a test-only script
+  (`test/dev-fixtures/v3/drop-fx.js`) that fills the real queue in that state,
+  so each screen can be shot headless.
+
 ## 2026-12-14 — Arukura v3 drop page: gate and ready (PR 3a)
 
 The first v3 screens on a live route, behind an opt-in: `/d/:slug?ui=3`

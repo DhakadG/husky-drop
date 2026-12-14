@@ -329,6 +329,7 @@ async function main() {
     const drop = await fetch(`${started.origin}/d/fx-pw`);
     assert.equal(await drop.text(), fs.readFileSync(path.join(publicRoot, "drop-v3.html"), "utf8"));
     assert.equal((await (await fetch(`${started.origin}/api/link/fx-pw`)).json()).requiresPin, true);
+    assert.match(await (await fetch(`${started.origin}/d/fx-open?fx=queued`)).text(), /src="\/__v3\/drop-fx\.js"/, "?fx= adds the fake-upload script");
     assert.equal((await fetch(`${started.origin}/api/link/nope`)).status, 404);
     assert.equal((await fetch(`${started.origin}/api/verify`, { method: "POST", body: "{}" })).status, 403);
 
