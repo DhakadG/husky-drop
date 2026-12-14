@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/v3-media.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/drop-v3-up.css" />
+<link rel="stylesheet" href="/drop-v3-receipt.css" />
 </head>
 <!-- Arukura v3 drop page, served for /d/:slug?ui=3. It runs the same engine as
      drop.html (drop.js and drop-*.js); <html data-ui="3"> switches the gate,
@@ -103,6 +104,13 @@
       </div>
       <p class="t-caption d3-meta" id="meta"></p>
 
+      <!-- Receipt (body[data-receipt] set once nothing is left to send). -->
+      <div class="d3-receipt d3-receipt-hero">
+        <div class="d3-receipt-stack" id="receipt-stack" aria-hidden="true"><span class="d3-receipt-badge" id="receipt-badge"></span></div>
+        <h2 class="t-title d3-receipt-title" id="receipt-title"></h2>
+        <p class="t-body d3-receipt-sub" id="receipt-sub"></p>
+      </div>
+
       <!-- Upload phase (body[data-phase] is not "ready"): progress card, one notice, hint. -->
       <section class="d3-up d3-progress-card" aria-label="Upload progress">
         <svg class="chart-svg d3-ring" viewBox="0 0 128 128" aria-hidden="true"><circle class="d3-ring-track" cx="64" cy="64" r="58"/><circle class="d3-ring-fill" id="up-ring-fill" cx="64" cy="64" r="58"/></svg>
@@ -137,6 +145,15 @@
         </div>
       </div>
       <input id="picker" type="file" multiple class="hidden" aria-label="Choose files" /><input id="folderpicker" type="file" webkitdirectory multiple class="hidden" aria-label="Choose a folder" />
+
+      <section class="d3-receipt d3-receipt-side" aria-label="Receipt">
+        <div class="d3-receipt-card" id="receipt-card"></div>
+        <div class="d3-receipt-actions">
+          <button class="c-button is-primary" id="receipt-retry" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg><span>Retry</span></button>
+          <button class="c-button is-primary" id="receipt-more" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Send more files</button>
+          <button class="c-button is-secondary" id="receipt-save" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Save receipt</button>
+        </div>
+      </section>
 
       <section class="d3-files hidden" id="log" aria-label="Files">
         <div class="d3-files-head">

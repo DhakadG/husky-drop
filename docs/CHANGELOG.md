@@ -4,6 +4,37 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-14 — Arukura v3 drop page: receipt (PR 3c)
+
+The end of a v3 drop (`?ui=3`). Screens: DRP-receipt-all-1440 and
+DRP-receipt-failed-1440, plus the receipt group they were copied from
+(375 all / partial / nothing, 1440 partial).
+
+- **Three receipts, worked out in the page.** Once nothing is left to send,
+  `drop-receipt-v3.js` shows "all arrived", "N of M arrived" or "none
+  arrived". The engine has no partial phase (a settled queue with errors
+  stays "attention"), so the kind comes from the queue; files already in
+  Drive count as arrived for "all" and are listed apart for "some".
+- **What it shows.** A fan of up to four of the guest's own photos with a
+  check, warning or cross badge, a title and one line, then failed files (one
+  summary row past three), skipped files, and Retry. "All arrived" offers
+  Send more files and Save receipt.
+- **Canceled and oversize files.** Files the guest canceled are left out of
+  the receipt (they chose not to send them). Files over the link's limit
+  are listed as skipped, not as failures, and Retry re-queues only files
+  that can still arrive; the engine's Retry all would send the oversize file
+  back for another 413. A file that is in Drive but whose log did not
+  record ("warning") gets a note and stays in Retry, which finishes it
+  without sending the bytes again.
+- **Save receipt** builds a plain-text list of what arrived in the browser and
+  downloads it. Nothing is sent anywhere.
+- **Spec gaps kept on purpose.** The Figma all-1440 frame is a broken copy of
+  the failed one (empty card, warning badge); the page follows the 375 "all"
+  frame instead. There is no "Message Lena" button: the service has no way to
+  reach the owner. Copy says "file", not "video", because the page does not
+  know why a file failed.
+- **Fixtures.** `?fx=all|some|none` settle the fake queue in each receipt.
+
 ## 2026-12-14 — Arukura v3 drop page: uploading (PR 3b)
 
 The upload phase of the v3 drop page (`?ui=3`). Screens: DRP-up-{queued,
