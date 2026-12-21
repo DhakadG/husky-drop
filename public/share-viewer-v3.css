@@ -81,7 +81,8 @@
   /* Opened from a link: whose album it is matters more than the file name. */
   .vw3-top.is-linked .c-viewer-top-meta { display: flex; flex: 1 1 0; margin-right: 0; }
   .vw3-top.is-linked .c-viewer-top-file { display: none; }
-  .vw3-linked { top: auto; bottom: calc(var(--viewer-bottom-space, 80px) + var(--space-8)); width: auto; padding: 0; background: none; }
+  .vw3-fail { padding-bottom: 140px; }
+  .vw3-linked { top: auto; bottom: calc(var(--viewer-bottom-space, 80px) + 36px); width: auto; padding: 0; background: none; }
   .vw3-linked > .ico3, .vw3-linked-text { display: none; }
   .vw3-linked .c-button { border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-text); }
   .vw3-linked .c-button .ico3 { display: block; }
