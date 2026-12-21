@@ -24,6 +24,10 @@ element and is identical.
 - **Load error.** A root listing that fails shows "Couldn't load this page"
   with Retry. v2 can show that as an empty album. A folder that fails before
   anything is painted gets the same block, and Retry opens that folder.
+- **A lockout is a wait, not an error.** Amber with a clock and a countdown;
+  only a wrong PIN is red.
+- **Differs from Figma on purpose.** Loading rows are as tall as real photo
+  rows so the page does not jump, and the footer stays at the bottom.
 - **State pages for shares.** Same template, but the wording never mentions
   uploads. A paused share is now recognised (`state: "paused"`).
 - **Offline line is literal.** It says downloads need a connection; it does
