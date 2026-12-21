@@ -149,6 +149,7 @@ async function init() {
   const returnHash = sessionStorage.getItem(`lhdb_sreturn_${slug}`);
   if (returnHash) {
     sessionStorage.removeItem(`lhdb_sreturn_${slug}`);
+    if (!V3 && returnHash.startsWith("?")) return location.replace(location.pathname + returnHash); // sign-in came back without ?ui=3
     if (location.hash.length <= 1) history.replaceState(null, "", returnHash);
   }
   if (meta.state === "expired") return showShareGone("expired", "This share has closed.", "Ask whoever sent it for a fresh link.");
@@ -196,6 +197,12 @@ function logOpenOnce() {
 
 // ---- Gate: Google sign-in + PIN combined on one screen ----
 
+// Signing in leaves the site and comes back to the bare link.
+function rememberPlace() {
+  const place = (V3 ? location.search : "") + location.hash;
+  if (place.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, place);
+}
+
 export function showGate(needsAuth, needsPin) {
   const gate = $("gate");
   gate.classList.remove("hidden");
@@ -221,8 +228,7 @@ export function showGate(needsAuth, needsPin) {
   const startGoogleSignIn = () => {
     // The OAuth round trip lands on /s/:slug; keep the folder path so the
     // viewer comes back to the folder they were sent to.
-    const back = (V3 && /[?&]item=/.test(location.search) ? location.search : "") + location.hash;
-    if (back.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, back);
+    rememberPlace();
     location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
   };
   $("google-signin").onclick = startGoogleSignIn;
@@ -399,7 +405,7 @@ function installV3Tools() {
     error,
     logout: () => fetch("/api/auth/logout", { method: "POST" }),
     navigate: () => {
-      if (location.hash.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, location.hash);
+      rememberPlace();
       location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
     },
   }));
@@ -1438,7 +1444,7 @@ export function card(file) {
   });
   if (V3) {
     fig.tabIndex = 0;
-    fig.setAttribute("aria-label", `Open ${file.name}`);
+    fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);
     fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });
   }
   fig.addEventListener("click", () => {

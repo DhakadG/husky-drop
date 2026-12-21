@@ -27,6 +27,8 @@ the way they are. Goal-by-goal status for the September round lives in
 - **Review fixes to the gallery:** the report button on a state page shows its
   own result, Retry no longer reads an old listing, and the grid gap follows
   the same 640 px rule as the stylesheet.
+- **Signing in keeps your place.** The page remembers the whole address, so
+  Google sign-in returns to the same page version, folder and item.
 - **Left out:** "Location hidden by …". There is no setting that hides it yet,
   and saying so would be untrue: originals still carry their GPS data.
 - **Known limit:** a linked item past the first 2,000 files of a folder reads

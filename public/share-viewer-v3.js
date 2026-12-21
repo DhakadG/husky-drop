@@ -92,7 +92,8 @@ export async function openLinked(missing) {
 function topBar(linked) {
   const name = h("span", "c-viewer-top-name t-body-small");
   const count = h("span", "c-viewer-top-count t-body-small");
-  const owner = [meta.ownerName, until(meta)].filter(Boolean).join(" · ");
+  const by = linked && meta.ownerName && matchMedia("(max-width: 640px)").matches ? "Shared by " : "";
+  const owner = by + [meta.ownerName, until(meta)].filter(Boolean).join(" · ");
   const copy = button("vw3-icon", "Copy link", () => void copyLink(copy), i3("link"));
   const info = button("vw3-icon", "Info", () => toggleInfo(), i3("info"));
   info.setAttribute("aria-expanded", "false");
@@ -317,7 +318,7 @@ function paintVideoError(panel, codec, file) {
   retry.hidden = codec; // a second try cannot change the format
   download.className = "c-button is-primary";
   retry.replaceChildren(i3("retry"), "Retry");
-  download.replaceChildren(i3("download"), "Download original");
+  download.replaceChildren(i3("download"), codec && file.size ? `Download original (${fmtBytes(file.size)})` : "Download original");
   const el = failure(codec ? "video" : "alert", codec ? "This video can’t play here" : "The video didn’t load", codec ? `${file.name} uses a format your browser can’t play. The original is fine.` : safe(), retry, download);
   el.classList.add("is-video");
   panel.replaceChildren(el);
