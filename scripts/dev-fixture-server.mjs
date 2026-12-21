@@ -148,6 +148,7 @@ const GALLERY_STATES = {
   "fx-paused": { state: "paused" },
   "fx-archived": { state: "archived" },
   "fx-redirect": { mode: "redirect" },
+  "fx-noindex": {}, // search answers indexed:false, so the page filters the open folder
 };
 const THUMB_PREFIX = "/api/fixtures/thumb/";
 const ASPECTS = [1.67, 1.5, 1.33, 1, 0.75, 2];
@@ -158,6 +159,7 @@ const SHARE_POST_PATHS = new Set([
   "/api/share/verify",
   "/api/share/redirect",
   "/api/share/list",
+  "/api/share/search",
   "/api/share/summary",
   "/api/share/refresh-dl",
   "/api/share/file-info",
@@ -330,11 +332,13 @@ function listingRecord(definition, size, dl, thumbs) {
 
 // Photos are generated SVG (their listed size is nominal); videos reuse the
 // h264 fixture under a per-file query so refresh-dl/file-info stay distinct.
-function galleryRecord(n, videoSize) {
+// `odd` overrides a photo: a name, or a file with no thumbnail or a broken one.
+function galleryRecord(n, videoSize, odd = {}) {
   const video = videoSize !== undefined;
   const id = `fx-${n}`;
   const thumb = `${THUMB_PREFIX}${n}.svg`;
-  const thumbs = { base: thumb, mid: thumb, max: thumb };
+  const shown = odd.thumb === undefined ? thumb : odd.thumb;
+  const thumbs = { base: shown, mid: shown, max: shown };
   const definition = {
     id,
     name: video ? `VID_${2000 + n}.mp4` : `IMG_${2000 + n}.JPG`,
@@ -342,6 +346,8 @@ function galleryRecord(n, videoSize) {
     width: video ? 320 : Math.round(1200 * ASPECTS[n % ASPECTS.length]),
     height: video ? 180 : 1200,
     durationMs: video ? 2000 : 0,
+    ...(odd.name && { name: odd.name }),
+    ...(odd.type && { type: odd.type, width: 0, height: 0 }),
   };
   const size = video ? videoSize : (2 + (n % 5)) * 1024 * 1024;
   const dl = video ? `${fixtureMediaPath("h264-video")}?v=${id}` : thumb;
@@ -360,12 +366,23 @@ function galleryRecord(n, videoSize) {
 // folderToken -> contents; "" is the root.
 function buildGallery(videoSize) {
   const photos = (from, count) => Array.from({ length: count }, (_, i) => galleryRecord(from + i));
+  // Seven names with "tent" in them: four at the root, three in Day 1.
+  const TENTS = { 1: "tent.jpg", 4: "tent 2.jpg", 9: "tent 3.jpg", 16: "tent 4.jpg", 101: "tent 5.jpg", 104: "tent 6.jpg", 106: "tent 7.jpg" };
+  const named = (files) => files.map((file) => {
+    const n = Number(file.id.slice(3));
+    return TENTS[n] ? galleryRecord(n, undefined, { name: TENTS[n] }) : file;
+  });
+  const odd = [
+    galleryRecord(206, undefined, { name: "Trek permit.pdf", type: "application/pdf", thumb: "" }),
+    galleryRecord(207, undefined, { name: "DSC_0207.DNG", type: "image/x-adobe-dng", thumb: "" }),
+    galleryRecord(208, undefined, { name: "IMG_2208.JPG", thumb: `${THUMB_PREFIX}gone.svg` }),
+  ];
   const videos = (from) => [galleryRecord(from, videoSize), galleryRecord(from + 1, videoSize)]; // ids >= 300: 16:9 thumbs
   return new Map([
-    ["", { fid: "", name: "Himachal trip 2026", files: [...photos(0, 24), ...videos(302)], subfolders: ["day1", "day2", "day3", "videos"] }],
-    ["fx:day1", { fid: "fx-day1", name: "Day 1 · Manali", files: photos(100, 8), subfolders: ["oldtown"] }],
+    ["", { fid: "", name: "Himachal trip 2026", files: [...named(photos(0, 24)), ...videos(302)], subfolders: ["day1", "day2", "day3", "videos"] }],
+    ["fx:day1", { fid: "fx-day1", name: "Day 1 · Manali", files: named(photos(100, 8)), subfolders: ["oldtown"] }],
     ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
-    ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: photos(200, 6), subfolders: [] }],
+    ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: [...photos(200, 6), ...odd], subfolders: [] }],
     ["fx:day3", { fid: "fx-day3", name: "Day 3 · Kasol", files: [], subfolders: [] }],
     ["fx:videos", { fid: "fx-videos", name: "Videos", files: videos(300), subfolders: [] }],
   ]);
@@ -378,7 +395,8 @@ function gallerySummary(gallery, token) {
     for (const file of folder.files) {
       total.files += 1;
       total.bytes += file.size;
-      total[file.type.startsWith("video/") ? "videos" : "images"] += 1;
+      if (file.type.startsWith("video/")) total.videos += 1;
+      else if (file.type.startsWith("image/")) total.images += 1;
     }
     for (const key of folder.subfolders) {
       total.folders += 1;
@@ -394,8 +412,9 @@ function galleryStats() {
   const folder = (photos, videos, gb, cover, age, folders = 0) => ({
     files: photos + videos, photos, videos, folders,
     bytes: Math.round(gb * 1024 ** 3),
-    newest: Date.parse(FIXTURE_AT) - age * day,
-    oldest: Date.parse(FIXTURE_AT) - (age + 1) * day,
+    // From now, so the gallery's "updated 2 days ago" stays true.
+    newest: Date.now() - age * day,
+    oldest: Date.now() - (age + 1) * day,
     cover: `${THUMB_PREFIX}${cover}.svg`,
   });
   return {
@@ -403,11 +422,11 @@ function galleryStats() {
     generatedAt: Date.parse(FIXTURE_AT),
     complete: true,
     folders: {
-      "fx-day1": folder(86, 0, 1.4, 100, 3, 1),
+      "fx-day1": folder(86, 0, 1.4, 100, 3, 1), // the newest top folder is Day 2
       "fx-oldtown": folder(4, 0, 0.1, 150, 4),
       "fx-day2": folder(64, 0, 1.1, 200, 2),
-      "fx-day3": folder(46, 0, 0.8, 7, 1),
-      "fx-videos": folder(0, 18, 2.8, 300, 0),
+      "fx-day3": folder(46, 0, 0.8, 7, 8),
+      "fx-videos": folder(0, 18, 2.8, 300, 5),
     },
   };
 }
@@ -512,6 +531,26 @@ function failsThisTime(key) {
   return n % 2 === 1;
 }
 
+// Like src/share-search.js: every name below the root, no dimensions, and each
+// folder hit carries the path to it.
+function searchGallery(gallery, q) {
+  const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (name) => words.every((w) => name.toLowerCase().includes(w));
+  const files = [];
+  const folders = [];
+  const visit = (key, path) => {
+    const folder = gallery.get(key);
+    const here = key ? [...path, { fid: folder.fid, name: folder.name, ls: key }] : path;
+    if (key && matches(folder.name)) folders.push({ ...here.at(-1), path: here });
+    for (const file of folder.files) {
+      if (matches(file.name)) files.push({ ...file.listing, w: 0, h: 0, aspect: 0, in: key ? folder.name : "" });
+    }
+    for (const sub of folder.subfolders) visit(`fx:${sub}`, here);
+  };
+  visit("", []);
+  return { indexed: true, complete: true, total: files.length, files, folders };
+}
+
 // Returns true when a gallery slug answered; false falls through to the
 // handlers shared with local-media (refresh-dl, file-info, opened, track...).
 function serveGalleryPost(response, requestPath, body, gallery) {
@@ -536,6 +575,8 @@ function serveGalleryPost(response, requestPath, body, gallery) {
         allowZip: true,
       });
     }
+  } else if (requestPath === "/api/share/search") {
+    sendJson(response, 200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, body.q));
   } else if (requestPath === "/api/share/summary") {
     if (slug === "fx-empty") sendJson(response, 200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true });
     else if (!gallery.has(folderToken)) sendJson(response, 404, { error: "fixture folder not found" });

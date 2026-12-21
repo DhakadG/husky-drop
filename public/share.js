@@ -337,6 +337,7 @@ async function showGallery() {
   installDownloadFormatControl();
   installFilterControl();
   installGalleryTools();
+  if (V3) installV3Tools();
   window.addEventListener("resize", scheduleLayout);
   window.addEventListener("blur", cancelTouchSelection);
   document.addEventListener("visibilitychange", () => document.hidden && cancelTouchSelection());
@@ -352,6 +353,30 @@ async function showGallery() {
   installSmartGalleryHeader();
 }
 
+function installV3Tools() {
+  v3.tools.installView();
+  v3.tools.installSearch({
+    slug,
+    block: v3.block,
+    pin: () => pin,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    listOrder,
+    reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
+    openHash: onPopState,
+  });
+  if (viewer) v3.paintAccount(viewer, (button, error) => void switchGoogleAccount({
+    button,
+    error,
+    logout: () => fetch("/api/auth/logout", { method: "POST" }),
+    navigate: () => {
+      if (location.hash.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, location.hash);
+      location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
+    },
+  }));
+}
+
 async function openAlbum(fids) {
   await navigate(crumbs[0], { push: false, fromHistory: fids.length > 0, quiet: fids.length > 0 });
   await restorePath(fids);
@@ -360,7 +385,7 @@ async function openAlbum(fids) {
 async function restorePath(fids) {
   if (!current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
-    const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid);
+    const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
     if (!sub) {
       // Stale or foreign path: stay where we got to and fix the URL.
       history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + (V3 ? location.search : ""));
@@ -414,7 +439,7 @@ async function loadSummary() {
     if (!r.ok) return;
     const d = await r.json();
     if (seq !== summarySeq || !current) return;
-    current.summary = d;
+    ((V3 && current.base) || current).summary = d;
     renderMeta();
     refreshLoadMoreCopy();
   } catch {
@@ -477,6 +502,7 @@ async function resolveListing(entry) {
 export async function navigate(entry, { push = true, fromHistory = false, quiet = false } = {}) {
   cancelTouchSelection();
   setGalleryToolsOpen(false);
+  if (V3) v3.tools.stop();
   if (navigating) {
     navSeq += 1;
     navPending?.resolve();
@@ -511,6 +537,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
     setCurrent(d);
     current.summary = null;
     setAllowZip(d.allowZip !== false);
+    if (V3) v3.tools.reset();
     if (quiet) return;
     render();
     loadSummary();
@@ -645,6 +672,11 @@ export function render(revealOnlyIds = null) {
   visibleFiles.clear();
   setLightboxItems([]);
   const folders = current?.folders || [];
+  if (V3 && current?.search && !folders.some((f) => sortFiles(f.files).length || sortFolders(f.subfolders).length)) {
+    v3.tools.showNone(host);
+    updateSelInfo();
+    return;
+  }
   if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length)) {
     if (V3) v3.showEmpty(host, meta, crumbs, goToCrumb);
     else host.innerHTML = `<div class="empty">Nothing in this folder yet.</div>`;
@@ -700,7 +732,7 @@ export function render(revealOnlyIds = null) {
     host.appendChild(section);
   }
   // A share whose root holds only folders looked empty at first glance.
-  if (!folders.some((f) => f.files.length) && folders.some((f) => f.subfolders?.length)) {
+  if (!(V3 && current.search) && !folders.some((f) => f.files.length) && folders.some((f) => f.subfolders?.length)) {
     const hint = document.createElement("div");
     hint.className = "empty folder-hint";
     hint.innerHTML = `${uiIcon("folder-open")}<span>Everything is inside the folder${folders.reduce((n, f) => n + (f.subfolders?.length || 0), 0) === 1 ? "" : "s"} above - open one to browse.</span>`;
@@ -877,15 +909,22 @@ async function fetchMorePage(folder) {
 export function renderMeta() {
   const el = $("meta");
   el.innerHTML = "";
-  const folders = current?.folders || [];
+  // v3 search paints results over the folder; the head keeps describing the folder.
+  const live = (V3 && current?.base) || current;
+  const folders = live?.folders || [];
   const loadedCount = folders.reduce((t, f) => t + f.files.length, 0);
   const subCount = folders.reduce((t, f) => t + (f.subfolders?.length || 0), 0);
   const loadedBytes = folders.reduce((t, f) => t + f.files.reduce((x, y) => x + y.size, 0), 0);
-  const summary = current?.summary;
+  const summary = live?.summary;
   const count = summary?.files ?? loadedCount;
   const folderCount = summary?.folders ?? subCount;
   const bytes = summary?.bytes ?? loadedBytes;
-  if (V3) return v3.paintMeta(el, summary, loadedCount, bytes);
+  if (V3) {
+    const newest = crumbs.length > 1
+      ? folderStats?.[crumbs.at(-1).fid]?.newest
+      : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
+    return v3.paintMeta(el, summary, loadedCount, bytes, newest);
+  }
   el.append(chip(summary ? `${count} file${count === 1 ? "" : "s"}` : `${loadedCount} shown - counting`));
   if (folderCount) el.append(chip(`${folderCount} folder${folderCount === 1 ? "" : "s"}`));
   el.append(chip(fmtBytes(bytes)));
@@ -1016,8 +1055,8 @@ export function setGalleryToolsOpen(open) {
   toggle.setAttribute("aria-expanded", String(open));
   document.body.classList.toggle("gallery-tools-open", open);
   if (open) refreshSmartGalleryHeader();
-  if (open) sheet.querySelector("button, input, select")?.focus();
-  else if (wasOpen && galleryToolsMedia.matches) toggle.focus({ preventScroll: true });
+  if (open) sheet.querySelector(V3 ? "input:checked" : "button, input, select")?.focus();
+  else if (wasOpen && (V3 || galleryToolsMedia.matches)) toggle.focus({ preventScroll: true });
 }
 
 function installSmartGalleryHeader() {
@@ -1094,6 +1133,8 @@ function installGalleryTools() {
   document.addEventListener("pointerdown", (event) => {
     const sheet = $("gallery-tools-sheet");
     if (sheet.hidden || sheet.contains(event.target) || $("gallery-tools-toggle").contains(event.target)) return;
+    // v3 closes on the scrim's click, or the tap falls through to the tile below.
+    if (V3 && event.target.id === "view-scrim") return;
     setGalleryToolsOpen(false);
   });
   syncGalleryToolsPlacement();
@@ -1130,6 +1171,7 @@ async function loadFolderStats() {
     if (seq !== folderStatsSeq || !d?.indexed) return;
     folderStats = d.folders || {};
     document.querySelectorAll("#folders [data-fid]").forEach((el) => decorateFolderCard(el, folderStats[el.dataset.fid]));
+    if (V3 && current) renderMeta(); // "updated ..." comes from the stats
     // Stats change folder order for every mode except name: re-render.
     if ((sortMode !== "name" || filterMode !== "all") && current) render();
   } catch {
@@ -1277,7 +1319,8 @@ function folderCard(sub) {
     el.innerHTML = `${uiIcon("folder")}<span></span>${folderStats ? "" : `<i class="skel-bone folder-pending"></i>`}`;
     el.querySelector("span").textContent = sub.name;
   }
-  el.addEventListener("click", () => navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true }));
+  // Only v3 search results carry a path: they can be anywhere in the album.
+  el.addEventListener("click", () => (V3 && sub.path ? v3.tools.openFound(sub.path) : navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true })));
   if (folderStats) decorateFolderCard(el, folderStats[sub.fid]);
   return el;
 }
@@ -1383,6 +1426,7 @@ export function card(file) {
 }
 
 function plainIcon(file) {
+  if (V3) return v3.noPreview(file, iconFor(file.mime));
   const ico = document.createElement("div");
   ico.className = "file-ico";
   ico.innerHTML = `<span>${iconFor(file.mime)}</span><b>${esc(shortName(file.name))}</b>`;
@@ -1426,7 +1470,7 @@ export function scheduleLayout() {
 }
 
 function aspectOf(file) {
-  const a = file.aspect || (file.w && file.h ? file.w / file.h : /^(image|video)\//.test(file.mime) && file.thumb ? 4 / 3 : 1);
+  const a = file.aspect || (file.w && file.h ? file.w / file.h : V3 || (/^(image|video)\//.test(file.mime) && file.thumb) ? 4 / 3 : 1);
   return Math.min(2.8, Math.max(0.45, a));
 }
 

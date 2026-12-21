@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
+import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -19,12 +20,12 @@ const v2Ids = ids(v2);
 v2Ids.delete("gone"); // the v2 closed panel; showGone() in share-v3.js replaces it
 for (const [i, source] of sources.entries()) {
   for (const [, id] of source.matchAll(/(?:\$|getElementById)\("([\w-]+)"\)/g)) {
-    // share-v3.js runs only here; other modules may name an element they create.
-    if (engine[i] === "share-v3.js" || v2Ids.has(id)) assert.ok(pageIds.has(id), `${engine[i]} looks up #${id}, which share-v3.html does not have`);
+    // The v3 modules run only here; other modules may name an element they create.
+    if (/-v3\.js$/.test(engine[i]) || v2Ids.has(id)) assert.ok(pageIds.has(id), `${engine[i]} looks up #${id}, which share-v3.html does not have`);
   }
 }
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
-assert.ok(!/from "\.\/(share-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
 
 // Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar).
 assert.ok(!/href="\/vendor\/[^"]*\.css"/.test(html), "share-v3.html must not link vendor CSS directly");
@@ -36,7 +37,9 @@ for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", 
 assert.equal(share.split('location.pathname + (V3 ? location.search : "")').length - 1, 3, "three history URLs keep the query only under V3");
 assert.ok(!/location\.pathname \+ location\.search/.test(share), "share.js must not keep the query string outside V3");
 
-for (const [, icon] of [html, await read("public/share-v3.js")].join("\n").matchAll(/icons-v3\.svg#([\w-]+)"/g)) {
+const v3Sources = sources.filter((_, i) => /-v3\.js$/.test(engine[i]));
+for (const [, a, b] of [html, ...v3Sources].join("\n").matchAll(/icons-v3\.svg#([\w-]+)"|\bi3\("([\w-]+)"/g)) {
+  const icon = a || b;
   assert.ok(sprite.includes(`id="${icon}"`), `icon ${icon} is not in icons-v3.svg`);
 }
 
@@ -51,4 +54,16 @@ for (const kind of ["notfound", "expired", "closed", "paused", "banned", "offlin
     assert.ok(!/upload|sent|send|collect|undefined/i.test(`${c.title} ${c.body}`.replace("sent it", "")), `${kind} talks about uploads: ${c.body}`);
   }
 }
+assert.equal(hintText("tent", 7, 7), "7 matches");
+assert.equal(hintText("tent", 1, 1), "1 match");
+assert.equal(hintText("sunset", 0, 0), "No matches for “sunset”");
+assert.equal(hintText("a b", 340, 200), "200 of 340 matches");
+assert.equal(hintText("tent", 3, 3, true), "3 matches in this folder");
+const now = new Date(2026, 2, 20, 9).getTime();
+const ago = (days, hour = 9) => updatedText(new Date(2026, 2, 20 - days, hour).getTime(), now);
+assert.deepEqual([ago(0), ago(1, 23), ago(2), ago(29), ago(17 + 20)], ["updated today", "updated yesterday", "updated 2 days ago", "updated 29 days ago", "updated 11 Feb"]);
+assert.equal(updatedText(new Date(2026, 2, 3).getTime(), new Date(2026, 4, 1).getTime()), "updated 3 Mar");
+assert.deepEqual([1, 3.75, 4, 5, 6, 6.25, 9].map(nearestSize), [3, 3, 5, 5, 5, 7, 7]);
+assert.ok(matchesName("Tent 2.JPG", "  tent  jpg") && !matchesName("Landscape.png", "tent"));
+
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);
