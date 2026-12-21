@@ -4,6 +4,31 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 gallery: gate and album (PR 5a)
+
+The gallery behind `/s/:slug?ui=3`. Screens: gallery gate, wrong, locked,
+album, skeleton, empty, load error, offline, at 1200 and 375. Without the
+parameter nothing changes: the v2 page was compared with `main` element by
+element and is identical.
+
+- **Same engine.** `share-v3.html` runs `share.js`; the v3 parts live in
+  `share-v3.js`, imported only on that page. If the import fails, the page
+  says so instead of staying on the skeleton.
+- **v2 CSS one layer down.** `share-v3.css` imports `style.css` into
+  `@layer v2`, so the viewer and hover previews keep working until PR 6.
+- **One PIN field, not four boxes.** The service knows whether a PIN is all
+  digits but not how long it is. "4 tries left" is out for the same reason:
+  the server does not send a count. A lockout does count down.
+- **Load error.** A root listing that fails shows "Couldn't load this page"
+  with Retry. v2 can show that as an empty album.
+- **State pages for shares.** Same template, but the wording never mentions
+  uploads. A paused share is now recognised (`state: "paused"`).
+- **Offline line is literal.** It says downloads need a connection; it does
+  not promise they will wait, because nothing queues them until PR 19.
+- **`ownerName`** is in the share metadata, as it already was for drops.
+- **Not here yet:** search and the final View sheet (5b), Select, "All" and
+  ZIP states (5c).
+
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
 One template for every link that cannot open. Screens: ST-paused, ST-closed,

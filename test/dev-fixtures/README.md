@@ -27,3 +27,5 @@ FFmpeg is preparation tooling only and is not required at runtime.
 | `unsupported.mov` | Unsupported-media failure fixture | `video/quicktime` | Intentionally invalid | 29 | `62106d5196bafeaa22a3307525ef7b9536a666b1298e500f4951dc9c970f2103` |
 
 `unsupported.mov` is intentionally invalid and must never be replaced with personal media.
+
+Gallery slugs for `/s/<slug>` (`?ui=3` for v3): `local-media`, `fx-album`, `fx-pin` (1234), `fx-locked`, `fx-signin`, `fx-signin-pin`, `fx-empty`, `fx-loaderr`, `fx-listslow`, `fx-slow`, `fx-offline`, `fx-error`, `fx-missing`, `fx-expired`, `fx-paused`, `fx-archived`, `fx-redirect`, `fx-banned` (v3 only).

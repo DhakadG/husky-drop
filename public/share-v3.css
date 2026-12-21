@@ -1,0 +1,111 @@
+/* Arukura v3 gallery (share-v3.html). The viewer, hover previews and tile
+   internals still use the v2 sheet, one cascade layer down, so every rule here
+   and in the other v3 sheets wins. ponytail: the layer goes when the viewer
+   gets its v3 look (PR 6). */
+@import url("/style.css") layer(v2);
+
+/* v2 variables the shared tile and viewer rules read. */
+:root { --accent: var(--color-accent); --page-bg: var(--color-bg); --font-body: var(--font-sans); --font-mono: var(--font-sans); }
+html { background: var(--color-bg); }
+body.share3 { background: var(--color-bg); font-family: var(--font-sans); color: var(--color-text); padding: 0; }
+body.share3::before, body.share3::after { content: none; }
+.share3 [hidden] { display: none !important; }
+
+.g3-page { width: 100%; padding: var(--space-8) var(--space-32) var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); }
+.g3-page > .d3-bone.is-title { height: 40px; width: 282px; max-width: 80%; }
+.g3-owner { min-height: 24px; display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-2); }
+.g3-dot { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); object-fit: cover; background: var(--color-selection); color: var(--color-accent); font: 500 11px/14px var(--font-sans); }
+#link-logo:not(.hidden) + .g3-dot { display: none; }
+
+.g3-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); }
+.g3-head > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.g3-title { margin: 0; font: 600 34px/40px var(--font-sans); letter-spacing: -0.85px; color: var(--color-text); overflow-wrap: anywhere; }
+.g3-meta { min-height: 20px; display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-12); color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.g3-meta > span { display: inline-flex; align-items: center; gap: var(--space-4); }
+.g3-meta .ico3 { width: 16px; height: 16px; }
+.share3 .g3-view { flex: none; background-color: var(--color-surface-2); }
+.share3 .g3-view:hover, .share3 .g3-view[aria-expanded="true"] { background-color: var(--color-border); }
+
+.g3-back { min-height: 36px; padding: var(--space-8) var(--space-4); display: inline-flex; align-items: center; gap: var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; }
+.g3-back .ico3 { width: 20px; height: 20px; }
+.g3-back:hover { background: var(--color-surface-2); }
+.g3-back:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.g3-offline { width: 100%; max-width: none; }
+
+/* View options: a popover on wide screens, a bottom sheet on phones. */
+.share3 .d3-main:has(#gallery-tools-toggle[aria-expanded="true"]) { position: relative; z-index: 5; }
+.g3-tools { position: absolute; top: calc(100% + var(--space-8)); right: 0; z-index: 30; width: 280px; padding: var(--space-16); display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); font: 400 14px/20px var(--font-sans); }
+.g3-tools header { display: none; align-items: center; justify-content: space-between; }
+.g3-tools label, .g3-size { margin: 0; color: var(--color-text); font: 400 14px/20px var(--font-sans); letter-spacing: 0; text-transform: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.g3-tools select { width: auto; margin: 0; min-height: 32px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2); font: inherit; text-align: right; cursor: pointer; }
+.g3-tools select:focus-visible, .g3-tools input:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.g3-tools option { background: var(--color-surface-raised); color: var(--color-text); }
+.g3-size input { width: 140px; accent-color: var(--color-accent); }
+#gallery-tools-slot { display: flex; gap: var(--space-8); }
+
+/* Folders and photos */
+#folders { display: flex; flex-direction: column; }
+.share3 .gallery-folder { margin: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.share3 .folder-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.share3 .c-folder-card { width: auto; max-width: 280px; min-height: 58px; padding: 6px 14px 6px 6px; gap: 10px; }
+.share3 .c-folder-card-thumb { border-radius: var(--radius-thumb); }
+.share3 .c-folder-card-text { gap: 0; }
+.share3 .c-folder-card-title { font-weight: 600; }
+.share3 .justified { gap: 4px; }
+.share3 .g-card { border-radius: 2px; background: var(--color-surface-2); }
+.share3 .g-card:focus-visible, .share3 .g-check:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: -2px; }
+.share3 .g-dur { top: 8px; right: 8px; bottom: auto; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); font: 500 11px/14px var(--font-sans); transition: opacity var(--dur-fast); }
+.share3 .g-card:hover .g-dur { bottom: auto; opacity: 0; }
+.share3 .g-dl:hover { background: var(--color-accent); }
+.share3 .load-more-card { border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); box-shadow: none; }
+.share3 .load-more-card:hover { transform: none; background: var(--color-surface-2); }
+.share3 .load-more-card i { background: var(--color-accent); }
+.share3 .load-more-main { font: 500 15px/20px var(--font-sans); }
+.share3 .load-more-sub { color: var(--color-text-3); font: 400 12px/16px var(--font-sans); }
+.share3 .folder-hint { color: var(--color-text-2); background: transparent; border: 0; box-shadow: none; }
+
+.g3-skeleton { display: flex; flex-direction: column; gap: 4px; }
+.g3-skeleton > div { display: flex; gap: 4px; height: 200px; }
+.g3-skeleton .d3-bone { flex: 1; border-radius: 2px; }
+.g3-block { margin: var(--space-24) auto; }
+.g3-page:has(.g3-skeleton) .g3-view { visibility: hidden; }
+.g3-page:has(.g3-block) .g3-view { display: none; }
+.g3-block .s3-art { width: 64px; height: 64px; }
+
+/* Gate */
+@media (min-width: 600px) { .share3 .d3-card { width: 420px; } }
+.d3-card > .g3-last { order: 2; }
+.share3 .d3-gate-title { text-align: center; }
+.share3 .d3-sub { text-align: center; }
+.d3-card:has(#gate-err:not(:empty)) .d3-input { border-color: var(--color-err); }
+.share3 .d3-input:has(#pin:disabled) { background-color: var(--color-surface-2); border-color: var(--color-border); }
+.g3-ask { margin: 0; text-align: center; color: var(--color-accent); }
+.g3-signin { order: 0; text-align: center; }
+.g3-viewer { display: flex; align-items: center; gap: 10px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-control); background: var(--color-surface-2); }
+.share3 .d3-eye:disabled { opacity: 0.4; cursor: default; }
+.g3-viewer .d3-avatar { object-fit: cover; }
+#viewer-email { color: var(--color-text-3); overflow: hidden; text-overflow: ellipsis; }
+
+/* Selection bar. ponytail: the v3 dock and ZIP states come in PR 5c. */
+.g3-bar { position: fixed; left: 50%; bottom: max(var(--space-16), env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; width: min(480px, calc(100% - 32px)); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16); display: flex; align-items: center; gap: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
+.g3-bar > span { flex: 1; min-width: 0; }
+
+@media (hover: none) { .g3-hover-only { display: none !important; } }
+
+@media (max-width: 640px) {
+  .g3-page { padding: var(--space-4) var(--space-16) var(--space-16); gap: 14px; }
+  .g3-title { font: 600 28px/34px var(--font-sans); letter-spacing: -0.62px; }
+  .g3-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .g3-head > div { gap: 14px; }
+  .share3 .g3-view { background-color: transparent; border-color: var(--color-border-strong); }
+  .g3-tools { position: fixed; inset: auto 0 0; width: auto; padding: var(--space-16) var(--space-20) max(var(--space-20), env(safe-area-inset-bottom)); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+  .g3-tools header { display: flex; }
+  .g3-tools select { min-height: 44px; }
+  .share3 .gallery-folder { gap: 14px; }
+  .share3 .folder-row { flex-wrap: nowrap; gap: var(--space-8); margin-right: calc(-1 * var(--space-16)); padding-right: var(--space-16); overflow-x: auto; scrollbar-width: none; }
+  .share3 .c-folder-card { flex: none; min-height: 54px; padding-right: var(--space-12); }
+  .share3 .c-folder-card-thumb { width: 40px; height: 40px; }
+  .share3 .justified { gap: 3px; }
+  .share3 .g-card figcaption, .share3 .g-card .g-dl { display: none; } /* the viewer names and downloads the photo */
+  .g3-skeleton > div { height: 90px; }
+}

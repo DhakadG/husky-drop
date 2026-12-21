@@ -133,8 +133,8 @@ export default {
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
         const v3 = url.searchParams.get("ui") === "3";
         if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
-        // ?ui=3 opts a drop link into the Arukura v3 page while it is built.
-        const page = p.startsWith("/s/") ? "/share.html" : v3 ? "/drop-v3.html" : "/drop.html";
+        // ?ui=3 opts a link into the Arukura v3 page while it is built.
+        const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
         return withDeviceId(request, await servePage(env, url, page));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
