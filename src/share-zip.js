@@ -3,6 +3,7 @@
 
 import {
   SHARE_ZIP_TICKET_TTL,
+  SHARE_ZIP_TRACKED_TTL,
   b64url,
   cleanText,
   json,
@@ -15,6 +16,10 @@ import { sharePreviewIndex } from "./share-previews.js";
 import { gatePin } from "./store.js";
 import { loadActiveShare, requireViewer } from "./share.js";
 import { verifyShareToken, downloadTokenFrom, publicDownloadSafety } from "./share-token.js";
+import { scopeFiles } from "./share-zip-scope.js";
+import { entryName, liveZip, segment, zipTracker } from "./share-zip-track.js";
+
+const MAX_ZIP_FILES = 1000;
 
 export async function createShareZipTicket(request, env) {
   const b = await request.json().catch(() => ({}));
@@ -27,8 +32,16 @@ export async function createShareZipTicket(request, env) {
   if (share.allowZip === false) return json({ error: "zip downloads are disabled for this share" }, 403);
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Drive not configured" }, 503);
 
-  const requested = Array.isArray(b.files) ? b.files.slice(0, 1000) : [];
-  if (!requested.length) return json({ error: "choose at least one file" }, 400);
+  // `track: true` adds status, cancel, retry and folder scope; without it the
+  // v2 request and archive are untouched.
+  const tracked = b.track === true;
+  if (tracked && b.retry) return retryTicket(env, share, b.retry);
+  const scope = tracked && b.all === true ? await scopeFiles(env, share, b) : null;
+  if (scope?.error) return scope.error;
+  const count = scope ? scope.picked.length : tracked && Array.isArray(b.files) ? b.files.length : 0;
+  if (count > MAX_ZIP_FILES) return json({ error: `too many files for one zip (limit ${MAX_ZIP_FILES})`, count, limit: MAX_ZIP_FILES }, 413);
+  const requested = !scope && Array.isArray(b.files) ? b.files.slice(0, MAX_ZIP_FILES) : [];
+  if (!(scope ? scope.picked : requested).length) return json({ error: "choose at least one file" }, 400);
   // format "webp" (spec §6): files with a preview-equivalent in R2 come out
   // as WebP; anything not processed yet is the original.
   const smaller = b.format === "webp";
@@ -38,14 +51,14 @@ export async function createShareZipTicket(request, env) {
   // Tokens first (no I/O), then metadata: from the share's index rows where
   // it has them, Drive only for the rest and 20 at a time. One uncached Drive
   // call per file, in series, made a 400-photo zip take half a minute.
-  const picked = [];
+  const picked = scope ? scope.picked : [];
   for (const item of requested) {
     const token = downloadTokenFrom(item?.dl || item?.token);
     const parsed = await verifyShareToken(env, token, "dl", { allowExpired: true });
     if (!parsed || parsed.slug !== share.slug) return json({ error: "invalid file selection" }, 403);
     picked.push({ item, parsed });
   }
-  const rows = new Map((await loadFiles(env, share.slug).catch(() => [])).map((f) => [f.id, f]));
+  const rows = new Map((scope ? scope.rows : await loadFiles(env, share.slug).catch(() => [])).map((f) => [f.id, f]));
   const metas = new Map();
   for (const [id, f] of rows) metas.set(id, { id, name: f.n, size: f.s, mimeType: f.m, rev: f.r });
   const missing = [...new Set(picked.map((p) => p.parsed.fileId).filter((id) => !metas.has(id)))];
@@ -55,7 +68,7 @@ export async function createShareZipTicket(request, env) {
       if (meta?.id) metas.set(id, { ...meta, rev: mediaRev(meta) });
     }));
   }
-  for (const { item, parsed } of picked) {
+  for (const { item, parsed, dir } of picked) {
     const meta = metas.get(parsed.fileId);
     if (!meta?.id) return json({ error: "selected file was not found" }, 404);
     const safety = publicDownloadSafety(meta);
@@ -66,9 +79,11 @@ export async function createShareZipTicket(request, env) {
     const preview = previews.files[parsed.fileId];
     // The WebP preview lives in Drive (`d`); older ones may still be in R2.
     const usePreview = smaller && preview && !preview.skip && preview.r === meta.rev && (preview.d || env.MEDIA_BUCKET);
+    const name = sanitizeFilename(usePreview ? (meta.name || `${parsed.fileId}`).replace(/\.[^.]+$/, "") + ".webp" : meta.name || item?.name || `${parsed.fileId}.bin`);
     files.push({
       fileId: parsed.fileId,
-      name: sanitizeFilename(usePreview ? (meta.name || `${parsed.fileId}`).replace(/\.[^.]+$/, "") + ".webp" : meta.name || item?.name || `${parsed.fileId}.bin`),
+      name: tracked ? segment(name) : name,
+      ...(dir ? { dir } : {}),
       size: Math.max(0, Number(usePreview ? preview.s : meta.size || item?.size) || 0),
       mime: usePreview ? "image/webp" : cleanText(meta.mimeType || item?.mime || "application/octet-stream", 100),
       ...(usePreview ? (preview.d ? { previewDriveId: preview.d } : { r2Key: `media/${parsed.fileId}/preview-webp-${preview.r}` }) : {}),
@@ -78,27 +93,79 @@ export async function createShareZipTicket(request, env) {
     return json({ error: "All selected files are blocked by the public-download safety policy.", blocked }, 451, { "x-robots-tag": "noindex, nofollow, noarchive" });
   }
 
-  const ticket = b64url(crypto.getRandomValues(new Uint8Array(18)));
-  const expiresAt = Date.now() + SHARE_ZIP_TICKET_TTL * 1000;
-  const zipName = sanitizeFilename(`${share.label.replace(/[^\w-]+/g, "_") || "share"}.zip`);
-  await env.KV.put(`sharezip:${ticket}`, JSON.stringify({ slug: share.slug, label: share.label, zipName, files, expiresAt }), { expirationTtl: SHARE_ZIP_TICKET_TTL });
-  return json({ ticket, url: `/api/share/zip/${ticket}`, expiresAt, count: files.length, blocked });
+  const made = await saveTicket(env, share, files, tracked);
+  return json({ ...made, count: files.length, blocked, ...(tracked ? { bytes: totalBytes(files) } : {}), ...(scope ? { complete: scope.complete } : {}) });
 }
 
-export async function shareZipDownload(request, env, ticket) {
-  const safeTicket = cleanText(ticket || "", 200).replace(/[^A-Za-z0-9_-]/g, "");
-  const payload = safeTicket ? await env.KV.get(`sharezip:${safeTicket}`, "json") : null;
-  if (!payload) return json({ error: "zip ticket not found or expired" }, 404);
+const totalBytes = (files) => files.reduce((n, f) => n + f.size, 0);
+
+async function saveTicket(env, share, files, tracked) {
+  const ttl = tracked ? SHARE_ZIP_TRACKED_TTL : SHARE_ZIP_TICKET_TTL;
+  const ticket = b64url(crypto.getRandomValues(new Uint8Array(18)));
+  const expiresAt = Date.now() + ttl * 1000;
+  const zipName = sanitizeFilename(`${share.label.replace(/[^\w-]+/g, "_") || "share"}.zip`);
+  await env.KV.put(`sharezip:${ticket}`, JSON.stringify({ slug: share.slug, label: share.label, zipName, files, expiresAt, ...(tracked ? { tracked } : {}) }), { expirationTtl: ttl });
+  return { ticket, url: `/api/share/zip/${ticket}`, expiresAt };
+}
+
+async function loadTicket(env, ticket) {
+  const id = cleanText(ticket || "", 200).replace(/[^A-Za-z0-9_-]/g, "");
+  const payload = id ? await env.KV.get(`sharezip:${id}`, "json") : null;
+  if (!payload) return { error: json({ error: "zip ticket not found or expired" }, 404) };
   if (payload.expiresAt && payload.expiresAt < Date.now()) {
-    await env.KV.delete(`sharezip:${safeTicket}`);
-    return json({ error: "zip ticket expired" }, 410);
+    await env.KV.delete(`sharezip:${id}`);
+    return { error: json({ error: "zip ticket expired" }, 410) };
   }
+  return { id, payload };
+}
+
+async function loadTracked(env, ticket) {
+  const found = await loadTicket(env, ticket);
+  if (found.error || found.payload.tracked) return found;
+  return { error: json({ error: "zip ticket not found or expired" }, 404) };
+}
+
+// A new ticket for what the old one did not deliver. No usable report (never
+// started, still "running", status lost) means every file again.
+async function retryTicket(env, share, old) {
+  const { id, payload, error } = await loadTracked(env, old);
+  if (error) return error;
+  if (payload.slug !== share.slug) return json({ error: "invalid file selection" }, 403);
+  const last = await liveZip(env, "status", { ticket: id });
+  let files = payload.files;
+  if (last?.state === "done") files = [];
+  else if (["short", "failed", "cancelled"].includes(last?.state) && last.gaps?.length) files = last.gaps.map((i) => payload.files[i]).filter(Boolean);
+  if (!files.length) return json({ error: "nothing to retry" }, 400);
+  const made = await saveTicket(env, share, files, true);
+  return json({ ...made, count: files.length, blocked: [], bytes: totalBytes(files) });
+}
+
+export async function shareZipStatus(env, ticket) {
+  const { id, error } = await loadTracked(env, ticket);
+  if (error) return error;
+  const last = await liveZip(env, "status", { ticket: id });
+  if (!last?.state) return json({ state: "waiting" });
+  const { state, sent, total, files, missing, missingCount } = last;
+  return json({ state, sent, total, files, missing, missingCount });
+}
+
+export async function shareZipCancel(env, ticket) {
+  const { id, error } = await loadTracked(env, ticket);
+  if (error) return error;
+  await liveZip(env, "cancel", { ticket: id });
+  return json({ ok: true });
+}
+
+export async function shareZipDownload(request, env, ticket, ctx) {
+  const { id, payload, error: gone } = await loadTicket(env, ticket);
+  if (gone) return gone;
   const { share, error } = await loadActiveShare(env, payload.slug);
   if (error) return error;
   if (share.allowZip === false) return json({ error: "zip downloads are disabled for this share" }, 403);
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Drive not configured" }, 503);
 
   const files = (payload.files || [])
+    .map((file, i) => ({ ...file, i }))
     .filter((file) => !publicDownloadSafety(file).blocked)
     .map((file) => ({
       ...file,
@@ -119,10 +186,45 @@ export async function shareZipDownload(request, env, ticket) {
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
-  zipStoreStream(files, async (chunk) => writer.write(chunk))
-    .then(() => writer.close())
-    .catch((err) => writer.abort(err));
+  if (payload.tracked) {
+    // waitUntil: the last report still goes out after the guest hangs up.
+    ctx?.waitUntil(trackedZip(zipTracker(env, id, files), files, writer));
+  } else {
+    zipStoreStream(files, async (chunk) => writer.write(chunk))
+      .then(() => writer.close())
+      .catch((err) => writer.abort(err));
+  }
   return new Response(readable, { headers });
+}
+
+async function trackedZip(t, files, writer) {
+  try {
+    await t.start();
+    await zipStoreStream(openFirst(files, t), (chunk) => writer.write(chunk).catch((err) => {
+      t.hungUp = true;
+      throw err;
+    }));
+  } catch (err) {
+    writer.abort(err).catch(() => {});
+    return t.fail();
+  }
+  await t.finish();
+  await writer.close().catch(() => {});
+}
+
+// Each Drive stream is open before its local header is written, so a file that
+// will not open (twice) is left out instead of breaking the archive.
+async function* openFirst(files, t) {
+  for (; t.at < files.length; t.at++) {
+    if (t.cancelled) throw new Error("cancelled");
+    const file = files[t.at];
+    const body = await file.stream().catch(() => file.stream()).catch(() => null);
+    if (body) yield { ...file, stream: async () => t.count(body) };
+    else t.skipped.push(file);
+  }
+  if (!t.skipped.length) return;
+  const note = new Blob([`These files could not be downloaded:\r\n${t.skipped.map(entryName).join("\r\n")}\r\n`]);
+  yield { name: "MISSING FILES.txt", size: note.size, stream: async () => note.stream() };
 }
 
 // Preview-equivalent from R2; the original if the object is gone.
@@ -202,8 +304,8 @@ async function zipStoreStream(files, write) {
   const central = [];
   let offset = 0n;
 
-  for (const file of files) {
-    const nameBytes = enc.encode(dedupeZipName(file.name, central));
+  for await (const file of files) {
+    const nameBytes = enc.encode(dedupeZipName(file.name, central, file.dir));
     const lfhOffset = offset;
     const declaredSize = BigInt(Math.max(0, Number(file.size) || 0));
     const localZip64 = declaredSize > ZIP32_MAX;
@@ -304,14 +406,17 @@ async function zipStoreStream(files, write) {
   await write(eocd);
 }
 
-function dedupeZipName(name, central) {
+// `dir` segments are sanitized when the ticket is made; only the leaf is
+// renamed on a clash.
+function dedupeZipName(name, central, dir) {
   const used = new Set(central.map((entry) => entry.name));
   const base = sanitizeFilename(name);
-  let out = base;
+  const prefix = dir ? `${dir}/` : "";
+  let out = prefix + base;
   let i = 1;
   while (used.has(out)) {
     const dot = base.lastIndexOf(".");
-    out = dot > 0 ? `${base.slice(0, dot)} (${i})${base.slice(dot)}` : `${base} (${i})`;
+    out = prefix + (dot > 0 ? `${base.slice(0, dot)} (${i})${base.slice(dot)}` : `${base} (${i})`);
     i++;
   }
   return out;

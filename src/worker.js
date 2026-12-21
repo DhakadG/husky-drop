@@ -43,7 +43,7 @@ import { shareStats, startShareIndex } from "./share-stats.js";
 import { searchShare } from "./share-search.js";
 import { listPendingSharePreviews, listPendingShareThumbs, migratePreviewsToDrive, putSharePreview, putShareThumb, reportSharePreviews, shareThumbSource, startSharePreviews, sweepStaleTiers } from "./share-previews.js";
 import { refreshShareDownload, shareDownload, shareFileInfo, shareMedia, shareThumbnail, shareWarm } from "./share-media.js";
-import { createShareZipTicket, shareZipDownload } from "./share-zip.js";
+import { createShareZipTicket, shareZipCancel, shareZipDownload, shareZipStatus } from "./share-zip.js";
 import {
   adminAuthCallback,
   adminAuthLogin,
@@ -261,8 +261,10 @@ async function api(request, env, url, ctx) {
     return shareDownload(request, env, p.slice("/api/share/dl/".length), ctx);
   }
   if (m === "GET" && p.startsWith("/api/share/zip/")) {
-    return shareZipDownload(request, env, p.slice("/api/share/zip/".length));
+    return shareZipDownload(request, env, p.slice("/api/share/zip/".length), ctx);
   }
+  if (m === "GET" && p.startsWith("/api/share/zip-status/")) return shareZipStatus(env, p.slice("/api/share/zip-status/".length));
+  if (m === "POST" && p.startsWith("/api/share/zip-cancel/")) return shareZipCancel(env, p.slice("/api/share/zip-cancel/".length));
 
   // Google sign-in used only to attribute /s/ share-link viewing sessions.
   if (m === "GET" && p === "/api/auth/login") return authLogin(request, env, url);
