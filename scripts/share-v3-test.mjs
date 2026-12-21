@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
 import { judge, percent, totals } from "../public/share-zip-v3.js";
+import { cannotPlay, itemUrl, takenText, total } from "../public/share-viewer-parts-v3.js";
 import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
@@ -26,7 +27,7 @@ for (const [i, source] of sources.entries()) {
   }
 }
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
-assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
 
 // The dock is drawn with component classes: its sheet must be on the page.
 assert.match(html, /href="\/v3-viewer\.css"/, "share-v3.html needs v3-viewer.css for the selection dock");
@@ -89,5 +90,19 @@ assert.equal(percent(fresh()), 0, "no division by zero");
 const pickedFiles = new Map([["a", { size: 5 }], ["b", { size: 7 }]]);
 assert.deepEqual(totals({ all: false }, pickedFiles), { n: 2, bytes: 12 });
 assert.deepEqual(totals({ all: true, except: pickedFiles }, new Map(), { files: 232, bytes: 100 }), { n: 230, bytes: 88 });
+
+// The viewer's address keeps ?ui=3 and the folder, and closing takes only the item away.
+const album = "https://x.test/s/a?ui=3#d1";
+assert.equal(itemUrl(album, "f 1"), "https://x.test/s/a?ui=3&item=f+1#d1");
+assert.equal(itemUrl(itemUrl(album, "f1")), album);
+assert.equal(itemUrl("https://x.test/s/a?ui=3", "f1", ["d1", "d2"]), "https://x.test/s/a?ui=3&item=f1#d1/d2", "a search result links to its own folder");
+assert.equal(total(200, [{ nextPageToken: "p" }], { images: 214, videos: 18 }), 232);
+assert.equal(total(26, [{ nextPageToken: "" }], { images: 214, videos: 18 }), 26, "a filtered or whole list counts itself");
+assert.match(takenText("2026:12:12 18:04:00"), /2026/);
+assert.equal(takenText("0000:00:00 00:00:00"), "");
+assert.equal(cannotPlay("codec", NaN, true), true);
+assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
+assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
+assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
 
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

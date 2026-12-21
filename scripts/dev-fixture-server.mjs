@@ -345,14 +345,14 @@ function galleryRecord(n, videoSize, odd = {}) {
     id,
     name: video ? `VID_${2000 + n}.mp4` : `IMG_${2000 + n}.JPG`,
     type: video ? "video/mp4" : "image/jpeg",
-    width: video ? 320 : Math.round(1200 * ASPECTS[n % ASPECTS.length]),
-    height: video ? 180 : 1200,
+    width: video ? 1920 : Math.round(1200 * ASPECTS[n % ASPECTS.length]),
+    height: video ? 1080 : 1200,
     durationMs: video ? 2000 : 0,
     ...(odd.name && { name: odd.name }),
     ...(odd.type && { type: odd.type, width: 0, height: 0 }),
   };
   const size = video ? videoSize : (2 + (n % 5)) * 1024 * 1024;
-  const dl = video ? `${fixtureMediaPath("h264-video")}?v=${id}` : thumb;
+  const dl = odd.dl || (video ? `${fixtureMediaPath("h264-video")}?v=${id}` : thumb);
   return {
     ...definition,
     infoWidth: definition.width,
@@ -386,7 +386,11 @@ function buildGallery(videoSize) {
     ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
     ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: [...photos(200, 6), ...odd], subfolders: [] }],
     ["fx:day3", { fid: "fx-day3", name: "Day 3 · Kasol", files: [], subfolders: [] }],
-    ["fx:videos", { fid: "fx-videos", name: "Videos", files: videos(300), subfolders: [] }],
+    ["fx:videos", { fid: "fx-videos", name: "Videos", files: [
+      ...videos(300),
+      galleryRecord(304, videoSize, { name: "VID_0400.MKV", dl: `${THUMB_PREFIX}304.svg` }), // served, but not a video
+      galleryRecord(305, videoSize, { name: "VID_0401.mp4", dl: `${THUMB_PREFIX}gone.svg` }), // the download fails
+    ], subfolders: [] }],
   ]);
 }
 
@@ -545,7 +549,7 @@ function searchGallery(gallery, q) {
     const here = key ? [...path, { fid: folder.fid, name: folder.name, ls: key }] : path;
     if (key && matches(folder.name)) folders.push({ ...here.at(-1), path: here });
     for (const file of folder.files) {
-      if (matches(file.name)) files.push({ ...file.listing, w: 0, h: 0, aspect: 0, in: key ? folder.name : "" });
+      if (matches(file.name)) files.push({ ...file.listing, w: 0, h: 0, aspect: 0, in: key ? folder.name : "", path: here.map((c) => c.fid) });
     }
     for (const sub of folder.subfolders) visit(`fx:${sub}`, here);
   };

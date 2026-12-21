@@ -4,6 +4,29 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 viewer (PR 6)
+
+- **New chrome, same engine.** `share-viewer-v3.js` draws the bars, the info
+  panel and the failure panels. PhotoSwipe, the image tiers, the video session
+  and the filmstrip are the ones v2 uses, so fixes there reach both pages.
+- **Every item has an address.** Opening one adds `?item=<id>` as its own
+  history entry: Back closes the viewer, Forward opens it again. A page opened
+  on such a link first puts the album in the history, so closing never leaves
+  the site. A PIN is still asked for first and is never in the link.
+- **A search result links to its own folder**, so `/api/share/search` now
+  returns the folder path of each file.
+- **"Can't play" is checked, not guessed.** Browsers report a refused download
+  and an unknown format with the same error code. The page asks the server for
+  one byte and names the format only if the server hands the file over.
+- **Not in the design, so no buttons:** rotate (`[` `]` `0`), fullscreen (`F`),
+  hide filmstrip (`T`) and motion (`A`) keep their keys. The guide, the pinned
+  info panel, filmstrip size and skip-10 buttons are gone from v3; skip 10 is
+  still `,` and `.`. "Load original" for heavy photos moved into Info.
+- **Left out:** "Location hidden by …". There is no setting that hides it yet,
+  and saying so would be untrue: originals still carry their GPS data.
+- **Known limit:** a linked item past the first 2,000 files of a folder reads
+  as "not here any more".
+
 ## 2026-12-22 — Arukura v3 gallery: select mode and ZIP progress (PR 5c)
 
 - **"All" is a scope, not a list.** The gallery is paged, so a list of what is

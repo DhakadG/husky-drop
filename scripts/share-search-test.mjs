@@ -68,6 +68,8 @@ assert.deepEqual(r.files.map((f) => f.in), ["Goa Trip", "Beach 2024/05", "", "Be
 assert.deepEqual(r.folders.map((f) => f.name), ["Beach 2024/05"], "the removed folder is not offered");
 assert.deepEqual(r.folders[0].path.map((p) => p.name), ["Goa Trip", "Beach 2024/05"]);
 assert.ok(r.folders[0].ls && r.folders[0].fid === r.folders[0].path[1].fid);
+assert.deepEqual(r.files.map((f) => f.path.length), [1, 2, 0, 2]);
+assert.deepEqual(r.files[1].path, r.folders[0].path.map((p) => p.fid), "a file links to the folder it is in");
 const [video, noThumb, , exe] = r.files;
 assert.match(video.dl, /^\/api\/share\/dl\//);
 assert.equal(video.dur, 5000);

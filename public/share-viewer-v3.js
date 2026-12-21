@@ -1,0 +1,340 @@
+// v3 viewer chrome: bars, info panel, failure panels and the ?item= address.
+// The engine (PhotoSwipe, asset tiers, video sessions, filmstrip) is shared with v2.
+import { crumbs, current, lightboxItems, meta } from "./share-state.js";
+import { trackEvent } from "./share-beacon.js";
+import { downloadFile } from "./share-download.js";
+import { canDecodeOriginal } from "./share-viewer-assets.js";
+import { fetchFileInfo, formatShutterSpeed } from "./share-viewer-info.js";
+import { viewerChrome, vs } from "./share-viewer-state.js";
+import { mountStrip } from "./share-viewer-strip.js";
+import { formatVideoTime, openViewer } from "./share-viewer.js";
+import { loadNextPage } from "./share.js";
+import { h, i3 } from "./share-tools-v3.js";
+import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
+import { until } from "./share-v3.js";
+
+const DRAWER = 340;
+const MAX_PAGES = 10; // ponytail: a linked item past 2,000 files is "not found"; look it up on the server if that ever matters
+const phone = matchMedia("(max-width: 640px)");
+
+let ui = null; // the open viewer's elements
+let infoSeq = 0;
+let cold = false; // the next viewer was opened by a link, not a tile
+
+const fileNow = () => vs.pswp?.currSlide?.data?.file;
+
+function button(cls, label, action, ...kids) {
+  const el = h("button", cls, ...kids);
+  el.type = "button";
+  if (label) el.setAttribute("aria-label", label);
+  el.addEventListener("click", (event) => {
+    event.stopPropagation();
+    action();
+  });
+  return el;
+}
+
+const downloadButton = (file, kind = "is-primary") => button(`c-button ${kind}`, "", () => void downloadFile(file), i3("download"), "Download original");
+
+// ---- The address ----
+
+// The item gets its own history entry, so Back closes the viewer.
+function pushItem(file) {
+  if (!history.state?.viewer) history.pushState({ ...history.state, viewer: true }, "", itemUrl(location.href, file.id));
+}
+
+let addressTimer = 0;
+function followItem(file) {
+  clearTimeout(addressTimer);
+  // Safari throws after 100 history calls in 30 s, and holding an arrow key gets there.
+  addressTimer = setTimeout(() => {
+    if (vs.pswp && history.state?.viewer) history.replaceState(history.state, "", itemUrl(location.href, file.id));
+  }, 300);
+}
+
+// True when a history step only opened or closed the viewer.
+export function popItem() {
+  if (location.hash.slice(1) !== crumbs.slice(1).map((c) => c.fid).join("/")) {
+    vs.pswp?.close();
+    return false;
+  }
+  if (!history.state?.viewer) {
+    vs.pswp?.close();
+    return true;
+  }
+  const index = indexOf(new URLSearchParams(location.search).get("item"));
+  if (vs.pswp) vs.pswp.goTo(Math.max(0, index));
+  else if (index >= 0) openViewer(index).catch(() => {}); // the album stays; the next tap tries again
+  return true;
+}
+
+const indexOf = (id) => lightboxItems.findIndex((file) => file.id === id);
+
+// A page opened on ?item=: show that item over its folder.
+export async function openLinked(missing) {
+  const id = new URLSearchParams(location.search).get("item");
+  if (!current) return; // the folder did not load; Retry keeps the address
+  const reloaded = history.state?.viewer;
+  if (!reloaded) history.replaceState(history.state, "", itemUrl(location.href)); // closing lands on the album
+  const folder = current.folders[0];
+  for (let n = 1; indexOf(id) < 0 && folder?.nextPageToken && n < MAX_PAGES; n++) await loadNextPage(folder);
+  const index = indexOf(id);
+  if (index < 0) {
+    history.replaceState({ ...history.state, viewer: false }, "", itemUrl(location.href));
+    return missing();
+  }
+  cold = !reloaded;
+  await openViewer(index);
+}
+
+// ---- Bars ----
+
+function topBar(linked) {
+  const name = h("span", "c-viewer-top-name t-body-small");
+  const count = h("span", "c-viewer-top-count t-body-small");
+  const owner = [meta.ownerName, until(meta)].filter(Boolean).join(" · ");
+  const copy = button("vw3-icon", "Copy link", () => void copyLink(copy), i3("link"));
+  const info = button("vw3-icon", "Info", () => toggleInfo(), i3("info"));
+  info.setAttribute("aria-expanded", "false");
+  const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}`,
+    button("vw3-icon", "Back to the album", () => vs.pswp?.close(), i3("arrow-left")),
+    h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
+    h("div", "c-viewer-top-file", name, count),
+    copy,
+    info,
+    button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
+  );
+  return { bar, name, count, info };
+}
+
+async function copyLink(el) {
+  const file = fileNow();
+  const ok = await navigator.clipboard.writeText(itemUrl(location.href, file.id, file.path)).then(() => true, () => false);
+  if (!ui) return;
+  ui.say.textContent = ok ? "Link copied" : "Could not copy the link";
+  el.replaceChildren(i3(ok ? "check" : "alert"));
+  setTimeout(() => {
+    el.replaceChildren(i3("link"));
+    if (ui) ui.say.textContent = "";
+  }, 1800);
+  trackEvent("viewer_copy_link", file.name);
+}
+
+const arrow = (icon) => i3(icon).outerHTML;
+export const options = {
+  counter: false, zoom: false, close: false,
+  arrowPrevSVG: arrow("chevron-left"), arrowNextSVG: arrow("chevron-right"),
+  arrowPrevTitle: "Previous", arrowNextTitle: "Next",
+  mainClass: "vw3", bgOpacity: 1,
+  // Room for the drawer beside the photo, and for the controls below a video.
+  paddingFn: (_, item) => ({ top: viewerChrome.top, bottom: viewerChrome.bottom + (item.type === "video" ? 60 : 0), left: 0, right: ui?.panel && !phone.matches ? DRAWER : 0 }),
+};
+
+export function mount(instance, file) {
+  const linked = cold;
+  cold = false;
+  const root = instance.element;
+  root.dataset.theme = "dark";
+  const top = topBar(linked);
+  const bottom = h("div", "pswp-bottom-bar vw3-bottom");
+  const say = h("p", "vw3-say t-label");
+  say.setAttribute("role", "status");
+  const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "Esc"].map((key) => h("kbd", "", key)));
+  keys.setAttribute("aria-hidden", "true");
+  root.append(top.bar, bottom, keys, say);
+  if (lightboxItems.length > 1) mountStrip(instance, bottom);
+  ui = { ...top, bottom, say, root, instance, panel: null, linked: null };
+  if (linked) {
+    ui.linked = h("div", "vw3-linked",
+      i3("link"),
+      h("span", "vw3-linked-text t-body-small", `Opened from a link to ${file.name}. Close to see the whole album.`),
+      button("c-button is-ghost", "", () => instance.close(), i3("grid"), h("span", "vw3-wide", "See album"), h("span", "vw3-narrow", "See the whole album")));
+    root.append(ui.linked);
+  }
+  instance.scrollWrap?.addEventListener("pointerdown", () => phone.matches && closeInfo());
+  instance.on("zoomPanUpdate", ({ slide }) => {
+    // Zooming in asks for the real pixels, except on originals heavy enough to need a tap in Info.
+    const image = slide.data.file;
+    if (slide.isActive && slide.currZoomLevel > slide.zoomLevels.initial * 1.1 && !image.heavy && canDecodeOriginal(image)) void vs.viewerAssets?.ensureFull(image, { force: true });
+  });
+  instance.on("destroy", () => {
+    clearTimeout(addressTimer);
+    ui = null;
+    if (history.state?.viewer) history.back();
+  });
+  pushItem(file);
+  paint(file);
+}
+
+function paint(file) {
+  ui.name.textContent = file.name;
+  const count = total(lightboxItems.length, current?.folders, current?.summary);
+  const at = vs.pswp.currIndex + 1;
+  ui.count.replaceChildren(h("span", "vw3-wide", `${at} / ${count}`), h("span", "vw3-narrow", `${at} of ${count}`));
+}
+
+export function changed(file) {
+  if (!ui) return;
+  clearFailure();
+  paint(file);
+  followItem(file);
+  if (ui.linked) {
+    ui.linked.remove();
+    ui.linked = null;
+    ui.bar.classList.remove("is-linked");
+  }
+  if (ui.panel) void fillInfo(file);
+}
+
+// ---- Info ----
+
+function toggleInfo() {
+  if (closeInfo()) return;
+  const file = fileNow();
+  ui.panel = h("aside", "c-viewer-info vw3-info");
+  ui.panel.setAttribute("aria-label", "Info");
+  ui.root.append(ui.panel);
+  ui.info.setAttribute("aria-expanded", "true");
+  resized();
+  void fillInfo(file);
+  ui.panel.querySelector("button").focus({ preventScroll: true });
+  trackEvent("file_info_open", file.name);
+}
+
+function closeInfo() {
+  if (!ui?.panel) return false;
+  const hadFocus = ui.panel.contains(document.activeElement);
+  ui.panel.remove();
+  ui.panel = null;
+  ui.info.setAttribute("aria-expanded", "false");
+  resized();
+  if (hadFocus) ui.info.focus({ preventScroll: true });
+  return true;
+}
+
+function resized() {
+  ui.root.classList.toggle("has-info", !!ui.panel);
+  ui.instance.updateSize(true);
+}
+
+export function infoRows(file, folder, data) {
+  const { file: full = {}, exif = {} } = data || {};
+  const width = full.width || file.w;
+  const height = full.height || file.h;
+  const lens = exif.focalLength35mm || exif.focalLength;
+  const taken = takenText(exif.time);
+  const place = exif.location;
+  return [
+    ["File", file.name],
+    ["Size", [width && height && `${width} × ${height}`, fmtBytes(file.size)].filter(Boolean).join(" · ")],
+    full.durationMs && ["Length", formatVideoTime(full.durationMs / 1000)],
+    taken ? ["Taken", taken] : file.at && ["Added", takenText(new Date(file.at).toISOString())],
+    exif.cameraModel && ["Camera", [exif.cameraModel, lens && `${lens}mm`].filter(Boolean).join(" · ")],
+    exif.exposureTime && ["Exposure", [formatShutterSpeed(exif.exposureTime).split(" (")[0], exif.aperture && `f/${exif.aperture}`, exif.isoSpeed && `ISO ${exif.isoSpeed}`].filter(Boolean).join(" · ")],
+    ["Folder", file.in || folder],
+    place?.latitude != null && place.longitude != null && ["Location", `${place.latitude.toFixed(4)}, ${place.longitude.toFixed(4)}`],
+  ].filter(Boolean);
+}
+
+function paintInfo(file, data, note) {
+  const rows = infoRows(file, crumbs.at(-1)?.name, data).map(([label, value]) => {
+    const row = h("div", `c-viewer-info-row${label === "File" ? " is-file" : ""}`, h("dt", "t-caption", label), h("dd", "t-body-small", value));
+    return row;
+  });
+  const list = h("dl", "c-viewer-info-list", ...rows);
+  list.setAttribute("aria-busy", String(!data && !note));
+  const close = ui.panel.querySelector(".vw3-info-close") || button("vw3-icon vw3-info-close", "Close info", closeInfo, i3("close"));
+  const head = h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"));
+  const kids = [list];
+  if (note) kids.push(h("p", "c-viewer-info-notice t-caption", i3("info"), note));
+  if (file.heavy && canDecodeOriginal(file)) kids.push(button("c-button is-secondary", "", () => void vs.viewerAssets?.ensureFull(file, { force: true }), i3("image"), "Show full quality"));
+  kids.push(downloadButton(file));
+  // The close button stays in the page, so it keeps focus while the rest is redrawn.
+  if (close.isConnected) {
+    for (const old of [...ui.panel.children].slice(1)) old.remove();
+    ui.panel.append(...kids);
+  } else {
+    head.append(close);
+    ui.panel.append(head, ...kids);
+  }
+}
+
+async function fillInfo(file) {
+  const seq = ++infoSeq;
+  paintInfo(file, null, "");
+  const data = await fetchFileInfo(file).catch(() => null);
+  if (seq !== infoSeq || !ui?.panel) return;
+  paintInfo(file, data, data ? "" : "Camera details could not be loaded.");
+}
+
+// ---- Failures ----
+
+function failure(icon, title, text, ...buttons) {
+  const el = h("div", "vw3-fail", i3(icon), h("b", "t-heading", title), h("p", "t-body-small", text), h("div", "vw3-fail-actions", ...buttons));
+  el.setAttribute("role", "alert");
+  el.addEventListener("pointerdown", (event) => event.stopPropagation());
+  return el;
+}
+
+const safe = () => `The original is still safe${meta.ownerName ? ` in ${meta.ownerName}’s Drive` : ""}.`;
+
+function clearFailure() {
+  ui.root.querySelector(".vw3-fail:not(.is-video), .vw3-soft")?.remove();
+  ui.root.classList.remove("is-failed");
+}
+
+export function assetError(state, file) {
+  if (!ui) return;
+  clearFailure();
+  if (!state.error) return;
+  const retry = () => {
+    clearFailure();
+    void (state.failedTier === "full" ? vs.viewerAssets?.ensureFull(file, { force: true }) : vs.viewerAssets?.activate(file));
+    trackEvent("viewer_asset_retry", file.name, { tier: state.tier, error: state.error });
+  };
+  const shown = [...(ui.instance.currSlide?.content?.element?.querySelectorAll("img") || [])].some((img) => img.naturalWidth);
+  const again = (kind) => button(`c-button ${kind}`, "", retry, i3("retry"), "Retry");
+  // A blurry thumbnail is still a photo: say so quietly instead of covering it.
+  const el = shown
+    ? h("div", "vw3-soft t-body-small", "Showing a smaller preview.", again("is-ghost"))
+    : failure("image", "Preview didn’t load", safe(), again("is-secondary"), downloadButton(file));
+  ui.root.append(el);
+  ui.root.classList.toggle("is-failed", !shown);
+}
+
+export async function videoError(panel, kind, file, video) {
+  const src = video.currentSrc || video.src;
+  const run = (panel._run = (panel._run || 0) + 1); // a retry can fail while the last check is out
+  const served = !!src && await fetch(src, { headers: { range: "bytes=0-0" }, signal: AbortSignal.timeout(4000) })
+    .then((r) => (void r.body?.cancel(), r.ok), () => false);
+  if (run === panel._run) paintVideoError(panel, cannotPlay(kind, video.duration, served), file);
+}
+
+// Fills the shared video error panel; its own buttons keep their handlers.
+function paintVideoError(panel, codec, file) {
+  const [retry, download] = panel.querySelectorAll("button");
+  retry.className = "c-button is-secondary";
+  retry.hidden = codec; // a second try cannot change the format
+  download.className = "c-button is-primary";
+  retry.replaceChildren(i3("retry"), "Retry");
+  download.replaceChildren(i3("download"), "Download original");
+  const el = failure(codec ? "video" : "alert", codec ? "This video can’t play here" : "The video didn’t load", codec ? `${file.name} uses a format your browser can’t play. The original is fine.` : safe(), retry, download);
+  el.classList.add("is-video");
+  panel.replaceChildren(el);
+}
+
+// ---- Keys ----
+
+export const keys = {
+  i: toggleInfo, I: toggleInfo,
+  d: () => void downloadFile(fileNow()), D: () => void downloadFile(fileNow()),
+  p: null, P: null, "?": null, // v2 panels
+};
+
+// True when the key was used here.
+export function keydown(event) {
+  if (event.key !== "Escape" || !closeInfo()) return false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  return true;
+}

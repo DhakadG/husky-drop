@@ -185,6 +185,8 @@
       "public/share-viewer-panels.js",
       "public/share-viewer-strip.js",
       "public/share-viewer-video.js",
+      "public/share-viewer-v3.js",
+      "public/share-viewer-parts-v3.js",
       "public/share-preview.js",
       "src/exif.js"
     ],
