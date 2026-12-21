@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/v3-feedback.css" />
 <link rel="stylesheet" href="/v3-media.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/state-v3.css" />
 <link rel="stylesheet" href="/drop-v3-up.css" />
 <link rel="stylesheet" href="/drop-v3-receipt.css" />
 </head>
@@ -32,7 +33,10 @@
 </header>
 
 <main class="d3-main">
-  <!-- Gate: loading, closed, sign-in and password. drop.js fills it via showGate(). -->
+  <!-- A link that cannot open: state-v3.js fills this. -->
+  <section class="s3 hidden" id="state3"></section>
+
+  <!-- Gate: loading, sign-in and password. drop.js fills it via showGate(). -->
   <section id="gate" class="d3-gate" data-state="loading">
     <div class="c-skeleton is-rows d3-loading" aria-busy="true" aria-label="Loading this drop">
       <span class="d3-bone is-title"></span><span class="d3-bone is-line"></span>

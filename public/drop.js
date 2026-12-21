@@ -32,6 +32,7 @@ import { buildBench, benchOnState, seatItem } from "./drop-bench.js";
 import { installBatch, throwBatch } from "./drop-batch.js";
 import { identify } from "./identity.js";
 import * as g3 from "./drop-gate-v3.js";
+import { showState, stateKind } from "./state-v3.js";
 
 // Drop page: boot, the pre-upload gate, main-page setup, pickers and the
 // add-files entry point. Engine and views live in drop-*.js.
@@ -41,15 +42,16 @@ async function init() {
   try {
     r = await fetch(`/api/link/${encodeURIComponent(slug)}`);
   } catch {
-    return showGone("offline", "Can't reach the drop.", "Check your connection and reload.", { icon: "wifi-off", tone: "warn", retry: true });
+    return showGone("offline", "Can't reach the drop.", "Check your connection and reload.", { icon: "wifi-off", tone: "warn", retry: true, status: 0 });
   }
-  if (r.status === 404) return showGone("closed", "This link is not available.", "It expired, was deleted, or the URL is incomplete.");
-  if (!r.ok) return showGone("hiccup", "Something went wrong on our side.", "Reload in a moment; nothing you sent is lost.", { tone: "warn", retry: true });
+  if (r.status === 404) return showGone("closed", "This link is not available.", "It expired, was deleted, or the URL is incomplete.", { status: 404 });
+  if (!r.ok) return showGone("hiccup", "Something went wrong on our side.", "Reload in a moment; nothing you sent is lost.", { tone: "warn", retry: true, status: r.status, wait: Number(r.headers.get("retry-after")) || 60 });
   st.link = await r.json().catch(() => null);
   if (!st.link) return showGone("hiccup", "Something went wrong on our side.", "Reload in a moment; nothing you sent is lost.", { tone: "warn", retry: true });
   if (st.link.expired) return showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
   if (st.link.paused && st.link.budgetHit) return showGone("budget reached", "This drop reached its upload budget.", "Files already delivered are safe. Ask the collector to raise the limit or reopen the link.");
   if (st.link.paused) return showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
+  if (V3 && st.link.driveDown) return showGone(); // v3 only: the state page explains it
   document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
   if (V3) g3.paintOwner();
   applyTheme(st.link.theme || {});
@@ -83,10 +85,16 @@ export function showGate(state, { icon = "circle-alert", tone = "", eyebrow = ""
   setConnection(state === "loading" ? "checking" : state === "closed" ? "closed" : "secure");
 }
 
-export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "err", retry = false } = {}) {
+export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "err", retry = false, status = 200, error = "", wait } = {}) {
+  if (V3) {
+    $("gate").classList.add("hidden");
+    $("main").classList.add("hidden");
+    setConnection("closed");
+    return showState(stateKind(status, st.link, error), st.link, { wait, report: reportProblem });
+  }
   showGate("closed", {
     icon, tone, eyebrow, title, sub,
-    body: V3 ? g3.goneBody(retry) : retry
+    body: retry
       ? `<button class="btn" id="gate-retry" type="button">${uiIcon("refresh-cw")}Try again</button><a class="btn ghost" href="/">Back to losthusky/drop</a>`
       : `<a class="btn ghost" href="/">${uiIcon("arrow-left")}Back to losthusky/drop</a>`,
   });
@@ -219,9 +227,11 @@ export async function verifyPinValue(candidate) {
   if (r.status === 429) {
     startCountdown(err, Number(d.retryAfter || r.headers.get("retry-after") || 60));
   } else if (r.status === 410) {
-    showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
+    showGone("expired", "This drop has closed.", "Ask the collector for a new link.", { status: 410 });
+  } else if (V3 && r.status === 403 && d.error === "blocked") {
+    showGone("", "", "", { status: 403, error: d.error });
   } else if (r.status === 403 && /paused/i.test(d.error || "")) {
-    showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
+    showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause", status: 403, error: d.error });
   } else {
     const wrong = V3 ? `That ${st.link.pinDigits !== false ? "code" : "password"} didn’t work. Check it and try again.` : "That code didn't match. Check with the collector and try again.";
     err.textContent = r.status === 403 ? wrong : d.error || "Couldn't check the code. Try again.";
