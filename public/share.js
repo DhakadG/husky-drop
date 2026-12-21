@@ -358,7 +358,7 @@ async function openAlbum(fids) {
 }
 
 async function restorePath(fids) {
-  if (!current) return; // the root never loaded: an error is showing, not an empty album
+  if (V3 && !current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
     const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid);
     if (!sub) {
