@@ -644,6 +644,18 @@ async function main() {
     assert.equal(await listStatus("fx-deeperr"), 200, "fx-deeperr root loads");
     assert.deepEqual([await listStatus("fx-deeperr", "fx:day1"), await listStatus("fx-deeperr", "fx:day1")], [500, 200], "fx-deeperr folder recovers on retry");
 
+    const search = async (slug, q) => (await postJson(started.origin, "/api/share/search", { slug, q })).body;
+    const tent = await search("fx-album", "tent");
+    assert.equal(tent.indexed, true);
+    assert.equal(tent.total, 7);
+    assert.equal(tent.files.length, 7);
+    assert.ok(tent.files.every((f) => f.w === 0 && f.h === 0 && f.aspect === 0 && f.dl), "search records have no dimensions, like the index");
+    assert.equal(tent.files.filter((f) => f.in).length, 3, "hits below the root name their folder");
+    const old = await search("fx-album", "old town");
+    assert.deepEqual(old.folders.map((f) => [f.fid, f.path.map((c) => c.fid)]), [["fx-oldtown", ["fx-day1", "fx-oldtown"]]]);
+    assert.equal(old.total, 0);
+    assert.deepEqual(await search("fx-noindex", "tent"), { indexed: false });
+
     const outside = await fetch(`${started.origin}/package.json`);
     assert.equal(outside.status, 404);
 

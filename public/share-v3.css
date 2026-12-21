@@ -35,15 +35,43 @@ body.share3::before, body.share3::after { content: none; }
 .g3-offline { width: 100%; max-width: none; }
 
 /* View options: a popover on wide screens, a bottom sheet on phones. */
-.share3 .d3-main:has(#gallery-tools-toggle[aria-expanded="true"]) { position: relative; z-index: 5; }
-.g3-tools { position: absolute; top: calc(100% + var(--space-8)); right: 0; z-index: 30; width: 280px; padding: var(--space-16); display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); font: 400 14px/20px var(--font-sans); }
-.g3-tools header { display: none; align-items: center; justify-content: space-between; }
-.g3-tools label, .g3-size { margin: 0; color: var(--color-text); font: 400 14px/20px var(--font-sans); letter-spacing: 0; text-transform: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
-.g3-tools select { width: auto; margin: 0; min-height: 32px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2); font: inherit; text-align: right; cursor: pointer; }
-.g3-tools select:focus-visible, .g3-tools input:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.share3 .d3-main:has(#gallery-tools-toggle[aria-expanded="true"]) { position: relative; z-index: 80; }
+.g3-tools { position: absolute; top: calc(100% + 18px); right: 0; z-index: 30; width: 280px; max-height: 80vh; overflow-y: auto; padding: var(--space-16); display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); font: 400 14px/20px var(--font-sans); }
+.g3-tools > * { flex: none; }
+.g3-tools header, .g3-handle, .g3-scrim { display: none; }
+.g3-seg { margin: 0; padding: 0; border: 0; min-width: 0; }
+.g3-seg legend { margin: 0 0 6px; padding: 0; color: var(--color-text-3); font: 500 12px/16px var(--font-sans); }
+.g3-seg > div { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-surface-2); }
+.share3 .g3-seg label { position: relative; flex: 1; margin: 0; padding: 6px 0; border-radius: var(--radius-sm); text-align: center; text-transform: none; letter-spacing: 0; color: var(--color-text-2); font: 500 15px/20px var(--font-sans); cursor: pointer; }
+.share3 .g3-seg label:has(:checked) { background: var(--color-surface-raised); color: var(--color-text); }
+.share3 .g3-seg label:has(:focus-visible) { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.share3 .g3-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.share3 .g3-row { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); color: var(--color-text); font: 400 14px/20px var(--font-sans); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.g3-row span { flex: 1; }
+.share3 .g3-row select { appearance: none; field-sizing: content; width: auto; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2); font: inherit; text-align: right; cursor: pointer; }
+.g3-row select:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .g3-tools option { background: var(--color-surface-raised); color: var(--color-text); }
-.g3-size input { width: 140px; accent-color: var(--color-accent); }
+.g3-row .ico3 { width: 14px; height: 14px; color: var(--color-text-2); pointer-events: none; }
+.g3-row .ico3:last-child { display: none; }
 #gallery-tools-slot { display: flex; gap: var(--space-8); }
+
+/* Search: in the top bar, or under the buttons on a phone. */
+.share3 .g3-find { gap: 0; width: 320px; margin-left: auto; }
+.g3-find .c-search-field__hint:not(:empty) { margin-top: 6px; }
+.share3 .g3-find input { margin: 0; min-height: 0; box-shadow: none; }
+.share3 .g3-find-toggle { display: none; }
+.share3:not(:has(#main:not(.hidden))) :is(.g3-find, .g3-find-toggle) { display: none; }
+.share3 .g3-none { margin-top: 0; }
+
+/* File names: hover only by default, always with the View switch on. */
+.share3.show-names .g-card:not(.plain) figcaption { display: flex; opacity: 1; }
+.share3 .g-card .g3-nopreview { gap: 6px; padding: var(--space-8) var(--space-16) 34px; background: var(--color-surface-2); color: var(--color-text-2); }
+.g3-nopreview .ico3 { width: 28px; height: 28px; }
+.share3 .g-card .g3-nopreview span { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); color: var(--color-text-2); font: 500 11px/14px var(--font-sans); letter-spacing: 0; }
+.share3 .g-card .g3-nopreview b { position: absolute; left: var(--space-16); right: var(--space-16); bottom: 26px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: var(--color-text-2); font: 500 13px/18px var(--font-sans); }
+
+#account-line { display: inline-flex; gap: var(--space-8); }
+.d3-foot:has(#account-line:not([hidden])) { height: auto; flex-wrap: wrap; row-gap: var(--space-4); }
 
 /* Viewer keeps its v2 look: undo what the unlayered v3 sheets leak into it. */
 .share3 .pswp { color: var(--ink); }
@@ -76,7 +104,7 @@ body.share3::before, body.share3::after { content: none; }
 .g3-skeleton .d3-bone { flex: 1; border-radius: 2px; }
 .g3-block { margin: var(--space-24) auto; }
 .g3-page:has(.g3-skeleton) .g3-view { visibility: hidden; }
-.g3-page:has(.g3-block) .g3-view { display: none; }
+.g3-page:has(.g3-block:not(.g3-none)) .g3-view { display: none; }
 .g3-block .s3-art { width: 64px; height: 64px; }
 
 /* Gate */
@@ -105,9 +133,27 @@ body.share3::before, body.share3::after { content: none; }
   .g3-head { flex-direction: column; align-items: flex-start; gap: 14px; }
   .g3-head > div { gap: 14px; }
   .share3 .g3-view { background-color: transparent; border-color: var(--color-border-strong); }
-  .g3-tools { position: fixed; inset: auto 0 0; width: auto; padding: var(--space-16) var(--space-20) max(var(--space-20), env(safe-area-inset-bottom)); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
-  .g3-tools header { display: flex; }
-  .g3-tools select { min-height: 44px; }
+  .g3-scrim { position: fixed; inset: 0; z-index: 29; background: var(--color-scrim); }
+  .g3-head:has(#gallery-tools-sheet:not([hidden])) .g3-scrim { display: block; }
+  /* ponytail: one sheet at its content height; Figma's two heights are not drag detents. */
+  .g3-tools { position: fixed; inset: auto 0 0; width: auto; max-height: 90dvh; padding: 10px var(--space-20) max(var(--space-24), env(safe-area-inset-bottom)); gap: var(--space-16); border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-surface); }
+  .g3-handle { display: block; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--color-border-strong); }
+  .g3-tools header { display: flex; align-items: center; justify-content: space-between; }
+  .share3 .g3-tools header button { min-height: 36px; }
+  .g3-tools header b { font: 600 18px/24px var(--font-sans); }
+  .g3-seg legend { margin-bottom: 8px; color: var(--color-text-2); font: 500 13px/18px var(--font-sans); }
+  .g3-seg > div { border-radius: var(--radius-control); }
+  .share3 .g3-seg label { padding: 8px 0; border-radius: 9px; }
+  .share3 .g3-row { min-height: 44px; font: 400 16px/24px var(--font-sans); }
+  .share3 .g3-row select { min-height: 44px; }
+  .g3-row .ico3 { display: none; width: 16px; height: 16px; }
+  .g3-row .ico3:last-child { display: block; }
+  .share3 .g3-find-toggle { display: inline-flex; margin-left: auto; }
+  .share3 .g3-find { display: none; margin: 0; }
+  .share3 .g3-find.is-open { display: inline-flex; }
+  .share3 .g-card .g3-nopreview { gap: var(--space-4); padding-bottom: 26px; }
+  .share3 .g-card .g3-nopreview b { left: var(--space-8); right: var(--space-8); bottom: var(--space-8); }
+  #account-line { width: 100%; justify-content: center; }
   .share3 .gallery-folder { gap: 14px; }
   .share3 .folder-row { flex-wrap: nowrap; gap: var(--space-8); margin-right: calc(-1 * var(--space-16)); padding-right: var(--space-16); overflow-x: auto; scrollbar-width: none; }
   .share3 .c-folder-card { flex: none; min-height: 54px; padding-right: var(--space-12); }
@@ -115,4 +161,8 @@ body.share3::before, body.share3::after { content: none; }
   .share3 .justified { gap: 3px; }
   .share3 .g-card figcaption, .share3 .g-card .g-dl { display: none; } /* the viewer names and downloads the photo */
   .g3-skeleton > div { height: 90px; }
+}
+@media (hover: none), (max-width: 640px) {
+  .share3:not(.show-names) .g-card figcaption { opacity: 0; }
+  .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }

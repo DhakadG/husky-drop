@@ -153,6 +153,7 @@
       "public/share-gallery-layout.js",
       "public/share-select.js",
       "public/share-v3.js",
+      "public/share-tools-v3.js",
       "public/share-selection-engine.js",
       "public/share-smart-header.js",
       "public/share-cache.js",

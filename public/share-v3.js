@@ -1,4 +1,7 @@
 import { showState, stateKind } from "./state-v3.js";
+import * as tools from "./share-tools-v3.js";
+
+export { tools };
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
 // module paints the v3 owner line, gate, album head, folder cards and the
@@ -109,7 +112,7 @@ export function paintHead(meta, crumbs, goTo) {
   back.append(button);
 }
 
-export function paintMeta(el, summary, loaded, bytes) {
+export function paintMeta(el, summary, loaded, bytes, newest) {
   const other = summary ? summary.files - (summary.images || 0) - (summary.videos || 0) : 0;
   const parts = summary
     ? [
@@ -120,6 +123,8 @@ export function paintMeta(el, summary, loaded, bytes) {
     : loaded ? [["image", `${loaded} shown`, `${loaded} shown, counting the rest`]] : [];
   el.innerHTML = parts.map(([icon, n, label]) => `<span title="${label}">${i3(icon)}<span aria-hidden="true">${n.toLocaleString()}</span><span class="d3-pill">${label}</span></span>`).join("");
   if (parts.length) el.insertAdjacentHTML("beforeend", `<span>${fmtBytes(bytes)}</span>`);
+  if (parts.length && newest) el.lastElementChild.append(` · ${tools.updatedText(newest)}`);
+  if (summary) tools.syncShow(other);
 }
 
 export function paintFolder(el, stats) {
@@ -144,7 +149,24 @@ export function paintFolder(el, stats) {
 const ROWS = [[140, 90, 122], [110, 120, 122], [170, 186], [120, 150, 90]];
 export const SKELETON = `<div class="g3-skeleton">${ROWS.map((row) => `<div>${row.map((w) => `<span class="d3-bone" style="flex:${w}"></span>`).join("")}</div>`).join("")}</div>`;
 
-function block(host, art, title, body, icon, label, action) {
+// A file with no thumbnail (or one that failed): icon, type and name.
+export function noPreview(file, kind) {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1].toUpperCase() || kind;
+  return tools.h(
+    "div", "file-ico g3-nopreview",
+    tools.i3(/^video\//.test(file.mime) ? "video" : "file-text"),
+    tools.h("span", "", ext),
+    tools.h("b", "", `${file.name} · ${fmtBytes(file.size)}`),
+  );
+}
+
+export function paintAccount(viewer, switchAccount) {
+  $("account-line").hidden = false;
+  $("account-name").textContent = `Signed in as ${viewer.name || viewer.email}`;
+  $("account-switch").onclick = () => switchAccount($("account-switch"), $("account-err"));
+}
+
+export function block(host, art, title, body, icon, label, action) {
   host.innerHTML = `<div class="c-empty-block g3-block"><img class="c-empty-block-art s3-art" alt="" src="/art-v3/${art}.svg"><h2 class="c-empty-block-title t-heading"></h2><p class="c-empty-block-body t-body-small"></p><button type="button" class="c-button is-secondary">${icon ? i3(icon) : ""}<span></span></button></div>`;
   host.querySelector("h2").textContent = title;
   host.querySelector("p").textContent = body;
