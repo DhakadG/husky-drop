@@ -157,7 +157,8 @@
       "public/share-smart-header.js",
       "public/share-cache.js",
       "public/share-download.js",
-      "src/share.js"
+      "src/share.js",
+      "src/share-search.js"
     ],
     "html": [
       "public/share.html"
@@ -165,6 +166,7 @@
     "api": [
       "/api/share/list",
       "/api/share/summary",
+      "/api/share/search",
       "/api/share/stats",
       "/api/share/warm"
     ]

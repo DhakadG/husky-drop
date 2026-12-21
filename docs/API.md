@@ -49,6 +49,15 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   share-index blob in R2; `{indexed:false}` until the first index lands.
 > - `POST /api/share/summary` answers from the same blob when the share is
 >   indexed (`indexedAt` present) and only walks Drive otherwise.
+> - `POST /api/share/search` `{slug, pin, q, folderToken?}` - file and folder
+>   names below the share's current folders (or below `folderToken`), answered
+>   from the share-index blobs, never Drive. Every word of `q` must occur in
+>   the name (NFKC, case-insensitive; under 2 characters is a 400, as is a
+>   redirect share). Returns `{indexed, complete, total, files, folders}`:
+>   up to 200 `files`, newest first, shaped as in a listing plus `in` (folder
+>   name, "" for a shared root); `w`/`h` are 0 unless a video preview supplies
+>   them. Up to 20 `folders` `{fid, name, ls, path}`, `path` running from the
+>   shared root's child to the folder itself. `{indexed:false}` until indexed.
 > - Listing a share also runs the cheap change check in the background: one
 >   Drive `changes.list` per `CHANGE_WINDOW_SEC` across the whole app; a hit
 >   starts a targeted share-index job for exactly the ids that changed.
