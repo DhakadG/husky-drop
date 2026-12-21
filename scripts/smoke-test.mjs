@@ -465,6 +465,19 @@ async function main() {
   assert.equal(budgetPublicLink.paused, true);
   assert.equal(budgetPublicLink.budgetHit, true, "public metadata distinguishes budget auto-pause");
 
+  // Archived means closed to visitors: the API refuses, not just the page.
+  await env.KV.put("link:shelved", JSON.stringify({ ...stored, slug: "shelved", archived: true }));
+  await env.KV.put("share:shelved", JSON.stringify({ slug: "shelved", mode: "gallery", requireAuth: false, folders: [], archived: true }));
+  for (const [path, body] of [
+    ["/api/verify", { linkId: "shelved", pin: "4821" }],
+    ["/api/session", { linkId: "shelved", pin: "4821", filename: "a.jpg", size: 10, sessionId: "s1" }],
+    ["/api/progress", { linkId: "shelved", pin: "4821", sessionId: "s1" }],
+    ["/api/share/list", { slug: "shelved" }],
+  ]) {
+    res = await worker.fetch(publicJsonRequest(path, body), env);
+    assert.equal(res.status, 410, `${path} refuses an archived link`);
+  }
+
   res = await worker.fetch(
     request("/api/verify", {
       method: "POST",

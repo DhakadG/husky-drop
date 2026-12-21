@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Archived links are closed on the server too
+
+Archiving a link hid it behind a "closed" page, but only the page checked:
+`verifyPin`, `createSession` and `loadActiveShare` tested for expired and
+paused, so an archived drop still took uploads and an archived share still
+listed and served files to anyone calling the API or holding an open tab.
+`isClosed(state)` in `util.js` now covers both closed states and every guest
+endpoint answers 410. Unarchiving opens the link again. Archiving a
+redirect-mode share still leaves its Drive permission in place; pause it to
+revoke that.
+
 ## 2026-12-14 — Arukura v3 drop page: receipt (PR 3c)
 
 The end of a v3 drop (`?ui=3`). Screens: DRP-receipt-all-1440 and
