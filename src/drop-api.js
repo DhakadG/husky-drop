@@ -12,6 +12,7 @@ import {
   fmtBytesServer,
   extractClientInfo,
   json,
+  isClosed,
   linkState,
   normalizeEvent,
   normalizeNotify,
@@ -126,7 +127,7 @@ function publicLink(link, quota, env) {
     pinDigits: link.pinDigits !== false,
     requiresAuth: !!link.requireAuth && !!env.GOOGLE_CLIENT_ID,
     expiresAt: link.expiresAt || null,
-    expired: state === "expired" || state === "archived",
+    expired: isClosed(state),
     paused: state === "paused",
     budgetHit: state === "paused" && /^(byte|file|session) budget reached$/.test(link.disabledReason || ""),
     state,
@@ -169,7 +170,7 @@ export async function verifyPin(request, env) {
   const link = await env.KV.get(`link:${b.linkId}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
   const state = linkState(link);
-  if (state === "expired") return json({ error: "this link has expired" }, 410);
+  if (isClosed(state)) return json({ error: "this link has closed" }, 410);
   if (state === "paused") return json({ error: "this link is paused" }, 403);
   const authFailure = await requireDropViewer(request, env, link);
   if (authFailure) return authFailure;
@@ -182,7 +183,7 @@ export async function logOpened(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
   const link = await env.KV.get(`link:${b.linkId}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
-  if (linkState(link) === "expired") return json({ error: "this link has expired" }, 410);
+  if (isClosed(linkState(link))) return json({ error: "this link has closed" }, 410);
   const record = normalizeEvent({ type: "open", slug: link.slug, label: link.label }, request);
   const work = env.LIVE_TRACKER
     ? liveStub(env).fetch("https://live.internal/open", {
@@ -199,7 +200,7 @@ export async function logProgress(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
   const link = await env.KV.get(`link:${b.linkId}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
-  if (linkState(link) === "expired") return json({ error: "this link has expired" }, 410);
+  if (isClosed(linkState(link))) return json({ error: "this link has closed" }, 410);
   const authFailure = await requireDropViewer(request, env, link);
   if (authFailure) return authFailure;
   const failure = await gatePin(request, env, link, b.pin);
@@ -239,7 +240,7 @@ export async function createSession(request, env) {
   const link = await env.KV.get(`link:${linkId}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
   const state = linkState(link);
-  if (state === "expired") return json({ error: "this link has expired" }, 410);
+  if (isClosed(state)) return json({ error: "this link has closed" }, 410);
   if (state === "paused") return json({ error: "this link is paused" }, 403);
   const authFailure = await requireDropViewer(request, env, link);
   if (authFailure) return authFailure;

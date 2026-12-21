@@ -33,6 +33,18 @@ found, banned), at 1200 and 375.
   have no Figma frame; they use the same template.
 - **Not here.** Share links (PR 5) and deleted items (PR 6).
 
+## 2026-12-22 — Archived links are closed on the server too
+
+Archiving a link hid it behind a "closed" page, but only the page checked:
+`verifyPin`, `createSession` and `loadActiveShare` tested for expired and
+paused, so an archived drop still took uploads and an archived share still
+listed and served files to anyone calling the API or holding an open tab.
+`isClosed(state)` in `util.js` now covers both closed states, and those
+endpoints answer 410. Metadata still answers 200 so the page can say why, and
+a file already in Drive can still be logged as complete. Unarchiving opens the link again. Archiving a
+redirect-mode share still leaves its Drive permission in place; pause it to
+revoke that.
+
 ## 2026-12-14 — Arukura v3 drop page: receipt (PR 3c)
 
 The end of a v3 drop (`?ui=3`). Screens: DRP-receipt-all-1440 and
