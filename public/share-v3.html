@@ -51,6 +51,7 @@
         <span class="d3-owner-text"><b class="t-label g3-album"></b><span class="t-caption g3-shared"></span></span>
         <span class="d3-until t-caption g3-until hidden"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><span></span></span>
       </div>
+      <span class="d3-gate-icon" id="gate-icon"></span>
       <h1 class="t-title d3-gate-title" id="gate-label"></h1>
       <div class="d3-gate-actions g3-signin hidden" id="gate-signed-out">
         <button class="c-button is-secondary d3-wide" id="google-signin" type="button"><svg class="ico-brand ico" aria-hidden="true"><use href="/icons.svg#google-g"/></svg>Continue with Google</button>
@@ -62,7 +63,7 @@
         <button class="c-button is-ghost is-s" id="switch-google-account" type="button">Switch account</button>
       </div>
       <label class="d3-field hidden" id="gate-pin"><span class="t-label" id="pin-word">PIN</span><span class="d3-input"><input id="pin" class="t-body" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="gate-err" /><button class="d3-eye" id="pin-eye" type="button" aria-label="show PIN" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg></button></span></label>
-      <div class="c-notice is-err d3-gate-notice d3-err"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small" id="gate-err" role="alert"></span></div>
+      <div class="c-notice is-err d3-gate-notice d3-err" id="gate-note"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small" id="gate-err" role="alert"></span></div>
       <button class="c-button is-primary d3-wide g3-last hidden" id="pin-go" type="button">Unlock gallery</button>
       <p class="t-body-small g3-ask g3-last hidden" id="gate-ask"></p>
     </div>
@@ -82,11 +83,6 @@
 
   <section id="main" class="g3-page hidden">
     <nav id="crumbs" class="hidden" aria-label="folders"></nav>
-    <div class="c-banner is-offline g3-offline hidden" id="offline-note" role="status">
-      <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
-      <span class="c-banner__text t-body-small">You’re offline. Photos on screen stay here; downloads need a connection.</span>
-      <button type="button" class="c-banner__close" id="offline-close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
-    </div>
     <div class="g3-owner t-caption"><img id="link-logo" class="g3-dot hidden" alt="" /><span class="g3-dot g3-initial" aria-hidden="true"></span><span id="owner-line"></span></div>
     <div class="g3-head">
       <div>
@@ -128,6 +124,11 @@
         <!-- The bar below shows the selection; share-select.js still writes to these. -->
         <div hidden><span id="sel-info"></span><button id="zip-btn" type="button"></button></div>
       </section>
+    </div>
+    <div class="c-banner is-offline g3-offline hidden" id="offline-note" role="status">
+      <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
+      <span class="c-banner__text t-body-small">You’re offline. Photos on screen stay here; downloads need a connection.</span>
+      <button type="button" class="c-banner__close" id="offline-close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     </div>
     <div id="folders"></div>
   </section>

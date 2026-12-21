@@ -32,8 +32,6 @@ const SAFE_CALL =
 const REVIEWED = {
   "public/drop-gate-v3.js:ICON3[name] || name": "i3() is only called with literal icon names in this file",
   "public/drop-gate-v3.js:ICON3[name]": "values of the static ICON3 map in drop-icons-v3.js, checked against the v3 set",
-  "public/share-v3.js:name": "i3() is only called with literal icon names in this file",
-  "public/share-v3.js:label": "plural() of a number and a literal word",
   "public/admin-images.js:name": "internal setting key (maxMp, format, metadata), not user text",
   "public/share-viewer-panels.js:label": "call sites pass literals (Download, Share, Info, ...)",
   "public/share-viewer-panels.js:name": "uiIcon() on the line above validates it against the icon catalog",
