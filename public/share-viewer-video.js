@@ -1,3 +1,4 @@
+import { vs } from "./share-viewer-state.js";
 import { createVideoSession, projectVideoTimeline } from "./share-video-session.js";
 import { fx, uiIcon } from "./share-state.js";
 import { downloadFile, ensureFreshDownload, tokenFresh } from "./share-download.js";
@@ -77,6 +78,8 @@ export function registerVideoContent(instance) {
     const play = controls.querySelector("[data-video-play]");
     const time = controls.querySelector("output");
     const seek = controls.querySelector("input");
+    const length = vs.v3 && document.createElement("span"); // v3 shows the length after the slider
+    if (length) seek.after(length);
     const mute = controls.querySelector("[data-video-mute]");
     const fullscreen = controls.querySelector("[data-video-fullscreen]");
     const quality = controls.querySelector("[data-video-quality]");
@@ -119,7 +122,9 @@ export function registerVideoContent(instance) {
         poster.classList.toggle("hidden", hasPlayed && state !== "error");
         status.classList.toggle("hidden", state !== "loading");
         errorPanel.classList.toggle("hidden", state !== "error");
-        errorPanel.querySelector("p").textContent = errorKind === "codec"
+        if (vs.v3) {
+          if (state === "error") vs.v3.videoError(errorPanel, errorKind, file, video).catch(() => {});
+        } else errorPanel.querySelector("p").textContent = errorKind === "codec"
           ? `${error?.message || "This video is unsupported."} Download the original to open it in another app.`
           : error?.message || "The video stream could not be loaded.";
         const playing = state === "playing";
@@ -138,8 +143,10 @@ export function registerVideoContent(instance) {
       seek.max = String(duration);
       seek.value = String(currentTime);
       seek.disabled = !duration;
-      time.textContent = `${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`;
-      seek.setAttribute("aria-valuetext", time.textContent);
+      const text = `${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`;
+      time.textContent = length ? formatVideoTime(currentTime) : text;
+      if (length) length.textContent = formatVideoTime(duration);
+      seek.setAttribute("aria-valuetext", text);
       if (refreshAttempted && currentTime >= refreshAt + 2) refreshAttempted = false;
     };
     const playFromButton = (inputEvent) => {

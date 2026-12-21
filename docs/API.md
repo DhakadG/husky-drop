@@ -55,7 +55,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   the name (NFKC, case-insensitive; under 2 characters is a 400, as is a
 >   redirect share). Returns `{indexed, complete, total, files, folders}`:
 >   up to 200 `files`, newest first, shaped as in a listing plus `in` (folder
->   name, "" for a shared root); `w`/`h` are 0 unless a video preview supplies
+>   name, "" for a shared root) and `path` (folder ids from the album down); `w`/`h` are 0 unless a video preview supplies
 >   them. Up to 20 `folders` `{fid, name, ls, path}`, `path` running from the
 >   shared root's child to the folder itself. `{indexed:false}` until indexed.
 > - Listing a share also runs the cheap change check in the background: one

@@ -36,6 +36,7 @@ import { downloadFile, downloadFormat } from "./share-download.js";
 import { cachedJson, rememberJson } from "./share-cache.js";
 import { ensureVideoPoster, heatVideoTile, installHoverPreview, probeVideoMetadata, warmVideoTile } from "./share-preview.js";
 import { openViewer } from "./share-viewer.js";
+import { vs } from "./share-viewer-state.js";
 import {
   cancelTouchSelection,
   downloadZip,
@@ -220,7 +221,8 @@ export function showGate(needsAuth, needsPin) {
   const startGoogleSignIn = () => {
     // The OAuth round trip lands on /s/:slug; keep the folder path so the
     // viewer comes back to the folder they were sent to.
-    if (location.hash.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, location.hash);
+    const back = (V3 && /[?&]item=/.test(location.search) ? location.search : "") + location.hash;
+    if (back.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, back);
     location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
   };
   $("google-signin").onclick = startGoogleSignIn;
@@ -353,6 +355,10 @@ async function showGallery() {
   const fids = location.hash.slice(1).split("/").filter(Boolean);
   loadFolderStats();
   await openAlbum(fids);
+  if (V3 && new URLSearchParams(location.search).has("item")) {
+    const gone = () => toast("That photo is not here any more", "It may have been moved or removed. Here is the rest of the album.", "info");
+    await import("./share-viewer-v3.js").then((m) => m.openLinked(gone)).catch(() => toast("That photo could not be opened", "Check your connection, then tap it in the album.", "error"));
+  }
   installSmartGalleryHeader();
 }
 
@@ -597,6 +603,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
 }
 
 async function onPopState() {
+  if (V3 && vs.v3?.popItem()) return;
   const fids = (location.hash.slice(1) || "").split("/").filter(Boolean);
   const targetFid = fids.at(-1) || "";
   const idx = crumbs.findIndex((c) => c.fid === targetFid);

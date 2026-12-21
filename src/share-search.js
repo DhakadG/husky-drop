@@ -82,6 +82,13 @@ async function searchIndex(env, share, resolved, q) {
     return cards.get(id);
   };
 
+  // The folders from below the album down to this one.
+  const trail = (id) => {
+    const chain = [];
+    for (let at = id; shared.get(at); at = shared.get(at)) chain.unshift(card(at));
+    return Promise.all(chain);
+  };
+
   const found = rows.filter((f) => scope.has(f.f) && matches(f.n)).sort((x, y) => y.t - x.t);
   const hits = [...scope.keys()]
     .filter((id) => shared.get(id) && !(resolved.folderToken && targets.includes(id)) && matches(nameOf(id)))
@@ -92,12 +99,9 @@ async function searchIndex(env, share, resolved, q) {
   const files = await Promise.all(found.slice(0, MAX_FILES).map(async (f) => ({
     ...(await publicShareFile(env, share, driveRow(f), previews, imagePreviews)),
     in: shared.get(f.f) ? nameOf(f.f) : "",
+    path: (await trail(f.f)).map((c) => c.fid),
   })));
-  const matched = await Promise.all(hits.map(async (id) => {
-    const chain = [];
-    for (let at = id; shared.get(at); at = shared.get(at)) chain.unshift(card(at));
-    return { ...(await card(id)), path: await Promise.all(chain) };
-  }));
+  const matched = await Promise.all(hits.map(async (id) => ({ ...(await card(id)), path: await trail(id) })));
   const complete = pointer.complete !== false && targets.every((id) => folders[id]);
   return { indexed: true, complete, total: found.length, files, folders: matched };
 }
