@@ -612,24 +612,29 @@ function sendZipTicket(response, gallery, { slug, all, folderToken = "", files =
   return sendJson(response, 200, { ticket, url: `/api/share/zip/${ticket}`, expiresAt: Date.now() + 7200000, count: job.count, bytes: job.bytes, blocked: [], ...(all ? { complete: true } : {}) });
 }
 
+function zipStatus(job) {
+  const base = { sent: 0, total: job.bytes, files: job.count, missing: [], missingCount: 0 };
+  if (job.cancelled) return { ...base, state: "cancelled", missingCount: job.count };
+  if (!job.at) return { state: "waiting" };
+  if (Date.now() - job.at <= 3000) return { ...base, state: "running", sent: Math.round(job.bytes * 0.64) };
+  const end = ZIP_ENDS[job.slug] || { state: "done" };
+  if (end.state === "waiting") return end;
+  return { ...base, sent: Math.round(job.bytes * (end.state === "done" ? 1 : 0.64)), ...end };
+}
+
 function serveZip(request, response, requestPath) {
   const [, action, ticket] = /^\/api\/share\/(zip|zip-status|zip-cancel)\/(\w+)$/.exec(requestPath) || [];
   if (!action) return false;
   const job = zipTickets.get(ticket);
   if (!job) sendJson(response, 404, { error: "zip ticket not found or expired" });
+  else if (action === "zip-status") sendJson(response, 200, zipStatus(job));
   else if (action === "zip") {
     job.at = Date.now();
     response.writeHead(200, { "content-type": "application/zip", "content-disposition": "attachment; filename=album.zip" });
     response.end(Buffer.from([0x50, 0x4b, 5, 6, ...new Array(18).fill(0)])); // an empty archive
-  } else if (action === "zip-cancel") {
+  } else {
     job.cancelled = true;
     sendJson(response, 200, { ok: true });
-  } else if (job.cancelled) sendJson(response, 200, { state: "cancelled", sent: 0, total: job.bytes, files: job.count, missing: [], missingCount: job.count });
-  else if (!job.at) sendJson(response, 200, { state: "waiting" });
-  else {
-    const over = Date.now() - job.at > 3000;
-    const end = over ? ZIP_ENDS[job.slug] || { state: "done" } : { state: "running" };
-    sendJson(response, 200, end.state === "waiting" ? end : { sent: Math.round(job.bytes * (end.state === "done" ? 1 : 0.64)), total: job.bytes, files: job.count, missing: [], missingCount: 0, ...end });
   }
   return true;
 }
