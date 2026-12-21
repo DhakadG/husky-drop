@@ -222,7 +222,7 @@ got = await download(r.ticket);
 assert.equal(got.bytes, null);
 let st = await status(r.ticket);
 assert.deepEqual([st.state, st.missing, st.missingCount], ["failed", ["2.jpg", "3.jpg", "4.jpg", "5.jpg"], 4]);
-assert.equal((await ticketFor({ track: true, retry: r.ticket })).count, 4);
+assert.equal((await ticketFor({ track: true, retry: r.ticket })).count, 5, "the browser discards a broken archive, so everything is sent again");
 
 // ---- cancel ----
 r = await five();
@@ -242,6 +242,7 @@ assert.equal(got.bytes, null);
 assert.equal(opens.includes("g4"), false, "nothing more is fetched");
 st = await status(r.ticket);
 assert.deepEqual([st.state, st.missingCount], ["cancelled", 4]);
+assert.equal((await ticketFor({ track: true, retry: r.ticket })).count, 5, "so does a cancelled one");
 
 r = await five();
 await call(`/api/share/zip-cancel/${r.ticket}`, {});
