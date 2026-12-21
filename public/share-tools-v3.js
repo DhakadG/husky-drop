@@ -205,12 +205,12 @@ async function run(q) {
 export function showNone(host) {
   const q = api.current().search;
   const hidden = api.current().folders.some((f) => f.files.length || f.subfolders.length);
-  api.block(host, "no-results", `No matches for “${q}”`, "Try a shorter word or clear the filter.", "", "Clear search", () => {
+  api.block(host, "no-results", `No matches for “${q}”`, "Try a shorter word or clear the filter.", api.blockButton(() => {
     clear();
     setOpen(false);
     if (hidden && $("filter").value !== "all") drive("filter", "all");
     $(matchMedia(PHONE).matches ? "search-toggle" : "search-input").focus(); // this button is gone
-  });
+  }, h("span", "", "Clear search")));
   host.firstElementChild.classList.add("g3-none");
 }
 

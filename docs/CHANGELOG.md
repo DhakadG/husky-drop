@@ -4,6 +4,22 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 gallery: folders, View panel, search (PR 5b)
+
+- **Search covers the whole album.** `POST /api/share/search` reads the share
+  index in R2, never Drive, and only sees folders that are in the share now.
+  Without an index the page filters the folder that is open and says so.
+- **Results are a normal listing.** They go through `render()`, so the viewer,
+  selection, sorting and tile size work on them. The real folder waits in
+  `current.base` and comes back when the search is cleared.
+- **View panel.** Show, tile size, sort, file names, zoom and download format
+  in one place: a popover on wide screens, a sheet on phones. The new controls
+  drive the old hidden ones, so stored preferences still apply. The two sheet
+  heights in Figma are one sheet at its content height.
+- **Files without a preview** show their type and name instead of an empty box.
+- **Folder heads** say when the folder was last updated, from the folder stats.
+- **Signed-in guests** see their account at the bottom, with Switch account.
+
 ## 2026-12-22 — Arukura v3 gallery: gate and album (PR 5a)
 
 The gallery behind `/s/:slug?ui=3`. Screens: gallery gate, wrong, locked,
@@ -24,6 +40,10 @@ element and is identical.
 - **Load error.** A root listing that fails shows "Couldn't load this page"
   with Retry. v2 can show that as an empty album. A folder that fails before
   anything is painted gets the same block, and Retry opens that folder.
+- **A lockout is a wait, not an error.** Amber with a clock and a countdown;
+  only a wrong PIN is red.
+- **Differs from Figma on purpose.** Loading rows are as tall as real photo
+  rows so the page does not jump, and the footer stays at the bottom.
 - **State pages for shares.** Same template, but the wording never mentions
   uploads. A paused share is now recognised (`state: "paused"`).
 - **Offline line is literal.** It says downloads need a connection; it does
