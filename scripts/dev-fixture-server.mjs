@@ -137,6 +137,8 @@ const GALLERY_STATES = {
   "fx-signin-pin": { requiresAuth: true, requiresPin: true, viewer: { name: "Asha Rao", email: "asha@example.com", picture: "" } },
   "fx-empty": {},
   "fx-loaderr": {},
+  "fx-loadonce": {}, // the root listing fails every other time, so Retry works
+  "fx-deeperr": {}, // the root loads; each folder listing fails every other time
   "fx-listslow": {},
   "fx-slow": {},
   "fx-offline": {},
@@ -502,6 +504,14 @@ function hasFixtureSlug(body) {
   return body != null && typeof body === "object" && (body.slug === SHARE_META.slug || Object.hasOwn(GALLERY_STATES, body.slug));
 }
 
+// Fails the 1st, 3rd, 5th... call for a key, so every Retry has something to recover to.
+const flaky = new Map();
+function failsThisTime(key) {
+  const n = (flaky.get(key) || 0) + 1;
+  flaky.set(key, n);
+  return n % 2 === 1;
+}
+
 // Returns true when a gallery slug answered; false falls through to the
 // handlers shared with local-media (refresh-dl, file-info, opened, track...).
 function serveGalleryPost(response, requestPath, body, gallery) {
@@ -515,7 +525,7 @@ function serveGalleryPost(response, requestPath, body, gallery) {
   } else if (requestPath === "/api/share/list") {
     if (slug === "fx-listslow") return true; // never answered
     const folder = gallery.get(folderToken);
-    if (slug === "fx-loaderr") sendJson(response, 500, { error: "internal error" });
+    if (slug === "fx-loaderr" || (slug === (folderToken ? "fx-deeperr" : "fx-loadonce") && failsThisTime(`${slug} ${folderToken}`))) sendJson(response, 500, { error: "internal error" });
     else if (!folder) sendJson(response, 404, { error: "fixture folder not found" });
     else {
       const empty = slug === "fx-empty";

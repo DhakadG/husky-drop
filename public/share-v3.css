@@ -2,6 +2,8 @@
    internals still use the v2 sheet, one cascade layer down, so every rule here
    and in the other v3 sheets wins. ponytail: the layer goes when the viewer
    gets its v3 look (PR 6). */
+@import url("/vendor/photoswipe.css") layer(v2);
+@import url("/vendor/swiper-bundle.min.css") layer(v2);
 @import url("/style.css") layer(v2);
 
 /* v2 variables the shared tile and viewer rules read. */
@@ -42,6 +44,11 @@ body.share3::before, body.share3::after { content: none; }
 .g3-tools option { background: var(--color-surface-raised); color: var(--color-text); }
 .g3-size input { width: 140px; accent-color: var(--color-accent); }
 #gallery-tools-slot { display: flex; gap: var(--space-8); }
+
+/* Viewer keeps its v2 look: undo what the unlayered v3 sheets leak into it. */
+.share3 .pswp { color: var(--ink); }
+.share3 .pswp .ico { width: revert-layer; height: revert-layer; }
+.share3 .pswp *, .share3 .pswp *::before, .share3 .pswp *::after { box-sizing: revert-layer; }
 
 /* Folders and photos */
 #folders { display: flex; flex-direction: column; }

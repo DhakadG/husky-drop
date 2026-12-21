@@ -26,6 +26,16 @@ for (const [i, source] of sources.entries()) {
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
 assert.ok(!/from "\.\/(share-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
 
+// Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar).
+assert.ok(!/href="\/vendor\/[^"]*\.css"/.test(html), "share-v3.html must not link vendor CSS directly");
+const css = await read("public/share-v3.css");
+for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", "/style.css"]) {
+  assert.ok(css.includes(`@import url("${sheet}") layer(v2);`), `share-v3.css must import ${sheet} into layer(v2)`);
+}
+// Live v2 galleries have always dropped the query string from history URLs.
+assert.equal(share.split('location.pathname + (V3 ? location.search : "")').length - 1, 3, "three history URLs keep the query only under V3");
+assert.ok(!/location\.pathname \+ location\.search/.test(share), "share.js must not keep the query string outside V3");
+
 for (const [, icon] of [html, await read("public/share-v3.js")].join("\n").matchAll(/icons-v3\.svg#([\w-]+)"/g)) {
   assert.ok(sprite.includes(`id="${icon}"`), `icon ${icon} is not in icons-v3.svg`);
 }

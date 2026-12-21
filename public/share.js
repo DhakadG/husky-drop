@@ -363,16 +363,18 @@ async function restorePath(fids) {
     const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid);
     if (!sub) {
       // Stale or foreign path: stay where we got to and fix the URL.
-      history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + location.search);
+      history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + (V3 ? location.search : ""));
       render();
       loadSummary();
       return;
     }
     await navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true, fromHistory: true, quiet: i < fids.length - 1 });
+    // v3: the folder did not load and navigate() showed the error block; keep it and the hash for Retry.
+    if (V3 && crumbs.at(-1)?.fid !== fid) return;
   }
   // Belt and braces: the URL always reflects the crumbs we ended up on.
   const path = crumbs.slice(1).map((c) => c.fid).join("/");
-  if (fids.length && location.hash.slice(1) !== path) history.replaceState({ fid: crumbs.at(-1)?.fid || "" }, "", path ? `#${path}` : location.pathname + location.search);
+  if (fids.length && location.hash.slice(1) !== path) history.replaceState({ fid: crumbs.at(-1)?.fid || "" }, "", path ? `#${path}` : location.pathname + (V3 ? location.search : ""));
 }
 
 // ---- Navigation core (stable fid, dedupe, browser history) ----
@@ -503,7 +505,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
         .map((c) => c.fid)
         .filter(Boolean)
         .join("/");
-      history.pushState({ fid }, "", path ? `#${path}` : location.pathname + location.search);
+      history.pushState({ fid }, "", path ? `#${path}` : location.pathname + (V3 ? location.search : ""));
     }
     setListFetchedAt(Date.now());
     setCurrent(d);
@@ -518,10 +520,15 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       setViewer(null);
       $("main").classList.add("hidden");
       showGate(true, !!meta.requiresPin);
-    } else if (V3 && !current) {
+    } else if (V3 && !host.querySelector(".gallery-folder")) {
+      // Nothing painted (first load, or a deep link whose folder failed): a toast would leave a blank page.
       const fids = location.hash.slice(1).split("/").filter(Boolean);
       done();
-      v3.showLoadError(host, () => openAlbum(fids));
+      v3.showLoadError(host, () => {
+        if (current && !quiet) return navigate(entry, { push, fromHistory }); // the folder that failed
+        crumbs.splice(1); // or navigate() skips the folder already last in the trail
+        return openAlbum(fids);
+      });
     } else {
       toast("Could not open folder", String(err.message || err).slice(0, 80), "err");
     }
