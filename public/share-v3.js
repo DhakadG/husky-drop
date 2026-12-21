@@ -15,16 +15,17 @@ const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
 export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
 
-function report() {
-  const button = $("report-btn");
+function report(event) {
+  const button = event.currentTarget; // the footer link, or the button on a state page
+  const label = button.querySelector("span") || button;
   button.disabled = true;
   fetch("/api/client-error", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ linkId: location.pathname.split("/")[2] || "", name: "manual-report", message: document.title, url: location.pathname }),
   })
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); button.textContent = "Report sent"; })
-    .catch(() => { button.disabled = false; button.textContent = "Couldn’t send. Try again"; });
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); label.textContent = "Report sent"; })
+    .catch(() => { button.disabled = false; label.textContent = "Couldn’t send. Try again"; });
 }
 $("report-btn").addEventListener("click", report);
 

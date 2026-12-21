@@ -437,13 +437,13 @@ function galleryStats() {
   };
 }
 
-function thumbSvg(n) {
+function thumbSvg(n, scale = 1) {
   const height = 600;
   const width = Math.round(height * (n >= 300 ? 16 / 9 : ASPECTS[n % ASPECTS.length]));
   const hue = (n * 47) % 360;
   const at = (x, y) => `${Math.round(x * width)},${Math.round(y * height)}`;
   const peak = 0.2 + (n % 5) * 0.08;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}">
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},55%,55%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360},70%,85%)"/></linearGradient></defs>
 <rect width="100%" height="100%" fill="url(#s)"/>
 <polygon points="${at(0, 0.75)} ${at(peak + 0.1, peak)} ${at(0.75, 0.8)} ${at(0.75, 1)} ${at(0, 1)}" fill="hsl(${(hue + 180) % 360},25%,40%)"/>
@@ -953,10 +953,11 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
 
   const thumb = decodedPath.startsWith(THUMB_PREFIX) && /^(\d{1,4})\.svg$/.exec(decodedPath.slice(THUMB_PREFIX.length));
   if (thumb) {
-    const body = thumbSvg(Number(thumb[1]));
+    const inline = new URL(request.url, `http://${HOST}`).searchParams.get("inline") === "1";
+    const body = thumbSvg(Number(thumb[1]), inline ? 2 : 1); // the listings advertise twice the thumbnail size
     const headers = { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) };
     // the viewer rejects a "full" image without these
-    if (new URL(request.url, `http://${HOST}`).searchParams.get("inline") === "1") {
+    if (inline) {
       headers["X-Husky-Asset-Tier"] = "full";
       headers["X-Husky-Original-Bytes"] = headers["Content-Length"];
     }

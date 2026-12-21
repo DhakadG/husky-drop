@@ -585,6 +585,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       v3.showLoadError(host, () => {
         if (current && !quiet) return navigate(entry, { push, fromHistory }); // the folder that failed
         crumbs.splice(1); // or navigate() skips the folder already last in the trail
+        setCurrent(null); // or a second failure restores the path from an old listing
         return openAlbum(fids);
       });
     } else {
@@ -1435,6 +1436,11 @@ export function card(file) {
     e.stopPropagation();
     downloadFile(file);
   });
+  if (V3) {
+    fig.tabIndex = 0;
+    fig.setAttribute("aria-label", `Open ${file.name}`);
+    fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });
+  }
   fig.addEventListener("click", () => {
     if (sel3.on || selected.size) return toggleSelect(file, fig);
     // The viewer module loads on first use; on a dropped connection say so.
@@ -1519,7 +1525,7 @@ function layoutGallery(grid) {
     files.map((file) => ({ id: file.id, aspect: aspectOf(file) })),
     {
       containerWidth: W,
-      gap: W <= 640 ? 3 : V3 ? 4 : 2,
+      gap: V3 ? (matchMedia("(max-width: 640px)").matches ? 3 : 4) : W <= 640 ? 3 : 2,
       targetHeight: target,
       maxItems: W <= 640 ? (V3 ? 3 : 2) : Infinity,
       wideThreshold: W <= 640 ? 2.2 : Infinity,
