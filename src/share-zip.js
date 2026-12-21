@@ -125,8 +125,10 @@ async function loadTracked(env, ticket) {
   return { error: json({ error: "zip ticket not found or expired" }, 404) };
 }
 
-// A new ticket for what the old one did not deliver. No usable report (never
-// started, still "running", status lost) means every file again.
+// A new ticket for what the old one did not deliver. Only a "short" archive
+// reached the guest whole, so only that one is topped up. Browsers discard a
+// download that broke or was cancelled: everything is sent again, as it is
+// when there is no final status.
 async function retryTicket(env, share, old) {
   const { id, payload, error } = await loadTracked(env, old);
   if (error) return error;
@@ -134,7 +136,7 @@ async function retryTicket(env, share, old) {
   const last = await liveZip(env, "status", { ticket: id });
   let files = payload.files;
   if (last?.state === "done") files = [];
-  else if (["short", "failed", "cancelled"].includes(last?.state) && last.gaps?.length) files = last.gaps.map((i) => payload.files[i]).filter(Boolean);
+  else if (last?.state === "short" && last.gaps?.length) files = last.gaps.map((i) => payload.files[i]).filter(Boolean);
   if (!files.length) return json({ error: "nothing to retry" }, 400);
   const made = await saveTicket(env, share, files, true);
   return json({ ...made, count: files.length, blocked: [], bytes: totalBytes(files) });
