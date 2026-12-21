@@ -239,6 +239,9 @@ export function linkState(link) {
   return "active";
 }
 
+// Expired and archived links are both closed to visitors until the owner reopens them.
+export const isClosed = (state) => state === "expired" || state === "archived";
+
 export function shareState(share) {
   if (!share) return "missing";
   if (share.archived) return "archived";
