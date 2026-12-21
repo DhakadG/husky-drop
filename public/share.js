@@ -358,6 +358,7 @@ function installV3Tools() {
   v3.tools.installSearch({
     slug,
     block: v3.block,
+    blockButton: v3.blockButton,
     pin: () => pin,
     current: () => current,
     setCurrent,
@@ -383,7 +384,7 @@ async function openAlbum(fids) {
 }
 
 async function restorePath(fids) {
-  if (!current) return; // the root never loaded: an error is showing, not an empty album
+  if (V3 && !current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
     const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
     if (!sub) {

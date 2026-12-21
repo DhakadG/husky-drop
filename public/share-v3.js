@@ -1,5 +1,6 @@
 import { showState, stateKind } from "./state-v3.js";
 import * as tools from "./share-tools-v3.js";
+import { h, i3 } from "./share-tools-v3.js";
 
 export { tools };
 
@@ -8,7 +9,6 @@ export { tools };
 // loading, empty and error blocks. share.js imports it on the v3 page only.
 
 const $ = (id) => document.getElementById(id);
-const i3 = (name, cls = "") => `<svg class="ico3 ${cls}" aria-hidden="true"><use href="/icons-v3.svg#${name}"></use></svg>`;
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
 const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
@@ -39,7 +39,7 @@ $("pin-eye").addEventListener("click", () => {
   const show = $("pin").type === "password";
   $("pin").type = show ? "text" : "password";
   $("pin-eye").setAttribute("aria-pressed", String(show));
-  $("pin-eye").innerHTML = i3(show ? "eye-off" : "eye");
+  $("pin-eye").replaceChildren(i3(show ? "eye-off" : "eye"));
 });
 
 export function showGone(status, meta) {
@@ -69,16 +69,28 @@ export function paintGate(meta, needsAuth, needsPin) {
   $("gate-pin").classList.toggle("hidden", !needsPin || needsAuth);
   $("gate-ask").textContent = `Need the ${word}? Ask ${meta.ownerName || "whoever sent the link"}.`;
   $("gate-ask").classList.toggle("hidden", !needsPin || needsAuth);
+  $("gate-icon").replaceChildren(i3(needsAuth ? "user" : "lock"));
   syncUnlock();
 }
 
 export const wrongPin = (meta) => `That ${secret(meta)} didn’t match. Check it and try again.`;
+
+// A lockout is a wait, not an error: amber clock in the badge and the notice.
+function paintLock(on) {
+  const note = $("gate-note");
+  note.classList.toggle("is-err", !on);
+  note.classList.toggle("is-warn", on);
+  note.querySelector("svg").replaceWith(i3(on ? "clock" : "alert", "c-notice__icon"));
+  $("gate-icon").replaceChildren(i3(on ? "clock" : "lock"));
+  $("gate-icon").classList.toggle("is-warn", on);
+}
 
 export function lockGate(seconds) {
   const end = Date.now() + seconds * 1000;
   clearInterval(locked);
   $("pin").value = "";
   $("pin").disabled = $("pin-eye").disabled = true;
+  paintLock(true);
   const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     $("gate-err").textContent = left ? `Too many tries. Try again in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}.` : "";
@@ -86,6 +98,7 @@ export function lockGate(seconds) {
     clearInterval(locked);
     locked = 0;
     $("pin").disabled = $("pin-eye").disabled = false;
+    paintLock(false);
     syncUnlock();
   };
   locked = setInterval(tick, 1000);
@@ -101,13 +114,10 @@ export function paintHead(meta, crumbs, goTo) {
   $("owner-line").textContent = [meta.ownerName, crumbs.length > 2 && meta.label, until(meta)].filter(Boolean).join(" · ");
   const back = $("crumbs");
   back.classList.toggle("hidden", !deep);
-  back.innerHTML = "";
+  back.replaceChildren();
   if (!deep) return;
-  const button = document.createElement("button");
+  const button = h("button", "g3-back t-label", i3("arrow-left"), h("span", "", crumbs.at(-2).name));
   button.type = "button";
-  button.className = "g3-back t-label";
-  button.innerHTML = `${i3("arrow-left")}<span></span>`;
-  button.querySelector("span").textContent = crumbs.at(-2).name;
   button.addEventListener("click", () => goTo(crumbs.length - 2));
   back.append(button);
 }
@@ -121,17 +131,26 @@ export function paintMeta(el, summary, loaded, bytes, newest) {
         other > 0 && ["file", other, plural(other, "other file")],
       ].filter(Boolean)
     : loaded ? [["image", `${loaded} shown`, `${loaded} shown, counting the rest`]] : [];
-  el.innerHTML = parts.map(([icon, n, label]) => `<span title="${label}">${i3(icon)}<span aria-hidden="true">${n.toLocaleString()}</span><span class="d3-pill">${label}</span></span>`).join("");
-  if (parts.length) el.insertAdjacentHTML("beforeend", `<span>${fmtBytes(bytes)}</span>`);
+  el.replaceChildren(...parts.map(([icon, n, label]) => {
+    const count = h("span", "", n.toLocaleString());
+    count.setAttribute("aria-hidden", "true");
+    const part = h("span", "", i3(icon), count, h("span", "d3-pill", label));
+    part.title = label;
+    return part;
+  }));
+  if (parts.length) el.append(h("span", "", fmtBytes(bytes)));
   if (parts.length && newest) el.lastElementChild.append(` · ${tools.updatedText(newest)}`);
   if (summary) tools.syncShow(other);
 }
 
 export function paintFolder(el, stats) {
   el.className = "c-folder-card";
-  el.innerHTML = `<span class="c-folder-card-thumb">${i3("folder")}</span><span class="c-folder-card-text"><span class="c-folder-card-title t-label"></span><span class="c-folder-card-meta t-caption"></span></span>${i3("chevron-right", "c-folder-card-chevron")}`;
-  el.querySelector(".c-folder-card-title").textContent = el.dataset.name;
-  const line = el.querySelector(".c-folder-card-meta");
+  const line = h("span", "c-folder-card-meta t-caption");
+  el.replaceChildren(
+    h("span", "c-folder-card-thumb", i3("folder")),
+    h("span", "c-folder-card-text", h("span", "c-folder-card-title t-label", el.dataset.name), line),
+    i3("chevron-right", "c-folder-card-chevron"),
+  );
   if (!stats) return line.remove();
   const files = stats.files || 0;
   line.textContent = !files && stats.folders ? plural(stats.folders, "folder")
@@ -152,11 +171,11 @@ export const SKELETON = `<div class="g3-skeleton">${ROWS.map((row) => `<div>${ro
 // A file with no thumbnail (or one that failed): icon, type and name.
 export function noPreview(file, kind) {
   const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1].toUpperCase() || kind;
-  return tools.h(
+  return h(
     "div", "file-ico g3-nopreview",
-    tools.i3(/^video\//.test(file.mime) ? "video" : "file-text"),
-    tools.h("span", "", ext),
-    tools.h("b", "", `${file.name} · ${fmtBytes(file.size)}`),
+    i3(/^video\//.test(file.mime) ? "video" : "file-text"),
+    h("span", "", ext),
+    h("b", "", `${file.name} · ${fmtBytes(file.size)}`),
   );
 }
 
@@ -166,24 +185,28 @@ export function paintAccount(viewer, switchAccount) {
   $("account-switch").onclick = () => switchAccount($("account-switch"), $("account-err"));
 }
 
-export function block(host, art, title, body, icon, label, action) {
-  host.innerHTML = `<div class="c-empty-block g3-block"><img class="c-empty-block-art s3-art" alt="" src="/art-v3/${art}.svg"><h2 class="c-empty-block-title t-heading"></h2><p class="c-empty-block-body t-body-small"></p><button type="button" class="c-button is-secondary">${icon ? i3(icon) : ""}<span></span></button></div>`;
-  host.querySelector("h2").textContent = title;
-  host.querySelector("p").textContent = body;
-  const button = host.querySelector("button");
-  button.querySelector("span").textContent = label;
-  if (action) button.addEventListener("click", action);
-  else button.remove();
+export function block(host, art, title, body, button) {
+  const img = h("img", "c-empty-block-art s3-art");
+  img.alt = "";
+  img.src = `/art-v3/${art}.svg`;
+  host.replaceChildren(h("div", "c-empty-block g3-block", img, h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), ...(button ? [button] : [])));
+}
+
+export function blockButton(action, ...kids) {
+  const button = h("button", "c-button is-secondary", ...kids);
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
 }
 
 export function showEmpty(host, meta, crumbs, goTo) {
   const who = meta.ownerName ? `${meta.ownerName} hasn’t` : "Nobody has";
-  block(host, "empty-folder", "Nothing in this folder yet", `${who} added files here.`, "", "Back to album", crumbs.length > 1 && (() => goTo(0)));
+  block(host, "empty-folder", "Nothing in this folder yet", `${who} added files here.`, crumbs.length > 1 && blockButton(() => goTo(0), h("span", "", "Back to album")));
 }
 
 export function showLoadError(host, reload) {
-  block(host, navigator.onLine ? "drive-off" : "offline", "Couldn’t load this page", "Check your connection and try again.", "retry", "Retry", () => {
-    host.innerHTML = SKELETON;
+  block(host, "offline", "Couldn’t load this page", "Check your connection and try again.", blockButton(() => {
+    host.replaceChildren();
     reload();
-  });
+  }, h("span", "", "Retry")));
 }
