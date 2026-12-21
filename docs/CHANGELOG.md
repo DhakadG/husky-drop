@@ -22,6 +22,11 @@ the way they are. Goal-by-goal status for the September round lives in
   hide filmstrip (`T`) and motion (`A`) keep their keys. The guide, the pinned
   info panel, filmstrip size and skip-10 buttons are gone from v3; skip 10 is
   still `,` and `.`. "Load original" for heavy photos moved into Info.
+- **Photos open from the keyboard.** A v3 card takes focus and Enter opens it.
+  In v2 only the select and download buttons could be reached.
+- **Review fixes to the gallery:** the report button on a state page shows its
+  own result, Retry no longer reads an old listing, and the grid gap follows
+  the same 640 px rule as the stylesheet.
 - **Left out:** "Location hidden by …". There is no setting that hides it yet,
   and saying so would be untrue: originals still carry their GPS data.
 - **Known limit:** a linked item past the first 2,000 files of a folder reads
