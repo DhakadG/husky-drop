@@ -4,6 +4,28 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 gallery: select mode and ZIP progress (PR 5c)
+
+- **"All" is a scope, not a list.** The gallery is paged, so a list of what is
+  on screen was never the whole album. With `all: true` the server takes the
+  files from the share index, keeps the folder paths in the archive, and the
+  page sends only the exceptions. With a filter or a search on, Select all
+  means the files shown, because the server's "all" knows neither.
+- **Too many files is an answer, not a cut.** v2 silently stops at 1,000. A
+  tracked request gets `413` with the count, and the page offers the album
+  folder by folder.
+- **Progress and Cancel.** The LiveTracker holds each ZIP's status in memory,
+  with at most 60 reports per download and no KV writes. A lost status or a
+  slow tracker never stops the download itself.
+- **Retry sends only what is missing when the ZIP arrived whole** (`short`:
+  some files would not open; they are listed in `MISSING FILES.txt`). After a
+  broken or cancelled ZIP it sends everything, because browsers discard the
+  partial file.
+- **v2 is unchanged.** Requests without `track: true` get the same ticket and
+  the same archive as before.
+- **Not tested on Cloudflare:** noticing that a guest hung up, and the CPU time
+  of a ZIP near 6 GB (estimated at 14 of the 30 seconds allowed).
+
 ## 2026-12-22 — Arukura v3 gallery: folders, View panel, search (PR 5b)
 
 - **Search covers the whole album.** `POST /api/share/search` reads the share
@@ -51,6 +73,22 @@ element and is identical.
 - **`ownerName`** is in the share metadata, as it already was for drops.
 - **Not here yet:** search and the final View sheet (5b), Select, "All" and
   ZIP states (5c).
+
+## 2026-12-22 — New Arukura mark and clearer icons
+
+The first mark was a plain house with a slot. It looked like a property logo
+and its thin roof line disappeared at 16 px.
+
+- **New mark.** A letter A drawn as the curved roof of a kura (storehouse),
+  with one print kept inside: *aru*, there is; *kura*, storehouse. Flat feet
+  and a gap round the print keep it clear at 16 px. `brand-mark-v3.svg` is
+  still used as a CSS mask, so it follows the theme colour.
+- **v3 pages get their own tab and home-screen icons**, `favicon-v3.svg` and
+  `apple-touch-icon-v3.png`. The v2 pages keep the old ones.
+- **15 icons redrawn.** Settings read as a sun, log out pointed back like "go
+  back", and refresh was a copy of retry. The others were too fine at 18 px.
+  They are ahead of Figma: update the masters before exporting the sprite.
+
 
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
