@@ -1,0 +1,15 @@
+/* Arukura v3 state page (state-v3.js). Sizes from Figma "State pages": 1200 centred, 375 from the top. */
+.s3 { min-height: calc(100dvh - 104px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: var(--space-32) var(--space-20); text-align: center; }
+.s3-art { width: 96px; height: 96px; border-radius: 50%; background: #f8f6f2; }
+/* ponytail: the art is light-only SVG; flipping lightness gives a dark disc with a light drawing. Draw dark masters if the tint looks off. */
+@media (prefers-color-scheme: dark) { .s3-art { filter: invert(1) hue-rotate(180deg); } }
+.s3-chip { max-width: 100%; box-sizing: border-box; padding: var(--space-4) var(--space-12); border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s3-title { margin: 0; max-width: 640px; font: 600 34px/40px var(--font-sans); letter-spacing: -0.85px; color: var(--color-text); text-wrap: balance; }
+.s3-body { margin: 0; max-width: 460px; font-variant-numeric: tabular-nums; color: var(--color-text-2); text-wrap: balance; overflow-wrap: anywhere; }
+main:has(.s3[data-kind="banned"]) + .d3-foot button { display: none; }
+.s3 .c-button { text-decoration: none; }
+@media (max-width: 959px) {
+  .s3 { min-height: 0; justify-content: flex-start; gap: 14px; padding: 96px var(--space-32) var(--space-24); }
+  .s3-art { width: 64px; height: 64px; }
+  .s3-title { font: 600 24px/30px var(--font-sans); letter-spacing: -0.48px; }
+}

@@ -427,6 +427,17 @@ async function main() {
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop.html");
   assert.equal(await (await worker.fetch(request("/s/spiti?ui=3"), policyEnv)).text(), "page:/share.html", "?ui=3 does not touch share links");
+  // A person at a wrong address gets the state page, still a 404; a script gets a bare one.
+  const lostEnv = makeEnv({ ASSETS: { fetch: async (req) => (req.url.endsWith("/state-v3.html") ? new Response("state", { headers: { "content-type": "text/html" } }) : new Response(null, { status: 404 })) } });
+  const lost = await worker.fetch(request("/zzz", { headers: { accept: "text/html" } }), lostEnv);
+  assert.deepEqual([lost.status, await lost.text(), !!lost.headers.get("content-security-policy")], [404, "state", true]);
+  assert.equal(await (await worker.fetch(request("/zzz.js"), lostEnv)).text(), "", "a missing script is not answered with a page");
+  // A blocked device keeps its 403; ?ui=3 only changes the page.
+  lostEnv.LIVE_TRACKER = { idFromName: () => "x", get: () => ({ fetch: async () => Response.json({ banned: true }) }) };
+  const banned = (q) => worker.fetch(request(`/d/spiti${q}`, { headers: { cookie: "hd_did=0123456789abcdef01234567" } }), lostEnv);
+  const [v2Ban, v3Ban] = [await banned(""), await banned("?ui=3")];
+  assert.deepEqual([v2Ban.status, v3Ban.status, await v3Ban.text()], [403, 403, "state"]);
+  assert.match(await v2Ban.text(), /Access blocked/);
 
   let res = await worker.fetch(
     jsonRequest("/api/admin/links", {

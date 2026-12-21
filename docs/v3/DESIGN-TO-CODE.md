@@ -86,8 +86,8 @@ Each PR cites its screen IDs, W-IDs and sitemap nodes, updates `docs/API.md` and
 | 2c | Admin components (done) | Components v2 | KPI tile, Live session, Log line |
 
 Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over the ~500-line guideline. The two rails and the two tab bars share one structure, so shared selector lists should trim nav. Do this when a screen PR next touches them.
-| 3 | Guest drop | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
-| 4 | State pages | State pages + ST-* | One template, 12 variants |
+| 3 | Guest drop (done) | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
+| 4 | State pages (done) | State pages + ST-* | One template, 12 variants |
 | 5 | Guest gallery | Gallery rows + GAL-* | Album, folders, View sheet, selection, ZIP states |
 | 6 | Viewer | Viewer row + VWR-* | Photo, video, can't play, failed, info, deep link |
 | 7 | Admin shell and pages | Admin rows + ADM-* | Rail gains a Library link |
