@@ -168,7 +168,7 @@ export function paintFolder(el, stats) {
 }
 
 const ROWS = [[140, 90, 122], [110, 120, 122], [170, 186], [120, 150, 90]];
-export const SKELETON = `<div class="g3-skeleton">${ROWS.map((row) => `<div>${row.map((w) => `<span class="d3-bone" style="flex:${w}"></span>`).join("")}</div>`).join("")}</div>`;
+export const SKELETON = `<div class="g3-skeleton"><div class="is-folders">${'<span class="d3-bone"></span>'.repeat(3)}</div>${ROWS.map((row) => `<div>${row.map((w) => `<span class="d3-bone" style="flex:${w}"></span>`).join("")}</div>`).join("")}</div>`;
 
 // A file with no thumbnail (or one that failed): icon, type and name.
 export function noPreview(file, kind) {

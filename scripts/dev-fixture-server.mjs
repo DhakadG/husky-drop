@@ -553,41 +553,51 @@ function searchGallery(gallery, q) {
   return { indexed: true, complete: true, total: files.length, files, folders };
 }
 
+function galleryList(gallery, slug, folderToken) {
+  if (slug === "fx-listslow") return null; // never answered
+  const flaky = slug === (folderToken ? "fx-deeperr" : "fx-loadonce");
+  if (slug === "fx-loaderr" || (flaky && failsThisTime(`${slug} ${folderToken}`))) return [500, { error: "internal error" }];
+  const folder = gallery.get(folderToken);
+  if (!folder) return NO_FOLDER;
+  const { files, subfolders } = slug === "fx-empty" ? { files: [], subfolders: [] } : folder;
+  return [200, {
+    folders: [{
+      index: 0, fid: folder.fid, name: folder.name, nextPageToken: "", loadedCount: files.length, hasMore: false,
+      files: files.map((file) => file.listing),
+      subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}` })),
+    }],
+    allowZip: true,
+  }];
+}
+
+// Each handler returns [status, body], or null to leave the request open.
+const NO_FOLDER = [404, { error: "fixture folder not found" }];
+const GALLERY_POSTS = {
+  verify(gallery, { slug, pin }) {
+    if (slug === "fx-locked") return [429, { error: "too many wrong attempts", retryAfter: 58 }];
+    return GALLERY_STATES[slug].requiresPin && pin !== "1234" ? [403, { error: "wrong PIN" }] : [200, { ok: true }];
+  },
+  redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
+  list: (gallery, { slug, folderToken = "" }) => galleryList(gallery, slug, folderToken),
+  search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
+  summary(gallery, { slug, folderToken = "" }) {
+    if (slug === "fx-empty") return [200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true }];
+    return gallery.has(folderToken) ? [200, gallerySummary(gallery, folderToken)] : NO_FOLDER;
+  },
+  stats: (gallery, { slug }) => [200, slug === "fx-empty" ? { indexed: false, folders: {} } : galleryStats()],
+};
+
 // Returns true when a gallery slug answered; false falls through to the
 // handlers shared with local-media (refresh-dl, file-info, opened, track...).
 function serveGalleryPost(response, requestPath, body, gallery) {
-  const { slug, pin, folderToken = "" } = body;
-  if (requestPath === "/api/share/verify") {
-    if (slug === "fx-locked") sendJson(response, 429, { error: "too many wrong attempts", retryAfter: 58 });
-    else if (GALLERY_STATES[slug].requiresPin && pin !== "1234") sendJson(response, 403, { error: "wrong PIN" });
-    else sendJson(response, 200, { ok: true });
-  } else if (requestPath === "/api/share/redirect" && slug === "fx-redirect") {
-    sendJson(response, 200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) });
-  } else if (requestPath === "/api/share/list") {
-    if (slug === "fx-listslow") return true; // never answered
-    const folder = gallery.get(folderToken);
-    if (slug === "fx-loaderr" || (slug === (folderToken ? "fx-deeperr" : "fx-loadonce") && failsThisTime(`${slug} ${folderToken}`))) sendJson(response, 500, { error: "internal error" });
-    else if (!folder) sendJson(response, 404, { error: "fixture folder not found" });
-    else {
-      const empty = slug === "fx-empty";
-      const files = empty ? [] : folder.files.map((file) => file.listing);
-      const subfolders = empty ? [] : folder.subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}` }));
-      sendJson(response, 200, {
-        folders: [{ index: 0, fid: folder.fid, name: folder.name, files, subfolders, nextPageToken: "", loadedCount: files.length, hasMore: false }],
-        allowZip: true,
-      });
-    }
-  } else if (requestPath === "/api/share/search") {
-    sendJson(response, 200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, body.q));
-  } else if (requestPath === "/api/share/summary") {
-    if (slug === "fx-empty") sendJson(response, 200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true });
-    else if (!gallery.has(folderToken)) sendJson(response, 404, { error: "fixture folder not found" });
-    else sendJson(response, 200, gallerySummary(gallery, folderToken));
-  } else if (requestPath === "/api/share/stats") {
-    sendJson(response, 200, slug === "fx-empty" ? { indexed: false, folders: {} } : galleryStats());
-  } else if (requestPath === "/api/share/zip-ticket") sendZipTicket(response, gallery, body);
-  else if (requestPath === "/api/share/warm") sendNoContent(response);
-  else return false;
+  const action = requestPath.replace("/api/share/", "");
+  if (action === "zip-ticket") sendZipTicket(response, gallery, body);
+  else if (action === "warm") sendNoContent(response);
+  else {
+    if (!Object.hasOwn(GALLERY_POSTS, action) || (action === "redirect" && body.slug !== "fx-redirect")) return false;
+    const answer = GALLERY_POSTS[action](gallery, body);
+    if (answer) sendJson(response, ...answer);
+  }
   return true;
 }
 

@@ -30,6 +30,18 @@ export function folderName(folders, parents, id) {
   return cleanText((path.startsWith(above) ? path.slice(above.length) : name) || "folder", 200);
 }
 
+// An index row in the shape Drive returns.
+const driveRow = (f) => ({
+  id: f.id,
+  name: f.n,
+  mimeType: f.m,
+  size: f.s,
+  modifiedTime: f.t ? new Date(f.t).toISOString() : "",
+  thumbnailLink: f.th ? "indexed" : "",
+  videoMediaMetadata: { durationMillis: f.d },
+  rev: f.r,
+});
+
 export async function searchShare(request, env) {
   const b = await request.json().catch(() => ({}));
   const { share, error } = await loadActiveShare(env, cleanText(b.slug || "", 60));
@@ -43,9 +55,13 @@ export async function searchShare(request, env) {
   if (resolved.error) return resolved.error;
   const q = norm(cleanText(b.q || "", 80));
   if (q.length < 2) return json({ error: "search needs 2 letters" }, 400);
+  return json(await searchIndex(env, share, resolved, q));
+}
 
+// Every gate has passed: read the index and answer.
+async function searchIndex(env, share, resolved, q) {
   const [{ pointer, folders }, rows] = await Promise.all([loadStats(env, share.slug), loadFiles(env, share.slug)]);
-  if (!folders || (!rows.length && pointer.files)) return json({ indexed: false });
+  if (!folders || (!rows.length && pointer.files)) return { indexed: false };
 
   // The stored root/parent flags can be stale; only what today's share.folderIds
   // reaches is visible, also below a folder token minted before a removal.
@@ -74,16 +90,7 @@ export async function searchShare(request, env) {
 
   const [previews, imagePreviews] = await Promise.all([previewIndex(env), sharePreviewIndex(env)]);
   const files = await Promise.all(found.slice(0, MAX_FILES).map(async (f) => ({
-    ...(await publicShareFile(env, share, {
-      id: f.id,
-      name: f.n,
-      mimeType: f.m,
-      size: f.s,
-      modifiedTime: f.t ? new Date(f.t).toISOString() : "",
-      thumbnailLink: f.th ? "indexed" : "",
-      videoMediaMetadata: { durationMillis: f.d },
-      rev: f.r,
-    }, previews, imagePreviews)),
+    ...(await publicShareFile(env, share, driveRow(f), previews, imagePreviews)),
     in: shared.get(f.f) ? nameOf(f.f) : "",
   })));
   const matched = await Promise.all(hits.map(async (id) => {
@@ -92,5 +99,5 @@ export async function searchShare(request, env) {
     return { ...(await card(id)), path: await Promise.all(chain) };
   }));
   const complete = pointer.complete !== false && targets.every((id) => folders[id]);
-  return json({ indexed: true, complete, total: found.length, files, folders: matched });
+  return { indexed: true, complete, total: found.length, files, folders: matched };
 }

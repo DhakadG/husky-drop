@@ -103,6 +103,8 @@ body.share3::after { content: none; }
 .g3-skeleton { display: flex; flex-direction: column; gap: 4px; }
 .g3-skeleton > div { display: flex; gap: 4px; height: 200px; }
 .g3-skeleton .d3-bone { flex: 1; border-radius: 2px; }
+.share3 .g3-skeleton > .is-folders { gap: var(--space-8); height: 54px; margin-bottom: var(--space-8); overflow: hidden; }
+.g3-skeleton > .is-folders .d3-bone { flex: 0 0 180px; border-radius: var(--radius-control); }
 .g3-block { margin: 0 auto; }
 .g3-meta:empty { display: none; }
 .g3-page:has(.g3-skeleton) .g3-view { visibility: hidden; }
