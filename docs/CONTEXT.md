@@ -131,7 +131,7 @@ HTML pages: `index.html`, `admin.html`, `drop.html`, `share.html`,
 `uiIcon()` validates every name against the catalog.
 Arukura v3 foundations sit beside these; only the 404 page and `?ui=3` use them:
 `tokens-v3.css` (from `docs/v3/tokens-v3.json`, the Figma export),
-`icons-v3.svg` (70 Figma masters), `fonts/figtree-latin-wght.woff2` and
+`icons-v3.svg` (70 icons; 15 are newer than their Figma masters), `fonts/figtree-latin-wght.woff2` and
 `grain-v3.png` (written by `scripts/grain-v3.mjs`). Components: `v3-controls.css`,
 `v3-inputs.css` + `.js`, `v3-feedback.css` + `.js`, `v3-display.css`, `v3-media.css`, `v3-nav.css`,
 `v3-viewer.css`, `v3-admin.css`; state art in `art-v3/`.
