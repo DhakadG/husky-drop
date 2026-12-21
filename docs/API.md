@@ -392,7 +392,7 @@ pixel work with sharp + libraw + libheif + exiftool.
   (`rule_action.type` → `rule` / `ruleWhy` on the device row).
 - `PATCH /api/admin/links/:slug` and `/api/admin/shares/:slug` accept
   `{archived: true|false}`; archived links report state `archived` and are
-  closed to visitors.
+  closed to visitors: every guest endpoint answers 410, as for expired ones.
 - `GET /api/admin/sessions?limit` — recent device rows.
 - `GET|POST|DELETE /api/admin/people/suggestions` — Claude-proposed merges
   of unsigned visits into accounts (POST runs the pass now; DELETE `{key}`

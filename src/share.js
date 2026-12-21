@@ -17,6 +17,7 @@ import {
   normalizeShareStats,
   normalizeTheme,
   sha256,
+  isClosed,
   shareState,
 } from "./util.js";
 import { driveGrantAnyoneReader, driveListFolder } from "./drive.js";
@@ -50,6 +51,7 @@ export async function loadActiveShare(env, slug) {
     }
     return { share: null, error: json({ error: "this share link has expired" }, 410) };
   }
+  if (isClosed(state)) return { share: null, error: json({ error: "this share link has closed" }, 410) };
   if (state === "paused") return { share: null, error: json({ error: "this share link is paused" }, 403) };
   return { share, error: null };
 }
