@@ -4,7 +4,7 @@
 .s3-art { width: 96px; height: 96px; border-radius: 50%; background: #f8f6f2; }
 .s3-chip { max-width: 100%; box-sizing: border-box; padding: var(--space-4) var(--space-12); border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s3-title { margin: 0; max-width: 640px; font: 600 34px/40px var(--font-sans); letter-spacing: -0.85px; color: var(--color-text); text-wrap: balance; }
-.s3-body { margin: 0; max-width: 460px; color: var(--color-text-2); text-wrap: pretty; overflow-wrap: anywhere; }
+.s3-body { margin: 0; max-width: 460px; color: var(--color-text-2); text-wrap: balance; overflow-wrap: anywhere; }
 main:has(.s3[data-kind="banned"]) + .d3-foot button { display: none; }
 .s3 .c-button { text-decoration: none; font-variant-numeric: tabular-nums; }
 @media (max-width: 959px) {
