@@ -5,6 +5,7 @@
 import { h, i3 } from "./share-tools-v3.js";
 
 const $ = (id) => document.getElementById(id);
+const GONE = new Set([404, 410]); // the ticket expired
 const POLL_MS = 2000; // each poll reads the ticket from KV
 const START_MS = 2 * 60000; // a phone may be asking where to save the file
 const QUIET_MS = 5 * 60000;
@@ -83,6 +84,9 @@ function enter() {
   note = null;
   repaintTiles();
   $("select-exit").focus({ preventScroll: true });
+  // Bring the photos up under the bar, as if the album head were gone.
+  const gap = (document.querySelector(".g-card")?.getBoundingClientRect().top || 0) - $("select-bar").offsetHeight - 8;
+  if (gap > 0) window.scrollBy({ top: gap, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
 function leave() {
@@ -142,31 +146,31 @@ async function start(body, origin = body) {
   note = null;
   api.track("zip_requested", { selected: body.files?.length || 0 });
   paint();
-  let r = null;
-  let d = {};
-  try {
-    r = await fetch("/api/share/zip-ticket", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug: api.slug, pin: api.pin(), track: true, format: api.format(), ...body }),
-      signal: mine.ctrl.signal,
-    });
-    d = await r.json().catch(() => ({}));
-  } catch {
-    // Offline or cancelled: told apart below.
-  }
-  if (job !== mine) return;
-  if (r?.ok) return run(mine, d);
+  const { status, d } = await ticket(body, mine.ctrl.signal);
+  if (job !== mine) return; // cancelled
+  if (status === 200) return run(mine, d);
   job = null;
-  if (body.retry && (r?.status === 404 || r?.status === 410)) return start(origin);
-  if (r?.status === 413) overCap(body, d);
-  else if (body.all && (r?.status === 409 || r?.status === 400)) notCounted(body);
-  else {
-    api.track("zip_failed", { message: String(d.error || "offline").slice(0, 120) });
-    if (r && r.status !== 500 && d.error) api.toast(r.status === 451 ? "Download blocked" : "Could not make the ZIP", d.error, "err");
-    failed("The ZIP did not start.", () => start(body, origin));
-  }
+  if (body.retry && GONE.has(status)) return start(origin);
+  refused(status, d, body, origin);
   paint();
+}
+
+// status 0: offline or cancelled.
+function ticket(body, signal) {
+  return fetch("/api/share/zip-ticket", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ slug: api.slug, pin: api.pin(), track: true, format: api.format(), ...body }),
+    signal,
+  }).then(async (r) => ({ status: r.status, d: await r.json().catch(() => ({})) }), () => ({ status: 0, d: {} }));
+}
+
+function refused(status, d, body, origin) {
+  if (status === 413) return overCap(body, d);
+  if (body.all && (status === 409 || status === 400)) return notCounted(body);
+  api.track("zip_failed", { message: String(d.error || "offline").slice(0, 120) });
+  if (d.error && status !== 500) api.toast(status === 451 ? "Download blocked" : "Could not make the ZIP", d.error, "err");
+  failed("The ZIP did not start.", () => start(body, origin));
 }
 
 function run(mine, d) {
@@ -187,14 +191,10 @@ function run(mine, d) {
 }
 
 async function poll(mine) {
-  let s = null;
-  try {
-    const r = await fetch(`/api/share/zip-status/${mine.ticket}`);
-    if (r.ok) s = await r.json();
-    else if (r.status === 404 || r.status === 410) s = { state: "gone" };
-  } catch {
-    // Offline for a moment: judge() gives up after a while.
-  }
+  // No answer is null: judge() gives up after a while.
+  const s = await fetch(`/api/share/zip-status/${mine.ticket}`)
+    .then((r) => (r.ok ? r.json() : GONE.has(r.status) ? { state: "gone" } : null))
+    .catch(() => null);
   if (job !== mine) return;
   const verdict = judge(mine, s, Date.now());
   if (verdict === "running" || verdict === "waiting") {
@@ -202,16 +202,20 @@ async function poll(mine) {
     return paint();
   }
   job = null;
+  settle(mine, verdict, s);
+  paint();
+}
+
+function settle(mine, verdict, s) {
   const again = () => start({ retry: mine.ticket }, mine.origin);
   if (verdict === "short") failed(`ZIP finished. ${files(s.missingCount)} missing.`, again);
   // A browser throws a broken ZIP away, so Retry sends every file and no count is shown.
-  else if (verdict === "failed") failed(mine.seen ? "ZIP stopped before the end." : "The ZIP did not start.", again);
+  else if (verdict === "failed") failed(s && s.state !== "waiting" ? "ZIP stopped before the end." : "The ZIP did not start.", again);
   else if (verdict === "lost") api.toast("Check your downloads", "We lost track of this ZIP. It may still be downloading.");
   else {
     if (pick) pick.done.add(mine.origin);
     api.toast("ZIP ready", "It is in your downloads.", "ok");
   }
-  paint();
 }
 
 function cancel() {
@@ -304,11 +308,14 @@ function dock() {
 }
 
 export function paint() {
+  document.body.classList.toggle("selecting", api.sel.on);
+  paintButtons(summary());
+  paintDock();
+}
+
+function paintButtons(s) {
   const { sel, selected } = api;
-  const on = sel.on;
-  const s = summary();
-  document.body.classList.toggle("selecting", on);
-  $("select-bar").hidden = !on;
+  $("select-bar").hidden = !sel.on;
   $("select-title").textContent = $("label").textContent;
   const zip = api.allowZip() && !!base()?.folders.some((f) => f.files.length || f.subfolders?.length);
   $("select-toggle").hidden = !zip;
@@ -318,14 +325,16 @@ export function paint() {
   const full = sel.all ? !sel.except.size : selected.size > 0 && selected.size >= (canAll() ? s.files : api.visible.size);
   $("select-all").hidden = full;
   $("select-none").hidden = !full;
+}
 
+function paintDock() {
   const [key, nodes, spoken = key] = dock();
   const box = $("zip-dock");
   if (key !== painted) {
     const focused = box.contains(document.activeElement);
     box.replaceChildren(...nodes);
     box.hidden = !nodes.length;
-    if (focused) (box.querySelector("button") || (on ? $("select-exit") : $("select-toggle"))).focus({ preventScroll: true });
+    if (focused) (box.querySelector("button") || $(api.sel.on ? "select-exit" : "select-toggle")).focus({ preventScroll: true });
     painted = key;
   }
   if (job) {
