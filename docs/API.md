@@ -19,6 +19,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   the folder from Drive in that order (send it with every `pageToken` of the
 >   same listing); default is by name.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
+>   `ownerName` is the display name from `OWNER_DISPLAY_NAME`, or "".
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
 > - `POST /api/share/opened` `{slug}` - share open counter (DO-batched).
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists

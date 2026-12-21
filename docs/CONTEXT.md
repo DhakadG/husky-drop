@@ -142,6 +142,10 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `state-v3.js` + `.css` is the one template for links that cannot open;
 `state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
 and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
+`/s/:slug?ui=3` serves `share-v3.html`: the same engine as `share.html`, plus
+`share-v3.js`, which `share.js` imports only when `data-ui="3"`. `share-v3.css`
+pulls `style.css` into a lower cascade layer (`v2`) because the viewer and tile
+internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 
 ### `scripts/` — tests, runners, tools
 
@@ -161,6 +165,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `docs-test.mjs` | doc links resolve, and every path this file names still exists |
 | `review-test.mjs` | the deep-review tooling: surfaces name real files, sharding covers each file once, unchanged targets are skipped |
 | `dev-fixture-server.mjs` (+ its test) | a local server with fake media so the share page can run with no Drive credentials; `/__v3/*` serves design fixture pages from `test/dev-fixtures/v3/` |
+| `share-v3-test.mjs` | v3 gallery ids, lazy v3 import, share wording on state pages |
 | `state-v3-test.mjs` | which state page a link gets, and the Drive-disconnected signal |
 | `v3-tokens-test.mjs`, `v3-components-test.mjs`, `grain-v3.mjs` | v3 tokens, sprite, grain and font must match `docs/v3/tokens-v3.json`; the grain generator |
 | `build-icons.mjs`, `get-refresh-token.mjs`, `migrate-r2.mjs` | tools, not tests |

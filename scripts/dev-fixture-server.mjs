@@ -112,7 +112,47 @@ const LANDSCAPE_EXIF = {
   location: null,
 };
 
+// Gallery fixtures for the v3 share page: /s/<slug> serves share.html, or
+// share-v3.html with ?ui=3. fx-pin takes 1234; other fx- slugs are missing
+// shares. /s/fx-banned?ui=3 serves the v3 state page.
+const GALLERY_META = {
+  label: "Himachal trip 2026",
+  ownerName: "Lena",
+  mode: "gallery",
+  requiresPin: false,
+  pinDigits: true,
+  requiresAuth: false,
+  viewer: null,
+  allowZip: true,
+  state: "active",
+  expiresAt: Date.UTC(2027, 0, 3, 12),
+  theme: {},
+  appName: "LostHusky's DropBox",
+};
+const GALLERY_STATES = {
+  "fx-album": {},
+  "fx-pin": { requiresPin: true },
+  "fx-locked": { requiresPin: true },
+  "fx-signin": { requiresAuth: true },
+  "fx-signin-pin": { requiresAuth: true, requiresPin: true, viewer: { name: "Asha Rao", email: "asha@example.com", picture: "" } },
+  "fx-empty": {},
+  "fx-loaderr": {},
+  "fx-listslow": {},
+  "fx-slow": {},
+  "fx-offline": {},
+  "fx-error": {},
+  "fx-missing": {},
+  "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12) },
+  "fx-paused": { state: "paused" },
+  "fx-archived": { state: "archived" },
+  "fx-redirect": { mode: "redirect" },
+};
+const THUMB_PREFIX = "/api/fixtures/thumb/";
+const ASPECTS = [1.67, 1.5, 1.33, 1, 0.75, 2];
+
 const SHARE_POST_PATHS = new Set([
+  "/api/share/stats",
+  "/api/share/warm",
   "/api/share/verify",
   "/api/share/redirect",
   "/api/share/list",
@@ -265,6 +305,125 @@ function fixtureMediaPath(id) {
   return `${MEDIA_PATH_PREFIX}${id}`;
 }
 
+function listingRecord(definition, size, dl, thumbs) {
+  return {
+    id: definition.id,
+    name: definition.name,
+    size,
+    mime: definition.type,
+    at: Date.parse(FIXTURE_AT),
+    thumb: thumbs.base,
+    thumbs,
+    thumbsExpireAt: FAR_FUTURE,
+    w: definition.width,
+    h: definition.height,
+    aspect: definition.width / definition.height,
+    dur: definition.durationMs,
+    dl,
+    dlExpiresAt: FAR_FUTURE,
+    downloadBlocked: false,
+    downloadBlockReason: "",
+  };
+}
+
+// Photos are generated SVG (their listed size is nominal); videos reuse the
+// h264 fixture under a per-file query so refresh-dl/file-info stay distinct.
+function galleryRecord(n, videoSize) {
+  const video = videoSize !== undefined;
+  const id = `fx-${n}`;
+  const thumb = `${THUMB_PREFIX}${n}.svg`;
+  const thumbs = { base: thumb, mid: thumb, max: thumb };
+  const definition = {
+    id,
+    name: video ? `VID_${2000 + n}.mp4` : `IMG_${2000 + n}.JPG`,
+    type: video ? "video/mp4" : "image/jpeg",
+    width: video ? 320 : Math.round(1200 * ASPECTS[n % ASPECTS.length]),
+    height: video ? 180 : 1200,
+    durationMs: video ? 2000 : 0,
+  };
+  const size = video ? videoSize : (2 + (n % 5)) * 1024 * 1024;
+  const dl = video ? `${fixtureMediaPath("h264-video")}?v=${id}` : thumb;
+  return {
+    ...definition,
+    infoWidth: definition.width,
+    infoHeight: definition.height,
+    infoDurationMs: definition.durationMs,
+    size,
+    dl,
+    thumbs,
+    listing: listingRecord(definition, size, dl, thumbs),
+  };
+}
+
+// folderToken -> contents; "" is the root.
+function buildGallery(videoSize) {
+  const photos = (from, count) => Array.from({ length: count }, (_, i) => galleryRecord(from + i));
+  const videos = (from) => [galleryRecord(from, videoSize), galleryRecord(from + 1, videoSize)]; // ids >= 300: 16:9 thumbs
+  return new Map([
+    ["", { fid: "", name: "Himachal trip 2026", files: [...photos(0, 24), ...videos(302)], subfolders: ["day1", "day2", "day3", "videos"] }],
+    ["fx:day1", { fid: "fx-day1", name: "Day 1 · Manali", files: photos(100, 8), subfolders: ["oldtown"] }],
+    ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
+    ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: photos(200, 6), subfolders: [] }],
+    ["fx:day3", { fid: "fx-day3", name: "Day 3 · Kasol", files: [], subfolders: [] }],
+    ["fx:videos", { fid: "fx-videos", name: "Videos", files: videos(300), subfolders: [] }],
+  ]);
+}
+
+function gallerySummary(gallery, token) {
+  if (!token) return { files: 232, folders: 4, bytes: 6549825126, images: 214, videos: 18, allowZip: true };
+  const total = { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true };
+  const add = (folder) => {
+    for (const file of folder.files) {
+      total.files += 1;
+      total.bytes += file.size;
+      total[file.type.startsWith("video/") ? "videos" : "images"] += 1;
+    }
+    for (const key of folder.subfolders) {
+      total.folders += 1;
+      add(gallery.get(`fx:${key}`));
+    }
+  };
+  add(gallery.get(token));
+  return total;
+}
+
+function galleryStats() {
+  const day = 24 * 3600 * 1000;
+  const folder = (photos, videos, gb, cover, age, folders = 0) => ({
+    files: photos + videos, photos, videos, folders,
+    bytes: Math.round(gb * 1024 ** 3),
+    newest: Date.parse(FIXTURE_AT) - age * day,
+    oldest: Date.parse(FIXTURE_AT) - (age + 1) * day,
+    cover: `${THUMB_PREFIX}${cover}.svg`,
+  });
+  return {
+    indexed: true,
+    generatedAt: Date.parse(FIXTURE_AT),
+    complete: true,
+    folders: {
+      "fx-day1": folder(86, 0, 1.4, 100, 3, 1),
+      "fx-oldtown": folder(4, 0, 0.1, 150, 4),
+      "fx-day2": folder(64, 0, 1.1, 200, 2),
+      "fx-day3": folder(46, 0, 0.8, 7, 1),
+      "fx-videos": folder(0, 18, 2.8, 300, 0),
+    },
+  };
+}
+
+function thumbSvg(n) {
+  const height = 600;
+  const width = Math.round(height * (n >= 300 ? 16 / 9 : ASPECTS[n % ASPECTS.length]));
+  const hue = (n * 47) % 360;
+  const at = (x, y) => `${Math.round(x * width)},${Math.round(y * height)}`;
+  const peak = 0.2 + (n % 5) * 0.08;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},55%,55%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360},70%,85%)"/></linearGradient></defs>
+<rect width="100%" height="100%" fill="url(#s)"/>
+<polygon points="${at(0, 0.75)} ${at(peak + 0.1, peak)} ${at(0.75, 0.8)} ${at(0.75, 1)} ${at(0, 1)}" fill="hsl(${(hue + 180) % 360},25%,40%)"/>
+<polygon points="${at(0.2, 1)} ${at(0.8 - peak / 3, peak + 0.2)} ${at(1, 0.65)} ${at(1, 1)}" fill="hsl(${(hue + 150) % 360},30%,25%)"/>
+</svg>`;
+}
+
 function buildFixtureData(mediaRoot) {
   const records = MEDIA_DEFINITIONS.map((definition) => {
     const stats = fs.statSync(path.join(mediaRoot, definition.file));
@@ -282,29 +441,15 @@ function buildFixtureData(mediaRoot) {
       size: stats.size,
       dl,
       thumbs,
-      listing: {
-        id: definition.id,
-        name: definition.name,
-        size: stats.size,
-        mime: definition.type,
-        at: Date.parse(FIXTURE_AT),
-        thumb: thumbs.base,
-        thumbs,
-        thumbsExpireAt: FAR_FUTURE,
-        w: definition.width,
-        h: definition.height,
-        aspect: definition.width / definition.height,
-        dur: definition.durationMs,
-        dl,
-        dlExpiresAt: FAR_FUTURE,
-        downloadBlocked: false,
-        downloadBlockReason: "",
-      },
+      listing: listingRecord(definition, stats.size, dl, thumbs),
     };
   });
+  const gallery = buildGallery(records.find((record) => record.id === "h264-video").size);
+  const all = [...records, ...[...gallery.values()].flatMap((folder) => folder.files)];
   return {
     records,
-    byDownload: new Map(records.map((record) => [record.dl, record])),
+    gallery,
+    byDownload: new Map(all.map((record) => [record.dl, record])),
     totalBytes: records.reduce((total, record) => total + record.size, 0),
   };
 }
@@ -354,7 +499,42 @@ function sendShareNotFound(response) {
 }
 
 function hasFixtureSlug(body) {
-  return body != null && typeof body === "object" && body.slug === SHARE_META.slug;
+  return body != null && typeof body === "object" && (body.slug === SHARE_META.slug || Object.hasOwn(GALLERY_STATES, body.slug));
+}
+
+// Returns true when a gallery slug answered; false falls through to the
+// handlers shared with local-media (refresh-dl, file-info, opened, track...).
+function serveGalleryPost(response, requestPath, body, gallery) {
+  const { slug, pin, folderToken = "" } = body;
+  if (requestPath === "/api/share/verify") {
+    if (slug === "fx-locked") sendJson(response, 429, { error: "too many wrong attempts", retryAfter: 58 });
+    else if (GALLERY_STATES[slug].requiresPin && pin !== "1234") sendJson(response, 403, { error: "wrong PIN" });
+    else sendJson(response, 200, { ok: true });
+  } else if (requestPath === "/api/share/redirect" && slug === "fx-redirect") {
+    sendJson(response, 200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) });
+  } else if (requestPath === "/api/share/list") {
+    if (slug === "fx-listslow") return true; // never answered
+    const folder = gallery.get(folderToken);
+    if (slug === "fx-loaderr") sendJson(response, 500, { error: "internal error" });
+    else if (!folder) sendJson(response, 404, { error: "fixture folder not found" });
+    else {
+      const empty = slug === "fx-empty";
+      const files = empty ? [] : folder.files.map((file) => file.listing);
+      const subfolders = empty ? [] : folder.subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}` }));
+      sendJson(response, 200, {
+        folders: [{ index: 0, fid: folder.fid, name: folder.name, files, subfolders, nextPageToken: "", loadedCount: files.length, hasMore: false }],
+        allowZip: true,
+      });
+    }
+  } else if (requestPath === "/api/share/summary") {
+    if (slug === "fx-empty") sendJson(response, 200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true });
+    else if (!gallery.has(folderToken)) sendJson(response, 404, { error: "fixture folder not found" });
+    else sendJson(response, 200, gallerySummary(gallery, folderToken));
+  } else if (requestPath === "/api/share/stats") {
+    sendJson(response, 200, slug === "fx-empty" ? { indexed: false, folders: {} } : galleryStats());
+  } else if (requestPath === "/api/share/warm") sendNoContent(response);
+  else return false;
+  return true;
 }
 
 function sendRootListing(response, fixtureData) {
@@ -399,11 +579,14 @@ async function serveShareApiRequest(request, response, requestPath, fixtureData)
       sendJson(response, 405, { error: "Method Not Allowed" });
       return;
     }
-    if (requestPath.slice("/api/share/meta/".length) !== SHARE_META.slug) {
-      sendShareNotFound(response);
-      return;
-    }
-    sendJson(response, 200, SHARE_META);
+    const slug = requestPath.slice("/api/share/meta/".length);
+    if (slug === SHARE_META.slug) sendJson(response, 200, SHARE_META);
+    else if (slug === "fx-slow") return; // never answered
+    else if (slug === "fx-offline") response.destroy();
+    else if (slug === "fx-error") sendJson(response, 500, { error: "internal error" });
+    else if (slug === "fx-missing" || (slug.startsWith("fx-") && !Object.hasOwn(GALLERY_STATES, slug))) sendJson(response, 404, { error: "share not found" });
+    else if (Object.hasOwn(GALLERY_STATES, slug)) sendJson(response, 200, { slug, ...GALLERY_META, ...GALLERY_STATES[slug] });
+    else sendShareNotFound(response);
     return;
   }
 
@@ -426,6 +609,8 @@ async function serveShareApiRequest(request, response, requestPath, fixtureData)
     sendShareNotFound(response);
     return;
   }
+
+  if (body.slug !== SHARE_META.slug && serveGalleryPost(response, requestPath, body, fixtureData.gallery)) return;
 
   switch (requestPath) {
     case "/api/share/verify":
@@ -618,7 +803,8 @@ async function serveDropApiRequest(request, response, requestPath) {
     return true;
   }
   if (request.method !== "POST") return false;
-  if (requestPath === "/api/verify") sendJson(response, 403, { error: "wrong pin" });
+  if (["/api/hello", "/api/client-error"].includes(requestPath)) sendNoContent(response);
+  else if (requestPath === "/api/verify") sendJson(response, 403, { error: "wrong pin" });
   else if (["/api/opened", "/api/preflight", "/api/identify"].includes(requestPath)) sendJson(response, 200, { results: [] });
   else return false;
   return true;
@@ -648,12 +834,27 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
+  const thumb = decodedPath.startsWith(THUMB_PREFIX) && /^(\d{1,4})\.svg$/.exec(decodedPath.slice(THUMB_PREFIX.length));
+  if (thumb) {
+    const body = thumbSvg(Number(thumb[1]));
+    const headers = { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) };
+    // the viewer rejects a "full" image without these
+    if (new URL(request.url, `http://${HOST}`).searchParams.get("inline") === "1") {
+      headers["X-Husky-Asset-Tier"] = "full";
+      headers["X-Husky-Original-Bytes"] = headers["Content-Length"];
+    }
+    response.writeHead(200, headers);
+    response.end(body);
+    return;
+  }
+
   let requestPath = decodedPath;
   let isFixtureShare = false;
   if (decodedPath === "/") {
     requestPath = "/index.html";
-  } else if (decodedPath === SHARE_PATH) {
-    requestPath = "/share.html";
+  } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {
+    const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
+    requestPath = !v3 ? "/share.html" : decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";
     isFixtureShare = true;
   } else if (decodedPath.startsWith("/d/")) {
     // ?fx=<state> adds test/dev-fixtures/v3/drop-fx.js, which fakes an upload

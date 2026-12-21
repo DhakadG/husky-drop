@@ -73,6 +73,7 @@ export async function getShareMeta(request, env, slug) {
     state: shareState(raw),
     expiresAt: raw.expiresAt || null,
     theme: normalizeTheme(raw.theme),
+    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
     appName: APP_NAME,
   });
 }

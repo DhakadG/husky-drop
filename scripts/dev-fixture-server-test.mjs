@@ -630,6 +630,15 @@ async function main() {
     const unknownShare = await fetch(`${started.origin}/s/unknown`);
     assert.equal(unknownShare.status, 404);
 
+    const album = await postJson(started.origin, "/api/share/list", { slug: "fx-album" });
+    const [albumRoot] = album.body.folders;
+    assert.equal(albumRoot.files.length, 26);
+    assert.equal(albumRoot.subfolders.length, 4);
+    assert.equal((await fetch(`${started.origin}${albumRoot.files[0].thumb}`)).headers.get("content-type"), "image/svg+xml");
+    const wrongPin = await postJson(started.origin, "/api/share/verify", { slug: "fx-pin", pin: "0000" });
+    assert.equal(wrongPin.response.status, 403);
+    assert.equal((await fetch(`${started.origin}/s/fx-nope`)).status, 200);
+
     const outside = await fetch(`${started.origin}/package.json`);
     assert.equal(outside.status, 404);
 
