@@ -184,18 +184,13 @@ function local(q) {
 async function run(q) {
   const mine = ++seq;
   ctrl = new AbortController();
-  let found = null;
-  try {
-    const r = await fetch("/api/share/search", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug: api.slug, pin: api.pin(), q }),
-      signal: ctrl.signal,
-    });
-    if (r.ok) found = await r.json();
-  } catch {
-    // Offline or aborted: the sequence check below drops an abort.
-  }
+  // Offline or aborted is null: the sequence check below drops an abort.
+  const found = await fetch("/api/share/search", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ slug: api.slug, pin: api.pin(), q }),
+    signal: ctrl.signal,
+  }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (mine !== seq) return;
   if (!found?.indexed) return local(q);
   show(q, found.files, found.folders, found.total + found.folders.length);
