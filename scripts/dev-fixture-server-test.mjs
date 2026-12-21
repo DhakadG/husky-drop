@@ -639,6 +639,11 @@ async function main() {
     assert.equal(wrongPin.response.status, 403);
     assert.equal((await fetch(`${started.origin}/s/fx-nope`)).status, 200);
 
+    const listStatus = async (slug, folderToken) => (await postJson(started.origin, "/api/share/list", { slug, folderToken })).response.status;
+    assert.deepEqual([await listStatus("fx-loadonce"), await listStatus("fx-loadonce")], [500, 200], "fx-loadonce recovers on retry");
+    assert.equal(await listStatus("fx-deeperr"), 200, "fx-deeperr root loads");
+    assert.deepEqual([await listStatus("fx-deeperr", "fx:day1"), await listStatus("fx-deeperr", "fx:day1")], [500, 200], "fx-deeperr folder recovers on retry");
+
     const outside = await fetch(`${started.origin}/package.json`);
     assert.equal(outside.status, 404);
 

@@ -15,12 +15,15 @@ element and is identical.
   `share-v3.js`, imported only on that page. If the import fails, the page
   says so instead of staying on the skeleton.
 - **v2 CSS one layer down.** `share-v3.css` imports `style.css` into
-  `@layer v2`, so the viewer and hover previews keep working until PR 6.
+  `@layer v2`, so the viewer and hover previews keep working until PR 6. The
+  PhotoSwipe and Swiper sheets go in the same layer: left outside it, they beat
+  `style.css` and broke the viewer toolbar.
 - **One PIN field, not four boxes.** The service knows whether a PIN is all
   digits but not how long it is. "4 tries left" is out for the same reason:
   the server does not send a count. A lockout does count down.
 - **Load error.** A root listing that fails shows "Couldn't load this page"
-  with Retry. v2 can show that as an empty album.
+  with Retry. v2 can show that as an empty album. A folder that fails before
+  anything is painted gets the same block, and Retry opens that folder.
 - **State pages for shares.** Same template, but the wording never mentions
   uploads. A paused share is now recognised (`state: "paused"`).
 - **Offline line is literal.** It says downloads need a connection; it does
