@@ -60,6 +60,13 @@ async function refreshAccessToken(env, clientKey) {
   return d.access_token;
 }
 
+// True only when Google says our grant is gone (revoked or expired), so a
+// passing network fault never closes a link.
+export async function driveDisconnected(env) {
+  if (!env.GOOGLE_CLIENT_ID) return false;
+  return accessToken(env).then(() => false, (e) => /invalid_grant/.test(e.message));
+}
+
 // Drive storage quota, cached for an hour. Used to refuse uploads that cannot
 // fit and to show headroom on the drop page + admin dashboard.
 export async function driveQuota(env) {

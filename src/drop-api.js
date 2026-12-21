@@ -25,6 +25,7 @@ import {
 import {
   accessToken,
   driveFileMeta,
+  driveDisconnected,
   driveQuota,
   ensureLinkFolderDirect,
   quotaFree,
@@ -143,6 +144,7 @@ export async function getPublicLink(request, env, slug) {
   if (!link) return json({ error: "link not found" }, 404);
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   const out = publicLink(link, quota, env);
+  out.driveDown = await driveDisconnected(env);
   out.viewer = env.GOOGLE_CLIENT_ID ? await getViewer(request, env) : null;
   return json(out);
 }

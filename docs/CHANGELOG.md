@@ -4,6 +4,34 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 state pages (PR 4)
+
+One template for every link that cannot open. Screens: ST-paused, ST-closed,
+ST-budget, ST-ratelimit, and the "State pages" row (expired, drive, not
+found, banned), at 1200 and 375.
+
+- **One module.** `state-v3.js` has no engine imports, so the v3 gallery can
+  use it. `stateKind()` turns an HTTP status and the link's public metadata
+  into a state; `showState()` paints it. Budget is tested before paused, and
+  archived before expired, because each also carries the other's flag.
+- **On `/d/:slug?ui=3`:** not found, expired, closed, paused, full, Drive
+  disconnected, blocked, rate limited, offline and server error. The v2 page
+  is unchanged.
+- **Drive disconnected** is new: `GET /api/link/:slug` now has `driveDown`,
+  true only when Google answers `invalid_grant`. A network fault leaves the
+  link open.
+- **Live for everyone: the 404 page.** An unknown address used to return an
+  empty 404. A browser asking for a page now gets the "Page not found" state,
+  still with status 404; missing scripts and images keep the bare one.
+- **Blocked visitors** see the v3 page with `?ui=3`, still a 403.
+- **Spec gaps kept on purpose.** "Ask Lena" and "Message Lena" are sentences,
+  not buttons, and the Drive page does not say Lena was told: the service has
+  no way to do either. The button does something real instead (check again, or
+  go to Arukura). Copy says "limit", not "50 GB", because a link can also
+  stop on its file or session count. Offline, server error and page not found
+  have no Figma frame; they use the same template.
+- **Not here.** Share links (PR 5) and deleted items (PR 6).
+
 ## 2026-12-14 — Arukura v3 drop page: receipt (PR 3c)
 
 The end of a v3 drop (`?ui=3`). Screens: DRP-receipt-all-1440 and

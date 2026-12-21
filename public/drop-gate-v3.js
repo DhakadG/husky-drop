@@ -79,6 +79,7 @@ function install() {
 function hold(files) {
   // Only a gate that can still open holds files: loading, password, or the
   // ready screen. Closed links and the Google round trip would lose them.
+  if (!$("state3").classList.contains("hidden")) return;
   const state = $("gate").classList.contains("hidden") ? "ready" : $("gate").dataset.state;
   if (!files?.length || !["loading", "pin", "ready"].includes(state)) return;
   held.push(...files);
@@ -151,8 +152,4 @@ export function signinBody() {
 
 export function cookiesBlocked() {
   $("gate-cookies").classList.toggle("hidden", navigator.cookieEnabled);
-}
-
-export function goneBody(retry) {
-  return `<div class="d3-gate-actions">${retry ? `<button class="c-button is-primary d3-wide" id="gate-retry" type="button">${i3("refresh-cw")}Try again</button>` : ""}<a class="c-button is-secondary d3-wide" href="/">${i3("arrow-left")}Back to Arukura</a></div>`;
 }
