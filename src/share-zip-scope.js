@@ -30,6 +30,8 @@ export async function scopeFiles(env, share, b) {
   const except = new Set(Array.isArray(b.except) ? b.except : []);
   const picked = new Map();
   for (const f of rows) {
+    // direct: files in the start folders themselves (their parent is ""), no subfolders.
+    if (b.direct === true && scope.get(f.f)) continue;
     if (scope.has(f.f) && !except.has(f.id) && !picked.has(f.id)) picked.set(f.id, { item: {}, parsed: { fileId: f.id }, dir: dirOf(f.f) });
   }
   return { picked: [...picked.values()], rows, complete: pointer.complete !== false && targets.every((id) => folders[id]) };

@@ -166,6 +166,10 @@ assert.deepEqual(await status(r.ticket), { state: "done", sent: 12, total: 12, f
 assert.deepEqual((await ticketFor({ track: true, retry: r.ticket })).error, "nothing to retry");
 
 const folderToken = await signShareToken(env, "ls", "s", "d1");
+r = await all({ direct: true });
+assert.deepEqual(Object.keys(unzip((await download(r.ticket)).bytes)), ["top.jpg"], "direct: only files that sit in the shared folder itself");
+r = await all({ folderToken, direct: true });
+assert.deepEqual(Object.keys(unzip((await download(r.ticket)).bytes)), ["IMG_1.jpg"], "direct under a folder token");
 r = await all({ folderToken, except: ["f2"] });
 assert.deepEqual(unzip((await download(r.ticket)).bytes), { "a_m/IMG_1.jpg": "two" });
 assert.equal((await all({ folderToken: await signShareToken(env, "ls", "s", "gone") })).http, 400, "old token of a removed folder");

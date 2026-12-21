@@ -492,9 +492,10 @@ streams the archive. The ticket lives 15 minutes and a selection is cut at
 With `track: true` the ticket lives 2 hours, the response adds `bytes`, and:
 
 - **Folder scope.** `{slug, pin, format?, track: true, all: true,
-  folderToken?, except?: [fileId]}` takes every indexed file in the share (or
+  folderToken?, direct?: true, except?: [fileId]}` takes every indexed file in the share (or
   under that folder) that the share's folders reach today. Entry names keep the
-  folder path below the scope (`Day 1/IMG_1.jpg`). Adds `complete` (`false`:
+  folder path below the scope (`Day 1/IMG_1.jpg`). `direct` leaves subfolders
+  out. Adds `complete` (`false`:
   the index is partial and files may be absent). `409 {error: "not indexed",
   indexed: false}`; `400` for redirect shares.
 - **Limit.** Over 1000 files (after `except`), scoped or selected: `413
