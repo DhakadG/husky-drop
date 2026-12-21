@@ -14,13 +14,20 @@ const MAX_FOLDERS = 20;
 const norm = (s) => String(s ?? "").normalize("NFKC").trim().toLowerCase();
 
 // id -> parent id ("" for a start folder), for everything below `starts`.
-function walk(folders, starts) {
+export function walk(folders, starts) {
   const parents = new Map(starts.filter((id) => folders[id]).map((id) => [id, ""]));
   for (const [id] of parents) {
     // A Map grows under its own iterator, so this is the queue as well.
     for (const sub of folders[id].subfolders || []) if (folders[sub] && !parents.has(sub)) parents.set(sub, id);
   }
   return parents;
+}
+
+// The stored name is the last "/" segment, which cuts a Drive name holding one.
+export function folderName(folders, parents, id) {
+  const { name, path = "" } = folders[id];
+  const above = `${folders[parents.get(id)]?.path}/`;
+  return cleanText((path.startsWith(above) ? path.slice(above.length) : name) || "folder", 200);
 }
 
 export async function searchShare(request, env) {
@@ -52,12 +59,7 @@ export async function searchShare(request, env) {
     const n = norm(name);
     return words.every((w) => n.includes(w));
   };
-  // The stored name is the last "/" segment, which cuts a Drive name holding one.
-  const nameOf = (id) => {
-    const { name, path = "" } = folders[id];
-    const above = `${folders[shared.get(id)]?.path}/`;
-    return cleanText((path.startsWith(above) ? path.slice(above.length) : name) || "folder", 200);
-  };
+  const nameOf = (id) => folderName(folders, shared, id);
   const cards = new Map();
   const card = (id) => {
     if (!cards.has(id)) cards.set(id, Promise.all([folderFid(env, id), signShareToken(env, "ls", share.slug, id, 4 * 3600)]).then(([fid, ls]) => ({ fid, name: nameOf(id), ls })));

@@ -482,6 +482,40 @@ Storage: KV `share-index:jobs` (written at job start/end only), KV
 `stats/<slug>.files.json` (file rows), `stats/<slug>.job.json` (cursor), KV
 `changes:cursor` (one Drive change token for the app).
 
+### Share ZIP (`/api/share/zip*`)
+
+`POST /api/share/zip-ticket` `{slug, pin, files: [{dl}], format?}` ->
+`{ticket, url, expiresAt, count, blocked}`; `GET /api/share/zip/:ticket`
+streams the archive. The ticket lives 15 minutes and a selection is cut at
+1000 files.
+
+With `track: true` the ticket lives 2 hours, the response adds `bytes`, and:
+
+- **Folder scope.** `{slug, pin, format?, track: true, all: true,
+  folderToken?, except?: [fileId]}` takes every indexed file in the share (or
+  under that folder) that the share's folders reach today. Entry names keep the
+  folder path below the scope (`Day 1/IMG_1.jpg`). Adds `complete` (`false`:
+  the index is partial and files may be absent). `409 {error: "not indexed",
+  indexed: false}`; `400` for redirect shares.
+- **Limit.** Over 1000 files (after `except`), scoped or selected: `413
+  {error, count, limit: 1000}` and no ticket.
+- **Download.** A file that will not open is tried twice, then left out and
+  listed in `MISSING FILES.txt`. A file that breaks midway aborts the archive.
+- `GET /api/share/zip-status/:ticket` -> `{state: "waiting"}` or `{state:
+  running|done|short|failed|cancelled, sent, total, files, missing: [names, max
+  50], missingCount}`. `sent`/`total` are file bytes. Updated at most once a
+  second and every 2%. Held in memory only: it can read `waiting` again later.
+- `POST /api/share/zip-cancel/:ticket` -> `{ok: true}`. A running download
+  stops at its next report.
+- **Retry.** `{slug, pin, track: true, retry: "<ticket>"}` -> a new ticket for
+  the old one's missing files after `short`, and for all of its files after
+  `failed`, `cancelled` or no final status (browsers discard a broken ZIP); `400
+  {error: "nothing to retry"}` after `done`; `403` for another share's ticket.
+
+Status and cancel need only the ticket (`404` unknown or untracked, `503` when
+the status tracker does not answer). Blocked
+visitors get `403` on all of these.
+
 ### `GET /api/admin/upload-sessions/:slug?type=&file=&since=&limit=`
 
 Per-file upload telemetry for one drop, grouped by browser session (30-day
