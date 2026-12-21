@@ -511,7 +511,8 @@ With `track: true` the ticket lives 2 hours, the response adds `bytes`, and:
   the old one's missing files (all of them if there is no final status); `400
   {error: "nothing to retry"}` after `done`; `403` for another share's ticket.
 
-Status and cancel need only the ticket (`404` unknown or untracked). Blocked
+Status and cancel need only the ticket (`404` unknown or untracked, `503` when
+the status tracker does not answer). Blocked
 visitors get `403` on all of these.
 
 ### `GET /api/admin/upload-sessions/:slug?type=&file=&since=&limit=`

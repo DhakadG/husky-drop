@@ -271,6 +271,21 @@ const quiet = await call(`/api/share/zip/${r.ticket}`, null, {}, broken);
 assert.equal(Object.keys(unzip(Buffer.from(await quiet.arrayBuffer()))).length, 5);
 await Promise.all(pending.splice(0));
 
+// A tracker that is down or never answers: status says so, the download does not care.
+r = await five();
+for (const path of [`/api/share/zip-status/${r.ticket}`, `/api/share/zip-cancel/${r.ticket}`]) {
+  assert.equal((await call(path, path.includes("cancel") ? {} : undefined, {}, broken)).status, 503, path);
+}
+const hung = { ...env, LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: () => new Promise(() => {}) }) } };
+const stuck = await call(`/api/share/zip/${r.ticket}`, null, {}, hung);
+assert.equal(Object.keys(unzip(Buffer.from(await stuck.arrayBuffer()))).length, 5);
+await Promise.all(pending.splice(0));
+
+// A report arriving after the final one does not reopen the download.
+await download(r.ticket);
+await tracker.fetch(new Request("https://live.internal/zip-progress", { method: "POST", body: JSON.stringify({ ticket: r.ticket, state: "running", sent: 1 }) }));
+assert.equal((await status(r.ticket)).state, "done");
+
 // ---- blocked visitors ----
 const banned = { ...env, LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async () => Response.json({ banned: true }) }) } };
 const cookie = { cookie: "hd_did=0123456789abcdef01234567" };

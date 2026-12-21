@@ -7,20 +7,22 @@ import { liveStub } from "./store.js";
 const MAX_REPORTS = 60; // per download, so subrequests stay bounded
 const MAX_TICKETS = 200;
 const MAX_NAMES = 50;
+const REPORT_TIMEOUT_MS = 3000;
 
 // One ZIP path segment: no separators, and never "." or "..".
 export const segment = (s) => sanitizeFilename(s).replace(/^\.+$/, "_");
 export const entryName = (file) => (file.dir ? `${file.dir}/${file.name}` : file.name);
 
-// A report that fails must never break the download.
+// A report that fails or hangs must never break the download: null either way.
 export async function liveZip(env, action, body) {
   if (!env.LIVE_TRACKER) return null;
-  try {
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, REPORT_TIMEOUT_MS, null); });
+  const sent = (async () => {
     const res = await liveStub(env).fetch(`https://live.internal/zip-${action}`, { method: "POST", body: JSON.stringify(body) });
-    return await res.json();
-  } catch {
-    return null;
-  }
+    return res.json();
+  })().catch(() => null);
+  return Promise.race([sent, late]).finally(() => clearTimeout(timer));
 }
 
 // `files` carry `i`, their index in the ticket; retry is built from `gaps`.
@@ -80,6 +82,8 @@ export function zipRoute(zips, path, body) {
   const next = path === "/zip-cancel"
     ? { state: "cancelled", sent: 0, total: 0, files: 0, missing: [], missingCount: 0, gaps: [], ...old, cancelled: true }
     : { ...fields, cancelled: !!old?.cancelled };
+  // A report that timed out can still arrive after the final one.
+  if (fields.state === "running" && fields.sent > 0 && old && old.state !== "running") return { cancelled: next.cancelled };
   zips.delete(ticket);
   // Full: drop the oldest finished entry before any running one.
   if (zips.size >= MAX_TICKETS) zips.delete(([...zips].find(([, e]) => e.state !== "running") || [...zips][0])[0]);

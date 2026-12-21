@@ -140,11 +140,14 @@ async function retryTicket(env, share, old) {
   return json({ ...made, count: files.length, blocked: [], bytes: totalBytes(files) });
 }
 
+const unavailable = () => json({ error: "download status is unavailable, try again" }, 503);
+
 export async function shareZipStatus(env, ticket) {
   const { id, error } = await loadTracked(env, ticket);
   if (error) return error;
   const last = await liveZip(env, "status", { ticket: id });
-  if (!last?.state) return json({ state: "waiting" });
+  if (!last) return unavailable();
+  if (!last.state) return json({ state: "waiting" });
   const { state, sent, total, files, missing, missingCount } = last;
   return json({ state, sent, total, files, missing, missingCount });
 }
@@ -152,8 +155,7 @@ export async function shareZipStatus(env, ticket) {
 export async function shareZipCancel(env, ticket) {
   const { id, error } = await loadTracked(env, ticket);
   if (error) return error;
-  await liveZip(env, "cancel", { ticket: id });
-  return json({ ok: true });
+  return (await liveZip(env, "cancel", { ticket: id })) ? json({ ok: true }) : unavailable();
 }
 
 export async function shareZipDownload(request, env, ticket, ctx) {
