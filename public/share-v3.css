@@ -110,6 +110,7 @@ body.share3::after { content: none; }
 /* While the files load, the counts and the buttons keep their places. */
 .g3-page:has(.g3-skeleton) .g3-meta:empty { display: block; width: 150px; border-radius: 6px; background: var(--color-surface-2); }
 .share3 .g3-page:has(.g3-skeleton) #gallery-tools-toggle { min-width: 180px; border-color: transparent; background-color: var(--color-surface-2); color: transparent; pointer-events: none; }
+.share3:has(.g3-skeleton) :is(#search-toggle, #select-toggle)[hidden] { display: inline-flex !important; opacity: .5; pointer-events: none; }
 .g3-page:has(.g3-block:not(.g3-none)) .g3-view { display: none; }
 .g3-block .s3-art { width: 64px; height: 64px; }
 
