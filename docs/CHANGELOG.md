@@ -10,8 +10,9 @@ Archiving a link hid it behind a "closed" page, but only the page checked:
 `verifyPin`, `createSession` and `loadActiveShare` tested for expired and
 paused, so an archived drop still took uploads and an archived share still
 listed and served files to anyone calling the API or holding an open tab.
-`isClosed(state)` in `util.js` now covers both closed states and every guest
-endpoint answers 410. Unarchiving opens the link again. Archiving a
+`isClosed(state)` in `util.js` now covers both closed states, and those
+endpoints answer 410. Metadata still answers 200 so the page can say why, and
+a file already in Drive can still be logged as complete. Unarchiving opens the link again. Archiving a
 redirect-mode share still leaves its Drive permission in place; pause it to
 revoke that.
 

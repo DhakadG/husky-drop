@@ -392,7 +392,10 @@ pixel work with sharp + libraw + libheif + exiftool.
   (`rule_action.type` → `rule` / `ruleWhy` on the device row).
 - `PATCH /api/admin/links/:slug` and `/api/admin/shares/:slug` accept
   `{archived: true|false}`; archived links report state `archived` and are
-  closed to visitors: every guest endpoint answers 410, as for expired ones.
+  closed to visitors: PIN, upload session, progress and everything that lists
+  or serves a share answer 410, as for expired ones. The two metadata calls
+  still answer 200 with the state, so the page can explain it, and an upload
+  already in Drive can still be completed.
 - `GET /api/admin/sessions?limit` — recent device rows.
 - `GET|POST|DELETE /api/admin/people/suggestions` — Claude-proposed merges
   of unsigned visits into accounts (POST runs the pass now; DELETE `{key}`
