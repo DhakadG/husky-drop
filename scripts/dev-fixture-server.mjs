@@ -148,6 +148,8 @@ const GALLERY_STATES = {
   "fx-paused": { state: "paused" },
   "fx-archived": { state: "archived" },
   "fx-redirect": { mode: "redirect" },
+  "fx-zipslow": {}, "fx-zipshort": {}, "fx-zipfail": {}, "fx-zipdrop": {}, "fx-ziplost": {}, // how a ZIP ends: ZIP_ENDS
+  "fx-zipbig": {}, // too many files; so has Day 1
   "fx-noindex": {}, // search answers indexed:false, so the page filters the open folder
 };
 const THUMB_PREFIX = "/api/fixtures/thumb/";
@@ -583,8 +585,52 @@ function serveGalleryPost(response, requestPath, body, gallery) {
     else sendJson(response, 200, gallerySummary(gallery, folderToken));
   } else if (requestPath === "/api/share/stats") {
     sendJson(response, 200, slug === "fx-empty" ? { indexed: false, folders: {} } : galleryStats());
-  } else if (requestPath === "/api/share/warm") sendNoContent(response);
+  } else if (requestPath === "/api/share/zip-ticket") sendZipTicket(response, gallery, body);
+  else if (requestPath === "/api/share/warm") sendNoContent(response);
   else return false;
+  return true;
+}
+
+// ZIP fixtures. The slug picks how the download ends; a retry always works.
+const zipTickets = new Map();
+const ZIP_ENDS = {
+  "fx-zipslow": { state: "running" }, // stays at 64%
+  "fx-zipshort": { state: "short", missingCount: 14 },
+  "fx-zipfail": { state: "failed", missingCount: 14 },
+  "fx-zipdrop": { state: "cancelled", missingCount: 14 }, // a lost connection, not Cancel
+  "fx-ziplost": { state: "waiting" }, // the status was evicted
+};
+
+function sendZipTicket(response, gallery, { slug, all, folderToken = "", files = [], except = [], retry, direct }) {
+  if (retry && !zipTickets.has(retry)) return sendJson(response, 404, { error: "zip ticket not found or expired" });
+  if (all && slug === "fx-noindex") return sendJson(response, 409, { error: "not indexed", indexed: false });
+  const sum = all ? gallerySummary(gallery, folderToken) : { files: files.length, bytes: files.reduce((n, f) => n + f.size, 0) };
+  if (slug === "fx-zipbig" && all && !direct && (!folderToken || folderToken === "fx:day1")) return sendJson(response, 413, { error: "too many files for one zip (limit 1000)", count: folderToken ? 1100 : 1240, limit: 1000 });
+  const ticket = `zip${zipTickets.size + 1}`;
+  const job = { slug: retry ? "fx-album" : slug, count: retry ? 14 : sum.files - except.length, bytes: retry ? 2e8 : sum.bytes, at: 0 };
+  zipTickets.set(ticket, job);
+  return sendJson(response, 200, { ticket, url: `/api/share/zip/${ticket}`, expiresAt: Date.now() + 7200000, count: job.count, bytes: job.bytes, blocked: [], ...(all ? { complete: true } : {}) });
+}
+
+function serveZip(request, response, requestPath) {
+  const [, action, ticket] = /^\/api\/share\/(zip|zip-status|zip-cancel)\/(\w+)$/.exec(requestPath) || [];
+  if (!action) return false;
+  const job = zipTickets.get(ticket);
+  if (!job) sendJson(response, 404, { error: "zip ticket not found or expired" });
+  else if (action === "zip") {
+    job.at = Date.now();
+    response.writeHead(200, { "content-type": "application/zip", "content-disposition": "attachment; filename=album.zip" });
+    response.end(Buffer.from([0x50, 0x4b, 5, 6, ...new Array(18).fill(0)])); // an empty archive
+  } else if (action === "zip-cancel") {
+    job.cancelled = true;
+    sendJson(response, 200, { ok: true });
+  } else if (job.cancelled) sendJson(response, 200, { state: "cancelled", sent: 0, total: job.bytes, files: job.count, missing: [], missingCount: job.count });
+  else if (!job.at) sendJson(response, 200, { state: "waiting" });
+  else {
+    const over = Date.now() - job.at > 3000;
+    const end = over ? ZIP_ENDS[job.slug] || { state: "done" } : { state: "running" };
+    sendJson(response, 200, end.state === "waiting" ? end : { sent: Math.round(job.bytes * (end.state === "done" ? 1 : 0.64)), total: job.bytes, files: job.count, missing: [], missingCount: 0, ...end });
+  }
   return true;
 }
 
@@ -641,6 +687,7 @@ async function serveShareApiRequest(request, response, requestPath, fixtureData)
     return;
   }
 
+  if (serveZip(request, response, requestPath)) return;
   if (!SHARE_POST_PATHS.has(requestPath)) {
     sendJson(response, 404, { error: "fixture API route not found" });
     return;

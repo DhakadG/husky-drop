@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
 <title>Arukura</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" type="image/png" href="/favicon.png" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png" />
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
 <link rel="stylesheet" href="/share-v3.css" />
 <link rel="stylesheet" href="/tokens-v3.css" />
@@ -16,6 +15,7 @@
 <link rel="stylesheet" href="/v3-display.css" />
 <link rel="stylesheet" href="/v3-feedback.css" />
 <link rel="stylesheet" href="/v3-media.css" />
+<link rel="stylesheet" href="/v3-viewer.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/state-v3.css" />
 </head>
@@ -34,8 +34,15 @@
     <p class="c-search-field__hint" id="search-hint" aria-live="polite"></p>
   </div>
   <button class="c-icon-button g3-find-toggle" id="search-toggle" type="button" aria-label="Search this album" aria-expanded="false" aria-controls="search-field" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg></button>
+  <button class="c-button is-secondary is-s" id="select-toggle" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg>Select</button>
+  <button class="c-button is-primary is-s" id="zip-all" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span id="zip-all-text">All</span></button>
   <div class="d3-pill" id="ws-state" data-state="checking" role="status">shared folder</div>
 </header>
+<div class="g3-selbar" id="select-bar" role="toolbar" aria-label="Selection" hidden>
+  <button class="c-icon-button" id="select-exit" type="button" aria-label="Stop selecting"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+  <b id="select-title"></b><span class="g3-wide">· tap photos to select</span>
+  <button class="g3-seltext" id="select-all" type="button">Select all</button><button class="g3-seltext" id="select-none" type="button" hidden>Clear</button>
+</div>
 
 <main class="d3-main">
   <!-- A share that cannot open: state-v3.js fills this. -->
@@ -121,9 +128,6 @@
           <div id="tile-size"><input id="tile-size-range" type="range" min="1" max="9" step="0.25" value="5" aria-label="Tile size" aria-valuetext="Balanced" /><output class="size-control-value" for="tile-size-range">Balanced</output></div>
           <select id="hover-zoom"><option value="auto">Auto</option><option value="off">Off</option><option value="s">Subtle</option><option value="m">Medium</option><option value="l">Large</option></select>
         </div>
-        <div id="gallery-tools-slot"><button class="c-button is-secondary is-s" id="select-all" type="button">Select all</button><button class="c-button is-ghost is-s hidden" id="select-none" type="button">Clear</button></div>
-        <!-- The bar below shows the selection; share-select.js still writes to these. -->
-        <div hidden><span id="sel-info"></span><button id="zip-btn" type="button"></button></div>
       </section>
     </div>
     <div class="c-banner is-offline g3-offline hidden" id="offline-note" role="status">
@@ -135,11 +139,10 @@
   </section>
 </main>
 
-<div id="mobile-select-bar" class="g3-bar hidden">
-  <span id="mobile-sel-info" class="t-label" aria-live="polite" aria-atomic="true"></span>
-  <button class="c-button is-ghost is-s" id="mobile-clear" type="button">Clear</button>
-  <button class="c-button is-primary is-s" id="mobile-zip" type="button">Download zip</button>
-</div>
+<div class="g3-dock" id="zip-dock" hidden></div>
+<span class="d3-pill" id="zip-say" role="status"></span>
+<!-- share-select.js and share.js look these up for the v2 bars; share-zip-v3.js paints the dock instead. -->
+<div hidden><span id="sel-info"></span><button id="zip-btn" type="button"></button><div id="gallery-tools-slot"></div><div id="mobile-select-bar"><span id="mobile-sel-info"></span><button id="mobile-clear" type="button"></button><button id="mobile-zip" type="button"></button></div></div>
 
 <footer class="d3-foot t-caption">
   <span id="account-line" hidden><span id="account-name"></span> <button type="button" id="account-switch">Switch account</button> <span id="account-err" role="alert"></span></span>

@@ -2,7 +2,9 @@ import { showState, stateKind } from "./state-v3.js";
 import * as tools from "./share-tools-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 
-export { tools };
+import * as zip from "./share-zip-v3.js";
+
+export { tools, zip };
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
 // module paints the v3 owner line, gate, album head, folder cards and the
