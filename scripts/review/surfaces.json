@@ -249,6 +249,8 @@
       "public/drop-icons-v3.js",
       "public/drop-up-v3.js",
       "public/drop-receipt-v3.js",
+      "public/state-v3.js",
+      "public/state-v3-page.js",
       "src/drop-api.js"
     ],
     "html": [

@@ -589,20 +589,31 @@ async function serveMediaRequest(request, response, mediaRoot, requestPath, logg
 // Drop fixtures for the v3 drop page: /d/<slug> serves drop-v3.html and the
 // slug picks the link's state. fx-pw (password), fx-code (digits), fx-signin
 // (Google sign-in), fx-open (no gate), fx-slow (link meta never answers, so
-// the loading state stays), anything else is a missing link.
+// the loading state stays), anything else is a missing link. State pages:
+// fx-expired, fx-closed, fx-paused, fx-budget, fx-drive, fx-limit (429),
+// fx-error (500), fx-offline (dropped connection), fx-banned.
+// /state-v3.html itself is the site 404.
 const DROP_FIXTURE = { label: "Himachal trip 2026", ownerName: "Lena", expiresAt: Date.UTC(2026, 11, 19, 12), settings: {}, theme: {} };
 const DROP_STATES = {
   "fx-pw": { requiresPin: true, pinDigits: false },
   "fx-code": { requiresPin: true },
   "fx-signin": { requiresAuth: true },
   "fx-open": {},
+  "fx-expired": { state: "expired", expired: true, expiresAt: Date.UTC(2026, 0, 3, 12) },
+  "fx-closed": { state: "archived", expired: true },
+  "fx-paused": { state: "paused", paused: true },
+  "fx-budget": { state: "paused", paused: true, budgetHit: true },
+  "fx-drive": { state: "active", driveDown: true },
 };
 
 async function serveDropApiRequest(request, response, requestPath) {
   if (requestPath.startsWith("/api/link/")) {
     const slug = requestPath.slice("/api/link/".length);
     if (slug === "fx-slow") return true; // never answered: the page stays on its loading state
-    if (!DROP_STATES[slug]) sendJson(response, 404, { error: "not found" });
+    if (slug === "fx-offline") { response.destroy(); return true; }
+    if (slug === "fx-limit") sendJson(response, 429, { error: "slow down" });
+    else if (slug === "fx-error") sendJson(response, 500, { error: "internal error" });
+    else if (!DROP_STATES[slug]) sendJson(response, 404, { error: "not found" });
     else sendJson(response, 200, { ...DROP_FIXTURE, ...DROP_STATES[slug] });
     return true;
   }
@@ -653,7 +664,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
       response.end(html);
       return;
     }
-    requestPath = "/drop-v3.html";
+    requestPath = decodedPath === "/d/fx-banned" ? "/state-v3.html" : "/drop-v3.html";
   } else if (decodedPath.startsWith("/s/")) {
     sendStatus(response, 404, "Not Found");
     return;

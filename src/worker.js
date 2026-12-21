@@ -131,13 +131,17 @@ export default {
       if (p === "/privacy") return servePage(env, url, "/privacy.html");
       if (p === "/terms") return servePage(env, url, "/terms.html");
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
-        if (await bannedRequest(env, request)) return blockedResponse(true);
+        const v3 = url.searchParams.get("ui") === "3";
+        if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
         // ?ui=3 opts a drop link into the Arukura v3 page while it is built.
-        const page = p.startsWith("/s/") ? "/share.html" : url.searchParams.get("ui") === "3" ? "/drop-v3.html" : "/drop.html";
+        const page = p.startsWith("/s/") ? "/share.html" : v3 ? "/drop-v3.html" : "/drop.html";
         return withDeviceId(request, await servePage(env, url, page));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
-      return secureAsset(await env.ASSETS.fetch(request));
+      const asset = await env.ASSETS.fetch(request);
+      // A person at a wrong address gets the state page; scripts and images keep a bare 404.
+      if (asset.status === 404 && (request.headers.get("accept") || "").includes("text/html")) return withStatus(await servePage(env, url, "/state-v3.html"), 404);
+      return secureAsset(asset);
     } catch (err) {
       console.error(err.stack || err.message);
       return json({ error: err.message || "internal error" }, 500);
@@ -155,6 +159,8 @@ function withDeviceId(request, response) {
   out.headers.append("set-cookie", `hd_did=${did}; Path=/; Max-Age=${400 * 86400}; HttpOnly; Secure; SameSite=Lax`);
   return out;
 }
+
+const withStatus = (res, status) => new Response(res.body, { status, headers: res.headers });
 
 async function servePage(env, url, assetPath) {
   const res = await env.ASSETS.fetch(new Request(url.origin + assetPath));

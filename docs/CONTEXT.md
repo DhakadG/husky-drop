@@ -139,6 +139,9 @@ The first v3 page is opt-in: `/d/:slug?ui=3` serves `drop-v3.html`, which runs
 the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `drop-icons-v3.js` (v2→v3 icon names) and `drop-v3.css` belong to it, and
 `scripts/drop-v3-test.mjs` checks every id the engine reads exists in the page.
+`state-v3.js` + `.css` is the one template for links that cannot open;
+`state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
+and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
 
 ### `scripts/` — tests, runners, tools
 
@@ -158,6 +161,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `docs-test.mjs` | doc links resolve, and every path this file names still exists |
 | `review-test.mjs` | the deep-review tooling: surfaces name real files, sharding covers each file once, unchanged targets are skipped |
 | `dev-fixture-server.mjs` (+ its test) | a local server with fake media so the share page can run with no Drive credentials; `/__v3/*` serves design fixture pages from `test/dev-fixtures/v3/` |
+| `state-v3-test.mjs` | which state page a link gets, and the Drive-disconnected signal |
 | `v3-tokens-test.mjs`, `v3-components-test.mjs`, `grain-v3.mjs` | v3 tokens, sprite, grain and font must match `docs/v3/tokens-v3.json`; the grain generator |
 | `build-icons.mjs`, `get-refresh-token.mjs`, `migrate-r2.mjs` | tools, not tests |
 | `review/run.mjs`, `review/queue.mjs`, `review/mark.mjs`, `review/render.mjs`, `review/prompts.mjs`, `review/surfaces.json` | the whole-file and whole-surface review pass ([REVIEW.md](REVIEW.md)) |

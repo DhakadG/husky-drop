@@ -427,6 +427,11 @@ async function main() {
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop.html");
   assert.equal(await (await worker.fetch(request("/s/spiti?ui=3"), policyEnv)).text(), "page:/share.html", "?ui=3 does not touch share links");
+  // A person at a wrong address gets the state page, still a 404; a script gets a bare one.
+  const lostEnv = makeEnv({ ASSETS: { fetch: async (req) => (req.url.endsWith("/state-v3.html") ? new Response("state", { headers: { "content-type": "text/html" } }) : new Response(null, { status: 404 })) } });
+  const lost = await worker.fetch(request("/zzz", { headers: { accept: "text/html" } }), lostEnv);
+  assert.deepEqual([lost.status, await lost.text(), !!lost.headers.get("content-security-policy")], [404, "state", true]);
+  assert.equal(await (await worker.fetch(request("/zzz.js"), lostEnv)).text(), "", "a missing script is not answered with a page");
 
   let res = await worker.fetch(
     jsonRequest("/api/admin/links", {
