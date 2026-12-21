@@ -103,5 +103,11 @@ seed("open");
 blobs.delete("stats/open.files.json");
 assert.deepEqual(await search({ slug: "open", q: "beach" }), { status: 200, indexed: false }, "a lost files blob is not zero results");
 
+const banned = await worker.fetch(new Request("https://drop.test/api/share/search", { method: "POST", headers: { "content-type": "application/json", cookie: "hd_did=11111111-1111-4111-8111-111111111111" }, body: JSON.stringify({ slug: "s", pin: "2468", q: "beach" }) }), {
+  ...env,
+  LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async () => Response.json({ banned: true }) }) },
+}, { waitUntil() {} });
+assert.deepEqual([banned.status, await banned.json()], [403, { error: "blocked" }], "a banned visitor cannot search");
+
 assert.deepEqual(outbound.filter((u) => u.includes("googleapis")), [], "search never calls Drive");
 console.log("share-search test: ok");
