@@ -40,6 +40,7 @@ import { dedupeShareFolder, listShareIndexJobs, runShareIndexChunk, shareIndexGa
 import { maybeCheckChanges, runDueShareIndex, sweepOrphans } from "./share-changes.js";
 import { cancelPipelineRun, pipelinesOverview, reportShareThumbs } from "./pipelines.js";
 import { shareStats, startShareIndex } from "./share-stats.js";
+import { searchShare } from "./share-search.js";
 import { listPendingSharePreviews, listPendingShareThumbs, migratePreviewsToDrive, putSharePreview, putShareThumb, reportSharePreviews, shareThumbSource, startSharePreviews, sweepStaleTiers } from "./share-previews.js";
 import { refreshShareDownload, shareDownload, shareFileInfo, shareMedia, shareThumbnail, shareWarm } from "./share-media.js";
 import { createShareZipTicket, shareZipDownload } from "./share-zip.js";
@@ -239,6 +240,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/share/track") return shareTrack(request, env);
   if (m === "POST" && p === "/api/share/list") return listShareFiles(request, env, ctx);
   if (m === "POST" && p === "/api/share/summary") return shareSummary(request, env);
+  if (m === "POST" && p === "/api/share/search") return searchShare(request, env);
   if (m === "POST" && p === "/api/share/stats") return shareStats(request, env);
   if (m === "POST" && p === "/api/share/refresh-dl") return refreshShareDownload(request, env);
   if (m === "POST" && p === "/api/share/file-info") return shareFileInfo(request, env);
