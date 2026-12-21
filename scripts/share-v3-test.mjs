@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
+import { judge, percent, totals } from "../public/share-zip-v3.js";
 import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
@@ -25,7 +26,10 @@ for (const [i, source] of sources.entries()) {
   }
 }
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
-assert.ok(!/from "\.\/(share-v3|share-tools-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+
+// The dock is drawn with component classes: its sheet must be on the page.
+assert.match(html, /href="\/v3-viewer\.css"/, "share-v3.html needs v3-viewer.css for the selection dock");
 
 // Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar).
 assert.ok(!/href="\/vendor\/[^"]*\.css"/.test(html), "share-v3.html must not link vendor CSS directly");
@@ -65,5 +69,25 @@ assert.deepEqual([ago(0), ago(1, 23), ago(2), ago(29), ago(17 + 20)], ["updated 
 assert.equal(updatedText(new Date(2026, 2, 3).getTime(), new Date(2026, 4, 1).getTime()), "updated 3 Mar");
 assert.deepEqual([1, 3.75, 4, 5, 6, 6.25, 9].map(nearestSize), [3, 3, 5, 5, 5, 7, 7]);
 assert.ok(matchesName("Tent 2.JPG", "  tent  jpg") && !matchesName("Landscape.png", "tent"));
+
+// ---- ZIP job: every way a status answer can end it ----
+const fresh = (extra) => ({ seen: false, sent: 0, total: 0, at: 0, ...extra });
+const min = 60000;
+let job = fresh();
+assert.equal(judge(job, { state: "waiting" }, min), "waiting");
+assert.equal(judge(job, null, min), "waiting", "one missed answer is not the end");
+assert.equal(judge(job, { state: "waiting" }, 3 * min), "failed", "the browser never asked for the file");
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 3 * min), "running");
+assert.deepEqual([job.seen, percent(job)], [true, 64]);
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 4 * min), "running", "a pause is allowed");
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 9 * min), "lost", "no progress for five minutes");
+assert.equal(judge(job, null, 9 * min), "lost");
+assert.equal(judge(job, { state: "waiting" }, 4 * min), "lost", "the status was evicted");
+assert.equal(judge(fresh(), { state: "gone" }, 0), "lost");
+assert.deepEqual(["done", "short", "failed", "cancelled"].map((state) => judge(fresh(), { state }, 0)), ["done", "short", "failed", "failed"]);
+assert.equal(percent(fresh()), 0, "no division by zero");
+const pickedFiles = new Map([["a", { size: 5 }], ["b", { size: 7 }]]);
+assert.deepEqual(totals({ all: false }, pickedFiles), { n: 2, bytes: 12 });
+assert.deepEqual(totals({ all: true, except: pickedFiles }, new Map(), { files: 232, bytes: 100 }), { n: 230, bytes: 88 });
 
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

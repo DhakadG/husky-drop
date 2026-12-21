@@ -6,6 +6,7 @@ import {
   $,
   STRIP_WIDTHS,
   canHoverPreview,
+  allowZip,
   crumbs,
   current,
   fx,
@@ -31,7 +32,7 @@ import {
 import { toast, fmtDur } from "./share-utils.js";
 import { identify } from "./identity.js";
 import { trackEvent, installTracking } from "./share-beacon.js";
-import { downloadFile } from "./share-download.js";
+import { downloadFile, downloadFormat } from "./share-download.js";
 import { cachedJson, rememberJson } from "./share-cache.js";
 import { ensureVideoPoster, heatVideoTile, installHoverPreview, probeVideoMetadata, warmVideoTile } from "./share-preview.js";
 import { openViewer } from "./share-viewer.js";
@@ -39,6 +40,8 @@ import {
   cancelTouchSelection,
   downloadZip,
   installTouchSelection,
+  isSelected,
+  sel3,
   selectAll,
   toggleSelect,
   updateSelInfo,
@@ -317,8 +320,8 @@ async function doRedirect() {
 async function showGallery() {
   $("main").classList.remove("hidden");
   $("label").textContent = meta.label;
-  $("select-all").addEventListener("click", () => selectAll(true));
-  $("select-none").addEventListener("click", () => selectAll(false));
+  $("select-all").addEventListener("click", () => (V3 ? v3.zip.selectAll() : selectAll(true)));
+  $("select-none").addEventListener("click", () => (V3 ? v3.zip.clear() : selectAll(false)));
   $("zip-btn").addEventListener("click", downloadZip);
   $("mobile-clear")?.addEventListener("click", () => selectAll(false));
   $("mobile-zip")?.addEventListener("click", downloadZip);
@@ -366,6 +369,24 @@ function installV3Tools() {
     listOrder,
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
     openHash: onPopState,
+  });
+  v3.zip.install({
+    slug,
+    sel: sel3,
+    selected,
+    isSelected,
+    visible: visibleFiles,
+    toast,
+    pin: () => pin,
+    allowZip: () => allowZip,
+    current: () => current,
+    here: () => crumbs.at(-1),
+    stats: () => folderStats,
+    filter: () => filterMode,
+    format: downloadFormat,
+    closeView: () => setGalleryToolsOpen(false),
+    open: (sub) => navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true }),
+    track: (type, data) => trackEvent(type, meta?.label || slug, data),
   });
   if (viewer) v3.paintAccount(viewer, (button, error) => void switchGoogleAccount({
     button,
@@ -538,7 +559,10 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
     setCurrent(d);
     current.summary = null;
     setAllowZip(d.allowZip !== false);
-    if (V3) v3.tools.reset();
+    if (V3) {
+      v3.tools.reset();
+      v3.zip.moved();
+    }
     if (quiet) return;
     render();
     loadSummary();
@@ -924,7 +948,8 @@ export function renderMeta() {
     const newest = crumbs.length > 1
       ? folderStats?.[crumbs.at(-1).fid]?.newest
       : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
-    return v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    return updateSelInfo(); // the summary sizes the "All" button
   }
   el.append(chip(summary ? `${count} file${count === 1 ? "" : "s"}` : `${loadedCount} shown - counting`));
   if (folderCount) el.append(chip(`${folderCount} folder${folderCount === 1 ? "" : "s"}`));
@@ -1404,7 +1429,7 @@ export function card(file) {
     downloadFile(file);
   });
   fig.addEventListener("click", () => {
-    if (selected.size) return toggleSelect(file, fig);
+    if (sel3.on || selected.size) return toggleSelect(file, fig);
     // The viewer module loads on first use; on a dropped connection say so.
     if (file._lbIndex != null) {
       openViewer(file._lbIndex, fig).catch((error) => {
@@ -1416,13 +1441,13 @@ export function card(file) {
     }
     else downloadFile(file);
   });
-  installTouchSelection(fig, file);
+  if (!V3 || allowZip) installTouchSelection(fig, file); // v3 selects only to download
   installHoverPreview(fig, file);
   fig.addEventListener("pointerenter", () => clampHoverZoom(fig));
   fx.tileDepth(fig);
   if (cardObserver) cardObserver.observe(fig);
   if (hotObserver && /^video\//.test(file.mime)) hotObserver.observe(fig);
-  fig.classList.toggle("selected", selected.has(file.id));
+  fig.classList.toggle("selected", isSelected(file.id));
   return fig;
 }
 
