@@ -432,6 +432,12 @@ async function main() {
   const lost = await worker.fetch(request("/zzz", { headers: { accept: "text/html" } }), lostEnv);
   assert.deepEqual([lost.status, await lost.text(), !!lost.headers.get("content-security-policy")], [404, "state", true]);
   assert.equal(await (await worker.fetch(request("/zzz.js"), lostEnv)).text(), "", "a missing script is not answered with a page");
+  // A blocked device keeps its 403; ?ui=3 only changes the page.
+  lostEnv.LIVE_TRACKER = { idFromName: () => "x", get: () => ({ fetch: async () => Response.json({ banned: true }) }) };
+  const banned = (q) => worker.fetch(request(`/d/spiti${q}`, { headers: { cookie: "hd_did=0123456789abcdef01234567" } }), lostEnv);
+  const [v2Ban, v3Ban] = [await banned(""), await banned("?ui=3")];
+  assert.deepEqual([v2Ban.status, v3Ban.status, await v3Ban.text()], [403, 403, "state"]);
+  assert.match(await v2Ban.text(), /Access blocked/);
 
   let res = await worker.fetch(
     jsonRequest("/api/admin/links", {

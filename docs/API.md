@@ -83,9 +83,9 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 Serves the drop page, `drop.html`. With `?ui=3` it serves `drop-v3.html`
 instead: the Arukura v3 design, opt-in while it is built. Both pages run the
 same upload engine and call the same endpoints below; only the markup
-differs. Any other `ui` value, and every `/s/` link, is unaffected. The Google
+differs. Any other `ui` value, and every open `/s/` link, is unaffected. The Google
 sign-in round trip returns to `/d/:slug` without the parameter. A blocked
-visitor gets a 403 page, in the v3 design with `?ui=3`.
+visitor gets a 403 page on `/d/` and `/s/`, in the v3 design with `?ui=3`.
 
 Any address the site does not have answers 404: the v3 "Page not found" page
 when the request accepts `text/html`, an empty body otherwise.

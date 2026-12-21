@@ -15,8 +15,9 @@ found, banned), at 1200 and 375.
   into a state; `showState()` paints it. Budget is tested before paused, and
   archived before expired, because each also carries the other's flag.
 - **On `/d/:slug?ui=3`:** not found, expired, closed, paused, full, Drive
-  disconnected, blocked, rate limited, offline and server error. The v2 page
-  is unchanged.
+  disconnected, blocked, offline and server error. The v2 page is unchanged.
+- **Rate limited** is in the template, but no page load can reach it yet: the
+  link endpoint has no limit, and a PIN lockout counts down on the gate.
 - **Drive disconnected** is new: `GET /api/link/:slug` now has `driveDown`,
   true only when Google answers `invalid_grant`. A network fault leaves the
   link open.
