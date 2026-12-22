@@ -72,7 +72,7 @@
       "public/admin-theme-v3.js",
       "public/owner-photo-v3.js",
       "public/admin-system-v3.css",
-      "src/pipelines.js",
+      "src/pipelines.js", "src/runners.js",
       "src/applog.js",
       "src/settings.js"
     ],

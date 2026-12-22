@@ -33,7 +33,7 @@ function runnerRow(p, base, { kind, path, body = {}, progress, idle }) {
   }
   if (live) return { ...base, state: "queued", status: "Queued", detail: "Waiting for a runner on GitHub", actions: [stop(live)] };
   // GitHub stops the schedule of a quiet repository. The Worker wakes it at night (wakeRunners in src/pipelines.js).
-  if (p.github?.off?.includes(kind)) return { ...base, state: "failed", status: "Switched off by GitHub", detail: "The repository was quiet for 60 days. Arukura switches this on again tonight.", url: `https://github.com/${GITHUB}/actions`, actions: [] };
+  if (p.github?.off?.includes(kind)) return { ...base, state: "failed", status: "Switched off by GitHub", detail: "The repository was quiet for 60 days. Arukura switches this on again tonight, or now if you run it.", url: `https://github.com/${GITHUB}/actions`, actions: [["play", "Run now", path, body, true]] };
   if (!p.github?.configured) return { ...base, state: "idle", status: "Runs at night", detail: `${idle} · “Run now” needs a GitHub token`, actions: [] };
   if (FAILED.includes(last?.conclusion)) return { ...base, state: "failed", status: `Failed ${ago(last.updatedAt)}`, detail: "The runner on GitHub stopped with an error.", url: last.url, actions: [["refresh", "Retry now", path, body, true]] };
   return { ...base, state: "idle", status: `Idle${last ? ` · last run ${ago(last.updatedAt)}` : ""}`, detail: idle, actions: [["play", "Run now", path, body]] };
