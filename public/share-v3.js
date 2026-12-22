@@ -1,3 +1,4 @@
+import { paintAvatar } from "./owner-photo-v3.js";
 import { showState, stateKind } from "./state-v3.js";
 import * as tools from "./share-tools-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
@@ -53,7 +54,7 @@ export function showGone(status, meta) {
 
 export function paintOwner(meta) {
   const initial = (meta.ownerName || meta.label || "?").trim().charAt(0).toUpperCase();
-  for (const el of document.querySelectorAll(".g3-initial")) el.textContent = initial;
+  for (const el of document.querySelectorAll(".g3-initial")) paintAvatar(el, initial, meta.ownerPhoto);
   for (const el of document.querySelectorAll(".g3-album")) el.textContent = meta.label;
   for (const el of document.querySelectorAll(".g3-shared")) el.textContent = meta.ownerName ? `Shared by ${meta.ownerName}` : "Shared with you";
   paintHead(meta, [meta]); // so the album has its name while the first listing loads

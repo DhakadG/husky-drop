@@ -145,7 +145,7 @@ const GALLERY_STATES = {
   "fx-offline": {},
   "fx-error": {},
   "fx-missing": {},
-  "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12) },
+  "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12), ownerContact: "https://example.com/lena" },
   "fx-paused": { state: "paused" },
   "fx-archived": { state: "archived" },
   "fx-redirect": { mode: "redirect" },
@@ -904,7 +904,7 @@ const DROP_STATES = {
   "fx-open": {},
   "fx-expired": { state: "expired", expired: true, expiresAt: Date.UTC(2026, 0, 3, 12) },
   "fx-closed": { state: "archived", expired: true },
-  "fx-paused": { state: "paused", paused: true },
+  "fx-paused": { state: "paused", paused: true, ownerContact: "mailto:lena@example.com" },
   "fx-budget": { state: "paused", paused: true, budgetHit: true },
   "fx-drive": { state: "active", driveDown: true },
 };

@@ -68,16 +68,21 @@
       "public/admin-jobs-v3.js",
       "public/admin-jobs-data-v3.js",
       "public/admin-log-v3.js",
+      "public/admin-settings-v3.js",
+      "public/admin-theme-v3.js",
+      "public/owner-photo-v3.js",
       "public/admin-system-v3.css",
       "src/pipelines.js",
-      "src/applog.js"
+      "src/applog.js",
+      "src/settings.js"
     ],
     "html": [
       "public/admin-v3.html"
     ],
     "endpoints": [
       "/api/admin/pipelines",
-      "/api/admin/logs"
+      "/api/admin/logs",
+      "/api/admin/settings"
     ]
   },
   "admin-v3-shares": {

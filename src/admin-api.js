@@ -2,6 +2,7 @@
 // activity feeds, Drive folder browsing and inactive-record cleanup. Every
 // route here sits behind isAdmin() in worker.js.
 
+import { ownerSettings } from "./settings.js";
 import {
   APP_NAME,
   addShareStats,
@@ -309,9 +310,11 @@ export async function adminOverview(env) {
   for (const row of rows) row.lastDay = lastDays[row.slug] || null;
   for (const row of shareRows) row.lastDay = lastDays[`share:${row.slug}`] || null;
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
+  const settings = await ownerSettings(env);
   return json({
     appName: APP_NAME,
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    ownerName: settings.name,
+    settings,
     driveDown: await driveDisconnected(env),
     totals,
     links: rows,

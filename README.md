@@ -256,7 +256,7 @@ For local API calls, create an ignored `.dev.vars` file containing the same requ
 | Name | Purpose |
 | --- | --- |
 | `DRIVE_PARENT_ID` | Parent folder under which automatically created drop folders live. Leave empty for My Drive root. |
-| `OWNER_DISPLAY_NAME` | Public collector name shown on drop pages. |
+| `OWNER_DISPLAY_NAME` | Public collector name shown to guests until one is saved in the v3 admin settings. |
 | `LINK_SLUGS` | Optional recovery/fast-path list of existing drop slugs. |
 | `CF_BEACON_TOKEN` | Optional Cloudflare Web Analytics token injected into HTML. |
 | `CLARITY_PROJECT_ID` | Optional Microsoft Clarity project identifier injected into HTML. |

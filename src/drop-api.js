@@ -1,6 +1,7 @@
 // Public drop-link endpoints: link metadata, PIN checks, Drive resumable
 // session minting, progress/completion relays and uploader telemetry. File
 // bytes never pass through here - the browser talks to Drive directly.
+import { ownerForGuests } from "./settings.js";
 import { appLog } from "./applog.js";
 
 import {
@@ -122,7 +123,6 @@ function publicLink(link, quota, env) {
   return {
     slug: link.slug,
     label: link.label,
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
     requiresPin: !!link.pinHash,
     pinDigits: link.pinDigits !== false,
     requiresAuth: !!link.requireAuth && !!env.GOOGLE_CLIENT_ID,
@@ -146,6 +146,7 @@ export async function getPublicLink(request, env, slug) {
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   const out = publicLink(link, quota, env);
   out.driveDown = await driveDisconnected(env);
+  Object.assign(out, await ownerForGuests(env, out.state !== "active"));
   out.viewer = env.GOOGLE_CLIENT_ID ? await getViewer(request, env) : null;
   return json(out);
 }

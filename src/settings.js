@@ -1,0 +1,86 @@
+// What the owner can change in the admin without a deploy: the name, contact
+// link and photo guests see, and how new shares start.
+//
+// KV  settings:owner        { name, contact, photoAt, allowZip, showLocation, dark }
+//     settings:photo:<at>   the photo, a small base64 JPEG. A new photo gets a
+//                           new key, so its address can be cached for good.
+//
+// KV serves a changed record everywhere after about a minute.
+
+import { cleanText, json } from "./util.js";
+
+const KEY = "settings:owner";
+const photoKey = (at) => `settings:photo:${at}`;
+const PHOTO_CHARS = 200_000; // the admin sends 256 x 256, about 30,000
+
+export async function ownerSettings(env) {
+  const saved = (await env.KV.get(KEY, "json").catch(() => null)) || {};
+  return {
+    name: saved.name || cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    contact: saved.contact || "",
+    photoAt: saved.photoAt || 0,
+    allowZip: saved.allowZip !== false,
+    showLocation: saved.showLocation === true,
+    dark: saved.dark === true,
+  };
+}
+
+// The part guests may see. The contact link only goes out with a link that cannot open.
+export async function ownerForGuests(env, closed) {
+  const { name, contact, photoAt } = await ownerSettings(env);
+  return {
+    ownerName: name,
+    ...(photoAt && { ownerPhoto: `/api/owner/photo?v=${photoAt}` }),
+    ...(closed && contact && { ownerContact: contact }),
+  };
+}
+
+// "lena@example.com", "mailto:..." or "https://...". Anything else, such as
+// "javascript:", would run or mislead on a guest's page.
+export function contactLink(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  const mail = text.replace(/^mailto:/i, "");
+  if (/^[^\s@/?&#:<>"]+@[^\s@/?&#:<>"]+\.[^\s@/?&#:<>"]+$/.test(mail) && mail.length <= 200) return `mailto:${mail}`;
+  if (!/^https:\/\//i.test(text) || text.length > 300 || !URL.canParse(text)) return null;
+  const url = new URL(text);
+  return url.username || url.password ? null : url.href;
+}
+
+function photoData(value) {
+  const [, data] = /^data:image\/jpeg;base64,(\/9j\/[A-Za-z0-9+/]+={0,2})$/.exec(typeof value === "string" && value.length <= PHOTO_CHARS ? value : "") || [];
+  return data || null;
+}
+
+// PUT /api/admin/settings. `photo` is a new picture, `photoAt` 0 removes it.
+export async function saveSettings(request, env) {
+  const b = await request.json().catch(() => null);
+  if (!b || typeof b !== "object") return json({ error: "invalid JSON" }, 400);
+  const contact = contactLink(b.contact);
+  if (contact === null) return json({ error: "the contact link must be an email address or start with https://", field: "contact" }, 400);
+  const photo = b.photo ? photoData(b.photo) : "";
+  if (photo === null) return json({ error: "the photo must be a small JPEG", field: "photo" }, 400);
+  const old = Number.isSafeInteger(b.photoAt) && b.photoAt > 0 ? b.photoAt : 0;
+  const before = (await ownerSettings(env)).photoAt;
+  const saved = {
+    name: cleanText(b.name || "", 60),
+    contact,
+    photoAt: photo ? Date.now() : old,
+    allowZip: b.allowZip !== false,
+    showLocation: b.showLocation === true,
+    dark: b.dark === true,
+  };
+  if (photo) await env.KV.put(photoKey(saved.photoAt), photo);
+  await env.KV.put(KEY, JSON.stringify(saved));
+  if (before && before !== saved.photoAt) await env.KV.delete(photoKey(before));
+  return json({ ...saved, name: saved.name || cleanText(env.OWNER_DISPLAY_NAME || "", 60) });
+}
+
+export async function ownerPhoto(env, url) {
+  const at = Number(url.searchParams.get("v"));
+  const data = Number.isSafeInteger(at) && at > 0 ? await env.KV.get(photoKey(at)) : null;
+  if (!data) return json({ error: "no photo" }, 404);
+  return new Response(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), {
+    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" },
+  });
+}
