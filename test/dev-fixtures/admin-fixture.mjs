@@ -2,6 +2,7 @@
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 import { peopleFixture } from "./people-fixture.mjs";
+import { previewsFixture } from "./previews-fixture.mjs";
 import { logs, ownerSettings, pipelines, saveOwner } from "./system-fixture.mjs";
 
 const DAY = 86400_000;
@@ -113,9 +114,11 @@ export function serveAdminFixture(request, response, path, sendJson) {
     return sendJson(response, answer ? 200 : 503, answer || { error: "log store unavailable" });
   }
   if (JOBS.test(path)) {
-    if (fx === "refuse") return sendJson(response, 502, { error: "GitHub refused: 502" });
-    return sendJson(response, 202, path.endsWith("check-changes") ? { changes: 3, shares: 1 } : fx === "many" ? { ok: true, dispatched: false, reason: "a run is already in progress" } : { ok: true, dispatched: true, started: true });
+    if (fx === "refuse") return sendJson(response, 502, { ok: false, reason: "GitHub refused: 502" });
+    return sendJson(response, 202, path.endsWith("check-changes") ? { changes: 3, shares: 1 } : fx === "many" ? { ok: true, dispatched: false, reason: "a run is already in progress" } : { ok: true, queued: true, dispatched: true, started: true });
   }
+  const previews = path.startsWith("/api/admin/previews/") && previewsFixture(path, fx);
+  if (previews) return sendJson(response, 200, previews);
   if (!bodies[path]) return guests(request, response, fx, sendJson);
   return sendJson(response, 200, bodies[path](fx));
 }
