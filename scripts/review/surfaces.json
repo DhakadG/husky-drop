@@ -314,6 +314,7 @@
       "public/share-cache.js",
       "public/share-download.js",
       "src/share.js",
+      "src/share-digest.js",
       "src/share-search.js",
       "src/share-favs.js",
       "public/share-favs-v3.js",

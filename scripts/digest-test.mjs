@@ -35,7 +35,7 @@ const env = {
   LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async (url, init) => Response.json({ banned: !!banned && JSON.parse(init?.body || "{}").email === banned }) }) },
 };
 const set = (k, v) => env.KV.put(k, JSON.stringify(v));
-const settings = (digest) => set("settings:owner", { name: "Lena", digest });
+const settings = (digest) => set("settings:owner", { name: "Lena", albumMail: digest });
 const share = { slug: "trip", label: "Trip <b>2026</b>", mode: "gallery", requireAuth: true, folderIds: ["root"], folderNames: ["Root"], createdAt: 5, permissionIds: {} };
 await set("share:trip", share);
 await set("shares:index", ["trip"]);
