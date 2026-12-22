@@ -52,7 +52,7 @@ export function showQr(slug, label, kind = DROP) {
 }
 
 // The answer to a change to a share leaves its index state and the visits of the last minutes out.
-const merge = (old, saved) => (saved.index === null ? { ...saved, index: old.index, stats: old.stats } : saved);
+export const merge = (old, saved) => (saved.index === null ? { ...saved, index: old.index, stats: old.stats } : saved);
 
 async function patch(state, links, body, kind) {
   const ok = [];

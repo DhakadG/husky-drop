@@ -212,6 +212,7 @@ async function withMockedGoogleDrive(fn) {
       name: "D Nested.jpg",
       size: "11",
       mimeType: "image/jpeg",
+      imageMediaMetadata: { location: { latitude: 32.2, longitude: 77.1, altitude: 2000 } },
       modifiedTime: "2026-07-05T00:00:00.000Z",
     },
     "file-raw": {
@@ -1713,6 +1714,16 @@ async function main() {
         },
       }),
     };
+    const setShare = (change) => worker.fetch(jsonRequest("/api/admin/shares/gated-share", change, "test-admin", "PATCH"), driveEnv);
+    assert.equal((await (await setShare({ emailOnFirst: true })).json()).emailOnFirst, true);
+    const mails = [];
+    const mockedFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      if (!String(input).startsWith("https://api.resend.com/")) return mockedFetch(input, init);
+      mails.push(JSON.parse(init.body));
+      return Response.json({ id: "mail" });
+    };
+    Object.assign(driveEnv, { RESEND_API_KEY: "re_test", NOTIFY_TO: "owner@example.com", NOTIFY_FROM: "drop@example.com" });
     const openedRequest = () => new Request("https://drop.test/api/share/opened", {
       method: "POST",
       headers: { "content-type": "application/json", cookie: viewerCookie },
@@ -1723,6 +1734,17 @@ async function main() {
     const openMessages = openCalls
       .filter(({ body }) => body?.record?.t === "share-open")
       .map(({ body }) => body.record.m);
+    assert.equal(mails.length, 1, "one mail for a guest's first view");
+    assert.match(mails[0].subject, /opened Updated Gallery$/);
+    viewerSeen = false;
+    await setShare({ disabled: true });
+    await worker.fetch(openedRequest(), driveEnv);
+    await setShare({ disabled: false, emailOnFirst: false });
+    viewerSeen = false;
+    await worker.fetch(openedRequest(), driveEnv);
+    assert.equal(mails.length, 1, "no mail for a paused share, or with the setting off");
+    globalThis.fetch = mockedFetch;
+    for (const k of ["RESEND_API_KEY", "NOTIFY_TO", "NOTIFY_FROM"]) delete driveEnv[k];
     assert.deepEqual(openMessages, ["first open", ""], "Durable Object viewer state marks only the first identified share open");
     delete driveEnv.LIVE_TRACKER;
 
@@ -1743,6 +1765,18 @@ async function main() {
     assert.equal(res.status, 200, "admin can turn requireAuth off");
     res = await worker.fetch(publicJsonRequest("/api/share/list", { slug: "gated-share" }), driveEnv);
     assert.equal(res.status, 200, "listing succeeds without sign-in once requireAuth is off");
+    const photo = (await res.json()).folders.flatMap((f) => f.files).find((f) => /^image\//.test(f.mime));
+    const placeOf = async () => (await (await worker.fetch(publicJsonRequest("/api/share/file-info", { slug: "gated-share", dl: photo.dl }), driveEnv)).json()).exif.location;
+    assert.equal((await placeOf()).latitude, 32.2, "shares made before the setting keep showing the location");
+    await setShare({ showLocation: false });
+    assert.equal(await placeOf(), null, "the location stays on the server");
+
+    const stored = await driveEnv.KV.get("share:gated-share");
+    const onDrive = JSON.stringify({ ...JSON.parse(stored), mode: "redirect", permissionIds: { "nested-folder": "perm-1" } });
+    await driveEnv.KV.put("share:gated-share", onDrive);
+    assert.equal((await setShare({ mode: "gallery", expiresAt: 1 })).status, 400);
+    assert.equal(await driveEnv.KV.get("share:gated-share"), onDrive, "a refused save leaves Drive access alone");
+    await driveEnv.KV.put("share:gated-share", stored);
   });
 
   res = await worker.fetch(jsonRequest("/api/admin/shares/kareri-album", { disabled: true }, "test-admin", "PATCH"), env);

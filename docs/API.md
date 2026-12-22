@@ -397,6 +397,11 @@ pixel work with sharp + libraw + libheif + exiftool.
   `pending` counts files whose preview is still to be made, `failed` videos whose
   preview was given up on. A share of a single
   folder shows its subfolders, and its loose files as a card of their own.
+- `POST /api/admin/shares` and `PATCH /api/admin/shares/:slug` also take
+  `showLocation` (missing = shown; off keeps the photo location out of
+  `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a
+  guest who signed in with Google opens the share for the first time). `POST`
+  takes `indexSchedule` too.
 - `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
   shares list, or `""`.
 - `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest

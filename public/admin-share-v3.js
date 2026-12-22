@@ -1,9 +1,10 @@
-import { SHARE, actions, copyBox, linkItems, linkUrl, moreButton } from "./admin-actions-v3.js";
+import { SHARE, actions, copyBox, linkItems, linkUrl, merge, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { ago, linkStatus } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { initials } from "./admin-home-v3.js";
-import { fileCount, inDrive, picture, shareAccess } from "./admin-shares-v3.js";
+import { shareForm } from "./admin-share-form-v3.js";
+import { fileCount, forgetCover, inDrive, picture, shareAccess } from "./admin-shares-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // One share (/admin/shares/<slug>?ui=3): what is in it and who looked.
@@ -21,7 +22,19 @@ let trouble = ""; // "missing" or "failed"
 const share = () => state.overview?.shares.find((x) => x.slug === slug) || data?.share;
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 const drive = (id) => `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`;
-const tab = tabs($("share-tabs"));
+const tab = tabs($("share-tabs"), (name) => name === "options" && options());
+
+function options() {
+  shareForm.mount($("panel-options"), { link: share(), owner: () => state.overview?.ownerName || "", saved: (answer, v, body) => {
+    const row = share();
+    Object.assign(row, merge(row, answer));
+    if (body.folders) forgetCover(slug);
+    options();
+    changed();
+    if (body.folders || body.mode) loadShare().catch(() => {});
+    toast("Saved");
+  } });
+}
 
 export async function loadShare() {
   const mine = slug;
@@ -71,7 +84,7 @@ function topButtons(x) {
   Object.assign(preview, { href: `/s/${encodeURIComponent(slug)}?ui=3`, target: "_blank", rel: "noopener" });
   const more = moreButton("More actions", () => linkItems(inDrive(share()), act, {
     first: [["external", "Preview", `${linkUrl(slug, SHARE)}?ui=3`]],
-    middle: [x.mode === "gallery" && ["refresh", "Sync from Drive", () => readAgain().catch(() => {})], ["settings", "Settings", "/admin/shares"]].filter(Boolean),
+    middle: [x.mode === "gallery" && ["refresh", "Sync from Drive", () => readAgain().catch(() => {})], ["settings", "Settings", () => tab("options", true)]].filter(Boolean),
     remove: () => act.remove([share()]).then((gone) => gone && go("/admin/shares")).catch(() => {}),
   }));
   more.dataset.k = "more";

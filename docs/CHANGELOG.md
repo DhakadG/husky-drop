@@ -4,6 +4,29 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: new share and share settings (PR 7c-2)
+
+`/admin/create/share?ui=3`, and the Settings tab of a share.
+
+- **One form engine for drops and shares** (`admin-forms-v3.js`). Each form only
+  states its fields, its values and its address.
+- **"Show photo location" is kept on the server.** When it is off, the location
+  never leaves the Worker. The files themselves are not changed, so originals
+  that guests save still contain it, and the form says so. Shares made before
+  this keep showing the location; the new form starts with it off.
+- **"Email me on first view"** works for guests who sign in with Google, while the
+  share is open. The tracker keeps the last 50 viewers of a share, so on a busier
+  one a guest who returns much later can cause a second mail.
+- "Allow downloads" from Figma is called "Allow ZIP downloads", because that is
+  what the server enforces. Turning off single downloads, and "Show file names",
+  also need the v3 gallery, which is in another set of pull requests.
+- Choosing "Open Google Drive instead of a gallery" asks first: Drive then shows
+  the folder to anyone who has its address, whatever the password.
+- **Fixed:** changing a share to another folder together with a closing date in
+  the past took away Drive access and then refused the save. The date is now
+  checked first.
+- **Fixed:** the Save button at the end of the form could be pressed twice.
+
 ## 2026-12-22 — Arukura v3 admin: shares list and detail (PR 7c-1)
 
 `/admin/shares?ui=3` and `/admin/shares/<slug>?ui=3`.
@@ -20,7 +43,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - Differences from Figma: "Password" instead of "PIN", as on the drop form; facts
   next to the link, as on a drop; a search field from nine shares up; on a phone
   a row has a menu instead of an arrow, and the whole row opens the share.
-- New share and Settings open the v2 page until PR 7c-2. The Comments tab and the
+- The Comments tab and the
   "12 new" badge belong to the PRs that build comments and new-since-last-visit.
 
 ## 2026-12-22 — Arukura v3 admin: new drop and drop settings (PR 7b-2)

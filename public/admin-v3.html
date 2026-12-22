@@ -137,10 +137,10 @@
 
     <div class="a3-page" data-view="create" hidden>
       <header class="a3-head a3-drop-head">
-        <a class="c-icon-button" href="/admin/links?ui=3" aria-label="Back to drops"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <a class="c-icon-button" id="create-back" href="/admin/links?ui=3" aria-label="All drops"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
         <div><h1 class="t-title" id="create-title" tabindex="-1">New drop</h1></div>
         <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
-        <div class="a3-drop-acts" id="create-acts"><a class="c-button is-secondary is-s a3-wide" id="create-cancel" href="/admin/links?ui=3">Cancel</a><button class="c-button is-primary is-s" type="submit" form="drop-form"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><span>Create drop</span></button></div>
+        <div class="a3-drop-acts" id="create-acts"><a class="c-button is-secondary is-s a3-wide" id="create-cancel" href="/admin/links?ui=3">Cancel</a><button class="c-button is-primary is-s" type="submit" id="create-send" form="drop-form"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><span id="create-send-text">Create drop</span></button></div>
       </header>
       <div id="create-slot"></div>
       <section class="a3-panel a3-made" id="made" hidden></section>
@@ -184,7 +184,7 @@
         <div><h1 class="t-title" tabindex="-1">Shares</h1></div>
         <div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="shares-q" placeholder="Search shares" aria-label="Search shares" autocomplete="off" /></div></div>
         <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
-        <a class="c-button is-primary is-s a3-new" href="/admin/shares"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New share</span></a>
+        <a class="c-button is-primary is-s a3-new" href="/admin/create/share?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New share</span></a>
       </header>
       <div class="a3-table a3-wait" id="shares-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
       <table class="a3-table" id="shares-table" hidden>
@@ -210,9 +210,11 @@
         <div class="c-tabs" role="tablist" aria-label="Share details" id="share-tabs">
           <button type="button" role="tab" id="tab-contents" aria-controls="panel-contents" aria-selected="true">Files <span class="c-tabs__count t-micro" id="share-files"></span></button>
           <button type="button" role="tab" id="tab-viewers" aria-controls="panel-viewers" aria-selected="false" tabindex="-1">Viewers</button>
+          <button type="button" role="tab" id="tab-options" aria-controls="panel-options" aria-selected="false" tabindex="-1">Settings</button>
         </div>
         <section id="panel-contents" role="tabpanel" aria-labelledby="tab-contents"></section>
         <section id="panel-viewers" role="tabpanel" aria-labelledby="tab-viewers" hidden></section>
+        <section id="panel-options" role="tabpanel" aria-labelledby="tab-options" hidden></section>
       </div>
     </div>
   </main>

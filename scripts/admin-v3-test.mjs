@@ -86,12 +86,26 @@ assert.deepEqual(Object.keys(problems(fresh)), ["label", "pin"]);
 const make = toBody({ ...fresh, label: "Trip", pin: "4821", total: "50" });
 assert.deepEqual([make.requireAuth, make.pin, make.settings.maxTotalBytes, make.settings.adaptiveConcurrency, make.notify.start, "folderId" in make, make.createShare], [false, "4821", 50 * 1024 ** 3, true, false, false, false]);
 assert.equal(dayValue(make.expiresAt), fresh.closes, "open through the chosen day");
-assert.deepEqual(Object.keys(problems({ ...fresh, label: "a", pin: "1", closes: "2020-01-01", ctaUrl: "http://x.y", total: "-1" })), ["closes", "total", "ctaUrl"]);
+assert.deepEqual(Object.keys(problems({ ...fresh, label: "a", pin: "1", closes: "2020-01-01", ctaUrl: "http://x.y", total: "-1" })).sort(), ["closes", "ctaUrl", "total"]);
 assert.deepEqual(Object.keys(problems({ ...fresh, label: "a", pin: "1", closes: dayValue(Date.now() + 40 * 86400_000) })), ["closes"]);
+
+// The share form follows the same rules.
+const { blankShare, fromShare, shareBody, shareProblems } = await import("../public/admin-form-data-v3.js");
+const share = { slug: "trip", label: "Trip", folderIds: ["f1", "f2"], folderNames: ["One", "Two"], mode: "gallery", hasPin: true, requireAuth: true, allowZip: true, showLocation: true, emailOnFirst: false, indexSchedule: "daily", expiresAt: null, theme: { accentColor: "#2f6bff", backgroundColor: "#eaf0f9" } };
+const as = (change) => shareBody({ ...fromShare(share), ...change }, share);
+assert.deepEqual(as({}), {}, "nothing edited, nothing sent");
+assert.deepEqual(shareProblems(fromShare(share), share), {});
+assert.deepEqual(as({ showLocation: false }), { showLocation: false });
+assert.deepEqual(as({ access: "anyone" }), { requireAuth: false, pin: "" });
+assert.deepEqual(as({ drive: true, schedule: "weekly" }), { indexSchedule: "weekly", mode: "redirect" });
+assert.deepEqual(as({ folders: JSON.stringify([{ id: "f2", name: "Two" }]) }), { folders: ["f2"] });
+assert.deepEqual(Object.keys(shareProblems({ ...blankShare(), access: "pin" })), ["label", "folders", "pin"]);
+const shareNew = shareBody({ ...blankShare(), label: "Trip", folders: JSON.stringify([{ id: "f1", name: "One" }]), access: "anyone" });
+assert.deepEqual([shareNew.requireAuth, shareNew.expiresAt, shareNew.folders, shareNew.mode, shareNew.showLocation, "pin" in shareNew], [false, null, ["f1"], "gallery", false, false], "an open share says so: the server asks for Google by default");
 
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-shares-v3.js", "admin-share-v3.js"].map(async (f) => {
+await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-shares-v3.js", "admin-share-v3.js", "admin-form-v3.js", "admin-forms-v3.js", "admin-share-form-v3.js"].map(async (f) => {
   const js = await read(f);
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);

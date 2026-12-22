@@ -2,7 +2,7 @@ import { actions, ask, copyBox, linkItems, linkUrl, moreButton } from "./admin-a
 import { api } from "./admin-api-v3.js";
 import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
-import { mountForm } from "./admin-form-v3.js";
+import { dropForm } from "./admin-form-v3.js";
 import { initials } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -334,7 +334,7 @@ export function renderDrop() {
 
 const owner = () => state.overview?.ownerName || "";
 function settings() {
-  mountForm($("panel-settings"), { link: link(), owner, saved: (answer) => {
+  dropForm.mount($("panel-settings"), { link: link(), owner, saved: (answer) => {
     Object.assign(link(), answer);
     settings();
     redraw();

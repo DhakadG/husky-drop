@@ -1,9 +1,29 @@
 // Share-page and admin endpoints for share-index (design spec §2, §4).
 
-import { cleanText, json } from "./util.js";
-import { gatePin } from "./store.js";
+import { cleanText, escapeHtml, json, sha256, shareState } from "./util.js";
+import { gatePin, sendNotify } from "./store.js";
 import { loadActiveShare, requireViewer } from "./share.js";
 import { planShareIndex, runShareIndexChunk, shareStatsPayload } from "./share-index.js";
+
+// "Email me on first view": only for guests who are signed in, and only while the
+// share is open. The tracker knows recent viewers; older ones are in KV.
+// ponytail: the tracker keeps the last 50 viewers of a share, so on a busier one
+// a guest who returns much later can cause a second mail.
+export async function mailsFirstView(env, share, viewer) {
+  if (!share.emailOnFirst || !viewer?.email || shareState(share) !== "active") return false;
+  return !(await env.KV.get(`sstats:${share.slug}`, "json"))?.viewers?.[viewer.email];
+}
+
+export async function notifyFirstView(env, share, viewer) {
+  const who = viewer.name || viewer.email;
+  await sendNotify(env, {
+    subject: `${who} opened ${share.label}`,
+    html: `<p><strong>${escapeHtml(who)}</strong> (${escapeHtml(viewer.email)}) opened your share <strong>${escapeHtml(share.label)}</strong> for the first time.</p>`,
+    text: `${who} (${viewer.email}) opened your share ${share.label} for the first time.`,
+    category: "share-notification",
+    idempotencyKey: `share-first-${(await sha256(`${share.slug}:${share.createdAt}:${viewer.email}`)).slice(0, 40)}`,
+  });
+}
 
 // POST /api/share/stats {slug, pin} - every folder's subtree totals + cover,
 // keyed by the listing's stable fid. Answered from R2, never Drive.

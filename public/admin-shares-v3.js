@@ -22,6 +22,7 @@ const cover = (slug) => {
 };
 
 // A picture, or the folder icon under it when there is none or it fails.
+export const forgetCover = (slug) => covers.delete(slug);
 export function picture(src) {
   const img = h("img");
   Object.assign(img, { alt: "", loading: "lazy", decoding: "async", src });
@@ -72,7 +73,7 @@ function row(x) {
 }
 
 function none() {
-  if (!q.trim()) return [h("span", "a3-first-icon", i3("share")), h("h2", "t-heading", "Create your first share"), h("p", "t-body-small", "A share is a link guests use to see a Drive folder as a gallery."), Object.assign(h("a", "c-button is-primary", "New share"), { href: "/admin/shares" })];
+  if (!q.trim()) return [h("span", "a3-first-icon", i3("share")), h("h2", "t-heading", "Create your first share"), h("p", "t-body-small", "A share is a link guests use to see a Drive folder as a gallery."), Object.assign(h("a", "c-button is-primary", "New share"), { href: "/admin/create/share?ui=3" })];
   const all = h("button", "c-button is-secondary", "Show all shares");
   all.type = "button";
   all.addEventListener("click", () => {

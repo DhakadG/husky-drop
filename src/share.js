@@ -31,6 +31,7 @@ import {
 } from "./store.js";
 import { getViewer } from "./auth.js";
 import { previewFields, previewIndex } from "./previews.js";
+import { mailsFirstView, notifyFirstView } from "./share-stats.js";
 import { revokeSharePermissions } from "./share-admin.js";
 import { signShareToken, signShareTokenWithExpiry, verifyShareToken, publicDownloadSafety } from "./share-token.js";
 import { mediaThumbs } from "./media-cache.js";
@@ -107,6 +108,7 @@ export async function logShareOpened(request, env) {
   if (!share) return json({ error: "share not found" }, 404);
   const viewer = await getViewer(request, env);
   const tracker = env.LIVE_TRACKER ? liveStub(env) : null;
+  const mails = await mailsFirstView(env, share, viewer); // asked before this visit is counted
   let first = false;
   if (tracker) {
     const result = await tracker
@@ -147,6 +149,7 @@ export async function logShareOpened(request, env) {
     });
     await mergeEventsKV(env, [record]);
   }
+  if (first && mails) await notifyFirstView(env, share, viewer);
   return json({ ok: true });
 }
 
