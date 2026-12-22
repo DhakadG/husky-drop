@@ -17,7 +17,7 @@ const original = (f) => `/api/library/file/${encodeURIComponent(f.id)}`;
 
 let ui = null; // the open viewer
 let under = null; // the address of the page it lies on
-let page = { title: () => "", more: async () => {} };
+let page = { title: () => "", more: async () => {}, rest: () => false };
 
 function button(cls, label, action, ...kids) {
   const el = Object.assign(h("button", cls, ...kids), { type: "button" });
@@ -197,7 +197,7 @@ async function grow() {
   count();
 }
 
-const count = () => (ui.place.textContent = `${ui.pswp.currIndex + 1} / ${ui.items.length}`);
+const count = () => (ui.place.textContent = `${ui.pswp.currIndex + 1} / ${ui.items.length}${page.rest() ? "+" : ""}`);
 
 function changed() {
   const f = ui.file();
