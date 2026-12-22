@@ -84,14 +84,14 @@ export async function serveMedia(request, ctx, env, { fileId, variant, rev, rang
   const tier = mediaVariantTier(variant);
   if (!tier) return json({ error: "unknown media variant" }, 404);
   // "smaller (WebP)" downloads (spec §6): same bytes, saved as a file.
-  const res = await serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, store });
+  const res = await serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, keep: store && R2_VARIANTS.has(variant) ? env.MEDIA_BUCKET : null });
   if (!download || res.status >= 300) return res;
   const headers = new Headers(res.headers);
   headers.set("content-disposition", `attachment; filename*=UTF-8''${encodeURIComponent(download)}`);
   return new Response(res.body, { status: res.status, headers });
 }
 
-async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, store }) {
+async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, keep }) {
   const r2Key = `media/${fileId}/${variant}-${rev}`;
   const edgeKey = new Request(`${EDGE_KEY}/${fileId}/${variant}/${rev}`);
   const cache = caches.default;
@@ -127,7 +127,7 @@ async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range,
   // 720p video: streamed from Drive, and a full (byte-0) play warms R2 so the
   // watched previews - and only those - become the durable R2 copy.
   if (tier === "preview") return fromPreview(request, ctx, env, { fileId, r2Key, edgeKey, range, bucket, cache });
-  return fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket: store && R2_VARIANTS.has(variant) ? bucket : null, cache });
+  return fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket: keep, cache });
 }
 
 function lengthOf(headers) {
