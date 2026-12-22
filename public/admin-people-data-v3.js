@@ -16,6 +16,19 @@ export function nameOf(p) {
 }
 export const known = (p) => !!(p.emails[0] || p.names[0]);
 
+// How sure a suggested match is: the level gives the colour, the words say it.
+export const sureness = (c) => (c >= 0.8 ? ["high", `${Math.round(c * 100)}% sure`] : ["low", `Only ${Math.round(c * 100)}% sure`]);
+
+// What was joined to an account: a typed name, a device, or one visit. The key takes it off again.
+export function joined(p) {
+  return (p.aliases || []).map((key) => {
+    const [, kind, value] = key.match(/^([a-z]+):(.*)$/s) || [];
+    if (kind === "name") return { key, icon: "user", text: `“${value}”`, name: true };
+    if (kind === "session") return { key, icon: "eye", text: "One visit" };
+    return { key, icon: "smartphone", text: p.devices.find((d) => d.id === value)?.os || "A device" };
+  });
+}
+
 // ---- People ----
 
 export const problemText = (t) => (t === "lock" ? "Wrong passwords" : "Had an error");

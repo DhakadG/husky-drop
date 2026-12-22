@@ -10,6 +10,7 @@ const used = (slug, label, minutes, files = 0) => ({ slug, label, events: 3, las
 const people = (fx) => [
   person("device:d-priya", { names: ["Priya Sharma"], places: ["Mumbai, IN"], uploads: 40, links: [used("himachal", "Himachal trip 2026", 2, 40)], last: back(2) }),
   person("email:rahul@example.com", { names: ["Rahul Mehta"], places: ["Mumbai, IN", "Pune, IN"], uploads: 86, shareOpens: 214, downloads: 3, links: [used("himachal", "Himachal trip 2026", 300, 86)], shares: [used("wedding-album", "Wedding · Sana & Kabir", 18)], last: back(18) }),
+  person("email:sana@example.com", { names: ["Sana"], places: ["Pune, IN"], shareOpens: 12, shares: [used("wedding-album", "Wedding · Sana & Kabir", 240)], last: back(240) }),
   person("device:d-unknown", { places: ["Mumbai, IN"], problem: { t: "lock", s: "wedding-album", l: "", at: back(65) }, last: back(65) }),
   person("name:ananya", { names: ["Ananya"], uploads: 52, links: [used("himachal", "Himachal trip 2026", DAY, 52)], last: back(DAY) }),
   person("session:v1", { shares: [used("wedding-album", "Wedding · Sana & Kabir", DAY * 3)], shareOpens: 1, last: back(DAY * 3) }),
@@ -57,13 +58,37 @@ function eventDays(url) {
   return { days: list.map((day) => ({ day, events: events.filter((e) => dayOf(e.at) === day) })), oldest: list.at(-1) };
 }
 
+// ---- Matches: joining and dismissing is kept while the server runs. ----
+const joins = new Map([["name:rahul m", "rahul@example.com"], ["device:d-rahul-pc", "rahul@example.com"]]);
+const guesses = () => [
+  { key: "device:d-priya", email: "sana@example.com", confidence: 0.92, reason: "Same iPhone and screen size, both in Mumbai, and both used the Himachal link within an hour." },
+  { key: "name:ananya", email: "rahul@example.com", confidence: 0.55, reason: "Same city and the same time of day." },
+  { key: "session:gone", email: "rahul@example.com", confidence: 0.8, reason: "" },
+];
+let matches = guesses();
+function suggestions(method, body, fx) {
+  if (method === "GET") return { suggestions: ["first", "quiet"].includes(fx) ? [] : matches };
+  if (method === "DELETE") matches = matches.filter((x) => x.key !== body.key);
+  else if (fx === "many") return { skipped: "no key" };
+  else matches = guesses().filter((x) => !joins.has(x.key));
+  return { ok: true, suggestions: matches.length };
+}
+function setAlias({ key, email }) {
+  if (email) joins.set(key, email);
+  else joins.delete(key);
+  return { ok: true };
+}
+const withJoins = (list) => list.filter((p) => !joins.has(p.key)).map((p) => ({ ...p, aliases: [...joins].filter(([, email]) => p.key === `email:${email}`).map(([key]) => key) }));
+
 // Returns the body for one of these addresses, or null for any other.
 export function peopleFixture(method, url, fx, body) {
   const path = url.pathname;
   const none = fx === "first" || fx === "quiet";
   if (path === "/api/admin/bans") return none && method === "GET" ? { bans: [] } : ownBans(method, body);
   if (path === "/api/admin/events") return none ? { ...eventDays(url), days: [] } : eventDays(url);
-  if (path === "/api/admin/people") return { people: none ? [] : people(fx) };
+  if (path === "/api/admin/people") return { people: none ? [] : withJoins(people(fx)) };
+  if (path === "/api/admin/people/suggestions") return suggestions(method, body, fx);
+  if (path === "/api/admin/people/merge") return setAlias(body);
   if (!path.startsWith("/api/admin/people/")) return null;
   const key = decodeURIComponent(path.slice("/api/admin/people/".length));
   const mine = events.filter((e) => e.k === key);

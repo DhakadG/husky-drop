@@ -1,15 +1,17 @@
 import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
-import { ago, blockTargets, feed, nameOf, short } from "./admin-people-data-v3.js";
+import { ago, blockTargets, feed, joined, nameOf, short } from "./admin-people-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
-import { allGuests, loadGuests, placeNames } from "./admin-people-v3.js";
+import { join, split } from "./admin-matches-v3.js";
+import { allGuests, loadGuests, personPath, placeNames } from "./admin-people-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // One guest (/admin/people/<key>?ui=3).
 
 let state = null;
+let go = null;
 let key = "";
 let data = null; // { events, sessions }
 let trouble = false;
@@ -24,8 +26,9 @@ export async function loadPerson(force = false) {
   paint();
 }
 
-export function openPerson(next, nextKey) {
+export function openPerson(next, nextKey, _redraw, nextGo) {
   state = next;
+  go = nextGo;
   if (nextKey === key) return;
   key = nextKey;
   data = null;
@@ -100,6 +103,58 @@ function sub(p, target, bans) {
   ];
 }
 
+// ---- The same person twice ----
+
+async function take(p, x, button) {
+  const mine = key;
+  button.disabled = true;
+  const saved = await split(x.key, x.text, () => loadPerson(true));
+  // A name that only this account ever typed is joined by the server itself.
+  if (saved && key === mine && x.name && person()?.aliases.includes(x.key)) toast(`Only ${nameOf(p)} has used the name ${x.text}, so it stays joined.`);
+  button.disabled = false;
+}
+
+function joinedChip(p, x) {
+  const button = h("button", "p3-off", i3("close"));
+  button.type = "button";
+  button.setAttribute("aria-label", `Separate ${x.text} from ${nameOf(p)}`);
+  button.addEventListener("click", () => void take(p, x, button));
+  return h("li", "", i3(x.icon), h("span", "t-body-small", x.text), button);
+}
+
+function pickAccount(p, accounts) {
+  const select = h("select", "a3-select", Object.assign(h("option", "", "Choose their account"), { value: "" }), ...accounts.map((email) => h("option", "", email)));
+  select.id = "same-as";
+  const label = Object.assign(h("label", "t-label", "Is this someone you know?"), { htmlFor: "same-as" });
+  const button = h("button", "c-button is-secondary", i3("users"), h("span", "", "Same person"));
+  button.type = "button";
+  button.disabled = true;
+  select.addEventListener("change", () => (button.disabled = !select.value));
+  button.addEventListener("click", async () => {
+    button.disabled = select.disabled = true;
+    const from = p.key;
+    const email = select.value;
+    let undone = false;
+    const back = async () => {
+      undone = true;
+      await loadGuests(true);
+      if (key === `email:${email}`) go(personPath(from));
+    };
+    // The visit is now part of the account, so this page would be empty.
+    const after = async () => {
+      await loadGuests(true);
+      if (key === from && !undone) go(personPath(`email:${email}`));
+    };
+    if (!(await join(from, nameOf(p), email, after, back))) button.disabled = select.disabled = false;
+  });
+  return [label, h("p", "t-body-small", "Join this guest with an account that signed in. Their files stay where they are, and you can undo it."), h("div", "p3-pick", select, button)];
+}
+
+function same(p, accounts) {
+  if (!p.emails[0]) return pickAccount(p, accounts);
+  return [h("h2", "t-label", "Also this person"), h("ul", "p3-joined", ...joined(p).map((x) => joinedChip(p, x)))];
+}
+
 function paint() {
   if ($("person-view").hidden) return;
   const p = person();
@@ -119,6 +174,9 @@ function paint() {
   draw($("person-acts"), [key, target.items, bans], () => acts(p, target, bans));
   draw($("person-sub"), [key, p.names, target.items.length, bans], () => sub(p, target, bans));
   draw($("person-tiles"), [key, p.uploads, p.shareOpens, target.devices.length, p.first], () => [tile("Uploads", `${p.uploads.toLocaleString()} ${p.uploads === 1 ? "file" : "files"}`), tile("Views", p.shareOpens.toLocaleString()), tile("Devices", String(target.devices.length + target.shared)), tile("First seen", short(p.first), "a3-wide")]);
+  const accounts = p.emails[0] ? [] : allGuests().people.flatMap((x) => x.emails.slice(0, 1)).sort();
+  $("person-same").hidden = !accounts.length && !(p.emails[0] && p.aliases?.length);
+  draw($("person-same"), [key, p.aliases, accounts], () => same(p, accounts));
   const rows = feed(data.events, { names: placeNames(state) });
   draw($("person-events"), [rows, Math.floor(Date.now() / 60_000)], () => (rows.length ? rows.map(row) : [h("li", "a3-empty", "Nothing but short visits.")]));
 }
