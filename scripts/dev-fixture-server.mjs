@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serveAdminFixture } from "../test/dev-fixtures/admin-fixture.mjs";
+import { libraryFixture } from "../test/dev-fixtures/library-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, "public");
@@ -940,6 +941,18 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
+  if (decodedPath.startsWith("/api/library/thumb/")) {
+    const body = thumbSvg(Number(decodedPath.split("/")[4].replace(/\D/g, "")) || 0);
+    response.writeHead(200, { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) });
+    response.end(body);
+    return;
+  }
+  if (decodedPath.startsWith("/api/library/")) {
+    const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`));
+    setTimeout(() => sendJson(response, status, body), wait);
+    return;
+  }
+
   if (decodedPath.startsWith("/api/admin/")) return serveAdminFixture(request, response, decodedPath, sendJson);
 
   if (decodedPath.startsWith("/api/") && await serveDropApiRequest(request, response, decodedPath)) return;
@@ -976,6 +989,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
     // As in production: without ui=3 it is the v2 page, where v3 sends what it has no screen for.
     requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html";
+  } else if (decodedPath === "/library" || decodedPath.startsWith("/library/")) {
+    requestPath = "/library-v3.html";
   } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {
     const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
     requestPath = !v3 ? "/share.html" : decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";

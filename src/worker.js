@@ -12,6 +12,7 @@
 //   admin-api.js - /api/admin drop-link management, overview, cleanup
 //   share*.js    - outbound Share Links (gallery + redirect modes)
 
+import { libraryApi } from "./library.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import {
   ADMIN_SESSION_TTL,
@@ -142,6 +143,7 @@ export default {
         return withDeviceId(request, await servePage(env, url, page));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, url.searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html");
+      if (p === "/library" || p.startsWith("/library/")) return servePage(env, url, "/library-v3.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
       if (asset.status === 404 && (request.headers.get("accept") || "").includes("text/html")) return withStatus(await servePage(env, url, "/state-v3.html"), 404);
@@ -280,6 +282,8 @@ async function api(request, env, url, ctx) {
   if (m === "GET" && p === "/api/admin/auth/callback") return adminAuthCallback(request, env, url);
   if (m === "POST" && p === "/api/admin/login") return adminLogin(request, env);
   if (m === "POST" && p === "/api/admin/logout") return adminLogout();
+
+  if (p.startsWith("/api/library/")) return (await isAdmin(request, env)) ? libraryApi(request, env, ctx, url) : json({ error: "unauthorized" }, 401);
 
   if (p.startsWith("/api/admin/")) {
     if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);

@@ -1,0 +1,285 @@
+// The owner's library (/library): addresses, loading and paging.
+import { api, whenSignedOut } from "./admin-api-v3.js";
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { address, crumbs, pairUp, route, summary } from "./library-data-v3.js";
+import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
+import { paintAvatar } from "./owner-photo-v3.js";
+
+const LISTS = {
+  shared: { name: "Shared with me", line: "Folders other people shared with you. Arukura can open them but not change them." },
+  videos: { name: "Videos", line: "" },
+};
+const CARDS_AT_ONCE = 4;
+const SIZES = ["S", "M", "L"];
+
+// One entry per address, so Back is instant and lands where the page was.
+const seen = new Map();
+let now = null;
+
+const store = {
+  get: (key, fallback) => {
+    try {
+      return localStorage.getItem(key) || fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set: (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      console.warn("The choice lasts until the page is closed.", error);
+    }
+  },
+};
+let size = SIZES.includes(store.get("b3-size")) ? store.get("b3-size") : "M";
+
+const isList = (id) => Object.hasOwn(LISTS, id);
+const listUrl = (view, cursor = "") => `/api/library/list?${new URLSearchParams({ folder: view.id, order: view.order, ...(cursor ? { cursor } : {}) })}`;
+
+// ---- Folder cards: a count and a picture each, a few at a time ----
+
+async function fillCards(view) {
+  const next = view.cards.find((c) => !c.asked && !c.folder.locked);
+  if (!next || view !== now) return;
+  next.asked = true;
+  try {
+    next.paint(await api(`/api/library/card?folder=${encodeURIComponent(next.folder.id)}`));
+  } catch (error) {
+    console.warn("No count for a folder card.", error.message);
+  }
+  return fillCards(view);
+}
+
+// ---- Drawing ----
+
+function draw(view) {
+  if (view !== now) return;
+  $("bones").hidden = true;
+  $("stage").replaceChildren();
+  contents(view, view.cards, size);
+  const more = !!view.next;
+  $("sum").textContent = view.list && !view.files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : summary({ ...view, more });
+  $("more").hidden = !more;
+  $("sort-box").hidden = view.list || (!more && view.folders.length + view.files.length < 2);
+  $("view").hidden = $("grid").hidden;
+  if (!more && !view.folders.length && !view.files.length) empty(view);
+  else drawRecent(view);
+  for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
+}
+
+function drawRecent(view) {
+  const show = view.id === "root" && !view.next && !!view.recent?.length && $("grid").hidden;
+  $("recent-title").hidden = !show;
+  if (!show) return;
+  photos(pairUp(view.recent), size);
+  $("view").hidden = false;
+}
+
+const EMPTY = {
+  shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
+  videos: ["No videos yet", "Videos anywhere in your Drive show here."],
+};
+function empty(view) {
+  const [title, body] = EMPTY[view.id] || ["Nothing in this folder yet", "Add photos in Google Drive, or send a drop link to collect them."];
+  const up = !view.list && crumbs(view.head).at(-2);
+  const acts = [];
+  if (up) {
+    const a = Object.assign(h("a", "c-button is-secondary", `Back to ${up.name}`), { href: address(up.id) });
+    a.dataset.go = "";
+    acts.push(a);
+  }
+  if (view.head.link) acts.push(Object.assign(h("a", "c-button is-secondary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
+  stage(view.id === "videos" ? "video" : "folder", title, body, acts);
+}
+
+function stage(icon, title, body, acts) {
+  $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
+}
+
+const FAILED = {
+  access: ["lock", "Can’t open this folder", "It was deleted, or it is not shared with you."],
+  slow: ["clock", "Google Drive is busy", "It asked us to slow down. Try again in a minute."],
+  disconnected: ["alert", "Google Drive is disconnected", "Settings in the admin shows how to connect it again."],
+};
+function failed(view, error) {
+  if (view !== now || error.status === 401) return;
+  const [icon, title, body] = FAILED[error.code] || ["alert", "Can’t load this folder", "Check your connection and try again."];
+  $("bones").hidden = true;
+  $("title").textContent = view.head?.name || "Library";
+  const again = Object.assign(h("button", "c-button is-secondary", i3("retry"), "Try again"), { type: "button" });
+  again.addEventListener("click", () => load(view));
+  stage(icon, title, body, [again]);
+}
+
+// ---- Loading ----
+
+function clear(view) {
+  for (const id of ["cards", "grid", "files", "more", "recent-title", "sort-box", "view"]) $(id).hidden = true;
+  $("notes").replaceChildren();
+  $("stage").replaceChildren();
+  $("title").textContent = view.head?.name || "";
+  $("sum").textContent = "";
+  trail(view.head);
+  bones(!isList(view.id));
+  $("bones").hidden = false;
+}
+
+async function load(view) {
+  clear(view);
+  try {
+    // The week's photos are an extra: without them the folders still show.
+    const recent = view.id === "root" ? api("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
+    const page = await api(listUrl(view));
+    Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, next: page.next, cards: page.folders.map(folderCard), loaded: true });
+    if (view === now) {
+      trail(view.head);
+      document.title = `${view.head.name} · Arukura`;
+    }
+    draw(view);
+    if (recent) view.recent = await recent;
+    if (recent && view === now) drawRecent(view);
+  } catch (error) {
+    failed(view, error);
+  }
+}
+
+async function loadMore() {
+  const view = now;
+  if (!view?.next || view.busy) return;
+  view.busy = true;
+  const button = $("more-go");
+  button.disabled = true;
+  button.textContent = "Loading…";
+  try {
+    const page = await api(listUrl(view, view.next));
+    view.folders.push(...page.folders);
+    view.files.push(...page.files);
+    view.cards.push(...page.folders.map(folderCard));
+    view.next = page.next;
+    view.stuck = false;
+    draw(view);
+  } catch (error) {
+    console.warn("The next page did not load.", error.message);
+    view.stuck = true; // scrolling must not ask again on its own
+  }
+  view.busy = false;
+  if (view !== now) return;
+  button.disabled = false;
+  button.textContent = view.stuck ? "That didn’t load. Try again" : "Load more";
+  if (view.next && !view.stuck) watch(); // the button may still be on screen
+}
+
+const edge = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !now?.stuck && loadMore(), { rootMargin: "600px" });
+function watch() {
+  edge.unobserve($("more"));
+  edge.observe($("more"));
+}
+
+// ---- Addresses ----
+
+function mark(id) {
+  const top = now.head?.top === "shared" ? "shared" : "root";
+  const section = address(isList(id) ? id : top);
+  for (const a of document.querySelectorAll(".c-library-rail a, .c-library-tab-bar a")) {
+    const href = a.getAttribute("href");
+    if (a.classList.contains("d3-brand")) continue;
+    if (href === section || href === address(id)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+}
+
+async function show({ focus = false } = {}) {
+  const id = route(location.pathname);
+  if (!id) return location.replace("/library");
+  if (now) now.scroll = now.top || 0;
+  const order = $("sort").value;
+  const key = `${id} ${isList(id) ? "" : order}`;
+  if (!seen.has(key)) seen.set(key, { id, order, list: isList(id), head: isList(id) ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0 });
+  now = seen.get(key);
+  forgetTiles();
+  $("more-go").textContent = "Load more";
+  $("more-go").disabled = false;
+  mark(id);
+  if (now.loaded) {
+    clear(now);
+    document.title = `${now.head.name} · Arukura`;
+    draw(now);
+    scrollTo(0, focus ? 0 : now.scroll);
+  } else {
+    scrollTo(0, 0);
+    const view = now;
+    await load(view);
+    if (view !== now) return; // the owner has moved on
+    mark(id);
+  }
+  if (focus) $("title").focus({ preventScroll: true });
+  watch();
+}
+
+document.addEventListener("click", (event) => {
+  const a = event.target.closest("a[data-go]");
+  if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (a.getAttribute("href") !== location.pathname) history.pushState(null, "", a.getAttribute("href"));
+  show({ focus: true });
+});
+history.scrollRestoration = "manual";
+addEventListener("popstate", () => show());
+addEventListener("scroll", () => now && (now.top = scrollY), { passive: true });
+
+$("more-go").addEventListener("click", () => {
+  if (now) now.stuck = false;
+  loadMore();
+});
+$("sort").value = ["new", "old", "size"].includes(store.get("b3-sort")) ? store.get("b3-sort") : "name";
+$("sort").addEventListener("change", () => {
+  store.set("b3-sort", $("sort").value);
+  show();
+});
+function sizeLabel() {
+  $("view").lastElementChild.textContent = `View · ${size}`;
+  $("view").setAttribute("aria-label", `Photo size: ${{ S: "small", M: "medium", L: "large" }[size]}. Change it`);
+}
+$("view").addEventListener("click", () => {
+  size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length];
+  store.set("b3-size", size);
+  sizeLabel();
+  layout(size);
+});
+let wide = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  if (width === wide) return;
+  wide = width;
+  layout(size);
+  if (now?.loaded) trail(now.head);
+}).observe($("title").closest("main"));
+
+// ---- The rail ----
+
+function rail(d) {
+  $("rail-name").textContent = d.name || "Owner";
+  paintAvatar($("rail-avatar"), (d.name || "O")[0].toUpperCase(), d.photo);
+  $("rail-recent").hidden = !d.folders.length;
+  $("rail-folders").replaceChildren(...d.folders.map((f) => {
+    const a = Object.assign(h("a", "c-rail-sublink", i3("folder"), h("span", "", f.name)), { href: address(f.id), title: f.name });
+    a.dataset.go = "";
+    return h("li", "", a);
+  }));
+  $("rail-storage").hidden = !d.quota;
+  if (!d.quota) return mark(now.id);
+  const used = `${fmtBytes(d.quota.usage)}${d.quota.limit ? ` of ${fmtBytes(d.quota.limit)}` : ""} used`;
+  const bar = Object.assign(h("progress", "c-rail-storage-bar", used), { value: d.quota.usage, max: d.quota.limit });
+  bar.setAttribute("aria-label", "Drive storage");
+  $("rail-storage").replaceChildren(h("div", "c-rail-storage-head", i3("drive"), h("span", "", "Drive storage")), ...(d.quota.limit ? [bar] : []), h("span", "c-rail-storage-meta", used));
+  mark(now.id);
+}
+
+whenSignedOut(() => {
+  document.body.dataset.screen = "out";
+  $("out-title").focus();
+});
+sizeLabel();
+show();
+api("/api/library/home").then(rail, (error) => console.warn("The side bar stays short.", error.message));
