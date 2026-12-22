@@ -72,6 +72,7 @@ import {
   createLink,
   patchLink,
   deleteLink,
+  deleteLinks,
   listUploads,
   uploadSessions,
   trashUpload,
@@ -99,6 +100,7 @@ import {
 import { imageSources, planImageJob, scanImages } from "./images.js";
 import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImageRule, upsertImageRule } from "./images-rules.js";
 import { adminLogs, appLog } from "./applog.js";
+import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
@@ -138,7 +140,7 @@ export default {
         const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
         return withDeviceId(request, await servePage(env, url, page));
       }
-      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
+      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, url.searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
       if (asset.status === 404 && (request.headers.get("accept") || "").includes("text/html")) return withStatus(await servePage(env, url, "/state-v3.html"), 404);
@@ -323,6 +325,11 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p === "/api/admin/pipelines") return pipelinesOverview(env);
     if (m === "POST" && p === "/api/admin/pipelines/cancel") return cancelPipelineRun(request, env);
     if (m === "POST" && p === "/api/admin/share-index/thumbs-report") return reportShareThumbs(request, env);
+    if (m === "GET" && p.startsWith("/api/admin/media/")) return adminThumb(request, env, ctx, p.slice("/api/admin/media/".length).split("/"));
+    if (m === "GET" && p.startsWith("/api/admin/shares/")) {
+      const [slug, part] = p.slice("/api/admin/shares/".length).split("/");
+      return part === "cover" ? shareCover(env, slug) : shareDetail(env, slug);
+    }
     if (m === "PATCH" && p.startsWith("/api/admin/shares/")) {
       return patchShare(request, env, p.slice("/api/admin/shares/".length), ctx);
     }
@@ -338,6 +345,7 @@ async function api(request, env, url, ctx) {
     if (m === "PATCH" && p.startsWith("/api/admin/links/")) {
       return patchLink(request, env, p.slice("/api/admin/links/".length));
     }
+    if (m === "DELETE" && p === "/api/admin/links") return deleteLinks(request, env);
     if (m === "DELETE" && p.startsWith("/api/admin/links/")) {
       return deleteLink(request, env, p.slice("/api/admin/links/".length));
     }
@@ -479,6 +487,6 @@ async function closeLiveSession(request, env) {
     body: JSON.stringify({ id, slug }),
   });
   const result = await res.json().catch(() => ({ ok: false, closed: 0 }));
-  if (result.closed) await logEvent(env, { type: "sessionclose", slug, message: id }, request);
+  if (result.closed) await logEvent(env, { type: "livedismiss", slug, message: id }, request);
   return json(result);
 }

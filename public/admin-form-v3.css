@@ -1,0 +1,120 @@
+/* v3 admin: the drop form (New drop, and Settings of a drop) and the folder picker. */
+.a3-form { display: grid; grid-template-columns: 168px minmax(0, 480px) minmax(0, 260px); gap: var(--space-24); align-items: start; }
+.a3-form [hidden], .a3-folders [hidden] { display: none; }
+.a3-form.is-edit { grid-template-columns: 168px minmax(0, 560px); }
+.a3-form.is-edit .a3-guest { display: none; }
+.a3-form-nav { position: sticky; top: var(--space-24); display: grid; gap: 2px; }
+.a3-form-nav button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 var(--space-12); border: 0; border-radius: var(--radius-control); background: none; color: var(--color-text); font: 400 15px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.a3-form-nav button:hover, .a3-form-nav [aria-current] { background: var(--color-surface-2); }
+.a3-form-nav button:focus-visible, .a3-folders li button:focus-visible, .a3-more-fields summary:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.a3-form-nav .ico3 { width: 16px; height: 16px; }
+.a3-form-nav span { flex: 1; }
+.a3-form-nav .a3-dot { visibility: hidden; color: var(--color-err); }
+.a3-form-nav .is-wrong .a3-dot { visibility: visible; }
+
+.a3-form-main { display: grid; gap: var(--space-16); min-width: 0; }
+.a3-form-alert:empty { display: none; }
+.a3-form-part { display: grid; gap: var(--space-16); padding: var(--space-24); scroll-margin-top: var(--space-24); }
+.a3-form .d3-input { height: 48px; }
+.a3-form .d3-field, .a3-form .d3-input { min-width: 0; }
+.a3-form .d3-input > .ico3 { flex: none; width: 18px; height: 18px; }
+.a3-form .d3-input :is(select, button.t-body) { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.a3-form .d3-input button.t-body span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a3-form .d3-input option { background: var(--color-surface); }
+.a3-form .d3-input [type="color"] { flex: none; width: 40px; height: 28px; cursor: pointer; }
+.a3-hex { flex: 1; color: var(--color-text-2); }
+.a3-form .is-wrong #s-folders { border-color: var(--color-err); box-shadow: inset 0 0 0 1px var(--color-err); }
+.a3-form .is-wrong .d3-input { border-color: var(--color-err); box-shadow: inset 0 0 0 1px var(--color-err); }
+.a3-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--color-err); }
+.a3-err:empty, .a3-hint:empty { display: none; }
+.a3-err .ico3 { flex: none; width: 14px; height: 14px; }
+.a3-suffix { color: var(--color-text-2); }
+.a3-hint { margin: 0; color: var(--color-text-2); }
+.a3-access { justify-self: start; max-width: 100%; box-sizing: border-box; }
+.a3-access label { gap: 6px; }
+.a3-access .ico3 { width: 16px; height: 16px; }
+.a3-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: 44px; margin-block: calc(var(--space-8) * -1); color: var(--color-text); cursor: pointer; }
+.a3-switch:has(.a3-switch-text) { margin-block: 0; }
+.a3-switch:has(.a3-switch-text):not(:last-child) { padding-bottom: var(--space-16); border-bottom: 1px solid var(--color-border); }
+.a3-switch > .ico3 { flex: none; width: 18px; height: 18px; }
+.a3-switch-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--color-text-2); }
+.a3-switch-text b { color: var(--color-text); }
+.a3-folder-field { justify-items: start; }
+.a3-folder-list { display: grid; gap: var(--space-8); width: 100%; margin: 0; padding: 0; list-style: none; }
+.a3-folder-list:empty { display: none; }
+.a3-folder-list li { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: 48px; padding-left: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.a3-folder-list li > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.a3-folder-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a3-more-fields summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-radius: var(--radius-sm); list-style: none; cursor: pointer; }
+.a3-more-fields summary::-webkit-details-marker { display: none; }
+.a3-more-fields summary .ico3 { width: 16px; height: 16px; }
+.a3-more-fields[open] summary .ico3 { rotate: 180deg; }
+.a3-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); padding-top: var(--space-8); }
+.a3-form-foot { display: none; }
+.is-edit .a3-form-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: var(--space-12) 0; background: var(--color-bg); }
+
+.a3-guest { position: sticky; top: var(--space-24); display: grid; gap: var(--space-8); }
+.a3-guest > p { margin: 0; color: var(--color-text-2); }
+.a3-guest-card { display: grid; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.a3-guest-owner { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.a3-guest-owner > span:last-child { display: grid; min-width: 0; color: var(--color-text-2); }
+.a3-guest-owner b { overflow: hidden; color: var(--color-text); text-overflow: ellipsis; white-space: nowrap; }
+.a3-guest-input { height: 38px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); }
+.a3-guest-button { display: grid; place-items: center; height: 40px; border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-accent-text); font-style: normal; }
+
+.a3-made { display: flex; flex-direction: column; align-items: center; gap: var(--space-16); padding: var(--space-32) var(--space-16); text-align: center; }
+.a3-made[hidden] { display: none; }
+.a3-made h2, .a3-made p { margin: 0; overflow-wrap: anywhere; }
+.a3-made p { color: var(--color-text-2); }
+.a3-made .is-ok { background: var(--color-ok-bg); color: var(--color-ok); }
+.a3-made-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
+.a3-made-acts a { text-decoration: none; }
+.a3-made .c-copy-link { box-sizing: border-box; text-align: left; }
+.a3-made-share { display: grid; grid-template-columns: minmax(0, auto); justify-items: center; gap: var(--space-8); max-width: 100%; padding-top: var(--space-8); }
+
+.a3-folders[open] { width: min(460px, calc(100vw - var(--space-32))); box-sizing: border-box; }
+.a3-folders ol, .a3-folders ul { margin: 0; padding: 0; list-style: none; }
+.a3-folders ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--color-text-2); }
+.a3-folders ol li + li::before { content: "›"; margin-right: var(--space-4); }
+.a3-folders ol :is(button, span) { padding: var(--space-4) 0; border: 0; background: none; color: inherit; overflow-wrap: anywhere; }
+.a3-folders ol button { color: var(--color-accent); cursor: pointer; }
+.a3-folders ul { outline: 0; height: 240px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.a3-folder { display: flex; align-items: center; gap: var(--space-12); width: 100%; min-height: 48px; padding: 0 var(--space-12); border: 0; border-bottom: 1px solid var(--color-border); background: none; color: var(--color-text); text-align: left; cursor: pointer; }
+.a3-folder:hover { background: var(--color-surface-2); }
+.a3-folders li button.a3-folder:focus-visible { outline-offset: -3px; }
+.a3-folder span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a3-folder .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.a3-folder-note { display: grid; justify-items: center; gap: var(--space-12); padding: var(--space-24); }
+.a3-folders form:not(.c-dialog__actions) { display: flex; align-items: center; gap: var(--space-8); }
+.a3-folders form .d3-input { flex: 1; min-width: 0; }
+#folders-auto { margin-right: auto; }
+#folders-ok { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1080px) { .a3-form { grid-template-columns: 168px minmax(0, 1fr); } .a3-guest { display: none; } }
+@media (max-width: 767px) {
+  .a3-form, .a3-form.is-edit { display: block; }
+  .a3-form-nav { display: none; }
+  .a3-form-part { padding: 0 0 var(--space-20); border: 0; border-radius: 0; background: none; }
+  .a3-form-part + .a3-form-part { padding-top: var(--space-20); border-top: 1px solid var(--color-border); }
+  .a3-form-main { gap: 0; }
+  .a3-form-alert { padding-bottom: var(--space-16); }
+  .a3-form-foot, .is-edit .a3-form-foot { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 2; display: grid; margin-inline: calc(var(--space-16) * -1); padding: var(--space-12) var(--space-16); border-top: 1px solid var(--color-border); background: var(--color-bg); }
+  .is-edit .a3-form-foot { justify-content: stretch; }
+  #create-acts { display: none; }
+  .a3-access { display: flex; padding: 0; gap: var(--space-8); background: none; flex-wrap: wrap; }
+  .a3-rest { display: none; }
+  .a3-access label { min-height: 40px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text); }
+  .a3-access label:has(:checked) { border-color: var(--color-accent); background: var(--color-selection); color: var(--color-accent); }
+  .a3-grid { grid-template-columns: minmax(0, 1fr); }
+  #folders-ok { max-width: 100%; }
+  .a3-folders .c-dialog__actions { flex-wrap: wrap; }
+}
+/* The whole date field opens the picker, so the browser's own icon is not shown twice. */
+.a3-form [type="date"] { position: relative; }
+.a3-form [type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+.a3-made h2 { font-size: 22px; line-height: 28px; }
+@media (min-width: 768px) {
+  [data-view="create"] .a3-head { position: sticky; top: 0; z-index: 2; margin-top: calc(var(--space-24) * -1); padding-block: var(--space-24) var(--space-12); background: var(--color-bg); }
+  .a3-form:not(.is-edit) :is(.a3-form-nav, .a3-guest) { top: 104px; }
+  .a3-form:not(.is-edit) .a3-form-part { scroll-margin-top: 104px; }
+}

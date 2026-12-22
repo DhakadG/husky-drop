@@ -4,8 +4,9 @@
 
 import {
   APP_NAME,
-  MAX_EXPIRY_DAYS,
+  addShareStats,
   clamp,
+  expiryFrom,
   cleanText,
   dayKey,
   json,
@@ -19,15 +20,17 @@ import {
   sanitizeFolderName,
   slugify,
 } from "./util.js";
-import { driveBrowseFolders, driveCreateFolder, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
+import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
 import { forgetPreview } from "./previews.js";
 import {
   getUploads,
+  lastActiveDays,
   liveShareStats,
   liveSnapshot,
   liveStub,
   logEvent,
   recentEvents,
+  syncUploads,
 } from "./store.js";
 import { adminShare, createShareRecord, getAllShares, revokeSharePermissions, shareIndexStates } from "./share-admin.js";
 import { ensureLinkFolder } from "./drop-api.js";
@@ -109,12 +112,13 @@ export async function listLinks(env) {
 
 export async function createLink(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
-  let { slug, label, pin, expiresDays, folderId, folderName } = b;
+  let { slug, label, pin, folderId, folderName } = b;
   if (!label) return json({ error: "label is required" }, 400);
   slug = slugify(slug) || randomSlug();
   if (await env.KV.get(`link:${slug}`)) return json({ error: `slug "${slug}" already exists` }, 409);
 
-  const days = clamp(Number(expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
+  const expiresAt = expiryFrom(b);
+  if (Number.isNaN(expiresAt)) return json({ error: "the closing date has passed" }, 400);
   const link = {
     slug,
     label: cleanText(label, 80),
@@ -126,7 +130,7 @@ export async function createLink(request, env, ctx) {
     requireAuth: b.requireAuth === true,
     ...(pin ? await makePinFields(pin) : { pinSalt: null, pinHash: null, pinAlgo: null }),
     createdAt: Date.now(),
-    expiresAt: days > 0 ? Date.now() + days * 86400_000 : null,
+    expiresAt,
     settings: normalizeSettings(b.settings),
     theme: normalizeTheme(b.theme),
     notify: normalizeNotify(b.notify),
@@ -154,7 +158,7 @@ export async function createLink(request, env, ctx) {
     try {
       link.folderId = await ensureLinkFolder(env, link);
       link.folderPending = false;
-      const made = await createShareRecord(env, ctx, request, { label: link.label, slug, folderIds: [link.folderId], mode: "gallery", pin: pin || "", requireAuth: link.requireAuth, expiresDays: days });
+      const made = await createShareRecord(env, ctx, request, { label: link.label, slug, folderIds: [link.folderId], mode: "gallery", pin: pin || "", requireAuth: link.requireAuth, expiresAt });
       if (made.error) shareError = made.error;
       else share = { slug: made.share.slug, url: `/s/${made.share.slug}` };
     } catch (error) {
@@ -188,9 +192,9 @@ export async function patchLink(request, env, slug) {
   // Archived = closed to visitors and tucked away in the admin, but nothing
   // is deleted: stats, folder and history stay.
   if ("archived" in b) link.archived = !!b.archived;
-  if ("expiresDays" in b) {
-    const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
-    link.expiresAt = days > 0 ? Date.now() + days * 86400_000 : null;
+  if ("expiresDays" in b || "expiresAt" in b) {
+    link.expiresAt = expiryFrom(b);
+    if (Number.isNaN(link.expiresAt)) return json({ error: "the closing date has passed" }, 400);
   }
   if ("requireAuth" in b) link.requireAuth = !!b.requireAuth;
   if ("folderId" in b) {
@@ -208,9 +212,22 @@ export async function patchLink(request, env, slug) {
 
 export async function deleteLink(request, env, slug) {
   await env.KV.delete(`link:${slug}`);
-  await removeLinkFromIndex(env, slug);
+  await removeLinksFromIndex(env, [slug]);
   await logEvent(env, { type: "linkdel", slug }, request);
   return json({ ok: true });
+}
+
+// Several at once. KV takes one write a second per key, so deleting one by
+// one would have the shared index refused after the link itself is gone.
+export async function deleteLinks(request, env) {
+  const { slugs: wanted } = (await request.json().catch(() => null)) || {};
+  const slugs = Array.isArray(wanted) ? [...new Set(wanted.map(slugify).filter(Boolean))] : [];
+  if (!slugs.length || slugs.length > 100) return json({ error: "send 1 to 100 slugs" }, 400);
+  const results = await Promise.allSettled(slugs.map((slug) => env.KV.delete(`link:${slug}`)));
+  const deleted = slugs.filter((_, i) => results[i].status === "fulfilled");
+  if (deleted.length) await removeLinksFromIndex(env, deleted);
+  await Promise.all(deleted.map((slug) => logEvent(env, { type: "linkdel", slug }, request)));
+  return json({ ok: deleted.length === slugs.length, deleted });
 }
 
 // Upload sessions for one drop (upload spec §1.5): every telemetry batch
@@ -251,7 +268,8 @@ export async function linkDetail(env, slug, url) {
   const link = await env.KV.get(`link:${slug}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
   const fresh = url?.searchParams.get("fresh") === "1";
-  const uploads = await getUploads(env, slug, fresh);
+  const drive = fresh ? await syncUploads(env, slug) : null;
+  const uploads = drive?.length ? drive : await getUploads(env, slug);
   const active = (await liveSnapshot(env)).filter((s) => s.slug === slug);
   const totalBytes = uploads.reduce((t, u) => t + (u.s || 0), 0);
   return json({
@@ -260,6 +278,7 @@ export async function linkDetail(env, slug, url) {
     count: uploads.length,
     totalBytes,
     active,
+    ...(fresh ? { synced: !!drive } : {}), // false: the list is the one we already had
   });
 }
 
@@ -283,20 +302,17 @@ export async function adminOverview(env) {
   const allShareStats = await Promise.all(shares.map((share) => env.KV.get(`sstats:${share.slug}`, "json")));
   const indexStates = await shareIndexStates(env, shares);
   for (const [i, share] of shares.entries()) {
-    const base = allShareStats[i] || {};
-    const delta = shareStatDeltas.get(share.slug) || {};
-    shareRows.push(adminShare(share, {
-      opens: (Number(base.opens) || 0) + (Number(delta.opens) || 0),
-      downloads: (Number(base.downloads) || 0) + (Number(delta.downloads) || 0),
-      bytes: (Number(base.bytes) || 0) + (Number(delta.bytes) || 0),
-      views: (Number(base.views) || 0) + (Number(delta.views) || 0),
-      viewers: { ...(base.viewers || {}), ...(delta.viewers || {}) },
-    }, indexStates[i]));
+    shareRows.push(adminShare(share, addShareStats(allShareStats[i], shareStatDeltas.get(share.slug)), indexStates[i]));
   }
   shareRows.sort((a, b) => b.createdAt - a.createdAt);
+  const lastDays = await lastActiveDays(env, [...links.map((x) => x.slug), ...shares.map((x) => `share:${x.slug}`)]);
+  for (const row of rows) row.lastDay = lastDays[row.slug] || null;
+  for (const row of shareRows) row.lastDay = lastDays[`share:${row.slug}`] || null;
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   return json({
     appName: APP_NAME,
+    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    driveDown: await driveDisconnected(env),
     totals,
     links: rows,
     shares: shareRows,
@@ -378,9 +394,11 @@ async function addLinkToIndex(env, slug) {
   await env.KV.put("links:index", JSON.stringify(slugs));
 }
 
-async function removeLinkFromIndex(env, slug) {
-  const slugs = (await getLinkIndex(env)).filter((s) => s !== slug);
-  await env.KV.put("links:index", JSON.stringify(slugs));
+async function removeLinksFromIndex(env, gone) {
+  const slugs = (await getLinkIndex(env)).filter((s) => !gone.includes(s));
+  // The links are already gone. A leftover slug in the index is skipped when
+  // read and compacted later, so it must not turn the delete into an error.
+  await env.KV.put("links:index", JSON.stringify(slugs)).catch((error) => console.error("link index not updated", String(error?.message || error)));
 }
 
 export async function cleanupInactiveRecords(request, env) {

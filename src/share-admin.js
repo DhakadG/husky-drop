@@ -2,8 +2,7 @@
 // revocation for redirect-mode shares.
 
 import {
-  MAX_EXPIRY_DAYS,
-  clamp,
+  expiryFrom,
   cleanText,
   json,
   makePinFields,
@@ -25,7 +24,7 @@ export async function shareIndexStates(env, shares) {
     const pointer = pointers[i];
     const active = jobs.find((j) => j.slug === share.slug && j.status === "running") || null;
     const last = jobs.find((j) => j.slug === share.slug && j.status !== "running") || null;
-    return pointer || active || last ? { indexedAt: pointer?.generatedAt || 0, complete: pointer?.complete === true, lastFullAt: pointer?.lastFullAt || 0, needsReindex: !!pointer?.needsReindex, active: active && { id: active.id, startedAt: active.startedAt, trigger: active.trigger, full: active.full }, last: last && { status: last.status, finishedAt: last.finishedAt, error: last.error || "", trigger: last.trigger } } : null;
+    return pointer || active || last ? { indexedAt: pointer?.generatedAt || 0, files: pointer?.files ?? null, complete: pointer?.complete === true, lastFullAt: pointer?.lastFullAt || 0, needsReindex: !!pointer?.needsReindex, active: active && { id: active.id, startedAt: active.startedAt, trigger: active.trigger, full: active.full }, last: last && { status: last.status, finishedAt: last.finishedAt, error: last.error || "", trigger: last.trigger } } : null;
   });
 }
 
@@ -53,6 +52,8 @@ export function adminShare(share, stats = {}, index = null) {
     folderNames: share.folderNames || [],
     hasPin: !!share.pinHash,
     allowZip: share.allowZip !== false,
+    showLocation: share.showLocation !== false,
+    emailOnFirst: share.emailOnFirst === true,
     requireAuth: share.requireAuth !== false,
     theme: normalizeTheme(share.theme),
     indexSchedule: share.indexSchedule || null,
@@ -98,6 +99,8 @@ export async function listShares(env) {
   return json({ shares: out });
 }
 
+const scheduleFrom = (b) => (["daily", "weekly", "monthly"].includes(b.indexSchedule) ? b.indexSchedule : null);
+
 export async function createShare(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
   const rawFolders = Array.isArray(b.folders) ? b.folders : String(b.folders || "").split(/[,\n]/);
@@ -131,7 +134,8 @@ export async function createShareRecord(env, ctx, request, b) {
   }
 
   const mode = b.mode === "redirect" ? "redirect" : "gallery";
-  const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
+  const expiresAt = expiryFrom(b);
+  if (Number.isNaN(expiresAt)) return { error: "the closing date has passed" };
   const share = {
     slug,
     label,
@@ -139,12 +143,15 @@ export async function createShareRecord(env, ctx, request, b) {
     folderIds,
     folderNames,
     allowZip: b.allowZip !== false,
+    showLocation: b.showLocation !== false,
+    emailOnFirst: b.emailOnFirst === true,
+    indexSchedule: scheduleFrom(b),
     requireAuth: b.requireAuth !== false,
     disabled: false,
     permissionIds: {},
     ...(b.pin ? await makePinFields(b.pin) : { pinSalt: null, pinHash: null, pinAlgo: null }),
     createdAt: Date.now(),
-    expiresAt: days > 0 ? Date.now() + days * 86400_000 : null,
+    expiresAt,
     theme: normalizeTheme(b.theme),
   };
 
@@ -189,6 +196,9 @@ export async function patchShare(request, env, slug, ctx) {
       nextFolderNames.push(meta.name || id);
     }
   }
+  // Checked before anything below touches Drive.
+  const expiresAt = "expiresDays" in b || "expiresAt" in b ? expiryFrom(b) : share.expiresAt;
+  if (Number.isNaN(expiresAt)) return json({ error: "the closing date has passed" }, 400);
   const destinationChanged = nextMode !== share.mode || nextFolderIds.join(",") !== (share.folderIds || []).join(",");
   // Retire media URLs already handed out when a folder is taken away or the
   // PIN changes (see sigScope); guests who still qualify get fresh ones on
@@ -207,15 +217,12 @@ export async function patchShare(request, env, slug, ctx) {
       share.pinAlgo = null;
     }
   }
-  if ("allowZip" in b) share.allowZip = !!b.allowZip;
+  for (const flag of ["allowZip", "showLocation", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
-  if ("expiresDays" in b) {
-    const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
-    share.expiresAt = days > 0 ? Date.now() + days * 86400_000 : null;
-  }
+  share.expiresAt = expiresAt;
   if ("archived" in b) share.archived = !!b.archived;
-  if ("indexSchedule" in b) share.indexSchedule = ["daily", "weekly", "monthly"].includes(b.indexSchedule) ? b.indexSchedule : null;
+  if ("indexSchedule" in b) share.indexSchedule = scheduleFrom(b);
   if ("disabled" in b) {
     share.disabled = !!b.disabled;
     // Pausing a redirect share revokes Drive access; resuming re-grants it.

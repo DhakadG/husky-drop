@@ -21,7 +21,9 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
 >   `ownerName` is the display name from `OWNER_DISPLAY_NAME`, or "".
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
-> - `POST /api/share/opened` `{slug}` - share open counter (DO-batched).
+> - `POST /api/share/opened` `{slug, again?}` - share open counter (DO-batched).
+>   `again: true` is sent when a guest signed in after the visit was counted:
+>   it records the viewer and adds no second open.
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists
 >   files with 15-min signed download URLs + short-lived thumbnail URLs.
 > - `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
@@ -244,6 +246,13 @@ Returns:
 ```
 
 `active` comes from the Durable Object snapshot. Durable history remains in KV.
+`ownerName` is `OWNER_DISPLAY_NAME`. `driveDown` is `true` when Google rejects
+the stored refresh token, so uploads and galleries cannot work until it is
+replaced (see RUNBOOK). Each link and share has `lastDay`: the newest UTC day
+(`YYYY-MM-DD`) with any traffic, or `null`.
+
+`GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
+owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.
 
 ### `POST /api/admin/live/close`
 
@@ -252,11 +261,13 @@ Body: `{id?, slug?}`. Returns `{ok, closed}`.
 Dismisses stuck or abandoned live transfers from the admin dashboard. `id`
 closes one session; `slug` without `id` closes every live session for that
 link. This only clears live dashboard state; completed Drive files stay in
-Drive.
+Drive. It is logged as `livedismiss`, an action of the owner.
 
 ### `GET /api/admin/link/:slug`
 
-Returns `{link, uploads, count, totalBytes, active}`.
+Returns `{link, uploads, count, totalBytes, active}`. With `?fresh=1` the list is
+read from Drive again and `synced` says whether that worked; when it is `false`,
+`uploads` is the list we already had.
 
 ### `POST /api/admin/links`
 
@@ -277,15 +288,23 @@ Body:
 ```
 
 Blank folder means auto-create under `DRIVE_PARENT_ID` if configured.
+`expiresAt` (ms) can replace `expiresDays`: see `PATCH`. Shares accept it too.
 
 ### `PATCH /api/admin/links/:slug`
 
-Accepts any subset of `label`, `pin` (`""` clears), `expiresDays`,
+Accepts any subset of `label`, `pin` (`""` clears), `expiresAt` (ms, `null` =
+never; a moment that has passed is a 400), `expiresDays` (counted from now),
 `settings`, `notify`, and `theme`. Returns the updated admin-shaped link.
 
 ### `DELETE /api/admin/links/:slug`
 
 Deletes the link record. Drive files remain.
+
+### `DELETE /api/admin/links`
+
+Deletes several. Body: `{slugs}`, 1 to 100. Returns `{ok, deleted}`, where
+`deleted` lists the slugs that are gone. Use this rather than one call per link:
+KV takes one write a second to the shared index.
 
 ### `GET /api/admin/uploads/:slug`
 
@@ -386,6 +405,21 @@ pixel work with sharp + libraw + libheif + exiftool.
   chunked outcome switch for finished copy/archive jobs.
 - `GET /api/admin/logs?limit&area&level&before` — app log rows from the
   Durable Object (`{id, at, level, area, message, detail}`).
+- `GET /api/admin/shares/:slug` — one share for the v3 admin: `{share, folders,
+  viewers}`. `folders` is one card per folder (`{id, name, files, videos, bytes,
+  pending, failed, ready, covers}`), read from the stored index; `null` means not indexed yet.
+  `pending` counts files whose preview is still to be made, `failed` videos whose
+  preview was given up on. A share of a single
+  folder shows its subfolders, and its loose files as a card of their own.
+- `POST /api/admin/shares` and `PATCH /api/admin/shares/:slug` also take
+  `showLocation` (missing = shown; off keeps the photo location out of
+  `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a
+  guest who signed in with Google opens the share for the first time). `POST`
+  takes `indexSchedule` too.
+- `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
+  shares list, or `""`.
+- `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest
+  address is closed while a share is paused, ended or asks for a sign-in.
 - `GET /api/admin/people?days` — visitor profiles from the last N days
   (default 90). Key is `email:<addr>`, `device:<hd_did>`, or `name:<typed>`.
 - `GET /api/admin/people/:key` — that person's events, newest first.

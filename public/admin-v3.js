@@ -1,0 +1,241 @@
+import { api, whenSignedOut } from "./admin-api-v3.js";
+import { openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
+import { failedJobs, mergeLive } from "./admin-data-v3.js";
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
+import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
+import { renderShares } from "./admin-shares-v3.js";
+import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { toast } from "./v3-feedback.js";
+
+// The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
+// the polling. Each screen has its own module; sections without one yet open
+// their v2 pages.
+// series and failed stay null until loaded, so "could not check" never reads as "nothing".
+const state = { overview: null, series: null, live: [], failed: null, driveDown: false, failedLoad: false };
+const POLL_MS = 60_000; // the overview walks every link in KV; live rows come over the socket
+const SLOW_EVERY = 5; // charts and jobs, in polls
+let on = false;
+let polls = 0;
+let socket = null;
+let retryMs = 1000;
+let bannerClosed = false;
+
+whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to carry on."));
+
+// ---- Routes ----
+
+// The v2 addresses, so old links and bookmarks keep working once v3 is the default.
+const VIEWS = {
+  home: { nav: "/admin", title: "Home", render: renderHome },
+  drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
+  create: { nav: "/admin/links", title: "New drop", render: repaintCreate },
+  drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
+  shares: { nav: "/admin/shares", title: "Shares", render: renderShares },
+  share: { nav: "/admin/shares", title: "Share", render: renderShare },
+};
+const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"] };
+function match(path) {
+  if (/^\/admin\/?$/.test(path)) return { view: "home" };
+  if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
+  if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
+  const [, list, slug] = path.match(/^\/admin\/(links|shares)(?:\/([^/]+))?\/?$/) || [];
+  if (!list) return null;
+  return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
+}
+let route = { view: "home" };
+
+function show(focus) {
+  const next = match(location.pathname);
+  // No v3 screen yet: the same address without ui=3 is the v2 page.
+  if (!next) return location.replace(location.pathname);
+  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) (route.view === "drop" ? leaveDrop : leaveShare)();
+  if (next.view !== "drops") resetDrops();
+  route = next;
+  for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
+  for (const a of document.querySelectorAll(".c-rail-link, .c-tab-bar a")) {
+    if (new URL(a.href).pathname === (route.nav || VIEWS[route.view].nav)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
+  if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
+  if (route.slug) (route.view === "drop" ? openDrop : openShare)(state, route.slug, redraw, go);
+  render();
+  if (!focus) return;
+  scrollTo(0, 0);
+  document.querySelector(`[data-view="${route.view}"] h1`).focus({ preventScroll: true });
+}
+
+function go(path) {
+  history.pushState(null, "", path + location.search);
+  show(true);
+}
+
+document.addEventListener("click", (event) => {
+  const a = event.target.closest?.("a[href]");
+  if (!a || a.target || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = new URL(a.href);
+  if (url.origin !== location.origin || url.searchParams.get("ui") !== "3" || !match(url.pathname)) return;
+  event.preventDefault();
+  go(url.pathname);
+});
+addEventListener("popstate", () => on && show(true));
+
+// ---- Sign-in ----
+
+function notice(kind, icon, text) {
+  $("auth-notice").replaceChildren(...(text ? [h("div", `c-notice is-${kind}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text", text))] : []));
+}
+
+function signedOut(kind, icon, text) {
+  on = false;
+  socket?.close();
+  document.body.dataset.screen = "auth";
+  notice(kind, icon, text);
+}
+
+async function useToken(event) {
+  event.preventDefault();
+  const button = $("token-go");
+  button.disabled = true;
+  notice();
+  try {
+    const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: $("token").value.trim() }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      $("token").value = "";
+      return start();
+    }
+    notice("err", "alert", r.status === 429 ? `Too many tries. Wait ${d.retryAfter || 60} seconds.` : "That token isn’t right.");
+  } catch {
+    notice("err", "alert", "Can’t reach the server. Check your connection and try again.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// Google sends the owner back with a reason in the address. The page picks
+// its own words, so a crafted link cannot put text on the sign-in card.
+function signinError() {
+  const q = new URLSearchParams(location.search);
+  const reason = q.get("adminSigninError");
+  if (!reason) return;
+  q.delete("adminSigninError");
+  history.replaceState(null, "", `${location.pathname}?${q}`);
+  notice("err", "alert", /unauthorized/.test(reason) ? "That Google account isn’t the owner. Choose the owner’s account." : "Sign-in didn’t finish. Try again.");
+}
+
+// ---- Shell ----
+
+function renderShell() {
+  const { overview, driveDown, failed } = state;
+  const who = overview.ownerName || "Owner";
+  $("rail-avatar").textContent = initials(who).slice(0, 1);
+  $("rail-name").textContent = who;
+  $("rail-drive").textContent = driveDown ? "Drive disconnected" : "Drive connected";
+  $("rail-drive").parentElement.classList.toggle("is-err", driveDown);
+  $("drive-banner").hidden = !driveDown || bannerClosed;
+  if (!driveDown) bannerClosed = false;
+  const live = state.live.some((x) => x.state === "uploading");
+  for (const dot of document.querySelectorAll("[data-dot]")) dot.hidden = !(dot.dataset.dot === "home" ? live && !driveDown : failed?.length || driveDown);
+}
+
+function render() {
+  const { view } = route;
+  const failed = !state.overview && state.failedLoad;
+  $("load-error").hidden = !failed;
+  document.body.classList.toggle("is-failed", failed); // no placeholders next to the message
+  if (!state.overview) return;
+  $("home-loading").hidden = true;
+  renderShell();
+  VIEWS[view].render(state, redraw);
+}
+const redraw = () => render();
+
+async function refresh() {
+  const slow = polls++ % SLOW_EVERY === 0;
+  const [overview, series, pipelines] = await Promise.allSettled([
+    api("/api/admin/overview"),
+    (slow || !state.series) && api("/api/admin/timeseries?days=62"),
+    (slow || !state.failed) && api("/api/admin/pipelines"),
+    route.view === "drop" && loadDrop(),
+    route.view === "share" && loadShare(),
+  ]);
+  if (!on) return;
+  if (overview.status === "fulfilled") {
+    state.overview = overview.value;
+    state.driveDown = !!overview.value.driveDown;
+    state.live = overview.value.active || [];
+  }
+  if (series.value) state.series = series.value.rows || [];
+  if (pipelines.value) state.failed = failedJobs(pipelines.value);
+  state.failedLoad = overview.status === "rejected";
+  render();
+}
+
+function connect() {
+  if (!on || (socket && socket.readyState <= 1)) return;
+  const mine = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/admin/live`);
+  socket = mine;
+  mine.onopen = () => (retryMs = 1000);
+  mine.onclose = () => {
+    if (socket !== mine || !on) return;
+    setTimeout(connect, retryMs);
+    retryMs = Math.min(30_000, retryMs * 2);
+  };
+  mine.onmessage = (event) => {
+    let msg;
+    try {
+      msg = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    state.live = mergeLive(state.live, msg);
+    if (!state.overview || route.view !== "home" || $("home-body").hidden) return render();
+    renderShell();
+    renderLive(state);
+  };
+}
+
+function start() {
+  on = true;
+  polls = 0;
+  document.body.dataset.screen = "app";
+  notice();
+  show();
+  const of = route.view === "home" && unfinished();
+  if (of) toast(`You have an unfinished ${of}.`, { action: "Open", onAction: () => go(of === "share" ? "/admin/create/share" : "/admin/create"), ms: 12_000 });
+  connect();
+  return refresh();
+}
+
+$("google").addEventListener("click", () => (location.href = "/api/admin/auth/login?ui=3"));
+$("token-form").addEventListener("submit", useToken);
+$("banner-close").addEventListener("click", () => {
+  bannerClosed = true;
+  $("drive-banner").hidden = true;
+});
+$("banner-check").addEventListener("click", refresh);
+$("load-retry").addEventListener("click", () => {
+  polls = 0;
+  return refresh();
+});
+for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", async () => {
+  await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+  location.reload();
+});
+$("report-btn").addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  fetch("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "manual-report", message: "Admin sign-in", url: location.pathname }) })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); button.textContent = "Report sent"; })
+    .catch(() => { button.disabled = false; button.textContent = "Couldn’t send. Try again"; });
+});
+setInterval(() => on && !document.hidden && refresh(), POLL_MS);
+document.addEventListener("visibilitychange", () => on && !document.hidden && refresh());
+
+signinError();
+const signedIn = await fetch("/api/admin/me").then((r) => r.ok, () => false);
+if (signedIn) await start();
+else document.body.dataset.screen = "auth";

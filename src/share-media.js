@@ -180,7 +180,7 @@ export async function shareFileInfo(request, env) {
       sharpness: cleanText(image.sharpness || "", 80),
       customRendered: cleanText(image.customRendered || "", 100),
       source: image.source || "drive",
-      location: image.location && typeof image.location === "object"
+      location: share.showLocation !== false && image.location && typeof image.location === "object"
         ? {
             latitude: Number(image.location.latitude) || null,
             longitude: Number(image.location.longitude) || null,

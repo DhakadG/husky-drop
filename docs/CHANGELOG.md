@@ -4,6 +4,140 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: new share and share settings (PR 7c-2)
+
+`/admin/create/share?ui=3`, and the Settings tab of a share.
+
+- **One form engine for drops and shares** (`admin-forms-v3.js`). Each form only
+  states its fields, its values and its address.
+- **"Show photo location" is kept on the server.** When it is off, the location
+  never leaves the Worker. The files themselves are not changed, so originals
+  that guests save still contain it, and the form says so. Shares made before
+  this keep showing the location; the new form starts with it off.
+- **"Email me on first view"** works for guests who sign in with Google, while the
+  share is open. The tracker keeps the last 50 viewers of a share, so on a busier
+  one a guest who returns much later can cause a second mail.
+- "Allow downloads" from Figma is called "Allow ZIP downloads", because that is
+  what the server enforces. Turning off single downloads, and "Show file names",
+  also need the v3 gallery, which is in another set of pull requests.
+- Choosing "Open Google Drive instead of a gallery" asks first: Drive then shows
+  the folder to anyone who has its address, whatever the password.
+- **Fixed:** changing a share to another folder together with a closing date in
+  the past took away Drive access and then refused the save. The date is now
+  checked first.
+- **Fixed:** the Save button at the end of the form could be pressed twice.
+
+Review round (CodeRabbit), across the v3 admin:
+
+- **A save belongs to the item it was started on.** Leaving the page, or opening
+  another drop or share, while a save was running could write the answer to the
+  wrong one or replace the new form. The form is locked while it saves.
+- **"First view" mail for a guest who opened the page before signing in.** The visit
+  was already counted, so the name never arrived. It is now sent on its own.
+- **"Up to date with Drive" is only said when Drive answered.** Before, the list we
+  already had was shown as if it had just been read.
+- The share page counts today's visits too, and `lastDay` includes visits that are
+  not in SQLite yet.
+- Taking an upload off the live list is logged as `livedismiss`. It used to look
+  like a guest who left without sending files.
+- "Every day" is a choice of its own for reading a folder again. It used to mean
+  "whatever the site does", which is now called "Default".
+- `expiresAt: 0` is refused as a date in the past. Only `null` means never.
+
+## 2026-12-22 — Arukura v3 admin: shares list and detail (PR 7c-1)
+
+`/admin/shares?ui=3` and `/admin/shares/<slug>?ui=3`.
+
+- **What is in a share comes from the stored index**, never from Drive, so the
+  page is quick and shows what the last index run saw. It loads again by itself
+  when a newer run has finished.
+- **Views are visits.** The column counts how often the link was opened, not how
+  many photos were looked at.
+- Only guests who sign in with Google can be listed as viewers. The page says so
+  when a share does not ask for a sign-in.
+- Drops and shares use one set of actions (`admin-actions-v3.js`). Deleting is
+  one share at a time, so the shared index is written once.
+- Differences from Figma: "Password" instead of "PIN", as on the drop form; facts
+  next to the link, as on a drop; a search field from nine shares up; on a phone
+  a row has a menu instead of an arrow, and the whole row opens the share.
+- The Comments tab and the
+  "12 new" badge belong to the PRs that build comments and new-since-last-visit.
+
+## 2026-12-22 — Arukura v3 admin: new drop and drop settings (PR 7b-2)
+
+`/admin/create?ui=3` and the Settings tab of a drop share one form.
+
+- **A closing date is a moment.** `POST` and `PATCH` for links and shares accept
+  `expiresAt`. `expiresDays` counts from now, so a form that sends it back pushes
+  the date out on every save. It still works; v2 uses it. The 30-day cap stays,
+  to the minute, so the form offers 29 whole days.
+- **A save sends only what was changed.** A limit of 1.15 GB shown rounded, or a
+  colour the browser cannot show, is not rewritten by an unrelated save.
+- **Access keeps both rules.** A drop can ask for Google sign-in and a password.
+  The form shows that as a switch under Google sign-in.
+- **What was typed survives a sign-in**, in `sessionStorage` and without the
+  password.
+- A drop made a moment ago may be missing from the overview for up to a minute
+  (KV), so its page falls back to the drop's own record.
+- Differences from Figma: the folder is optional, because the server makes one
+  named after the drop; all parts are on one page, and the list on the left jumps
+  to them; an Advanced part holds what v2 has and Figma does not.
+- Left out, because nothing on the server backs them: allowed file types, a QR
+  code on the guest page, the daily summary and the "Drive is nearly full"
+  e-mail. "Skip files already in the folder" is always on, so it has no switch.
+
+## 2026-12-22 — Arukura v3 admin: drops list and detail (PR 7b-1)
+
+`/admin/links?ui=3` and `/admin/links/<slug>?ui=3`. The addresses are the v2
+ones, so bookmarks survive the switch. The page changes screens without a
+reload; an address with no v3 screen yet opens the v2 page.
+
+- **Last activity is new data.** The overview sends `lastDay` per drop and share
+  (`lastDays` in `live-analytics.js`, one indexed read each, no KV writes). The
+  activity feed and the live list refine it to minutes. What the owner does is
+  not counted.
+- **Failed counts files, not problems.** The session API's `errors` also counts
+  retries and lost connections. A file is failed when its last event is an
+  error and it is not in the drop. Telemetry has no names, so a failure is tied
+  to its uploader through the upload session id, and two guests' `IMG_0001.JPG`
+  stay apart.
+- **Deleting several is one call** (`DELETE /api/admin/links`). KV takes one write
+  a second per key, so one call per link would have the shared index refused.
+- **A stuck upload can be closed by hand** again, on the Sessions tab. PR 7a had
+  left that out.
+- When bulk pausing, drops that are already paused are skipped, so the reason they were paused stays.
+- **Polls do not disturb the page.** `draw()` rebuilds a part only when its data
+  changed and returns the focus.
+- **Thumbnails** cost one Drive call each, so only rows on screen ask, at most
+  four per person.
+- Differences from Figma: archived drops sit under Ended with their own label;
+  the detail page adds a file search and sort, and shows the facts on phones.
+  Settings opened the v2 page until PR 7b-2.
+
+## 2026-12-22 — Arukura v3 admin: shell, sign-in and home (PR 7a)
+
+`/admin?ui=3` serves `admin-v3.html`. It is a new page, not a reskin: `admin.js`
+wires every v2 tab by element id as it loads, so the two cannot share a page.
+Drops, Shares, People and System open the v2 pages until their screens exist;
+Library arrives with PR 8 and its link is a 404 until then.
+
+- **Month to date compares equal days.** "+12% vs Nov" on 3 December means the
+  first three days of each month. "Delivered" and the chart count bytes
+  received through drops.
+- **Polling is slower than v2 (60 s, not 15 s).** The overview walks every link
+  in KV. Live rows come over the socket, so nothing visible waits for the poll.
+  Jobs and the chart refresh every five minutes.
+- **Drive disconnected** reads the check the drop page already uses
+  (`driveDisconnected`). The button says "Check again", not "Reconnect" as in
+  Figma: a new refresh token can only be set as a Worker secret today.
+- **The wrong-account notice names no address.** Figma shows a masked owner
+  e-mail, which would hint at it to any stranger who tries to sign in.
+- The sign-in error in the URL picks one of our own sentences; its text is
+  never shown.
+
+Not carried over from v2 yet: the chart's metric picker and closing a stuck
+upload by hand. Both stay on the v2 pages until PR 7d.
+
 ## 2026-12-22 — Arukura v3 viewer (PR 6)
 
 - **New chrome, same engine.** `share-viewer-v3.js` draws the bars, the info
