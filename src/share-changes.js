@@ -87,7 +87,7 @@ export async function maybeCheckChanges(env, ctx, request, { force = false } = {
     hits += 1;
     await env.KV.put(statsPointerKey(share.slug), JSON.stringify({ ...pointer, needsReindex: true, changed: mine.slice(0, 500) }));
     const { job, started } = await planShareIndex(env, ctx, share, { trigger: "changes", full: false, changed: mine });
-    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   }
   appLog(env, ctx, { area: "share-index", message: `change feed: ${changed.size} change(s) across Drive, ${hits} share(s) affected` });
   return { changes: changed.size, shares: hits };
@@ -101,7 +101,7 @@ export async function resumeStalledJobs(env, ctx, request) {
   for (const job of jobs.filter((j) => j.status === "running")) {
     const cur = await env.MEDIA_BUCKET.get(`stats/${job.slug}.job.json`).then((o) => (o ? o.json() : null)).catch(() => null);
     const movedAt = cur?.updatedAt || job.startedAt || 0;
-    if (Date.now() - movedAt > STALL_MS) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+    if (Date.now() - movedAt > STALL_MS) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   }
 }
 
@@ -119,7 +119,7 @@ export async function runDueShareIndex(env, ctx) {
     const dueFull = !pointer.lastFullAt || now - pointer.lastFullAt >= every * 86400e3 - 3600e3 || now - pointer.lastFullAt >= 30 * 86400e3;
     if (!dueFull && !pointer.needsReindex) continue;
     const { job, started } = await planShareIndex(env, ctx, share, { trigger: "schedule", full: dueFull, changed: pointer.changed || [] });
-    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, null));
+    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, null, job));
   }
 }
 
