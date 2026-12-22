@@ -55,11 +55,11 @@ function refill() {
 
 const unread = () => (show.album === current ? current?.folders.find((f) => f.nextPageToken) : null);
 
-// False when a page was asked for and did not come.
+// True when a page came, false when it did not, null when none can be asked for.
 async function more() {
   const folder = unread();
   const going = folder && loadNextPage(folder);
-  if (!going) return true;
+  if (!going) return null;
   const came = await going;
   if (show) refill();
   return Boolean(came);
@@ -169,12 +169,12 @@ function step(by) {
 async function readOn() {
   const mine = ++show.turn;
   clearTimeout(show.timer);
-  const before = unread().nextPageToken;
   const came = await more().catch(() => false);
   if (!show || show.turn !== mine) return;
-  if (!came) return stall();
-  if (show.at + 1 >= show.queue.length && unread()?.nextPageToken === before && !show.set.loop) return finish(); // no way to read on
-  show.at = (show.at + 1) % show.queue.length;
+  if (came === false) return stall();
+  if (came) return step(1);
+  if (!show.set.loop) return finish();
+  show.at = 0;
   void display();
 }
 
