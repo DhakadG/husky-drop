@@ -259,7 +259,7 @@ function handleSigninError() {
   $("gate-err").textContent = err;
   fx.shake($("gate"));
   q.delete("signinError");
-  const clean = location.pathname + (q.toString() ? `?${q}` : "");
+  const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
 }
 
@@ -433,16 +433,23 @@ async function findFolder(fid, pages = 10) {
   const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
   const folder = (current?.folders || []).find((f) => f.nextPageToken && f.subfolders?.length);
   if (sub || !V3 || !folder || !pages) return sub;
-  const page = await prefetchMore(folder).catch(() => null);
+  const page = await prefetchMore(folder); // a failure is not "no such folder"
   if (!page) return null;
   addPage(folder, page);
   return findFolder(fid, pages - 1);
 }
 
+const openAgain = (fids) => {
+  crumbs.splice(1); // or navigate() skips the folder already last in the trail
+  setCurrent(null); // or a second failure restores the path from an old listing
+  return openAlbum(fids).then(openItem);
+};
+
 async function restorePath(fids) {
   if (V3 && !current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
-    const sub = await findFolder(fid);
+    const sub = await findFolder(fid).catch(() => false);
+    if (sub === false) return v3.showLoadError($("folders"), () => openAgain(fids)); // the address stays
     if (!sub) {
       // Stale or foreign path: stay where we got to and fix the URL.
       history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + (V3 ? location.search : ""));
@@ -613,9 +620,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       done();
       v3.showLoadError(host, () => {
         if (current && !quiet) return navigate(entry, { push, fromHistory }).then(openItem); // the folder that failed
-        crumbs.splice(1); // or navigate() skips the folder already last in the trail
-        setCurrent(null); // or a second failure restores the path from an old listing
-        return openAlbum(fids).then(openItem);
+        return openAgain(fids);
       });
     } else {
       toast("Could not open folder", String(err.message || err).slice(0, 80), "err");
