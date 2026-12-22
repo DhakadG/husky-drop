@@ -53,7 +53,8 @@ body:has(#drops-bulk:not([hidden])) .c-toast-region { bottom: 92px; }
 .a3-qr a { text-decoration: none; }
 .a3-qr #qr-url { margin: 0 0 var(--space-16); text-align: center; overflow-wrap: anywhere; color: var(--color-text-2); }
 .a3-qr-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-16); }
-.a3-qr-acts button[type="submit"] { grid-column: 1 / -1; }
+.a3-qr #qr-title { padding-right: 44px; overflow-wrap: anywhere; }
+.a3-qr .a3-qr-x { position: absolute; top: var(--space-12); right: var(--space-12); width: 44px; padding: 0; border: 0; }
 @media (max-width: 480px) { .a3-qr-acts { grid-template-columns: minmax(0, 1fr); } }
 
 /* The A4 poster. Black on white: browsers leave backgrounds out, and paper has no dark theme. */

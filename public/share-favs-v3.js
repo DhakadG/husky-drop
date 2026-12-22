@@ -178,7 +178,7 @@ export async function arrived() {
   for (const id of answer.ids) if (!queue.has(id)) mine.add(id);
   document.body.classList.add("has-favs");
   const owner = api.owner();
-  $("fav-hint").textContent = `Tap the heart on any photo. ${owner || "The owner"} sees which ones you picked.`;
+  $("fav-hint").replaceChildren(i3("heart"), `Tap the heart on any photo. ${owner || "The owner"} sees which ones you picked.`);
   $("fav-hint").hidden = false;
   for (const heartButton of document.querySelectorAll(".g3-heart")) press(heartButton, heartButton._file);
   paint();

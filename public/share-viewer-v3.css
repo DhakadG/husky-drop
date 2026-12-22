@@ -158,7 +158,7 @@
 .m3-change { min-height: 32px; padding: 0 var(--space-4); border: 0; background: none; color: var(--color-accent); font: inherit; cursor: pointer; }
 .m3-send { flex: none; display: grid; place-items: center; width: 44px; height: 42px; margin-right: -12px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-text); cursor: pointer; }
 @media (min-width: 641px) {
-  .vw3.has-comments .vw3-top { right: var(--drawer); }
+  .vw3.has-comments .vw3-top { right: var(--drawer); width: auto; }
   .vw3-info.is-comments { top: 0; }
 }
 @media (max-width: 640px) {

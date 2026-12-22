@@ -58,7 +58,7 @@ export function showGone(status, meta) {
 
 export function paintOwner(meta) {
   if (meta.offline) { // sw.js answered from the copy on this device
-    $("offline-text").textContent = "You’re offline. This is the copy saved on this device.";
+    $("offline-text").textContent = "You’re offline. This is your saved copy.";
     noNetwork(true);
   }
   const initial = (meta.ownerName || meta.label || "?").trim().charAt(0).toUpperCase();

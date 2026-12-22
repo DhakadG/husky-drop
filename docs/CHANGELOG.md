@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: fixes from the last design review
+
+- **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin.
+- An album saved offline with files missing shows a warning. Before, it had a green check mark beside "could not be saved".
+- The QR dialog closes with an X in the corner, like the other panels.
+
 ## 2026-12-22 — Arukura v3: the library without a network
 
 The line at the top says how old the list is, and a picture that did not load before the connection went says "Not saved offline". It is asked for again when the network returns. The design shows a library saved for offline use ("Cached 3 hours ago"); the library saves nothing, so after a reload without a network the page does not open.
