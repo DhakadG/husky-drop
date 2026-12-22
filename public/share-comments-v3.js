@@ -63,7 +63,10 @@ async function deliver() {
 function settled(sent, answer) {
   keepWaiting(waiting().filter((c) => c.id !== sent.id));
   if (answer.ok && answer.on) {
-    if (view?.file.id === sent.file) view.answer = answer;
+    if (view?.file.id === sent.file) {
+      view.answer = answer;
+      turn += 1; // an older read must not take the new comment away
+    }
   } else {
     if (!drafts.get(sent.file)) drafts.set(sent.file, sent.text); // refused: the words are not lost
     if (view?.file.id === sent.file && !view.text.value) view.text.value = sent.text;
@@ -151,7 +154,13 @@ function build(panel, close) {
   panel.dataset.theme = "light";
   panel.replaceChildren(h("div", "c-viewer-info-head", title, close), like, note, list, form);
   // The viewer takes arrow keys and the wheel for itself.
-  panel.addEventListener("keydown", (event) => event.key !== "Tab" && event.stopPropagation());
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") return;
+    event.stopPropagation();
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    close.click(); // the drawer first, the photo stays
+  });
   panel.addEventListener("wheel", (event) => event.stopPropagation(), { passive: true });
   view = { panel, title, like, note, list, form, why, who, as, words, go, send, name, text, file: null, answer: null, failed: false, naming: false };
 }
