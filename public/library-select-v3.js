@@ -116,7 +116,7 @@ async function send(path, ids, done = [], failed = []) {
   return send(path, ids.slice(TRASH_AT_ONCE), [...done, ...r.done], [...failed, ...r.failed]);
 }
 
-async function undo(ids) {
+export async function putBack(ids) {
   const { done, failed } = await send("restore", ids);
   hide(done, false);
   page.redraw();
@@ -139,7 +139,7 @@ async function trash() {
   select(false);
   page.redraw();
   if (failed.length) toast(`${count(failed.length, "file")} stayed: Google Drive did not move ${failed.length === 1 ? "it" : "them"}.`, { kind: "error", ms: 10_000 });
-  if (done.length) toast(`${count(done.length, "file")} moved to Drive trash`, { kind: "undo", onAction: () => undo(done), ms: 8000 });
+  if (done.length) toast(`${count(done.length, "file")} moved to Drive trash`, { kind: "undo", onAction: () => putBack(done), ms: 8000 });
 }
 
 // ---- A drop link into this folder ----

@@ -7,7 +7,7 @@ import { bones, folderCard, monthGrids } from "./library-view-v3.js";
 
 const FOLDERS_SHOWN = 12;
 export const PHOTOS_AT_ONCE = 200;
-const button = (cls, act, ...kids) => {
+export const button = (cls, act, ...kids) => {
   const b = Object.assign(h("button", cls, ...kids), { type: "button" });
   b.addEventListener("click", act);
   return b;
@@ -31,7 +31,7 @@ function drawChips(ask) {
   $("chips").replaceChildren(...show);
 }
 
-function drawNotes() {
+export function drawNotes() {
   const { state, status, error } = index;
   const kids = [];
   const n = indexNote(status, state) || (error && { tone: "warn", icon: "alert", text: "The search details did not load again.", act: "Try again" });
@@ -50,7 +50,7 @@ function note({ tone, icon, text, act }) {
   return h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text), ...(act ? [button("c-button is-ghost is-s", readDrive, act)] : []));
 }
 
-function stage(icon, title, body, ...acts) {
+export function stage(icon, title, body, ...acts) {
   $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
 }
 
@@ -74,7 +74,7 @@ function heading({ id, ask }, { folders, files }) {
   return [id === "timeline" ? "Timeline" : "All photos", all];
 }
 
-function failed() {
+export function indexFailed() {
   const { code } = index.error;
   const body = code === "disconnected" ? "Google Drive is disconnected. Settings in the admin shows how to connect it again." : code === "slow" ? "Google Drive asked us to slow down. Try again in a minute." : code === "off" ? "Search needs the media bucket (R2), which this server does not have." : "Check your connection and try again.";
   stage("alert", "Can’t load the search details", body, button("c-button is-secondary", openIndex, i3("retry"), "Try again"));
@@ -97,7 +97,7 @@ export function drawFound(view, size, redraw) {
   $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], in: "" });
   if (!index.data) {
     $("title").textContent = ask.q ? `Results for “${ask.q}”` : "Timeline";
-    if (index.error) return failed();
+    if (index.error) return indexFailed();
     bones(false);
     $("bones").hidden = false;
     return;
