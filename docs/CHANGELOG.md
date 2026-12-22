@@ -4,6 +4,21 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: search, filters and timeline (PR 9)
+
+- **The page searches, not the server.** It loads the index once and answers each key press itself.
+  Names, folders, dates and cameras are searched. This suits tens of thousands of photos; a much
+  larger Drive needs a search on the server.
+- **The address holds the question** (`/library/search?q=&from=&to=&cam=&type=&in=`), so Back,
+  reload and bookmarks work. Past searches stay in the browser.
+- **The first visit starts the first read of Drive,** and results grow as it goes. The total is
+  shown only when an earlier read gives one.
+- **Filters opened inside a folder stay inside it.** The folder shows as a chip that can be removed.
+- The timeline is the same view without a question. It comes with search because both need the index.
+- A photo is dated by the camera's clock. Without one the time of the last change in Drive is used.
+- On phones, Videos, Shared with me, storage and Admin moved to a More sheet.
+- Not here yet: People and Favourites as filters (PR 11 and 14), and Live photos (PR 17).
+
 ## 2026-12-22 — Arukura v3 library: the index (PR 10)
 
 Search, filters and the timeline need every photo of the Drive with its date and camera.

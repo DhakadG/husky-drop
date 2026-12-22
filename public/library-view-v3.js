@@ -104,14 +104,18 @@ function tile(f) {
 const tiles = new Map(); // kept between draws, so a new page never reloads the pictures above it
 export function forgetTiles() {
   tiles.clear();
+  parts.clear();
 }
 
-let shown = [];
+let shown = []; // the grids on the page: { grid, files }
 export function layout(size) {
-  const grid = $("grid");
+  for (const part of shown) fit(part, size);
+}
+
+function fit({ grid, files }, size) {
   const width = grid.clientWidth;
-  if (!width || !shown.length) return;
-  const items = shown.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
+  if (!width || !files.length) return;
+  const items = files.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
   const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
   let at = 0;
   for (const row of rows) {
@@ -119,18 +123,38 @@ export function layout(size) {
   }
 }
 
-export function photos(files, size) {
-  shown = files;
+// Adds at the end where it can, so the page does not jump while it grows.
+function sync(parent, els) {
+  const same = parent.children.length <= els.length && [...parent.children].every((el, i) => el === els[i]);
+  if (same) parent.append(...els.slice(parent.children.length));
+  else parent.replaceChildren(...els);
+}
+
+function fill(grid, files) {
   const els = files.map((f) => {
     const key = `${f.id} ${f.raw?.id || ""}`;
     if (!tiles.has(key)) tiles.set(key, tile(f));
     return tiles.get(key);
   });
-  const grid = $("grid");
-  grid.hidden = !els.length;
-  const same = grid.children.length <= els.length && [...grid.children].every((el, i) => el === els[i]);
-  if (same) grid.append(...els.slice(grid.children.length));
-  else grid.replaceChildren(...els);
+  sync(grid, els);
+  return { grid, files };
+}
+
+export function photos(files, size) {
+  $("grid").hidden = !files.length;
+  shown = [fill($("grid"), files)];
+  layout(size);
+}
+
+const parts = new Map(); // one section for each month
+export function monthGrids(groups, size) {
+  const made = groups.map(({ name, files }) => {
+    if (!parts.has(name)) parts.set(name, h("section", "b3-month", h("h2", "t-label", name), h("div", "b3-grid")));
+    return { el: parts.get(name), files };
+  });
+  sync($("months"), made.map((m) => m.el));
+  $("months").hidden = false; // a hidden grid has no width
+  shown = made.map((m) => fill(m.el.lastChild, m.files));
   layout(size);
 }
 

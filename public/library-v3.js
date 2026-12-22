@@ -2,13 +2,20 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs, pairUp, route, summary } from "./library-data-v3.js";
+import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
+import { index, openIndex, whenIndexed } from "./library-index-v3.js";
+import { readAsk, writeAsk } from "./library-search-data-v3.js";
+import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 
 const LISTS = {
   shared: { name: "Shared with me", line: "Folders other people shared with you. Arukura can open them but not change them." },
   videos: { name: "Videos", line: "" },
+  timeline: { name: "Timeline" },
+  search: { name: "Search" },
 };
+const isFound = (id) => id === "timeline" || id === "search"; // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -55,6 +62,7 @@ async function fillCards(view) {
 
 function draw(view) {
   if (view !== now) return;
+  if (view.ask) return drawIndexed(view);
   $("bones").hidden = true;
   $("stage").replaceChildren();
   contents(view, view.cards, size);
@@ -65,6 +73,12 @@ function draw(view) {
   $("view").hidden = $("grid").hidden;
   if (!more && !view.folders.length && !view.files.length) empty(view);
   else drawRecent(view);
+  for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
+}
+
+function drawIndexed(view) {
+  drawFound(view, size);
+  $("view").hidden = $("months").hidden;
   for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
 }
 
@@ -116,7 +130,7 @@ function failed(view, error) {
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -148,6 +162,11 @@ async function load(view) {
 async function loadMore() {
   const view = now;
   if (!view?.next || view.busy) return;
+  if (view.ask) {
+    view.limit += PHOTOS_AT_ONCE;
+    draw(view);
+    return watch();
+  }
   view.busy = true;
   const button = $("more-go");
   button.disabled = true;
@@ -184,7 +203,7 @@ function mark(id) {
   const section = address(isList(id) ? id : top);
   for (const a of document.querySelectorAll(".c-library-rail a, .c-library-tab-bar a")) {
     const href = a.getAttribute("href");
-    if (a.classList.contains("d3-brand")) continue;
+    if (!a.closest("li, .c-library-tab-bar")) continue; // the brand is not a section
     if (href === section || href === address(id)) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
@@ -195,9 +214,16 @@ async function show({ focus = false } = {}) {
   if (!id) return location.replace("/library");
   if (now) now.scroll = now.top || 0;
   const order = $("sort").value;
-  const key = `${id} ${isList(id) ? "" : order}`;
-  if (!seen.has(key)) seen.set(key, { id, order, list: isList(id), head: isList(id) ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0 });
+  const ask = isFound(id) ? readAsk(id === "search" ? location.search : "") : null;
+  const key = `${id} ${ask ? writeAsk(ask) : isList(id) ? "" : order}`;
+  if (!seen.has(key)) seen.set(key, { id, order, list: isList(id), head: isList(id) ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, limit: PHOTOS_AT_ONCE, loaded: true }) });
   now = seen.get(key);
+  document.body.dataset.at = id === "search" ? (writeAsk(ask) ? "found" : "search") : "";
+  showAsk(ask || readAsk(""));
+  if (ask) {
+    remember(ask);
+    openIndex();
+  }
   forgetTiles();
   $("more-go").textContent = "Load more";
   $("more-go").disabled = false;
@@ -214,7 +240,7 @@ async function show({ focus = false } = {}) {
     if (view !== now) return; // the owner has moved on
     mark(id);
   }
-  if (focus) $("title").focus({ preventScroll: true });
+  if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
   watch();
 }
 
@@ -222,9 +248,13 @@ document.addEventListener("click", (event) => {
   const a = event.target.closest("a[data-go]");
   if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  if (a.getAttribute("href") !== location.pathname) history.pushState(null, "", a.getAttribute("href"));
-  show({ focus: true });
+  goTo(a.getAttribute("href"));
 });
+function goTo(href) {
+  if (href !== location.pathname + location.search) history.pushState(null, "", href);
+  $("more-box").close();
+  show({ focus: true });
+}
 history.scrollRestoration = "manual";
 addEventListener("popstate", () => show());
 addEventListener("scroll", () => now && (now.top = scrollY), { passive: true });
@@ -273,9 +303,18 @@ function rail(d) {
   const used = `${fmtBytes(d.quota.usage)}${d.quota.limit ? ` of ${fmtBytes(d.quota.limit)}` : ""} used`;
   const bar = Object.assign(h("progress", "c-rail-storage-bar", used), { value: d.quota.usage, max: d.quota.limit });
   bar.setAttribute("aria-label", "Drive storage");
+  $("more-storage").textContent = used;
   $("rail-storage").replaceChildren(h("div", "c-rail-storage-head", i3("drive"), h("span", "", "Drive storage")), ...(d.quota.limit ? [bar] : []), h("span", "c-rail-storage-meta", used));
   mark(now.id);
 }
+
+$("more-open").addEventListener("click", () => $("more-box").showModal());
+$("more-box").addEventListener("click", (event) => event.target === $("more-box") && $("more-box").close());
+startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
+whenIndexed(() => {
+  indexChanged();
+  if (now?.ask && index.state !== "off") draw(now);
+});
 
 whenSignedOut(() => {
   document.body.dataset.screen = "out";

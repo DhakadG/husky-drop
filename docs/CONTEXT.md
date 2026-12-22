@@ -154,7 +154,10 @@ internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 `library-view-v3.js` (drawing) and `library-data-v3.js` (pairs, counts and wording, no DOM).
 The server side is `src/library.js` (live folders), `src/library-index.js` (the index of the whole Drive in R2,
 `scripts/library-index-test.mjs`) and `src/library-drive.js` (Drive calls and rows for both), behind `isAdmin()` but outside `/api/admin/`.
-`scripts/library-test.mjs` covers both; the folder ID picks the fixture state.
+Search and the timeline run in the page over that index: `library-index-v3.js` (loads it, has it read),
+`library-search-data-v3.js` (search, filters, months; no DOM), `library-search-v3.js` (box, suggestions, filters)
+and `library-found-v3.js` (results). `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
+the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 
 `/admin?ui=3` serves `admin-v3.html` (every `/admin/...` address below needs `?ui=3` too, else v2 opens): `admin-v3.js` (sign-in, shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,

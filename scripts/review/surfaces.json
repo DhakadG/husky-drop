@@ -87,11 +87,15 @@
   },
   "library-v3": {
     "title": "Library v3 — browse",
-    "what": "/library: the owner browses any folder of the connected Drive.",
+    "what": "/library: the owner browses any folder of the connected Drive, searches it, and sees it by month.",
     "files": [
       "public/library-v3.js",
       "public/library-view-v3.js",
       "public/library-data-v3.js",
+      "public/library-search-v3.js",
+      "public/library-search-data-v3.js",
+      "public/library-found-v3.js",
+      "public/library-index-v3.js",
       "public/library-v3.css",
       "src/library.js", "src/library-drive.js", "src/library-index.js"
     ],
@@ -102,7 +106,8 @@
       "/api/library/list",
       "/api/library/card",
       "/api/library/home",
-      "/api/library/thumb/"
+      "/api/library/thumb/",
+      "/api/library/index"
     ]
   },
   "admin-v3-shares": {
