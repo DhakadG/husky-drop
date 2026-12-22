@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
 import { judge, percent, totals } from "../public/share-zip-v3.js";
-import { cannotPlay, itemUrl, takenText, total } from "../public/share-viewer-parts-v3.js";
+import { cannotPlay, itemUrl, slideAfter, takenText, total, unseen } from "../public/share-viewer-parts-v3.js";
 import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
@@ -101,6 +101,14 @@ assert.equal(total(26, [{ nextPageToken: "" }], { images: 214, videos: 18 }), 26
 assert.match(takenText("2026:12:12 18:04:00"), /2026/);
 assert.equal(takenText("0000:00:00 00:00:00"), "");
 assert.equal(cannotPlay("codec", NaN, true), true);
+// The slideshow ends only when no page is left to read.
+const last = { at: 199, by: 1, length: 200, unread: false, loop: false };
+assert.equal(slideAfter({ ...last, at: 3 }), 4);
+assert.equal(slideAfter({ ...last, at: 0, by: -1 }), 0);
+assert.equal(slideAfter(last), "end");
+assert.equal(slideAfter({ ...last, loop: true }), 0);
+assert.equal(slideAfter({ ...last, unread: true, loop: true }), "more", "a loop starts over only after the whole folder");
+assert.deepEqual(unseen(["a", "b"], ["b", "c", "a", "d"]), ["c", "d"]);
 assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
 assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
 assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");

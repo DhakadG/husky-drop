@@ -20,7 +20,7 @@ img.w3-media { animation: w3-drift 12s ease-out both; }
 .w3-round .ico3 { width: 20px; height: 20px; }
 .w3 :is(button, input):focus-visible, .w3 label:has(:focus-visible) { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .w3-note, .w3-foot { transition: opacity .3s; }
-.is-idle :is(.w3-note:not(.is-on), .w3-foot):not(:focus-within:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+.is-idle :is(.w3-note:not(.is-on), .w3-foot) { opacity: 0; pointer-events: none; }
 .is-idle .w3-stage { cursor: none; }
 
 .w3-sheet { position: absolute; right: var(--space-32); bottom: 104px; display: grid; gap: var(--space-8); width: 340px; padding: var(--space-16); box-sizing: border-box; border-radius: var(--radius-card); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--elevation-overlay); }

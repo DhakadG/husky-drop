@@ -15,6 +15,19 @@ export function total(loaded, folders, summary) {
   return paged ? Math.max(loaded, (summary?.images || 0) + (summary?.videos || 0)) : loaded;
 }
 
+// The slideshow: files that it does not have yet, and where a step goes. "more"
+// asks for the next page of the folder.
+export function unseen(queue, files) {
+  const known = new Set(queue);
+  return files.filter((file) => !known.has(file));
+}
+export function slideAfter({ at, by, length, unread, loop }) {
+  const to = Math.max(0, at + by);
+  if (to < length) return to;
+  if (unread) return "more";
+  return loop ? 0 : "end";
+}
+
 export function takenText(time) {
   // EXIF writes 2026:12:12 18:04:00, in the camera's own time.
   const at = new Date(String(time || "").replace(/^(\d{4}):(\d\d):(\d\d) /, "$1-$2-$3T"));
