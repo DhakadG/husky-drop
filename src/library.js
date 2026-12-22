@@ -6,6 +6,7 @@ import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-f
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
 import { askWhich } from "./library-helium.js";
+import { setHidden } from "./library-hidden.js";
 import { listPeople, tagPeople } from "./library-people.js";
 import { askForCopies, listCopies, playCopy } from "./library-videos.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
@@ -139,6 +140,7 @@ function libraryPost(request, env, p) {
   if (p === "zip") return libraryZip(request, env);
   if (p === "people") return tagPeople(request, env);
   if (p === "favourites") return setFavourites(request, env);
+  if (p === "hidden") return setHidden(request, env);
   if (p === "videos") return askForCopies(request, env);
   if (p === "album") return createAlbum(request, env).catch(refusal);
   if (p === "album/add") return addToAlbum(request, env).catch(refusal);

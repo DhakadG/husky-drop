@@ -6,6 +6,8 @@ import { withCopies } from "./library-copies-v3.js";
 import { drawChanges } from "./library-changes-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
+import { drawHidden, folderButton } from "./library-hidden-v3.js";
+import { hider } from "./library-hidden-data-v3.js";
 import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
 import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
@@ -27,8 +29,9 @@ const LISTS = {
   favourites: { name: "Favourites" },
   duplicates: { name: "Duplicates" },
   changes: { name: "Changes in Drive" },
+  hidden: { name: "Timeline folders" },
 };
-const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes"].includes(id); // answered from the index
+const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes", "hidden"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -92,6 +95,7 @@ function draw(view) {
 function drawFolder(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
+  folderButton(view.list || view.id === "root" ? null : view.head);
   $("order").hidden = $("order-done").hidden = !ordering(view.head);
   if (!$("order").hidden) return drawOrder(view.head, view.cards, !!view.next);
   const files = view.files.filter(here);
@@ -110,6 +114,7 @@ const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
   if (view.id === "changes") return drawChanges(view, () => draw(view));
+  if (view.id === "hidden") return drawHidden(view, () => draw(view));
   if (view.id === "duplicates") {
     drawDuplicates(view, () => draw(view));
     return countDuplicates();
@@ -121,11 +126,15 @@ function drawIndexed(view) {
 }
 
 function drawRecent(view) {
-  const show = view.id === "root" && !view.next && !!view.recent?.length && $("grid").hidden;
+  // Until the rules are known, nothing shows that they might keep out.
+  const known = index.data || index.error;
+  const out = hider(index.data?.byId || new Map(), index.status.hidden);
+  const recent = known ? (view.recent || []).filter((f) => here(f) && !out.file(f)) : [];
+  const show = view.id === "root" && !view.next && !!recent.length && $("grid").hidden;
   $("recent-title").hidden = !show;
   $("cards-title").hidden = !show;
   if (!show) return;
-  photos(pairUp(view.recent.filter(here)), size);
+  photos(pairUp(recent), size);
   $("view").hidden = false;
 }
 
@@ -208,7 +217,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -317,7 +326,7 @@ function viewOf(id) {
 function tellSearch({ id, ask }) {
   document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
   showAsk(ask || readAsk(""));
-  if (!ask) return;
+  if (!ask) return openIndex(); // the rules of the timeline, and what a folder is
   if (!["favourites", "videos"].includes(id)) remember(ask);
   openIndex();
 }
@@ -444,6 +453,7 @@ whenIndexed(() => {
   indexChanged();
   countDuplicates();
   if (now?.ask && index.state !== "off") draw(now);
+  else if (now?.loaded) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
   if (!linked || !index.data) return;
   linked = false;
   viewerPage();

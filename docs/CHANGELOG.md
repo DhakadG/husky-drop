@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Folders and photos can stay out of the timeline
+
+A shoot for somebody else belongs in Drive, but not between the owner's own photos.
+
+- A folder has three settings, from its own page: in the timeline, out with all subfolders, or out only for what is right there. The nearest folder's rule wins, so one subfolder can be switched on again. Single photos have the same choice under Select.
+- The rules hang on ids. New files follow their folder, and a file that moves follows its new one. Nothing changes in Drive.
+- Timeline, Videos, Favourites, People, filters and the recent photos leave these files out and say how many, with a button to show them. Folders, Duplicates, Changes and a typed search still show everything.
+- **Timeline folders** has all folders with a switch each, and suggests the ones that look like a shoot: 100 files or more, 30% of them RAW, all within three days. It only suggests, because the owner's own trips can look the same.
+- Duplicates keeps the copy that shows in the timeline before an older one that does not. Without this, cleaning up would take the photo out of the timeline.
+- The rule is one module without a DOM, so the import to Google Photos can ask the same question.
+
 ## 2026-12-23 — Duplicates finds other sizes and formats, and Helium can say which to keep
 
 The Duplicates page knew only exact copies. Most doubles in a photographer's Drive are something else: a web export next to the original, or a HEIC next to its JPG.

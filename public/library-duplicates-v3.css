@@ -45,3 +45,25 @@
 .b3-helium p { flex: 1 1 280px; margin: 0; color: var(--color-text-2); }
 .b3-marks { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .b3-marks:empty { display: none; }
+/* Timeline folders. */
+.b3-tree ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.b3-dupes .b3-tree li { display: block; width: 100%; }
+.b3-tree li ul { padding-left: var(--space-24); }
+.b3-tree-row { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: var(--space-8); min-height: 52px; }
+.b3-tree-row > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
+.b3-tree-row > .b3-file-text { flex: 1; }
+.b3-tree-row a { color: inherit; text-decoration: none; }
+.b3-tree-row a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+.b3-tree-row.is-out .t-label { color: var(--color-text-2); }
+.b3-tree-gap { flex: none; width: 36px; }
+.b3-tree-row :is(.c-button, .c-switch) { flex: none; }
+#keep-out-menu { width: 300px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
+#keep-out-menu .c-menu__item { height: auto; min-height: 40px; }
+.b3-menu-note { margin: 0; padding: var(--space-8) var(--space-12); color: var(--color-text-2); }
+@media (max-width: 767px) {
+  .b3-tree li ul { padding-left: var(--space-12); }
+  .b3-tree-row { padding: var(--space-4) 0; }
+  .b3-tree-row:has(.c-button) { flex-wrap: wrap; }
+  .b3-tree-row:has(.c-button) > .b3-file-text { flex-basis: 70%; }
+  .b3-tree-gap { width: 0; }
+}

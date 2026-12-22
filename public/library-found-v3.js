@@ -57,6 +57,17 @@ function note({ tone, icon, text, act }) {
   return h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text), ...(act ? [button("c-button is-ghost is-s", readDrive, act)] : []));
 }
 
+// Kept out by the owner's own rules: said on every list that leaves something out.
+function outNote(view, n, redraw) {
+  const flip = button("c-button is-ghost is-s", () => {
+    view.ask = { ...view.ask, hid: view.ask.hid ? "" : "1" };
+    redraw();
+  }, view.ask.hid ? "Hide them again" : "Show");
+  const choose = Object.assign(h("a", "c-button is-ghost is-s", "Choose folders"), { href: "/library/hidden" });
+  choose.dataset.go = "";
+  return h("div", "c-notice is-neutral", i3("eye-off", "c-notice__icon"), h("span", "c-notice__text t-body-small", `${count(n, "photo or video", "photos and videos")} kept out of the timeline${view.ask.hid ? ", shown here for now" : ""}.`), flip, choose);
+}
+
 export function stage(icon, title, body, ...acts) {
   $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
 }
@@ -131,6 +142,7 @@ export function drawFound(view, size, redraw) {
   }, `Show all ${found.folders.length} folders`));
   $("cards").hidden = !view.cards.length;
   [$("title").textContent, $("sum").textContent] = heading(view, found);
+  if (found.out) $("notes").append(outNote(view, found.out, redraw));
   monthGrids(months(files), size);
   $("months").hidden = !files.length;
   $("more").hidden = !view.next;
