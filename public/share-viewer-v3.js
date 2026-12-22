@@ -4,10 +4,11 @@ import { crumbs, current, lightboxItems, meta } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { downloadFile } from "./share-download.js";
 import { canDecodeOriginal } from "./share-viewer-assets.js";
-import { fetchFileInfo, formatShutterSpeed } from "./share-viewer-info.js";
+import { cameraDetails, fetchFileInfo, fileDetails, formatShutterSpeed } from "./share-viewer-info.js";
 import { viewerChrome, vs } from "./share-viewer-state.js";
 import { mountStrip } from "./share-viewer-strip.js";
-import { formatVideoTime, openViewer } from "./share-viewer.js";
+import { toggleViewerFullscreen } from "./share-viewer-panels.js";
+import { formatVideoTime, openViewer, rotateCurrentMedia } from "./share-viewer.js";
 import { loadNextPage } from "./share.js";
 import { drive, h, i3 } from "./share-tools-v3.js";
 import { enabled, heart, showHeart } from "./share-favs-v3.js";
@@ -15,6 +16,7 @@ import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
 import { mountLive, showLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
+import { closeTools, mountTools, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
 import { until } from "./share-v3.js";
 import { fly, onScreen } from "./motion-v3.js";
 
@@ -132,20 +134,24 @@ function topBar(linked, file) {
   const copy = button("vw3-icon vw3-copy", "Copy link", () => void copyLink(copy), i3("link"));
   const info = button("vw3-icon", "Info", () => togglePanel("info"), i3("info"));
   const talk = offered() ? button("vw3-icon", "Comments", () => togglePanel("comments"), i3("message")) : null;
-  for (const opener of [info, talk]) opener?.setAttribute("aria-expanded", "false");
+  const more = button("vw3-icon", "Tools", () => toggleTools(), i3("sliders"));
+  for (const opener of [info, talk, more]) opener?.setAttribute("aria-expanded", "false");
   const like = enabled() ? heart("vw3-icon", file) : null;
   const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}${talk ? " has-talk" : ""}`,
     button("vw3-icon", "Back to the album", () => vs.pswp?.close(), i3("arrow-left")),
     h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
-    h("div", "c-viewer-top-file", name, count),
+    h("div", "c-viewer-top-file", name, count, qualityMark(file)),
     ...(like ? [like] : []),
     ...(talk ? [talk] : []),
     ...(lightboxItems.length > 1 ? [button("vw3-icon vw3-play", "Slideshow from here", () => play(), i3("play"))] : []),
     copy,
+    button("vw3-icon vw3-turn", "Turn right", () => rotateCurrentMedia(90), i3("rotate-right")),
+    button("vw3-icon vw3-full", "Fullscreen", () => void toggleViewerFullscreen(), i3("maximize")),
+    more,
     info,
     button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
   );
-  return { bar, name, count, info, comments: talk, like };
+  return { bar, name, count, info, comments: talk, like, copy, more };
 }
 
 function play() {
@@ -200,12 +206,13 @@ export function mount(instance, file) {
   const bottom = h("div", "pswp-bottom-bar vw3-bottom");
   const say = h("p", "vw3-say t-label");
   say.setAttribute("role", "status");
-  const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "Esc"].map((key) => h("kbd", "", key)));
+  const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "F", "?", "Esc"].map((key) => h("kbd", "", key)));
   keys.setAttribute("aria-hidden", "true");
   root.append(top.bar, bottom, keys, say);
   if (lightboxItems.length > 1) mountStrip(instance, bottom);
   ui = { ...top, bottom, say, root, instance, panel: null, linked: null };
   mountLive(instance);
+  mountTools(instance, top.more, [["link", "Copy link", () => void copyLink(top.copy)], ...(lightboxItems.length > 1 ? [["play", "Slideshow", play]] : [])]);
   if (linked) {
     ui.linked = h("div", "vw3-linked",
       i3("link"),
@@ -304,10 +311,29 @@ export function infoRows(file, folder, data) {
     full.durationMs && ["Length", formatVideoTime(full.durationMs / 1000)],
     taken ? ["Taken", taken] : file.at && ["Added", takenText(new Date(file.at).toISOString())],
     exif.cameraModel && ["Camera", [exif.cameraModel, lens && `${lens}mm`].filter(Boolean).join(" · ")],
-    exif.exposureTime && ["Exposure", [formatShutterSpeed(exif.exposureTime).split(" (")[0], exif.aperture && `f/${exif.aperture}`, exif.isoSpeed && `ISO ${exif.isoSpeed}`].filter(Boolean).join(" · ")],
     ["Folder", file.in || folder],
     place?.latitude != null && place.longitude != null && ["Location", `${place.latitude.toFixed(4)}, ${place.longitude.toFixed(4)}`],
   ].filter(Boolean);
+}
+
+// Shutter, aperture and ISO, side by side.
+function exposure(exif = {}) {
+  const parts = [
+    ["clock", "Shutter", formatShutterSpeed(exif.exposureTime).split(" (")[0]],
+    ["aperture", "Aperture", exif.aperture && `f/${exif.aperture}`],
+    ["gauge", "ISO", exif.isoSpeed],
+  ].filter(([, , value]) => value);
+  return parts.length ? [h("dl", "vw3-exposure", ...parts.map(([icon, label, value]) => h("div", "", i3(icon), h("dt", "t-caption", label), h("dd", "t-label", String(value)))))] : [];
+}
+
+let detailsOpen = false; // stays as it was left, from photo to photo
+function allDetails(file, data) {
+  const rows = [...fileDetails(data, file), ...cameraDetails(data.exif || {})].filter(([, value]) => value !== "" && value != null);
+  const el = h("details", "vw3-details", h("summary", "t-label", i3("camera"), "All details", i3("chevron-down")),
+    h("dl", "c-viewer-info-list", ...rows.map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", String(value))))));
+  el.open = detailsOpen;
+  el.addEventListener("toggle", () => (detailsOpen = el.open));
+  return el;
 }
 
 function paintInfo(file, data, note) {
@@ -319,7 +345,8 @@ function paintInfo(file, data, note) {
   list.setAttribute("aria-busy", String(!data && !note));
   const close = ui.panel.querySelector(".vw3-info-close") || closeButton("Close info");
   const head = h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"));
-  const kids = [list];
+  const kids = [...exposure(data?.exif), list];
+  if (data) kids.push(allDetails(file, data));
   if (note) kids.push(h("p", "c-viewer-info-notice t-caption", i3("info"), note));
   if (file.heavy && canDecodeOriginal(file)) kids.push(button("c-button is-secondary", "", () => void vs.viewerAssets?.ensureFull(file, { force: true }), i3("image"), "Show full quality"));
   kids.push(downloadButton(file));
@@ -409,13 +436,16 @@ function paintVideoError(panel, codec, file) {
 export const keys = {
   i: () => togglePanel("info"), I: () => togglePanel("info"),
   d: () => void downloadFile(fileNow()), D: () => void downloadFile(fileNow()),
-  p: null, P: null, "?": null, // v2 panels
+  p: () => togglePanel("info"), P: () => togglePanel("info"), // the v3 panel always stays while you browse
+  ...toolKeys,
 };
 
 // True when the key was used here.
 export function keydown(event) {
-  if (event.key !== "Escape" || !closePanel()) return false;
+  if (event.key !== "Escape" || !(closeTools() || closePanel())) return false;
   event.preventDefault();
   event.stopImmediatePropagation();
   return true;
 }
+
+export { qualityWords };
