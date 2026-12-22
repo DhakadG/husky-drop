@@ -108,6 +108,7 @@ const live = [shot("IMG_1.HEIC"), shot("img_1.mov", { dur: 2800 }), shot("IMG_2.
   shot("IMG_4.JPG"), shot("IMG_4.MOV", { dur: 3000, at: at + 9 * 86_400_000 }), shot("IMG_5.JPG", { path: ["a"] }), shot("IMG_5.MOV", { dur: 3000, path: ["b"] }), shot("IMG_6.JPG"), shot("IMG_6.MOV")];
 assert.deepEqual(live.filter((f) => !pairLive(live).includes(f)).map((f) => f.name), ["img_1.mov"]);
 assert.deepEqual(withClips(live.slice(0, 1)).map((f) => f.name), ["IMG_1.HEIC", "img_1.mov"], "a download has both files");
+assert.equal(withClips([live[1], live[0]]).length, 2, "a clip picked before its photo arrived goes once");
 assert.equal(live[0]._clip._still, live[0]);
 assert.equal(pairLive(live.slice(0, 1)).length, 1);
 assert.equal(live[0]._clip, null, "pairs are found again for each listing");
