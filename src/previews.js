@@ -17,6 +17,7 @@ import { mediaSig, sigScope } from "./share-token.js";
 import { MEDIA_TTL, TIER_VARIANT, mediaUrl } from "./media-cache.js";
 import { appLog } from "./applog.js";
 import { liveStub, sendNotify } from "./store.js";
+import { startWorkflow } from "./runners.js";
 
 const INDEX_KEY = "previews:index";
 const FOLDER_KEY = "previews:folder";
@@ -580,11 +581,7 @@ export async function startPreviewRun(request, env) {
   await saveIndex(env, index);
   if (!ghConfigured(env)) return json({ ok: true, queued: true, dispatched: false, reason: "GITHUB_TOKEN not set - the nightly run will pick the queue up" }, 202);
   if (await activeRun(env)) return json({ ok: true, queued: true, dispatched: false, reason: "a run is already in progress" }, 202);
-  const r = await gh(env, `workflows/${WORKFLOW}/dispatches`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ref: "main", inputs: { limit: String(limit), shards: String(shards) } }),
-  });
+  const r = await startWorkflow(env, WORKFLOW, { limit: String(limit), shards: String(shards) });
   if (r.status !== 204) return json({ ok: false, queued: true, dispatched: false, reason: `GitHub refused: ${r.status} ${(await r.text()).slice(0, 120)}` }, 502);
   return json({ ok: true, queued: true, dispatched: true, limit, shards }, 202);
 }
