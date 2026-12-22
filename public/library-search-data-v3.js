@@ -5,7 +5,13 @@ import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3
 
 const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
 const DAY_MS = 86400_000;
-const day = (ms, options) => new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
+// Writing a date is slow, and the index does it for every photo: one answer for each day and format.
+const written = new Map();
+const day = (ms, options) => {
+  const key = `${Math.floor(ms / DAY_MS)} ${Object.entries(options)}`;
+  if (!written.has(key)) written.set(key, new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", ...options }));
+  return written.get(key);
+};
 const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 const month = (ms) => day(ms, { month: "long", year: "numeric" });
 

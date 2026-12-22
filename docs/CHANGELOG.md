@@ -13,6 +13,7 @@ A shoot for somebody else belongs in Drive, but not between the owner's own phot
 - Timeline, Videos, Favourites, People, filters and the recent photos leave these files out and say how many, with a button to show them. Folders, Duplicates, Changes and a typed search still show everything.
 - **Timeline folders** has all folders with a switch each, and suggests the ones that look like a shoot: 100 files or more, 30% of them RAW, all within three days. It only suggests, because the owner's own trips can look the same.
 - Duplicates keeps the copy that shows in the timeline before an older one that does not. Without this, cleaning up would take the photo out of the timeline.
+- Every switch builds the index again, which took over six seconds with 46,000 photos: nearly all of it wrote dates, one for each photo. Each day is now written once.
 - The rule is one module without a DOM, so the import to Google Photos can ask the same question.
 
 ## 2026-12-23 — Duplicates finds other sizes and formats, and Helium can say which to keep
