@@ -10,6 +10,7 @@ import { foldersShowing, switchInAlbums } from "./share-album.js";
 import { cleanText, json } from "./util.js";
 
 const APART = "library/apart.json"; // { keys: [] }: groups the owner said are no duplicates
+const LOCK = "library/cleaning.json"; // { until: time }
 const APART_MAX = 5000;
 const AT_ONCE = 4; // a copy in two albums takes eight requests to Drive, and one call may make 50
 const FIELDS = "id,name,size,mimeType,md5Checksum,trashed,ownedByMe";
@@ -41,13 +42,29 @@ async function trashNext(env, [copy, ...rest], keep, has) {
   return copy ? [await trashCopy(env, copy, keep, has), ...(await trashNext(env, rest, keep, has))] : [];
 }
 
+// Two tabs that keep different copies would trash both, so one clean-up runs at a time.
+async function alone(env, work) {
+  if (!env.MEDIA_BUCKET) return work();
+  const now = Date.now();
+  if (!(await updateJson(env, LOCK, { until: 0 }, ({ until }) => (until > now ? null : { until: now + 60_000 })))) return json({ error: "another tab is moving copies. Try again in a minute", code: "busy" }, 409);
+  try {
+    return await work();
+  } finally {
+    await env.MEDIA_BUCKET.put(LOCK, JSON.stringify({ until: 0 })).catch((error) => console.warn("The clean-up lock ends on its own.", error.message));
+  }
+}
+
 // { keep: fileId, ids: [fileId] }
 export async function trashCopies(request, env) {
   const body = await request.json().catch(() => ({}));
   const ids = [...new Set(Array.isArray(body.ids) ? body.ids : [])].filter((id) => typeof id === "string" && validId(id) && id !== body.keep);
   if (typeof body.keep !== "string" || !validId(body.keep) || !ids.length || ids.length > AT_ONCE) return json({ error: `name the copy to keep and 1 to ${AT_ONCE} others` }, 400);
+  return alone(env, () => cleanUp(env, body.keep, ids));
+}
+
+async function cleanUp(env, keepId, ids) {
   try {
-    const [keep, ...copies] = await Promise.all([driveMeta(env, body.keep, FIELDS), ...ids.map((id) => driveMeta(env, id, FIELDS).catch((error) => ({ id, error })))]);
+    const [keep, ...copies] = await Promise.all([driveMeta(env, keepId, FIELDS), ...ids.map((id) => driveMeta(env, id, FIELDS).catch((error) => ({ id, error })))]);
     if (!stays(keep)) return json({ error: "the copy to keep is not there any more", code: "changed" }, 409);
     const going = copies.filter((c) => !whyNot(c, keep)).map((c) => c.id);
     if (env.MEDIA_BUCKET) await Promise.all([shareTags(env, going, keep.id), shareFavourite(env, going, keep.id)]);

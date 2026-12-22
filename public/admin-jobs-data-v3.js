@@ -18,8 +18,8 @@ function left(startedAt, done, total, now) {
   return min < 90 ? `About ${min} min left` : `About ${Math.round(min / 60)} h left`;
 }
 
-// A runner that crashed leaves an unfinished report behind; the failure is the newer fact.
-const crashed = (last, progress) => FAILED.includes(last?.conclusion) && (progress.startedAt || 0) <= last.updatedAt;
+// A runner that crashed or was cancelled leaves an unfinished report behind; its end is the newer fact.
+const crashed = (last, progress) => [...FAILED, "cancelled"].includes(last?.conclusion) && (progress.startedAt || 0) <= last.updatedAt;
 
 // Rows made by a GitHub workflow share everything but their numbers.
 function runnerRow(p, base, { kind, path, body = {}, progress, idle }) {

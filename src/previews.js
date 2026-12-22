@@ -133,7 +133,7 @@ async function scanShares(env, fresh = false) {
     do {
       let page;
       try {
-        page = await listShareFolder(env, albumIds, folderId, pageToken);
+        page = await listShareFolder(env, albumIds, folderId, pageToken, { strict: true });
       } catch {
         node.unreadable = true;
         break;

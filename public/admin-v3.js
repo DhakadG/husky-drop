@@ -1,5 +1,5 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
-import { createDone, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
+import { createDone, hasDraft, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
 import { mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
@@ -183,7 +183,7 @@ function firstLook(settings) {
   looked = true;
   applySettings(settings);
   // The form opened before its defaults were known. A draft keeps what was typed.
-  if (route.view === "create" && !createDone() && unfinished() !== route.of) show();
+  if (route.view === "create" && !createDone() && !hasDraft(route.of)) show();
 }
 
 async function refresh() {

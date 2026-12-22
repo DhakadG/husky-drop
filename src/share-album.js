@@ -25,7 +25,8 @@ export async function listShareFolder(env, albumIds, id, pageToken, { strict = f
   const describe = strict ? (target) => driveFileMeta(env, target, { strict }) : (target) => driveFileMetaCached(env, target);
   const files = await Promise.all((page.files || []).map((f) => {
     if (f.mimeType !== SHORTCUT) return f;
-    return f.shortcutDetails?.targetMimeType === FOLDER ? null : describe(f.shortcutDetails?.targetId);
+    // "Date added" is the day it came into the album, as Drive sorts the pages.
+    return f.shortcutDetails?.targetMimeType === FOLDER ? null : describe(f.shortcutDetails?.targetId).then((meta) => meta && { ...meta, createdTime: f.createdTime || meta.createdTime });
   }));
   return { ...page, files: files.filter((f) => f?.id && !f.trashed && f.mimeType !== SHORTCUT) };
 }
@@ -54,7 +55,7 @@ export async function createAlbum(request, env) {
   return json({ folder: made.id });
 }
 
-const shortcutsTo = async (env, id) => (await driveList(env, { q: `shortcutDetails.targetId='${id}' and trashed=false`, fields: "files(id,name,parents)", pageSize: "50" })).files || [];
+const shortcutsTo = async (env, id) => (await driveList(env, { q: `shortcutDetails.targetId='${id}' and trashed=false`, fields: "files(id,name,parents)", pageSize: "1000" })).files || [];
 export const foldersShowing = async (env, id) => new Set((await shortcutsTo(env, id)).map((s) => s.parents?.[0]));
 
 // Before `copy` goes to the trash: each album that shows it gets `keep` in its place.
@@ -92,6 +93,9 @@ export async function addToAlbum(request, env) {
   if (!files.length || files.length > ADD_AT_ONCE) return json({ error: `name 1 to ${ADD_AT_ONCE} files` }, 400);
   if (!validId(body.folder) || !isAlbum(await driveFileMeta(env, body.folder))) return json({ error: "this is not an album" }, 400);
   const tok = await accessToken(env);
-  const added = await Promise.all(files.map((f) => addShortcut(env, tok, body.folder, f).catch(() => false)));
+  // A page that did not hear our answer sends the same photos again.
+  const there = await driveList(env, { q: `'${body.folder}' in parents and trashed=false and (${files.map((f) => `shortcutDetails.targetId='${f.id}'`).join(" or ")})`, fields: "files(shortcutDetails(targetId))", pageSize: "1000" });
+  const has = new Set((there.files || []).map((f) => f.shortcutDetails?.targetId));
+  const added = await Promise.all(files.map((f) => has.has(f.id) || addShortcut(env, tok, body.folder, f).catch(() => false)));
   return json({ failed: files.filter((_, i) => !added[i]).map((f) => f.id) });
 }

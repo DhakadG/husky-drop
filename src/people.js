@@ -85,7 +85,7 @@ export function withVisitor(records, among = records) {
   const session = (r) => `${r.s} ${r.si}`; // the browser picks the id, so two links can have the same one
   // A browser can use one id for days, under another account: the start that came last before the upload counts.
   const starts = Map.groupBy(among.filter((r) => r?.t === "start" && r.si).sort((a, b) => b.at - a.at), session);
-  const startOf = (r) => starts.get(session(r))?.find((s, i, all) => s.at <= r.at || i === all.length - 1);
+  const startOf = (r) => starts.get(session(r))?.find((s) => s.at <= r.at);
   return records.map((r) => {
     const from = r && !r.d && !r.p && !r.e && r.si && startOf(r);
     return from ? { ...r, d: from.d, p: from.p, e: from.e, c: r.c || from.c } : r;

@@ -34,8 +34,11 @@ export function coverLine(head) {
 
 // The answer is what counts from here on: a second read of the share may be a minute old.
 async function arrangeShares(head, change) {
-  const saved = await Promise.all(sharesOf(head).map((s) => api(`/api/admin/shares/${encodeURIComponent(s.slug)}`, "PATCH", change(s))));
+  const answers = await Promise.allSettled(sharesOf(head).map((s) => api(`/api/admin/shares/${encodeURIComponent(s.slug)}`, "PATCH", change(s))));
+  const saved = answers.filter((a) => a.value).map((a) => a.value);
   shares = shares.map((s) => saved.find((x) => x.slug === s.slug) || s);
+  const refused = answers.find((a) => a.reason);
+  if (refused) throw saved.length ? new Error(`${saved.length} of ${answers.length} shares took it, then ${refused.reason.message}`) : refused.reason;
 }
 const notSaved = (error) => toast(`That was not saved: ${error.message}.`, { kind: "error" });
 
@@ -151,7 +154,8 @@ function press(event) {
 }
 
 // The cards of the folder view are used again here, but do not open anything.
-export function drawOrder(head, cards) {
+export function drawOrder(head, cards, more) {
+  $("order-done").disabled = more; // saving now would leave folders out
   $("title").textContent = `${head.name} · order`;
   $("sum").textContent = "Drag to set the order guests see. New folders go to the end.";
   $("order-list").replaceChildren(...placed(cards, head).map(({ el, folder }) => {

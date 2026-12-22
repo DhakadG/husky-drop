@@ -82,7 +82,7 @@ function drawFolder(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
   $("order").hidden = !ordering(view.head);
-  if (!$("order").hidden) return drawOrder(view.head, view.cards);
+  if (!$("order").hidden) return drawOrder(view.head, view.cards, !!view.next);
   const files = view.files.filter(here);
   if (view.sort) files.sort(FILE_ORDER[view.sort]);
   const more = !!view.next;
@@ -271,7 +271,8 @@ async function loadMore() {
 
 const edge = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !now?.stuck && loadMore(), { rootMargin: "600px" });
 function watch() {
-  if (now?.next && needsAll(now.sort) && !now.stuck) return loadMore(); // the time taken: every file, then the order is right
+  // The time taken and the order of the folders need the whole list.
+  if (now?.next && (needsAll(now.sort) || ordering(now.head)) && !now.stuck) return loadMore();
   edge.unobserve($("more"));
   edge.observe($("more"));
 }

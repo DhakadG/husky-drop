@@ -61,7 +61,8 @@ function photoData(value) {
 // Another tab may have replaced the photo this one still names. Then the current one stays.
 async function keptPhoto(env, at, current) {
   if (!Number.isSafeInteger(at) || at <= 0) return 0;
-  return at === current || (await env.KV.get(photoKey(at))) ? at : current;
+  // KV may still show us the photo before: a newer one that is there counts.
+  return at > current && (await env.KV.get(photoKey(at))) ? at : current;
 }
 
 // PUT /api/admin/settings. `photo` is a new picture, `photoAt` 0 removes it.

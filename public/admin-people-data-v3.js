@@ -61,13 +61,13 @@ export function feed(events, { view = "all", q = "", people = new Map(), names =
   const out = [];
   for (const e of events) {
     if (!SAY[e.t]) continue;
-    const batch = e.t === "file" && e.si && batches.get(`${e.si}\n${e.s}`);
+    const batch = e.t === "file" && e.si && batches.get(`${e.si}\n${e.s}\n${e.k}`);
     if (batch) {
       batch.n += e.n || 1;
       continue;
     }
     const own = { ...e, n: e.n || (e.t === "file" ? 1 : 0) };
-    if (e.t === "file" && e.si) batches.set(`${e.si}\n${e.s}`, own);
+    if (e.t === "file" && e.si) batches.set(`${e.si}\n${e.s}\n${e.k}`, own);
     out.push(own);
   }
   const find = q.trim().toLowerCase();

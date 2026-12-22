@@ -6,7 +6,7 @@
 //         next  the read in progress                 { run, pages, files, startedAt, phase, token, queue, asking, seen, batch }
 //         old   the read before `live`; a page may still be loading it
 //         gone  files moved to the trash since the last read began { id: time }
-//   R2  library/<run>/<n>.json   { folders, files }: one answer of Drive
+//   R2  library/<run>/<n>.json   { folders, files, links: [[file, folder]] }: one answer of Drive
 //
 // Drive lists the whole Drive flat, 1,000 rows a call, so every read starts
 // from zero and nothing is merged. Files inside a folder that somebody else
@@ -17,11 +17,13 @@ import { appLog } from "./applog.js";
 import { driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal } from "./library-drive.js";
 
 export { takenAt } from "./library-drive.js";
+import { unchanged } from "./r2-json.js";
 import { chunkBudget } from "./share-index.js";
 import { cleanText, json } from "./util.js";
 
 const STATE = "library/state.json";
 const pageKey = (run, n) => `library/${run}/${n}.json`;
+const SHORTCUT = "application/vnd.google-apps.shortcut";
 const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
 const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
 const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
@@ -33,7 +35,7 @@ async function loadState(env) {
 }
 // The nightly read and an open page may both work on one read. Only the one
 // that saw the latest state may write; the other gets null and stops.
-const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringify(state), etag ? { onlyIf: { etagMatches: etag } } : undefined);
+const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringify(state), unchanged(etag));
 
 // ---- Rows ----
 
@@ -59,7 +61,8 @@ function treeRow(f) {
 
 const PHASES = {
   folders: { q: () => `mimeType='${FOLDER}'`, then: "files" },
-  files: { q: () => MEDIA, then: "shared" },
+  // With the shortcuts: a photo is also in the albums that point to it.
+  files: { q: () => `(${MEDIA} or mimeType='${SHORTCUT}')`, then: "shared" },
   shared: { q: (next) => `(${next.asking.map((id) => `'${id}' in parents`).join(" or ")}) and (mimeType='${FOLDER}' or ${MEDIA})`, then: "" },
 };
 
@@ -85,8 +88,9 @@ async function readPage(env, next) {
   const answer = await driveList(env, { pageSize: "1000", q: `${PHASES[phase].q(next)} and trashed=false`, fields: `nextPageToken,files(${FIELDS})`, ...(token && { pageToken: token }) });
   const rows = answer.files || [];
   const folders = rows.filter((f) => f.mimeType === FOLDER).map(treeRow);
-  const files = rows.filter((f) => f.mimeType !== FOLDER).map(mediaRow);
-  await env.MEDIA_BUCKET.put(pageKey(next.run, next.pages), JSON.stringify({ folders, files }), { httpMetadata: { contentType: "application/json" } });
+  const files = rows.filter((f) => f.mimeType !== FOLDER && f.mimeType !== SHORTCUT).map(mediaRow);
+  const links = rows.filter((f) => f.mimeType === SHORTCUT && f.shortcutDetails?.targetId && f.parents?.[0]).map((f) => [f.shortcutDetails.targetId, f.parents[0]]);
+  await env.MEDIA_BUCKET.put(pageKey(next.run, next.pages), JSON.stringify({ folders, files, links }), { httpMetadata: { contentType: "application/json" } });
   noteShared(next, folders);
   next.pages += 1;
   next.files += files.length;

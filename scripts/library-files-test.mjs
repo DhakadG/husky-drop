@@ -33,7 +33,7 @@ let version = 0;
 const MEDIA_BUCKET = {
   get: async (k) => { const o = r2.get(k); return o ? { etag: o.etag, body: o.text, json: async () => JSON.parse(o.text) } : null; },
   put: async (k, text, { onlyIf } = {}) => {
-    if (onlyIf && r2.get(k)?.etag !== onlyIf.etagMatches) return null;
+    if (onlyIf && r2.get(k)?.etag !== onlyIf.etagMatches) return null; // "none yet" has no etagMatches either
     r2.set(k, { text, etag: `v${++version}` });
     return {};
   },

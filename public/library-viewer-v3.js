@@ -172,6 +172,19 @@ function frame(pswp) {
   return { name, place, info, fav };
 }
 
+// The page has more files, or the same ones in another order.
+function sync(pswp, items, files) {
+  if (items.every((item, i) => item.file.id === files[i]?.id)) return items.push(...files.slice(items.length).map(slide));
+  const at = files.findIndex((f) => f.id === ui.file().id);
+  if (at < 0) return;
+  items.splice(0, items.length, ...files.map(slide));
+  items.forEach((_, i) => pswp.contentLoader.removeByIndex(i));
+  pswp.currIndex = pswp.potentialIndex = at;
+  pswp.mainScroll.itemHolders.forEach((holder, i) => pswp.setContent(holder, at - 1 + i, true));
+  pswp.currSlide.setIsActive(true);
+  pswp.dispatch("change"); // the arrows know where they are
+}
+
 // Near the end the page loads more, and the viewer goes on with it.
 async function grow() {
   const { pswp, items } = ui;
@@ -179,8 +192,7 @@ async function grow() {
   ui.busy = true;
   await page.more();
   if (!ui || ui.pswp !== pswp) return;
-  const files = shownFiles();
-  if (items.every((item, i) => item.file.id === files[i]?.id)) items.push(...files.slice(items.length).map(slide));
+  sync(pswp, items, shownFiles());
   ui.busy = false;
   count();
 }
@@ -210,9 +222,10 @@ function keydown(event) {
 
 async function openAt(at) {
   if (ui) return void ui.pswp.goTo(at);
+  const here = address();
   const { default: PhotoSwipe } = await import("/vendor/photoswipe.esm.min.js");
-  if (ui) return;
-  under = address();
+  if (ui || here !== address()) return; // the owner went elsewhere meanwhile
+  under = here;
   const items = shownFiles().map(slide);
   const arrow = (icon) => i3(icon).outerHTML;
   const pswp = new PhotoSwipe({
@@ -240,7 +253,7 @@ function click(event) {
   if (!el || selecting() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const { id } = fileOfTile(el);
-  openAt(find(id)).then(() => history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
+  openAt(find(id)).then(() => !ui || history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
     console.warn("The viewer did not load.", error.message);
     if (el.href) window.open(el.href, "_blank", "noopener"); // Drive shows it too
   });

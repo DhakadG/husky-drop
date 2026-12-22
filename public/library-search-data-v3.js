@@ -35,10 +35,11 @@ export function buildIndex(pages, skip = [], gone = new Set()) {
   const skipped = new Set(skip);
   const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped);
   const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice
+  const albums = Map.groupBy(pages.flatMap((p) => p.links || []), ([id]) => id); // shortcuts: also in these folders
   const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in) && !gone.has(idForTrash(f)));
   const files = pairUp(seen).map((f) => {
     const when = whenTaken(f);
-    return { ...f, when, words: plain(`${f.name} ${place(f.in).path} ${when ? day(when, { day: "numeric", month: "long", year: "numeric" }) : ""} ${f.cam || ""}`), link: `https://drive.google.com/file/d/${f.id}/view` };
+    return { ...f, when, albums: (albums.get(f.id) || []).map(([, folder]) => folder), words: plain(`${f.name} ${place(f.in).path} ${when ? day(when, { day: "numeric", month: "long", year: "numeric" }) : ""} ${f.cam || ""}`), link: `https://drive.google.com/file/d/${f.id}/view` };
   });
   files.sort((a, b) => b.when - a.when || (a.name < b.name ? -1 : 1));
   const inside = Map.groupBy(files, (f) => f.in);
@@ -124,7 +125,7 @@ function tests(index, ask) {
     ask.type.length && ((f) => ask.type.some((t) => TYPE_TEST[t](f))),
     ask.who.length && ((f) => ask.who.every((id) => index.people?.find((p) => p.id === id)?.ids.has(f.id))),
     ask.fav && ((f) => index.favs?.has(f.id)),
-    ask.in && ((f) => within(index, f.in, ask.in)),
+    ask.in && ((f) => [f.in, ...f.albums].some((id) => within(index, id, ask.in))),
   ].filter(Boolean);
 }
 
