@@ -82,10 +82,17 @@ function failure(f) {
   return el;
 }
 
+// The connection broke. The button is the engine's own, with its handler.
+function lost(retry) {
+  retry.className = "c-button is-secondary";
+  retry.replaceChildren(i3("retry"), "Retry");
+  return h("div", "vw3-fail", i3("alert"), h("b", "t-heading", "The video didn’t load"), h("p", "t-body-small", "The file itself is fine."), h("div", "vw3-fail-actions", retry));
+}
+
 // What the shared engine asks of the page's own viewer.
 const own = {
-  videoError: async (panel, _, file) => {
-    const el = failure(file.row);
+  videoError: async (panel, kind, file) => {
+    const el = kind === "codec" ? failure(file.row) : lost(panel.querySelector("[data-video-retry]"));
     el.classList.add("is-video");
     panel.replaceChildren(el);
   },
@@ -238,7 +245,7 @@ async function openAt(at) {
 
 function click(event) {
   const el = event.target.closest(".c-photo-tile");
-  if (!el || selecting() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!el || selecting() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || (event.shiftKey && !el.classList.contains("scrubbing")) || event.altKey) return;
   event.preventDefault();
   const { id } = fileOfTile(el);
   const release = handOver(el);

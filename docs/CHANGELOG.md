@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Videos play in the library as they do in albums
+
+The first v3 library had a bare `<video>` with the browser's own controls, and tiles did nothing under the mouse.
+
+- A video plays when the mouse rests on its tile, and Shift scrubs through it. The viewer has the albums' player: poster, seek bar, sound, HD and fullscreen. While photos are being chosen, tiles stay still.
+- It is the same code, not a copy. What it took from the album page is now in `share-urls.js`, its styles are in `player.css` (cut out of `style.css`), and `library-player-v3.js` gives a library row the shape of an album file. `scripts/library-player-test.mjs` fails when the library would load the album page.
+- The time above the scrub bar always said `0:00 / 0:00`, in albums too: seconds went into a function that takes milliseconds.
+- HD on a video whose original the browser cannot play (HEVC on many computers) ended in an error with no way back. It now returns to the copy, and HD is crossed out for that video.
+
 ## 2026-12-23 — The library uses the 720p copies of videos
 
 The library said "Google Drive has no preview for some MP4, MOV files". Albums solved that long ago with our own 720p copies; the library never asked for them. More than nine in ten of the videos without a picture were in shared albums and had a copy already.
