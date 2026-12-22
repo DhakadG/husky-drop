@@ -1,0 +1,104 @@
+// Loads the index of the whole Drive into the page, and has it read again.
+import { api } from "./admin-api-v3.js";
+import { buildIndex, withPeople } from "./library-search-data-v3.js";
+
+// state: "off" (not asked for yet), "loading", "reading" (Drive is being read) or "ready".
+export const index = { state: "off", status: { live: null, next: null }, data: null, error: null };
+let run = "";
+let pages = [];
+let people = null; // null until the tags were read
+export const favs = new Set(); // file ids
+const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone), people || []), favs });
+const SLOW_MS = 60_000;
+// Files moved to the trash from this page or since the last read, and when we heard of it.
+export const gone = new Map();
+const back = new Map(); // put back from this page, and when
+export function hide(ids, yes) {
+  for (const id of ids) {
+    (yes ? gone : back).set(id, Date.now());
+    (yes ? back : gone).delete(id);
+  }
+  if (index.data) build(index.status.skip);
+}
+export function setPeople(list) {
+  people = list;
+  if (index.data) index.data = withPeople(index.data, people);
+  changed();
+}
+export function setFavs(ids) {
+  favs.known = true;
+  favs.clear();
+  for (const id of ids) favs.add(id);
+  changed();
+}
+export const readFavs = () => api("/api/library/favourites").then((r) => favs.known || setFavs(r.files), (error) => console.warn("The favourites did not load.", error.message));
+// Search works without the tags, so their trouble stays out of its way.
+const readPeople = () => api("/api/library/people").then((r) => people || setPeople(r.people), (error) => console.warn("The people did not load.", error.message));
+// The server moved tags and favourites to another file.
+export async function readTagsAgain() {
+  people = null;
+  favs.known = false;
+  await Promise.all([readPeople(), readFavs()]);
+}
+let changed = () => {};
+export const whenIndexed = (fn) => (changed = fn);
+
+function set(now) {
+  Object.assign(index, now);
+  changed();
+}
+
+async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
+  // The server knows what was in the trash when we asked. A file put back in Drive shows again.
+  for (const [id, at] of gone) if (at < asked) gone.delete(id);
+  for (const id of lately) if (!(back.get(id) >= asked)) gone.set(id, gone.get(id) || 0);
+  const read = live || next;
+  if (!read) return;
+  const kept = read.run === run ? pages : [];
+  const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
+  const more = await Promise.all(missing);
+  [run, pages] = [read.run, [...kept, ...more]];
+  build(skip);
+}
+
+async function take(ask) {
+  const asked = Date.now();
+  const status = await ask;
+  index.status = status;
+  await loadPages(status, asked);
+}
+
+async function readOn() {
+  await take(api("/api/library/index", "POST"));
+  if (!index.status.next) return;
+  changed();
+  await readOn();
+}
+
+async function guard(state, work) {
+  set({ state, error: null });
+  try {
+    await work();
+    set({ state: "ready" });
+  } catch (error) {
+    console.warn("The search details did not load.", error.message);
+    set({ state: "ready", error });
+    // Drive asked for a pause: go on where the read stopped, unless the owner did so before.
+    if (error.code === "slow") setTimeout(() => index.error === error && guard(state, work), SLOW_MS);
+  }
+}
+
+export const readDrive = () => (index.state === "reading" ? null : guard("reading", readOn));
+
+// The first visit to search or the timeline starts the first read.
+export async function openIndex() {
+  if (!people) readPeople().catch(console.error);
+  if (index.state !== "off" && !(index.error && !index.data)) return;
+  await guard("loading", async () => {
+    await take(api("/api/library/index")).catch((error) => {
+      if (error.code !== "replaced") throw error;
+      return take(api("/api/library/index")); // a newer read finished in between
+    });
+  });
+  if (!index.error && !index.status.live) await readDrive();
+}

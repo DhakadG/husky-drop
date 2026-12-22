@@ -1,0 +1,202 @@
+// Draws one library folder: trail, cards, photo rows and file list.
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { address, cardLine, clock, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { computeJustifiedRows } from "./share-gallery-layout.js";
+
+const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
+const GAP = 4;
+const phone = matchMedia("(max-width: 767px)");
+export const thumb = (f) => `/api/library/thumb/${encodeURIComponent(f.id)}/${f.rev}`;
+const set = (el, attrs) => Object.assign(el, attrs);
+const go = (id, cls, ...kids) => {
+  const a = set(h("a", cls, ...kids), { href: address(id) });
+  a.dataset.go = "";
+  return a;
+};
+// Drive opens in its own tab. A file without a link is only named.
+const drive = (link, cls, ...kids) => (link ? set(h("a", cls, ...kids), { href: link, target: "_blank", rel: "noopener noreferrer" }) : h("div", cls, ...kids));
+
+export function notice({ tone, icon, text, link, label }) {
+  const el = h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text));
+  if (link) el.append(drive(link, "b3-ask t-label", label));
+  return el;
+}
+
+export function trail(head) {
+  const nav = $("crumbs");
+  const all = head ? crumbs(head) : [];
+  nav.hidden = all.length < 2;
+  if (nav.hidden) return;
+  nav.classList.toggle("is-mobile", phone.matches);
+  const list = h("ol", "");
+  nav.replaceChildren(list);
+  if (phone.matches) return list.append(h("li", "", go(all.at(-2).id, "", i3("arrow-left"), h("span", "", all.at(-2).name))));
+  const li = (kid, first) => h("li", "", ...(first ? [] : [i3("chevron-right", "c-breadcrumb-sep")]), kid);
+  const items = all.map((c, i) => li(i === all.length - 1 ? h("span", "", c.name) : go(c.id, "", c.name), !i));
+  items.at(-1).lastChild.setAttribute("aria-current", "page");
+  if (items.length <= 4) return list.append(...items);
+  const dots = set(h("button", "", "…"), { type: "button" });
+  dots.setAttribute("aria-label", "Show the folders between");
+  dots.addEventListener("click", () => {
+    list.replaceChildren(...items);
+    items[1].querySelector("a").focus();
+  });
+  list.append(items[0], li(dots), ...items.slice(-2));
+}
+
+function paintCard(el, folder, card) {
+  const closed = folder.locked || card?.closed;
+  el.classList.toggle("is-no-access", !!closed);
+  el.querySelector(".c-folder-card-meta").textContent = cardLine(folder, card);
+  const pic = el.querySelector(".c-folder-card-thumb");
+  if (closed) {
+    pic.replaceChildren(i3("lock"));
+    el.removeAttribute("href");
+    delete el.dataset.go;
+  } else if (card?.cover) {
+    const img = set(document.createElement("img"), { alt: "", src: thumb(card.cover) });
+    img.addEventListener("error", () => pic.replaceChildren(i3("folder")));
+    pic.replaceChildren(img);
+  }
+}
+
+export function folderCard(folder) {
+  const text = h("span", "c-folder-card-text", h("span", "c-folder-card-title t-label", folder.name), h("span", "c-folder-card-meta t-caption"));
+  const el = go(folder.id, `c-folder-card ${folder.shortcut ? "is-shortcut" : ""}`, h("span", "c-folder-card-thumb", i3("folder")), text);
+  el.title = folder.name;
+  if (folder.shortcut) el.append(h("span", "c-folder-card-icon-badge", i3("external")));
+  else if (folder.owner) el.append(i3("users", "c-folder-card-shared"));
+  el.append(i3("chevron-right", "c-folder-card-chevron"));
+  paintCard(el, folder, null);
+  return { el, folder, paint: (card) => paintCard(el, folder, card) };
+}
+
+function blind(el, f, state) {
+  const soon = state === "preparing";
+  el.classList.add(soon ? "is-preparing-preview" : "is-unsupported");
+  const text = soon ? "Preparing preview" : `.${extension(f.name) || "FILE"} · no preview`;
+  el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : "file"), h("span", "", text)));
+}
+
+// No network when the picture was asked for: say so, and ask again once there is one.
+function unsaved(el, img, f) {
+  const message = h("span", "c-photo-tile-message", i3("wifi-off"), h("span", "", "Not saved offline"));
+  el.append(message);
+  addEventListener("online", () => {
+    message.remove();
+    img.src = thumb(f);
+    el.prepend(img);
+  }, { once: true });
+}
+
+function tileName(f) {
+  const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
+  return [name, f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
+}
+
+function tile(f) {
+  const state = tileState(f);
+  const el = drive(f.link, `c-photo-tile ${f.raw ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
+  el.title = f.name;
+  el.setAttribute("aria-label", tileName(f));
+  if (state === "ready") {
+    const img = set(document.createElement("img"), { alt: "", loading: "lazy", decoding: "async", src: thumb(f) });
+    img.addEventListener("error", () => {
+      img.remove();
+      if (!navigator.onLine) return unsaved(el, img, f);
+      blind(el, f, "none");
+    });
+    el.append(img);
+  } else blind(el, f, state);
+  if (f.raw) el.append(h("span", "c-photo-tile-badge", "RAW + JPG"));
+  else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
+  return el;
+}
+
+const fileOf = new WeakMap();
+export const fileOfTile = (el) => fileOf.get(el);
+const tiles = new Map(); // kept between draws, so a new page never reloads the pictures above it
+export function forgetTiles() {
+  tiles.clear();
+  parts.clear();
+}
+
+let shown = []; // the grids on the page: { grid, files }
+export const shownFiles = () => shown.flatMap((part) => part.files);
+export function layout(size) {
+  for (const part of shown) fit(part, size);
+}
+
+function fit({ grid, files }, size) {
+  const width = grid.clientWidth;
+  if (!width || !files.length) return;
+  const items = files.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
+  const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
+  let at = 0;
+  for (const row of rows) {
+    for (const box of row.items) set(grid.children[at++].style, { width: `${box.width}px`, height: `${box.height}px` });
+  }
+}
+
+// Adds at the end where it can, so the page does not jump while it grows.
+function sync(parent, els) {
+  const same = parent.children.length <= els.length && [...parent.children].every((el, i) => el === els[i]);
+  if (same) parent.append(...els.slice(parent.children.length));
+  else parent.replaceChildren(...els);
+}
+
+function fill(grid, files) {
+  const els = files.map((f) => {
+    const key = [idForTrash(f), f.rev, f.name, f.thumb, f.raw && idForTrash(f.raw)].join(" ");
+    if (!tiles.has(key)) tiles.set(key, tile(f));
+    fileOf.set(tiles.get(key), f);
+    return tiles.get(key);
+  });
+  sync(grid, els);
+  return { grid, files };
+}
+
+export function photos(files, size) {
+  $("grid").hidden = !files.length;
+  shown = [fill($("grid"), files)];
+  layout(size);
+}
+
+const parts = new Map(); // one section for each month
+export function monthGrids(groups, size) {
+  const made = groups.map(({ name, files }) => {
+    if (!parts.has(name)) parts.set(name, h("section", "b3-month", h("h2", "t-label", name), h("div", "b3-grid")));
+    return { el: parts.get(name), files };
+  });
+  sync($("months"), made.map((m) => m.el));
+  $("months").hidden = false; // a hidden grid has no width
+  shown = made.map((m) => fill(m.el.lastChild, m.files));
+  layout(size);
+}
+
+export function fileRows(files) {
+  $("files").hidden = !files.length;
+  $("files").replaceChildren(...files.map((f) => h("li", "", drive(f.link, "b3-file", h("span", "b3-file-icon", i3(fileIcon(f))), h("span", "b3-file-text", h("span", "t-label", f.name), h("span", "t-caption", fileLine(f, fmtBytes))), ...(f.link ? [i3("external")] : [])))));
+}
+
+// Everything under the title, from what is loaded so far.
+export function contents({ head, folders, files }, cards, size) {
+  const list = pairUp(files);
+  $("cards").hidden = !folders.length;
+  $("cards").replaceChildren(...cards.map((c) => c.el));
+  photos(list.filter(isMedia), size);
+  fileRows(list.filter((f) => !isMedia(f)));
+  const locked = folders.find((f) => f.locked);
+  const text = locked && `You can’t open ${locked.name}. ${locked.owner ? `Drive says it belongs to ${locked.owner} and isn’t shared with you.` : "Drive says it isn’t shared with you."}`;
+  const notes = [explain(list), locked && { tone: "warn", icon: "lock", text, link: locked.link, label: "Ask in Drive" }];
+  $("notes").replaceChildren(...notes.filter(Boolean).map(notice));
+  $("title").textContent = head.name;
+}
+
+export function bones(withCards) {
+  const card = () => h("span", "c-folder-card is-loading", h("span", "c-folder-card-thumb"), h("span", "c-folder-card-lines", h("span", "c-folder-card-line"), h("span", "c-folder-card-line")));
+  const wide = matchMedia("(min-width: 768px)").matches;
+  const rows = wide ? [[70, 45, 62, 56, 60], [62, 85, 40, 92], [52, 70, 88, 45]] : [[60, 40], [50, 45], [48, 52], [70, 30]];
+  const row = (widths) => h("span", "b3-bone-row", ...widths.map((w) => set(h("i", "d3-bone"), { style: `flex-grow: ${w}` })));
+  $("bones").replaceChildren(h("span", "b3-sr", "Loading…"), ...(withCards ? [h("i", "d3-bone is-title"), h("i", "d3-bone is-line"), h("span", "b3-cards", card(), card(), card())] : []), h("span", "b3-bone-rows", ...rows.map(row)));
+}

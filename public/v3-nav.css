@@ -558,6 +558,33 @@
   gap: 3px;
 }
 
+.c-library-tab-bar button {
+  all: unset;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-2);
+  font: 500 11px/14px var(--font-sans);
+  letter-spacing: 0.22px;
+  cursor: pointer;
+}
+
+.c-library-tab-bar button .ico3 {
+  width: 20px;
+  height: 20px;
+}
+
+.c-library-tab-bar button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
 .c-tab-bar a {
   gap: var(--space-2);
 }
@@ -606,7 +633,7 @@
   outline-offset: var(--focus-gap);
 }
 
-.c-library-tab-bar a[aria-current="page"],
+.c-library-tab-bar :is(a, button)[aria-current="page"],
 .c-tab-bar a[aria-current="page"] {
   color: var(--color-accent);
 }

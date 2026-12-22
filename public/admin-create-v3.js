@@ -1,4 +1,5 @@
-import { SHARE, copyBox, linkUrl, showQr } from "./admin-actions-v3.js";
+import { SHARE, copyBox, linkUrl } from "./admin-actions-v3.js";
+import { showQr } from "./admin-qr-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { dropForm } from "./admin-form-v3.js";
 import { shareForm } from "./admin-share-form-v3.js";
@@ -19,7 +20,7 @@ function made(answer, v, of) {
   const qr = h("button", "c-button is-secondary", i3("qr"), "Show QR code");
   qr.type = "button";
   const { kind } = of;
-  qr.addEventListener("click", () => showQr(answer.slug, label, kind));
+  qr.addEventListener("click", () => showQr({ slug: answer.slug, label, hasPin: !!v.pin, pin: v.pin, requireAuth: v.access === "google", expiresAt: v.closes ? new Date(`${v.closes}T23:59:59`).getTime() : 0 }, kind));
   const open = h("a", "c-button is-primary", i3("external"), of.open);
   open.href = `${of.list}/${encodeURIComponent(answer.slug)}?ui=3`;
   const extra = [];
@@ -55,7 +56,10 @@ export function openCreate(of, owner, added) {
 }
 export const repaintCreate = () => now.form.repaint();
 
+export const createDone = () => !$("made").hidden;
+
+export const hasDraft = (of) => !!KINDS[of]?.form.hasDraft();
 // The form that was left half done, if any.
-export const unfinished = () => Object.keys(KINDS).find((of) => KINDS[of].form.hasDraft());
+export const unfinished = () => Object.keys(KINDS).find(hasDraft);
 
 $("create-cancel").addEventListener("click", () => now.form.dropDraft());

@@ -8,6 +8,7 @@
 // Split by concern: share-admin.js (CRUD), share-token.js (signed tokens),
 // share-media.js (thumbnails/downloads/EXIF), share-zip.js (zip streaming).
 
+import { takenAt } from "./library-drive.js";
 import {
   APP_NAME,
   clamp,
@@ -20,7 +21,8 @@ import {
   isClosed,
   shareState,
 } from "./util.js";
-import { driveGrantAnyoneReader, driveListFolder } from "./drive.js";
+import { driveGrantAnyoneReader } from "./drive.js";
+import { listShareFolder } from "./share-album.js";
 import {
   bumpShareStats,
   gatePin,
@@ -38,6 +40,8 @@ import { mediaThumbs } from "./media-cache.js";
 import { summaryFromStats } from "./share-index.js";
 import { sharePreviewFields, sharePreviewIndex } from "./share-previews.js";
 import { maybeCheckChanges } from "./share-changes.js";
+import { ownerForGuests } from "./settings.js";
+import { noteFollower } from "./share-digest.js";
 
 // Expired shares are revoked lazily the first time anyone touches them after
 // expiry (no cron needed on the free tier).
@@ -74,7 +78,9 @@ export async function getShareMeta(request, env, slug) {
     state: shareState(raw),
     expiresAt: raw.expiresAt || null,
     theme: normalizeTheme(raw.theme),
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    sort: raw.sort || "",
+    comments: raw.comments ?? null,
+    ...(await ownerForGuests(env, shareState(raw) !== "active")),
     appName: APP_NAME,
   });
 }
@@ -282,7 +288,7 @@ async function folderFid(env, folderId) {
 // "Newest first" / "Largest first" must mean the whole folder, not the loaded
 // 200: the page itself comes from Drive in that order. A page token only
 // continues the order it was made with, so the client sends it every time.
-const LIST_ORDER = { new: "folder,modifiedTime desc", old: "folder,modifiedTime", size: "folder,quotaBytesUsed desc" };
+const LIST_ORDER = { new: "folder,modifiedTime desc", old: "folder,modifiedTime", added: "folder,createdTime desc", size: "folder,quotaBytesUsed desc" };
 
 export async function listShareFiles(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
@@ -292,6 +298,7 @@ export async function listShareFiles(request, env, ctx) {
   if (gate.error) return gate.error;
   const failure = await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`);
   if (failure) return failure;
+  ctx?.waitUntil?.(noteFollower(env, share, gate.viewer, new URL(request.url).origin).catch((error) => console.warn("The visit was not noted for the album e-mail.", error.message)));
   if (!env.GOOGLE_CLIENT_ID) return json({ folders: [], allowZip: share.allowZip !== false });
 
   const resolved = await resolveShareTargets(env, share, b);
@@ -306,7 +313,7 @@ export async function listShareFiles(request, env, ctx) {
   const [previews, imagePreviews] = await Promise.all([previewIndex(env), sharePreviewIndex(env)]);
   const folders = [];
   for (const [i, folderId] of targets) {
-    const page = await driveListFolder(env, folderId, single ? cleanText(b.pageToken || "", 500) : "", { orderBy: LIST_ORDER[b.order] });
+    const page = await listShareFolder(env, share.albumIds, folderId, single ? cleanText(b.pageToken || "", 500) : "", { orderBy: LIST_ORDER[b.order] });
     const files = [];
     const subfolders = [];
     for (const f of page.files || []) {
@@ -315,6 +322,7 @@ export async function listShareFiles(request, env, ctx) {
           fid: await folderFid(env, f.id),
           name: cleanText(f.name || "folder", 200),
           ls: await signShareToken(env, "ls", share.slug, f.id, 4 * 3600),
+          ...(share.order?.includes(f.id) && { pos: share.order.indexOf(f.id) }),
         });
         continue;
       }
@@ -331,7 +339,7 @@ export async function listShareFiles(request, env, ctx) {
       hasMore: !!page.nextPageToken,
     });
   }
-  return json({ folders, allowZip: share.allowZip !== false });
+  return json({ folders, allowZip: share.allowZip !== false, now: Date.now() });
 }
 
 export async function resolveShareTargets(env, share, body) {
@@ -382,6 +390,8 @@ export async function publicShareFile(env, share, f, previews = {}, imagePreview
     size: Number(f.size) || 0,
     mime: cleanText(f.mimeType || "", 100),
     at: Date.parse(f.modifiedTime || f.createdTime) || 0,
+    added: Date.parse(f.createdTime) || 0,
+    taken: takenAt(img.time),
     thumb: thumbs.base || "",
     thumbs,
     thumbsExpireAt,
@@ -431,7 +441,7 @@ export async function shareSummary(request, env) {
     visited++;
     let pageToken = "";
     do {
-      const page = await driveListFolder(env, folderId, pageToken, { pageSize: 1000 });
+      const page = await listShareFolder(env, share.albumIds, folderId, pageToken, { pageSize: 1000 });
       for (const f of page.files || []) {
         if (f.mimeType === "application/vnd.google-apps.folder") {
           summary.folders++;

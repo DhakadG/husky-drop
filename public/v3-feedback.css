@@ -403,8 +403,9 @@
 }
 
 /* Dialog */
-.c-dialog[open] {
-  display: flex;
+/* The box is not tied to the open state, or it would lose its look while it fades out. The class is
+   written twice to weigh as much as before. */
+.c-dialog.c-dialog {
   flex-direction: column;
   gap: var(--space-16);
   width: min(400px, calc(100vw - var(--space-32)));
@@ -415,6 +416,10 @@
   color: var(--color-text);
   box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
+}
+
+.c-dialog[open] {
+  display: flex;
 }
 
 .c-dialog[open]:not(:modal) {
@@ -523,9 +528,7 @@
 }
 
 /* Menu */
-.c-menu:popover-open,
-.c-menu[data-open] {
-  display: flex;
+.c-menu.c-menu {
   flex-direction: column;
   width: 220px;
   padding: 6px;
@@ -535,6 +538,11 @@
   color: var(--color-text);
   box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
+}
+
+.c-menu:popover-open,
+.c-menu[data-open] {
+  display: flex;
 }
 
 .c-menu[data-open]:not(:popover-open) {

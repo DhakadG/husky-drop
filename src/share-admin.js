@@ -1,6 +1,7 @@
 // Share links: admin CRUD (create, patch, delete, list) and Drive permission
 // revocation for redirect-mode shares.
 
+import { arrangement, arrangementFrom } from "./share-arrange.js";
 import {
   expiryFrom,
   cleanText,
@@ -12,7 +13,10 @@ import {
   shareState,
   slugify,
 } from "./util.js";
-import { driveFileMeta, driveGrantAnyoneReader, driveRevokePermission } from "./drive.js";
+import { driveGrantAnyoneReader, driveRevokePermission } from "./drive.js";
+import { describeRoots } from "./share-album.js";
+import { dropFavs } from "./share-favs.js";
+import { dropComments } from "./share-comments.js";
 import { liveShareStats, logEvent } from "./store.js";
 import { appLog } from "./applog.js";
 import { loadJobs, planShareIndex, runShareIndexChunk, statsPointerKey } from "./share-index.js";
@@ -53,9 +57,12 @@ export function adminShare(share, stats = {}, index = null) {
     hasPin: !!share.pinHash,
     allowZip: share.allowZip !== false,
     showLocation: share.showLocation !== false,
+    likes: share.likes !== false,
+    comments: share.comments === true,
     emailOnFirst: share.emailOnFirst === true,
     requireAuth: share.requireAuth !== false,
     theme: normalizeTheme(share.theme),
+    ...arrangement(share),
     indexSchedule: share.indexSchedule || null,
     index,
     createdAt: share.createdAt,
@@ -121,19 +128,9 @@ export async function createShareRecord(env, ctx, request, b) {
   const folderIds = (b.folderIds || []).slice(0, 10);
   if (!folderIds.length) return { error: "at least one Drive folder ID or URL is required" };
 
-  const folderNames = [];
-  if (env.GOOGLE_CLIENT_ID) {
-    for (const id of folderIds) {
-      const meta = await driveFileMeta(env, id);
-      if (!meta) return { error: `folder ${id} was not found in Drive` };
-      if (meta.mimeType !== "application/vnd.google-apps.folder") return { error: `${meta.name || id} is not a folder` };
-      folderNames.push(meta.name || id);
-    }
-  } else {
-    for (const id of folderIds) folderNames.push(id);
-  }
-
   const mode = b.mode === "redirect" ? "redirect" : "gallery";
+  const roots = await describeRoots(env, folderIds, mode);
+  if (roots.error) return roots;
   const expiresAt = expiryFrom(b);
   if (Number.isNaN(expiresAt)) return { error: "the closing date has passed" };
   const share = {
@@ -141,9 +138,12 @@ export async function createShareRecord(env, ctx, request, b) {
     label,
     mode,
     folderIds,
-    folderNames,
+    folderNames: roots.names,
+    albumIds: roots.albumIds,
     allowZip: b.allowZip !== false,
     showLocation: b.showLocation !== false,
+    likes: b.likes !== false,
+    ...(b.comments === true && { comments: true }), // missing means never offered, false means turned off
     emailOnFirst: b.emailOnFirst === true,
     indexSchedule: scheduleFrom(b),
     requireAuth: b.requireAuth !== false,
@@ -184,18 +184,17 @@ export async function patchShare(request, env, slug, ctx) {
   const nextMode = "mode" in b ? (b.mode === "redirect" ? "redirect" : "gallery") : share.mode;
   let nextFolderIds = share.folderIds || [];
   let nextFolderNames = share.folderNames || [];
+  let nextAlbumIds = share.albumIds || [];
   if ("folders" in b) {
     const rawFolders = Array.isArray(b.folders) ? b.folders : String(b.folders || "").split(/[,\n]/);
     nextFolderIds = [...new Set(rawFolders.map(parseDriveFolderInput).filter(Boolean))].slice(0, 10);
     if (!nextFolderIds.length) return json({ error: "at least one Drive folder is required" }, 400);
-    nextFolderNames = [];
-    for (const id of nextFolderIds) {
-      if (!env.GOOGLE_CLIENT_ID) { nextFolderNames.push(id); continue; }
-      const meta = await driveFileMeta(env, id);
-      if (!meta || meta.mimeType !== "application/vnd.google-apps.folder") return json({ error: `folder ${id} was not found in Drive` }, 400);
-      nextFolderNames.push(meta.name || id);
-    }
+    const roots = await describeRoots(env, nextFolderIds, nextMode);
+    if (roots.error) return json({ error: roots.error }, 400);
+    nextFolderNames = roots.names;
+    nextAlbumIds = roots.albumIds;
   }
+  if (nextAlbumIds.length && nextMode === "redirect") return json({ error: "an album can only be shared as a gallery" }, 400);
   // Checked before anything below touches Drive.
   const expiresAt = "expiresDays" in b || "expiresAt" in b ? expiryFrom(b) : share.expiresAt;
   if (Number.isNaN(expiresAt)) return json({ error: "the closing date has passed" }, 400);
@@ -208,6 +207,7 @@ export async function patchShare(request, env, slug, ctx) {
   share.mode = nextMode;
   share.folderIds = nextFolderIds;
   share.folderNames = nextFolderNames;
+  share.albumIds = nextAlbumIds;
   if ("label" in b) share.label = cleanText(b.label, 80) || share.label;
   if ("pin" in b) {
     if (b.pin) Object.assign(share, await makePinFields(b.pin));
@@ -217,9 +217,11 @@ export async function patchShare(request, env, slug, ctx) {
       share.pinAlgo = null;
     }
   }
-  for (const flag of ["allowZip", "showLocation", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
+  for (const flag of ["allowZip", "showLocation", "likes", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
+  if (b.comments || ("comments" in b && "comments" in share)) share.comments = !!b.comments; // guests of a share that never had them are not told "turned off"
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
+  Object.assign(share, arrangementFrom(b));
   share.expiresAt = expiresAt;
   if ("archived" in b) share.archived = !!b.archived;
   if ("indexSchedule" in b) share.indexSchedule = scheduleFrom(b);
@@ -289,6 +291,8 @@ export async function deleteShare(request, env, slug) {
   if (share) await revokeSharePermissions(env, share);
   await env.KV.delete(`share:${slug}`);
   await env.KV.delete(`sstats:${slug}`);
+  await dropComments(env, slug).catch((error) => console.warn("The comments of a deleted share are still stored.", error.message));
+  await dropFavs(env, slug).catch((error) => console.warn("The picks of a deleted share are still stored.", error.message));
   const index = (await getShareIndex(env)).filter((s) => s !== slug);
   await env.KV.put("shares:index", JSON.stringify(index));
   await logEvent(env, { type: "sharedel", slug }, request);

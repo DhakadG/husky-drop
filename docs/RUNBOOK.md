@@ -179,6 +179,21 @@ curl -s -o /dev/null -w "%{http_code}\n" https://dropbox.losthusky.qzz.io/api/he
 After a deploy, check that no index job was mid-chain (see above) and that the
 Pipelines tab still loads.
 
+### Taking back the offline service worker
+
+Guests who saved an album have `sw.js` on their device, and a rollback of the
+site does not remove it. If it misbehaves, do not delete the file. Ship this as
+`public/sw.js` and leave it there; it removes itself and the
+saved copies at the next visit:
+
+```js
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil((async () => {
+  for (const name of await caches.keys()) if (name.startsWith("arukura-offline-")) await caches.delete(name);
+  await self.registration.unregister();
+})()));
+```
+
 ---
 
 ## Rotating things
@@ -190,3 +205,7 @@ Pipelines tab still loads.
 - **Google refresh token** — `node scripts/get-refresh-token.mjs`, then
   `npx wrangler secret put GOOGLE_REFRESH_TOKEN`. Everything Drive-side is down
   until this is right, so do it deliberately.
+- **Signing secret** (`SHARE_SIGNING_KEY`, or `ADMIN_TOKEN` where it is not set) —
+  the unsubscribe links of the album e-mails are keyed with it. After a change
+  the old links and the old `nomail:` records no longer match, so guests who
+  unsubscribed can get e-mail again when they visit.

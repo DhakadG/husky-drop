@@ -396,8 +396,8 @@ assert.equal(formatShutterSpeed(0.00625), "1/160 sec (0.00625 s)");
 assert.equal(formatShutterSpeed("1/250"), "1/250 sec");
 assert.equal(formatShutterSpeed(2), "2 sec");
 assert.equal(formatShutterSpeed(0.8), "0.8 sec");
-assert.match(shareBackend, /if\s*\(!inline[^)]*\)\s*await bumpDownloadStats/);
-for (const call of shareBackend.matchAll(/await bumpDownloadStats/g)) {
+assert.match(shareBackend, /if\s*\(!inline[^)]*\)\s*await onSend/);
+for (const call of shareBackend.matchAll(/await onSend/g)) {
   const guard = shareBackend.slice(Math.max(0, call.index - 160), call.index);
   assert.match(guard, /!inline/, `download stat call at ${call.index} must be guarded from inline viewing`);
 }

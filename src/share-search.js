@@ -37,6 +37,8 @@ const driveRow = (f) => ({
   mimeType: f.m,
   size: f.s,
   modifiedTime: f.t ? new Date(f.t).toISOString() : "",
+  createdTime: f.c ? new Date(f.c).toISOString() : "",
+  imageMediaMetadata: { time: f.k },
   thumbnailLink: f.th ? "indexed" : "",
   videoMediaMetadata: { durationMillis: f.d },
   rev: f.r,
@@ -51,6 +53,7 @@ export async function searchShare(request, env) {
   if (gate.error) return gate.error;
   const failure = await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`);
   if (failure) return failure;
+  if (Number.isFinite(b.since)) return json(await addedAfter(env, share, b.since, Number.isInteger(b.from) && b.from > 0 ? b.from : 0));
   const resolved = await resolveShareTargets(env, share, { folderToken: b.folderToken });
   if (resolved.error) return resolved.error;
   const q = norm(cleanText(b.q || "", 80));
@@ -58,15 +61,55 @@ export async function searchShare(request, env) {
   return json(await searchIndex(env, share, resolved, q));
 }
 
+// `since`: what came to the whole share after a guest's last visit, newest first.
+async function addedAfter(env, share, since, from) {
+  const index = await sharedIndex(env, share);
+  if (!index) return { indexed: false };
+  const rows = index.rows.filter((f) => f.c > since && index.shared.has(f.f)).sort((x, y) => y.c - x.c);
+  return { indexed: true, total: rows.length, files: await signFiles(env, share, index, rows.slice(from, from + MAX_FILES)) };
+}
+
+// The share's file list, with what today's share.folderIds reaches in it. The
+// stored root/parent flags can be stale. Null when the share was not read yet.
+export async function sharedIndex(env, share) {
+  const [{ pointer, folders }, rows] = await Promise.all([loadStats(env, share.slug), loadFiles(env, share.slug)]);
+  if (!folders || (!rows.length && pointer.files)) return null;
+  return { pointer, folders, rows, shared: walk(folders, share.folderIds) };
+}
+
+// Folder id -> its card for guests, and the cards from below the album down to it.
+function guestCards(env, share, { folders, shared }) {
+  const nameOf = (id) => folderName(folders, shared, id);
+  const cards = new Map();
+  const card = (id) => {
+    if (!cards.has(id)) cards.set(id, Promise.all([folderFid(env, id), signShareToken(env, "ls", share.slug, id, 4 * 3600)]).then(([fid, ls]) => ({ fid, name: nameOf(id), ls })));
+    return cards.get(id);
+  };
+  const trail = (id) => {
+    const chain = [];
+    for (let at = id; shared.get(at); at = shared.get(at)) chain.unshift(card(at));
+    return Promise.all(chain);
+  };
+  return { nameOf, card, trail };
+}
+
+// Index rows as the files a listing gives, each with the folder it is in.
+export async function signFiles(env, share, index, rows, { nameOf, trail } = guestCards(env, share, index)) {
+  const [previews, imagePreviews] = await Promise.all([previewIndex(env), sharePreviewIndex(env)]);
+  return Promise.all(rows.map(async (f) => ({
+    ...(await publicShareFile(env, share, driveRow(f), previews, imagePreviews)),
+    in: index.shared.get(f.f) ? nameOf(f.f) : "",
+    path: (await trail(f.f)).map((c) => c.fid),
+  })));
+}
+
 // Every gate has passed: read the index and answer.
 async function searchIndex(env, share, resolved, q) {
-  const [{ pointer, folders }, rows] = await Promise.all([loadStats(env, share.slug), loadFiles(env, share.slug)]);
-  if (!folders || (!rows.length && pointer.files)) return { indexed: false };
-
-  // The stored root/parent flags can be stale; only what today's share.folderIds
-  // reaches is visible, also below a folder token minted before a removal.
-  const shared = walk(folders, share.folderIds);
+  const index = await sharedIndex(env, share);
+  if (!index) return { indexed: false };
+  const { pointer, folders, rows, shared } = index;
   const targets = resolved.targets.map(([, id]) => id);
+  // Only what is shared now, also below a folder token minted before a removal.
   // Anything below a shared folder is itself shared, so checking the start is enough.
   const scope = resolved.folderToken ? walk(folders, targets.filter((id) => shared.has(id))) : shared;
 
@@ -75,19 +118,8 @@ async function searchIndex(env, share, resolved, q) {
     const n = norm(name);
     return words.every((w) => n.includes(w));
   };
-  const nameOf = (id) => folderName(folders, shared, id);
-  const cards = new Map();
-  const card = (id) => {
-    if (!cards.has(id)) cards.set(id, Promise.all([folderFid(env, id), signShareToken(env, "ls", share.slug, id, 4 * 3600)]).then(([fid, ls]) => ({ fid, name: nameOf(id), ls })));
-    return cards.get(id);
-  };
-
-  // The folders from below the album down to this one.
-  const trail = (id) => {
-    const chain = [];
-    for (let at = id; shared.get(at); at = shared.get(at)) chain.unshift(card(at));
-    return Promise.all(chain);
-  };
+  const cards = guestCards(env, share, index);
+  const { nameOf, card, trail } = cards;
 
   const found = rows.filter((f) => scope.has(f.f) && matches(f.n)).sort((x, y) => y.t - x.t);
   const hits = [...scope.keys()]
@@ -95,12 +127,7 @@ async function searchIndex(env, share, resolved, q) {
     .sort((x, y) => nameOf(x).localeCompare(nameOf(y)))
     .slice(0, MAX_FOLDERS);
 
-  const [previews, imagePreviews] = await Promise.all([previewIndex(env), sharePreviewIndex(env)]);
-  const files = await Promise.all(found.slice(0, MAX_FILES).map(async (f) => ({
-    ...(await publicShareFile(env, share, driveRow(f), previews, imagePreviews)),
-    in: shared.get(f.f) ? nameOf(f.f) : "",
-    path: (await trail(f.f)).map((c) => c.fid),
-  })));
+  const files = await signFiles(env, share, index, found.slice(0, MAX_FILES), cards);
   const matched = await Promise.all(hits.map(async (id) => ({ ...(await card(id)), path: await trail(id) })));
   const complete = pointer.complete !== false && targets.every((id) => folders[id]);
   return { indexed: true, complete, total: found.length, files, folders: matched };

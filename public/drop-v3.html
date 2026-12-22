@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/v3-controls.css" />
 <link rel="stylesheet" href="/v3-display.css" />
 <link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-motion.css" />
 <link rel="stylesheet" href="/v3-media.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/state-v3.css" />
@@ -27,7 +28,7 @@
 <body class="v3-paper drop3">
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
 <header class="d3-top">
-  <a class="d3-brand" href="/"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
+  <a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
   <div class="d3-pill" id="ws-state" data-state="checking" role="status">checking link</div>
 </header>
 
@@ -100,6 +101,7 @@
           <span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg><input id="who" class="t-body" type="text" autocomplete="name" placeholder="So they know who sent them" maxlength="60" /></span>
         </label>
         <small class="t-caption d3-hint" id="who-hint"></small>
+        <span class="d3-me t-caption hidden" id="who-me"><span class="c-avatar is-24" id="who-face" aria-hidden="true"></span>Signed in with Google<button type="button" class="c-button is-ghost is-s" id="who-edit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#edit"/></svg>Edit profile</button></span>
         <label class="d3-field hidden" id="alias-wrap">
           <span class="t-label">Folder name <span class="d3-optional">(optional)</span></span>
           <span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><input id="alias" class="t-body" type="text" placeholder="Your name is used if empty" maxlength="40" /></span>
@@ -188,7 +190,7 @@
 </main>
 
 <footer class="d3-foot t-caption">
-  <a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" id="report-btn">Report a problem</button>
+  <a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button>
 </footer>
 <script src="/vendor-fp.js"></script><script src="/public.js"></script><script src="/adaptive-concurrency.js"></script><script type="module" src="/drop.js"></script>
 </body>

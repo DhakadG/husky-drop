@@ -80,26 +80,26 @@ export function parseMediaRange(value) {
   return { start: m[1] ? Number(m[1]) : NaN, end: m[2] ? Number(m[2]) : NaN };
 }
 
-export async function serveMedia(request, ctx, env, { fileId, variant, rev, range = null, download = "" }) {
+export async function serveMedia(request, ctx, env, { fileId, variant, rev, range = null, download = "", store = true }) {
   const tier = mediaVariantTier(variant);
   if (!tier) return json({ error: "unknown media variant" }, 404);
   // "smaller (WebP)" downloads (spec §6): same bytes, saved as a file.
-  const res = await serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier });
+  const res = await serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, keep: store && R2_VARIANTS.has(variant) ? env.MEDIA_BUCKET : null });
   if (!download || res.status >= 300) return res;
   const headers = new Headers(res.headers);
   headers.set("content-disposition", `attachment; filename*=UTF-8''${encodeURIComponent(download)}`);
   return new Response(res.body, { status: res.status, headers });
 }
 
-async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier }) {
+async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range, tier, keep }) {
   const r2Key = `media/${fileId}/${variant}-${rev}`;
   const edgeKey = new Request(`${EDGE_KEY}/${fileId}/${variant}/${rev}`);
   const cache = caches.default;
-  const bucket = env.MEDIA_BUCKET || null;
+  const bucket = env.MEDIA_BUCKET;
 
   if (!range) {
     const hit = await cache.match(edgeKey);
-    if (hit?.body) return new Response(hit.body, { status: 200, headers: clientHeaders(hit.headers.get("content-type") || "application/octet-stream", tier, lengthOf(hit.headers)) });
+    if (hit?.body) return fromEdge(hit, tier);
   }
 
   // R2 is consulted for the two thumbnail tiers (always present) and for
@@ -127,7 +127,11 @@ async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range,
   // 720p video: streamed from Drive, and a full (byte-0) play warms R2 so the
   // watched previews - and only those - become the durable R2 copy.
   if (tier === "preview") return fromPreview(request, ctx, env, { fileId, r2Key, edgeKey, range, bucket, cache });
-  return fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket: R2_VARIANTS.has(variant) ? bucket : null, cache });
+  return fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket: keep, cache });
+}
+
+function fromEdge(hit, tier) {
+  return new Response(hit.body, { status: 200, headers: clientHeaders(hit.headers.get("content-type") || "application/octet-stream", tier, lengthOf(hit.headers)) });
 }
 
 function lengthOf(headers) {

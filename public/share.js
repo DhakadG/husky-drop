@@ -29,6 +29,7 @@ import {
   viewer,
   visibleFiles,
 } from "./share-state.js";
+import { byPlace, driveOrder, FILE_ORDER, folderSort, needsAll } from "./share-order-v3.js";
 import { toast, fmtDur } from "./share-utils.js";
 import { identify } from "./identity.js";
 import { trackEvent, installTracking } from "./share-beacon.js";
@@ -257,7 +258,7 @@ function handleSigninError() {
   const err = q.get("signinError");
   if (!err) return;
   $("gate-err").textContent = err;
-  fx.shake($("gate"));
+  if (!V3) fx.shake($("gate"));
   q.delete("signinError");
   const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
@@ -297,7 +298,8 @@ async function verifyPinValue(candidate, silent = false) {
   } else {
     $("gate-err").textContent = V3 && /^wrong/i.test(d.error || "") ? v3.wrongPin(meta) : d.error || "Wrong password.";
   }
-  fx.shake($("gate"));
+  if (V3) $("pin").select(); // the next try replaces this one
+  else fx.shake($("gate"));
   return false;
 }
 
@@ -332,24 +334,38 @@ async function doRedirect() {
   if (d.urls.length === 1) location.href = d.urls[0];
 }
 
+// The owner's order comes first. A choice made in this album replaces it, one made
+// in another album does not.
+function useOwnerSort(sortEl) {
+  if (meta.sort !== "custom") sortEl.querySelector("[value=custom]")?.remove();
+  if (!V3 || !meta.sort) return;
+  const own = localStorage.getItem(`lhdb_sort:${slug}`);
+  setSortMode([...sortEl.options].some((o) => o.value === own) ? own : meta.sort);
+}
+
 async function showGallery() {
   $("main").classList.remove("hidden");
   $("label").textContent = meta.label;
+  if (V3) void v3.offline.begin();
   $("select-all").addEventListener("click", () => (V3 ? v3.zip.selectAll() : selectAll(true)));
   $("select-none").addEventListener("click", () => (V3 ? v3.zip.clear() : selectAll(false)));
   $("zip-btn").addEventListener("click", downloadZip);
   $("mobile-clear")?.addEventListener("click", () => selectAll(false));
   $("mobile-zip")?.addEventListener("click", downloadZip);
   const sortEl = $("sort");
+  useOwnerSort(sortEl);
   sortEl.value = sortMode;
   sortEl.addEventListener("change", () => {
     const before = listOrder();
     setSortMode(sortEl.value);
-    localStorage.setItem("lhdb_sort", sortMode);
+    localStorage.setItem(V3 && meta.sort ? `lhdb_sort:${slug}` : "lhdb_sort", sortMode);
     // A paged folder is reloaded in the new order; a fully loaded one is
     // simply re-sorted in place.
     if (before !== listOrder() && (current?.folders || []).some((f) => f.nextPageToken) && crumbs.length) navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true });
-    else render();
+    else {
+      render();
+      loadWhole().catch(console.error);
+    }
   });
   installTileSizeControl();
   installDownloadFormatControl();
@@ -394,7 +410,35 @@ function installV3Tools() {
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
     openHash: () => onPopState(),
   });
+  v3.comments.install({
+    slug, toast, pin: () => pin, owner: () => meta.ownerName, profile: (edit) => v3.profileOf(meta.viewer, edit),
+    signIn: () => {
+      rememberPlace();
+      location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
+    },
+  });
+  v3.fresh.install({
+    toast,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    leaveAll: () => v3.zip.moved(),
+  });
+  v3.favs.install({
+    slug,
+    visible: visibleFiles,
+    toast,
+    pin: () => pin,
+    owner: () => meta.ownerName,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    listOrder,
+    reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
+    leaveAll: () => v3.zip.moved(),
+  });
   v3.zip.install({
+    picks: () => v3.favs.shown(),
     slug,
     sel: sel3,
     selected,
@@ -469,7 +513,7 @@ async function restorePath(fids) {
 // ---- Navigation core (stable fid, dedupe, browser history) ----
 
 // Sorts Drive can apply to the whole folder (see LIST_ORDER on the Worker).
-const listOrder = () => (["new", "old", "size"].includes(sortMode) ? sortMode : "");
+const listOrder = () => driveOrder(sortMode);
 
 async function fetchListing(token) {
   const body = { slug, pin, ...(listOrder() ? { order: listOrder() } : {}) };
@@ -504,6 +548,7 @@ async function loadSummary() {
     const d = await r.json();
     if (seq !== summarySeq || !current) return;
     ((V3 && current.base) || current).summary = d;
+    if (V3 && !here?.token) v3.offline.compare(d).catch(console.error);
     renderMeta();
     refreshLoadMoreCopy();
   } catch {
@@ -604,9 +649,13 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
     if (V3) {
       v3.tools.reset();
       v3.zip.moved();
+      v3.favs.arrived().catch(console.error);
+      v3.comments.arrived();
+      v3.fresh.arrived(d).catch(console.error);
     }
     if (quiet) return;
     render();
+    loadWhole().catch(console.error);
     loadSummary();
     trackEvent("nav", entry.name || meta.label);
   } catch (err) {
@@ -696,12 +745,13 @@ function renderCrumbs() {
 // ---- Rendering ----
 
 function sortFiles(files) {
-  const arr = [...files].filter((f) => filterMode === "all" || fileKind(f) === filterMode);
+  const arr = (V3 ? v3.pairLive(files) : [...files]).filter((f) => filterMode === "all" || (filterMode === "live" ? f._clip : fileKind(f) === filterMode));
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
   const kindRank = { photos: { photos: 0, videos: 1, other: 2 }, videos: { videos: 0, photos: 1, other: 2 } };
   if (sortMode === "new") arr.sort((a, b) => b.at - a.at || byName(a, b));
   else if (sortMode === "old") arr.sort((a, b) => a.at - b.at || byName(a, b));
   else if (sortMode === "size") arr.sort((a, b) => b.size - a.size || byName(a, b));
+  else if (FILE_ORDER[sortMode]) arr.sort(FILE_ORDER[sortMode]);
   else if (sortMode === "type") arr.sort((a, b) => a.mime.localeCompare(b.mime) || byName(a, b));
   else if (kindRank[sortMode]) arr.sort((a, b) => kindRank[sortMode][fileKind(a)] - kindRank[sortMode][fileKind(b)] || b.at - a.at || byName(a, b));
   else arr.sort(byName);
@@ -715,8 +765,10 @@ function sortFolders(subs) {
   const st = (sub) => folderStats?.[sub.fid] || null;
   const num = (sub, key) => st(sub)?.[key] || 0;
   const arr = [...subs].filter(folderPassesFilter);
-  if (sortMode === "new") arr.sort((a, b) => num(b, "newest") - num(a, "newest") || byName(a, b));
-  else if (sortMode === "old") arr.sort((a, b) => (num(a, "oldest") || Infinity) - (num(b, "oldest") || Infinity) || byName(a, b));
+  const by = folderSort(sortMode);
+  if (by === "custom") arr.sort(byPlace);
+  else if (by === "new") arr.sort((a, b) => num(b, "newest") - num(a, "newest") || byName(a, b));
+  else if (by === "old") arr.sort((a, b) => (num(a, "oldest") || Infinity) - (num(b, "oldest") || Infinity) || byName(a, b));
   else if (sortMode === "size") arr.sort((a, b) => num(b, "bytes") - num(a, "bytes") || byName(a, b));
   else if (sortMode === "photos") arr.sort((a, b) => num(b, "photos") - num(a, "photos") || byName(a, b));
   else if (sortMode === "videos") arr.sort((a, b) => num(b, "videos") - num(a, "videos") || byName(a, b));
@@ -744,7 +796,7 @@ export function render(revealOnlyIds = null) {
     updateSelInfo();
     return;
   }
-  if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length)) {
+  if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length && !f.nextPageToken)) {
     if (V3) v3.showEmpty(host, meta, crumbs, goToCrumb);
     else host.innerHTML = `<div class="empty">Nothing in this folder yet.</div>`;
     updateSelInfo();
@@ -776,14 +828,22 @@ export function render(revealOnlyIds = null) {
     const files = sortFiles(folder.files || []);
     const grid = document.createElement("div");
     grid.className = "justified";
-    grid._files = files;
+    // v3, by date added: what is new since the last visit has its own rows.
+    const cut = V3 ? v3.fresh.cut(files, sortMode) : 0;
+    const top = cut ? grid.cloneNode() : grid;
+    if (cut) {
+      top._files = files.slice(0, cut);
+      section.append(top, v3.fresh.divider());
+    }
+    grid._files = files.slice(cut);
     folder._grid = grid;
+    folder._cut = cut;
     files.forEach((file, i) => {
       file._renderIndex = i;
       const el = card(file);
       file._el = el;
       visibleFiles.set(file.id, file);
-      grid.appendChild(el);
+      (i < cut ? top : grid).appendChild(el);
       revealTargets.push(el);
       if (revealOnlyIds?.has(file.id)) newRevealTargets.push(el);
       if (isViewable(file)) {
@@ -806,6 +866,7 @@ export function render(revealOnlyIds = null) {
     host.appendChild(hint);
   }
   updateSelInfo();
+  if (V3) v3.painted(current);
   scheduleLayout();
   fx.reveal(revealOnlyIds ? newRevealTargets : revealTargets);
   if (!revealOnlyIds) warmVisible();
@@ -899,6 +960,7 @@ async function nextPage(folder, button) {
     const newIds = new Set((page.files || []).map((file) => file.id));
     addPage(folder, page);
     if (!appendPage(folder, button, page)) render(newIds);
+    return true;
   } catch {
     button.disabled = false;
     updateLoadMoreCopy(button, folder, "error");
@@ -914,12 +976,15 @@ async function nextPage(folder, button) {
 function appendPage(folder, button, page) {
   const grid = folder._grid;
   if (!grid?.isConnected || (current?.folders || []).length !== 1 || (page.subfolders || []).length) return false;
-  const all = sortFiles(folder.files);
+  const sorted = sortFiles(folder.files);
+  const cut = folder._cut || 0;
+  if (V3 && v3.fresh.cut(sorted, sortMode) !== cut) return false; // the divider comes in
+  const all = sorted.slice(cut);
   const old = grid._files || [];
-  if (all.length < old.length || old.some((f, i) => all[i] !== f)) return false;
+  if (all.length < old.length || old.some((f, i) => all[i] !== f || (f._clip && !f._el.querySelector(".g-live")))) return false;
   const reveal = [];
   for (const file of all.slice(old.length)) {
-    file._renderIndex = grid.children.length;
+    file._renderIndex = cut + grid.children.length;
     const el = card(file);
     file._el = el;
     visibleFiles.set(file.id, file);
@@ -940,6 +1005,7 @@ function appendPage(folder, button, page) {
   }
   renderMeta();
   updateSelInfo();
+  if (V3) v3.painted(current);
   scheduleLayout();
   fx.reveal(reveal);
   return true;
@@ -951,6 +1017,14 @@ export function loadNextPage(folder) {
   const button = [...document.querySelectorAll(".load-more-card")].find((b) => b._folder === folder);
   if (!button) return null;
   return button.disabled ? folder._more : loadMore(folder, button);
+}
+
+// Sorting by the time taken needs every file: the pages come one after the other
+// and each photo goes to its place.
+async function loadWhole() {
+  const folder = needsAll(sortMode) && (current?.folders || []).find((f) => f.nextPageToken);
+  const going = folder && loadNextPage(folder); // null once the visitor went to another folder
+  if (going && (await going)) await loadWhole();
 }
 
 export async function prefetchMore(folder) {
@@ -1001,6 +1075,7 @@ export function renderMeta() {
       ? folderStats?.[crumbs.at(-1).fid]?.newest
       : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
     v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    v3.favs.paint();
     return updateSelInfo(); // the summary sizes the "All" button
   }
   el.append(chip(summary ? `${count} file${count === 1 ? "" : "s"}` : `${loadedCount} shown - counting`));
@@ -1060,19 +1135,20 @@ function installHoverZoomControl() {
 // Filter (loose-ends spec §5): files by kind; folders by whether the stats
 // say they hold that kind (unknown stats keep the folder visible).
 let filterMode = localStorage.getItem("lhdb_filter") || "all";
+if (filterMode === "live" && !V3) filterMode = "all";
 const fileKind = (file) => (/^image\//.test(file.mime) ? "photos" : /^video\//.test(file.mime) ? "videos" : "other");
 function folderPassesFilter(sub) {
   if (filterMode === "all") return true;
   const s = folderStats?.[sub.fid];
   if (!s) return true;
-  if (filterMode === "photos") return s.photos > 0;
+  if (filterMode === "photos" || filterMode === "live") return s.photos > 0;
   if (filterMode === "videos") return s.videos > 0;
   return s.files - s.photos - s.videos > 0;
 }
 function installFilterControl() {
   const select = $("filter");
   if (!select) return;
-  select.value = ["all", "photos", "videos", "other"].includes(filterMode) ? filterMode : "all";
+  select.value = ["all", "photos", "live", "videos", "other"].includes(filterMode) ? filterMode : "all";
   select.addEventListener("change", () => {
     filterMode = select.value;
     localStorage.setItem("lhdb_filter", filterMode);
@@ -1481,6 +1557,9 @@ export function card(file) {
     downloadFile(file);
   });
   if (V3) {
+    fig.append(v3.favs.heart("", file));
+    if (v3.fresh.isNew(file)) fig.append(v3.fresh.badge());
+    if (file._clip) fig.append(v3.live.badge());
     fig.tabIndex = 0;
     fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);
     fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });

@@ -24,15 +24,15 @@ const SPEEDS = [["auto", "Automatic"], ["steady", "Steady, for weak connections"
 
 function sections(ui, tools) {
   const { text, toggle, url, colour } = ui;
-  const number = (name, label, unit, hint) => text(name, label, { type: "number", min: "0", step: "any", inputMode: "decimal", placeholder: "No limit" }, { hint, after: unit ? [h("span", "a3-suffix t-body-small", unit)] : [] });
+  const number = (name, label, icon, unit, hint) => text(name, label, { type: "number", min: "0", step: "any", inputMode: "decimal", placeholder: "No limit" }, { icon, hint, after: unit ? [h("span", "a3-suffix t-body-small", unit)] : [] });
   return [
     ["basics", "Basics", "file-text", [text("label", "Title", { maxLength: 80, placeholder: "What are guests sending?" }), folder(ui, tools), ui.closes("drop")]],
-    ["access", "Access", "lock", [ui.access("Who can open the drop"), toggle("both", "Ask for a password too"), ui.password()]],
-    ["limits", "Limits", "hourglass", [number("total", "Total size", "GB", "The drop pauses at this size. Files already sent stay."), number("file", "Biggest single file", "GB"), number("maxFiles", "Number of files"), number("maxSessions", "Number of visits that send files")]],
+    ["access", "Access", "lock", [ui.access("Who can open the drop"), toggle("both", "Ask for a password too", { icon: "key" }), ui.password()]],
+    ["limits", "Limits", "hourglass", [number("total", "Total size", "drive", "GB", "The drop pauses at this size. Files already sent stay."), number("file", "Biggest single file", "file", "GB"), number("maxFiles", "Number of files", "hash"), number("maxSessions", "Number of visits that send files", "users")]],
     ["look", "Appearance", "image", [text("welcome", "Message to guests", { maxLength: 180, placeholder: "Send the full-resolution photos and videos here." }),
-      h("details", "a3-more-fields", h("summary", "t-label", "Logo, colours and promotion", i3("chevron-down")), h("div", "a3-grid", url("logoUrl", "Logo address"), url("backgroundUrl", "Background image address"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"), text("promoTitle", "Promotion title", { maxLength: 80 }), text("promoText", "Promotion text", { maxLength: 180 }), text("ctaLabel", "Button label", { maxLength: 40 }), url("ctaUrl", "Button address"), url("videoUrl", "YouTube or Vimeo address")))]],
-    ["notify", "Notifications", "mail", [toggle("finish", "E-mail me when someone finishes sending"), toggle("start", "E-mail me when someone starts sending")]],
-    ["advanced", "Advanced", "sliders", [ui.slug(), ui.select("speed", "Upload speed", SPEEDS, "How many files a guest sends at once."), toggle("perUploaderFolders", "Make a folder for each guest"), toggle("createShare", "Also make a gallery link for this folder")]],
+      h("details", "a3-more-fields", h("summary", "t-label", "Logo, colours and promotion", i3("chevron-down")), h("div", "a3-grid", url("logoUrl", "Logo address", "image"), url("backgroundUrl", "Background image address", "wallpaper"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"), text("promoTitle", "Promotion title", { maxLength: 80 }), text("promoText", "Promotion text", { maxLength: 180 }), text("ctaLabel", "Button label", { maxLength: 40 }), url("ctaUrl", "Button address", "external"), url("videoUrl", "YouTube or Vimeo address", "video")))]],
+    ["notify", "Notifications", "mail", [toggle("finish", "E-mail me when someone finishes sending", { icon: "check-circle" }), toggle("start", "E-mail me when someone starts sending", { icon: "upload" })]],
+    ["advanced", "Advanced", "sliders", [ui.slug(), ui.select("speed", "Upload speed", SPEEDS, { icon: "gauge", hint: "How many files a guest sends at once." }), toggle("perUploaderFolders", "Make a folder for each guest", { icon: "folder-plus" }), toggle("createShare", "Also make a gallery link for this folder", { icon: "images" })]],
   ];
 }
 

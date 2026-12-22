@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, failedJobs, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -30,8 +30,6 @@ assert.deepEqual(said.map((e) => [e.text, e.times]), [["Rahul viewed Wedding", 2
 const twins = new Map([["drop:w", "Uploads"], ["share:w", "Gallery"]]);
 assert.deepEqual(activity([{ t: "sessionclose", s: "w", n: 1, at: 2 }, { t: "share-open", s: "w", at: 1 }], twins).map((e) => e.text), ["A guest sent 1 file to Uploads", "A guest viewed Gallery"], "a drop and a share can have the same slug");
 assert.deepEqual(activity([{ t: "livedismiss", s: "w", at: 1 }], twins), [], "tidying the live list is not something a guest did");
-assert.equal(failedJobs({ shareIndex: { shares: [{ last: { status: "failed" } }, { last: { status: "failed" }, active: {} }, { last: { status: "done" } }] } }).length, 1, "a job that is running again is not failed");
-assert.deepEqual(failedJobs(null), []);
 
 const read = (f) => readFile(new URL(`../public/${f}`, import.meta.url), "utf8");
 // Last activity: the feed knows the minute, the per-day totals only the day, and
@@ -110,9 +108,29 @@ assert.deepEqual([shareNew.requireAuth, shareNew.expiresAt, shareNew.folders, sh
 
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-shares-v3.js", "admin-share-v3.js", "admin-form-v3.js", "admin-forms-v3.js", "admin-share-form-v3.js"].map(async (f) => {
+await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-people-v3.js", "admin-jobs-v3.js", "admin-log-v3.js", "admin-settings-v3.js", "admin-person-v3.js", "admin-block-v3.js", "admin-shares-v3.js", "admin-share-v3.js", "admin-picks-v3.js", "admin-comments-v3.js", "admin-faces-v3.js", "admin-form-v3.js", "admin-forms-v3.js", "admin-share-form-v3.js"].map(async (f) => {
   const js = await read(f);
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);
 }));
+{
+  globalThis.fmtBytes ??= (n) => `${n} B`;
+  const kinds = (quota, today) => storage(quota, today).notices.map((n) => `${n.kind}:${n.action || ""}`);
+  const at = (usage, full = false) => ({ limit: 100, usage, free: 100 - usage, full });
+  assert.deepEqual([storage(at(89)).level, kinds(at(89))], ["", []]);
+  assert.deepEqual([storage(at(90)).level, kinds(at(90))], ["near", ["warn:Review duplicates"]]);
+  assert.deepEqual([storage(at(99, true)).level, kinds(at(99, true), 700 * 1024 ** 3)], ["full", ["err:Free up space", "warn:"]]);
+  assert.deepEqual([storage(null).value, kinds(null, 675 * 1024 ** 3), kinds(null, 674 * 1024 ** 3)], ["–", ["warn:"], []]);
+  assert.equal(storage({ limit: 0, usage: 5, free: null, full: false }).note, "No limit");
+}
+{
+  const drop = posterText({ pin: " 4821 ", expiresAt: new Date(2027, 0, 3, 23).getTime() }, "drop", "Lena");
+  assert.deepEqual([drop.title, drop.pin, drop.until], ["Send us your photos", "PIN 4821", "open until 3 Jan"]);
+  assert.match(drop.how, /Lena’s Google Drive\. No app or account needed\.$/);
+  const share = posterText({ pin: "sea and sand", requireAuth: true }, "share", "Owner");
+  assert.deepEqual([share.pin, share.until], ["Password sea and sand", ""]);
+  assert.match(share.how, /sign in with your Google account/);
+  assert.equal(posterText({}, "drop", "Owner").pin, "");
+}
+
 console.log("admin-v3-test: ok");

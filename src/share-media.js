@@ -268,75 +268,102 @@ export async function shareDownload(request, env, token, ctx) {
   if (!meta?.id) return json({ error: "file not found" }, 404);
   // ?inline=1 serves the file for in-page viewing (lightbox images, <video>).
   const inline = new URL(request.url).searchParams.get("inline") === "1" && inlineAllowed(meta.mimeType);
-  const method = request.method.toUpperCase();
-  const bytes = Number(meta.size) || 0;
   const safety = publicDownloadSafety(meta);
   // Inline too: a blocked name with an image/video MIME type would otherwise
   // reach the browser, which downloads what it cannot render.
   if (safety.blocked) {
     return json({ error: safety.reason }, 451, { "x-robots-tag": "noindex, nofollow, noarchive" });
   }
+  return streamDriveFile(request, env, ctx, meta, { inline, onSend: (bytes) => bumpDownloadStats(env, share, request, meta.name, bytes, viewer) });
+}
+
+// The byte range the client asked for: null is the whole file, false a range
+// that does not exist. RFC range evaluation applies to GET.
+function wantedRange(request, bytes, etag, modifiedAt) {
+  const asked = request.method === "GET" ? request.headers.get("range") : "";
+  if (!asked) return null;
+  const range = parseMediaRange(asked, bytes);
+  if (!range) return false;
+  const ifRange = request.headers.get("if-range");
+  return !ifRange || ifRangeMatches(ifRange, etag, modifiedAt) ? range : null;
+}
+
+// What the answer says about the file, before Drive is asked for its bytes.
+async function describeMedia(request, meta, inline) {
+  const bytes = Number(meta.size) || 0;
   const etag = `"${(await sha256(`${meta.id}:${meta.modifiedTime || ""}:${bytes}:${meta.mimeType || ""}`)).slice(0, 32)}"`;
   const modifiedAt = Date.parse(meta.modifiedTime || "");
   const lastModified = Number.isFinite(modifiedAt) ? new Date(modifiedAt).toUTCString() : "";
-  // RFC range evaluation applies to GET. HEAD reports the full representation
-  // headers without opening a Drive media stream.
-  const requestedRange = method === "GET" ? request.headers.get("range") || "" : "";
-  const parsedRange = requestedRange ? parseMediaRange(requestedRange, bytes) : null;
-  if (requestedRange && !parsedRange) return mediaRangeError(meta, inline, etag, lastModified, bytes);
-  const ifRange = request.headers.get("if-range") || "";
-  const range = parsedRange && (!ifRange || ifRangeMatches(ifRange, etag, modifiedAt)) ? parsedRange : null;
+  const range = wantedRange(request, bytes, etag, modifiedAt);
   const headers = shareMediaHeaders(meta, inline, etag, lastModified);
-
-  // Preconditions are evaluated before Range, so a matching validator stays
-  // a 304 even when a client also sent Range.
-  if (isMediaNotModified(request, etag, modifiedAt)) {
-    headers.delete("content-length");
-    return new Response(null, { status: 304, headers });
-  }
   if (range) {
     headers.set("content-range", `bytes ${range.start}-${range.end}/${bytes}`);
     headers.set("content-length", String(range.end - range.start + 1));
   } else if (bytes) {
     headers.set("content-length", String(bytes));
   }
-  if (method === "HEAD") return new Response(null, { status: 200, headers });
+  return { bytes, range, headers, fresh: isMediaNotModified(request, etag, modifiedAt), badRange: () => mediaRangeError(meta, inline, etag, lastModified, bytes) };
+}
 
-  // Range requests always bypass the full-object cache and stream Drive's
-  // exact 206 response immediately. Only ordinary full inline GETs may fill
-  // a versioned edge entry in the background.
-  const cache = inline && !range && bytes && bytes <= EDGE_CACHEABLE_BYTES ? caches.default : null;
-  const revision = encodeURIComponent(meta.modifiedTime || etag);
-  const cacheKey = cache ? new Request(`https://media.internal.share/f-v3/${parsed.fileId}/${revision}`) : null;
-  const hit = cache ? await cache.match(cacheKey) : null;
-  if (hit?.body) return new Response(hit.body, { status: 200, headers });
+// Range requests always bypass the full-object cache and stream Drive's
+// exact 206 response immediately. Only ordinary full inline GETs may fill
+// a versioned edge entry in the background.
+function edgeEntry(meta, inline, { bytes, range, headers }) {
+  if (!inline || range || !bytes || bytes > EDGE_CACHEABLE_BYTES) return null;
+  const revision = encodeURIComponent(meta.modifiedTime || headers.get("etag"));
+  return new Request(`https://media.internal.share/f-v3/${meta.id}/${revision}`);
+}
 
-  const tok = await accessToken(env);
-  const driveHeaders = new Headers({ authorization: `Bearer ${tok}` });
+// Drive's answer, or the error to send in its place.
+async function openMedia(request, env, meta, { range, headers, badRange }) {
+  const driveHeaders = new Headers({ authorization: `Bearer ${await accessToken(env)}` });
   if (range) driveHeaders.set("range", `bytes=${range.start}-${range.end}`);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(parsed.fileId)}?alt=media&supportsAllDrives=true`, {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?alt=media&supportsAllDrives=true`, {
     headers: driveHeaders,
     signal: request.signal,
   });
-  if (r.status === 416) return mediaRangeError(meta, inline, etag, lastModified, bytes);
-  if ((range && r.status !== 206) || (!range && r.status !== 200) || !r.body) return json({ error: "Drive download failed" }, 502);
+  if (r.status === 416) return { error: badRange() };
+  if (r.status !== (range ? 206 : 200) || !r.body) return { error: json({ error: "Drive download failed" }, 502) };
   if (range && r.headers.get("content-range") !== headers.get("content-range")) {
     r.body.cancel().catch(() => {});
-    return json({ error: "Drive returned an invalid media range" }, 502);
+    return { error: json({ error: "Drive returned an invalid media range" }, 502) };
   }
+  return { body: r.body };
+}
+
+function fillEdge(ctx, key, body, headers) {
+  const [clientBody, cacheBody] = body.tee();
+  const write = caches.default.put(key, new Response(cacheBody, { status: 200, headers })).catch((cause) => console.error("edge cache put failed", cause?.message || cause));
+  if (ctx?.waitUntil) ctx.waitUntil(write);
+  return clientBody;
+}
+
+// A Drive file with Range, validators and the edge cache. The caller has
+// checked who asks, and that `inline` is only set for safe types.
+export async function streamDriveFile(request, env, ctx, meta, { inline, onSend }) {
+  const media = await describeMedia(request, meta, inline);
+  const { range, headers } = media;
+  if (range === false) return media.badRange();
+  // Preconditions are evaluated before Range, so a matching validator stays
+  // a 304 even when a client also sent Range.
+  if (media.fresh) {
+    headers.delete("content-length");
+    headers.delete("content-range");
+    return new Response(null, { status: 304, headers });
+  }
+  // HEAD reports the full representation without opening a Drive stream.
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+
+  const key = edgeEntry(meta, inline, media);
+  const hit = key ? await caches.default.match(key) : null;
+  if (hit?.body) return new Response(hit.body, { status: 200, headers });
+  const { body, error } = await openMedia(request, env, meta, media);
+  if (error) return error;
 
   // Count the transfer once: skip stat bumps for mid-file seeks so scrubbing
   // a video does not inflate the download counters.
-  const firstChunk = !range || range.start === 0;
-  if (!inline && firstChunk) await bumpDownloadStats(env, share, request, meta.name, bytes, viewer);
-
-  if (cache) {
-    const [clientBody, cacheBody] = r.body.tee();
-    const write = cache.put(cacheKey, new Response(cacheBody, { status: 200, headers })).catch((cause) => console.error("edge cache put failed", cause?.message || cause));
-    if (ctx?.waitUntil) ctx.waitUntil(write);
-    return new Response(clientBody, { status: 200, headers });
-  }
-  return new Response(r.body, { status: range ? 206 : 200, headers });
+  if (!inline && !range?.start) await onSend?.(media.bytes);
+  return new Response(key ? fillEdge(ctx, key, body, headers) : body, { status: range ? 206 : 200, headers });
 }
 
 function parseMediaRange(value, total) {

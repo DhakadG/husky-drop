@@ -14,9 +14,11 @@
 <link rel="stylesheet" href="/v3-inputs.css" />
 <link rel="stylesheet" href="/v3-display.css" />
 <link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-motion.css" />
 <link rel="stylesheet" href="/v3-media.css" />
 <link rel="stylesheet" href="/v3-viewer.css" />
 <link rel="stylesheet" href="/share-viewer-v3.css" />
+<link rel="stylesheet" href="/share-slideshow-v3.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/state-v3.css" />
 </head>
@@ -29,7 +31,7 @@
 <body class="v3-paper drop3 share-page share3">
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
 <header class="d3-top">
-  <a class="d3-brand" href="/"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
+  <a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
   <div class="c-search-field g3-find" id="search-field" hidden>
     <div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input class="c-search-field__input" id="search-input" type="search" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search this album" aria-label="Search this album" /><button class="c-search-field__clear" id="search-clear" type="button" aria-label="Clear search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg></button></div>
     <p class="c-search-field__hint" id="search-hint" aria-live="polite"></p>
@@ -106,29 +108,36 @@
         <h1 class="g3-title" id="label">Shared files</h1>
         <div class="g3-meta t-body-small" id="meta"></div>
       </div>
+      <button class="c-button is-s g3-favs" id="fav-toggle" type="button" aria-pressed="false" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-text"></span></button>
+      <button class="c-button is-s g3-play" id="play-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg><span>Slideshow</span></button>
+      <button class="c-button is-s g3-play g3-offline-btn" id="offline-btn" type="button" hidden></button>
       <button class="c-button is-s g3-view" id="gallery-tools-toggle" type="button" aria-expanded="false" aria-controls="gallery-tools-sheet"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>View</button>
 
       <span class="g3-scrim" id="view-scrim" aria-hidden="true"></span>
       <section class="g3-tools" id="gallery-tools-sheet" role="dialog" aria-label="View options" tabindex="-1" hidden>
         <span class="g3-handle" aria-hidden="true"></span>
         <header><b>View</b><button class="c-icon-button" id="gallery-tools-close" type="button" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></header>
-        <fieldset class="g3-seg" id="v3-show"><legend>Show</legend><div><label><input type="radio" name="g3-show" value="all" /><span>All</span></label><label><input type="radio" name="g3-show" value="photos" /><span>Photos</span></label><label><input type="radio" name="g3-show" value="videos" /><span>Videos</span></label><label id="v3-show-other" hidden><input type="radio" name="g3-show" value="other" /><span>Files</span></label></div></fieldset>
+        <fieldset class="g3-seg" id="v3-show"><legend>Show</legend><div><label><input type="radio" name="g3-show" value="all" /><span>All</span></label><label><input type="radio" name="g3-show" value="photos" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg><span>Photos</span></label><label id="v3-show-live" hidden><input type="radio" name="g3-show" value="live" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg><span>Live</span></label><label><input type="radio" name="g3-show" value="videos" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></label><label id="v3-show-other" hidden><input type="radio" name="g3-show" value="other" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg><span>Files</span></label></div></fieldset>
         <fieldset class="g3-seg" id="v3-size"><legend>Tile size</legend><div><label><input type="radio" name="g3-size" value="3" /><span>S</span></label><label><input type="radio" name="g3-size" value="5" /><span>M</span></label><label><input type="radio" name="g3-size" value="7" /><span>L</span></label></div></fieldset>
-        <label class="g3-row"><span>Sort</span><select id="sort">
-          <option value="name">Name A–Z</option>
-          <option value="new">Newest first</option>
-          <option value="old">Oldest first</option>
-          <option value="size">Largest first</option>
-          <option value="type">Type</option>
-          <option value="photos">Most photos</option>
-          <option value="videos">Most videos</option>
+        <label class="g3-row"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span>Sort</span><select class="c-pick" id="sort">
+          <option value="custom"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grip-vertical"/></svg>Album order</option>
+          <option value="taken-old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-up"/></svg>Date taken, oldest first</option>
+          <option value="taken"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-down"/></svg>Date taken, newest first</option>
+          <option value="added"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-plus"/></svg>Date added</option>
+          <option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name A–Z</option>
+          <option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest first</option>
+          <option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest first</option>
+          <option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest first</option>
+          <option value="type"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#shapes"/></svg>Type</option>
+          <option value="photos"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Most photos</option>
+          <option value="videos"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Most videos</option>
         </select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
-        <label class="g3-row"><span>File names</span><select id="v3-names"><option value="off">Off</option><option value="on">On</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
-        <label class="g3-row g3-hover-only"><span>Zoom on hover</span><select id="v3-zoom"><option value="auto">On</option><option value="off">Off</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
-        <label class="g3-row"><span>Downloads</span><select id="dl-format"><option value="original">Original</option><option value="webp">Smaller</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
+        <label class="g3-row"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg><span>File names</span><select id="v3-names"><option value="off">Off</option><option value="on">On</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
+        <label class="g3-row g3-hover-only"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#zoom-in"/></svg><span>Zoom on hover</span><select id="v3-zoom"><option value="auto">On</option><option value="off">Off</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
+        <label class="g3-row"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span>Downloads</span><select id="dl-format"><option value="original">Original</option><option value="webp">Smaller</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></label>
         <!-- The engine's own controls; the ones above drive them. -->
         <div hidden>
-          <select id="filter"><option value="all">All</option><option value="photos">Photos</option><option value="videos">Videos</option><option value="other">Files</option></select>
+          <select id="filter"><option value="all">All</option><option value="photos">Photos</option><option value="live">Live</option><option value="videos">Videos</option><option value="other">Files</option></select>
           <div id="tile-size"><input id="tile-size-range" type="range" min="1" max="9" step="0.25" value="5" aria-label="Tile size" aria-valuetext="Balanced" /><output class="size-control-value" for="tile-size-range">Balanced</output></div>
           <select id="hover-zoom"><option value="auto">Auto</option><option value="off">Off</option><option value="s">Subtle</option><option value="m">Medium</option><option value="l">Large</option></select>
         </div>
@@ -136,10 +145,15 @@
     </div>
     <div class="c-banner is-offline g3-offline hidden" id="offline-note" role="status">
       <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
-      <span class="c-banner__text t-body-small">You’re offline. Photos on screen stay here; downloads need a connection.</span>
+      <span class="c-banner__text t-body-small" id="offline-text">You’re offline. Photos on screen stay here; downloads need a connection.</span>
       <button type="button" class="c-banner__close" id="offline-close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     </div>
+    <div id="new-line" class="c-notice is-accent o3-box g3-newline" role="status" hidden><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span class="c-notice__text t-body-small" id="new-text"></span><button type="button" class="c-button is-ghost is-s" id="new-open">Show new</button></div>
+    <div id="offline-box" class="c-notice o3-box" role="status" hidden></div>
+    <button class="c-filter-chip is-removable g3-fav-chip" id="fav-chip" type="button" aria-pressed="true" aria-label="Close your favourites" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-chip-text"></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     <div id="folders"></div>
+    <p class="g3-livenote t-caption" id="live-note" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg>Live Photos play when you press and hold them in the viewer.</p>
+    <p class="t-body-small g3-fav-hint" id="fav-hint" hidden></p>
   </section>
 </main>
 
@@ -149,8 +163,8 @@
 <div hidden><span id="sel-info"></span><button id="zip-btn" type="button"></button><div id="gallery-tools-slot"></div><div id="mobile-select-bar"><span id="mobile-sel-info"></span><button id="mobile-clear" type="button"></button><button id="mobile-zip" type="button"></button></div></div>
 
 <footer class="d3-foot t-caption">
-  <span id="account-line" hidden><span id="account-name"></span> <button type="button" id="account-switch">Switch account</button> <span id="account-err" role="alert"></span></span>
-  <a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" id="report-btn">Report a problem</button>
+  <span id="account-line" hidden><span class="c-avatar is-24" id="account-face" aria-hidden="true"></span><span id="account-name"></span> <button type="button" id="account-edit">Edit profile</button> <button type="button" id="account-switch">Switch account</button> <span id="account-err" role="alert"></span></span>
+  <a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button>
 </footer>
 <script src="/vendor/swiper-bundle.min.js"></script><script src="/vendor/gsap.min.js"></script><script src="/vendor-fp.js"></script><script src="/share-fx.js"></script><script src="/public.js"></script><script src="/share-trekker.js"></script><script type="module" src="/share.js"></script>
 </body>

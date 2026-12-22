@@ -1,0 +1,29 @@
+/* The Duplicates page of the library. */
+.b3-dupes { display: grid; justify-items: start; gap: var(--space-20); }
+.b3-dupes[hidden] { display: none; }
+.b3-dupe { display: grid; gap: var(--space-12); box-sizing: border-box; width: 100%; padding: var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.b3-dupe header { display: flex; align-items: start; justify-content: space-between; gap: var(--space-12); }
+.b3-dupe header > div { min-width: 0; }
+.b3-dupe header .c-button { flex: none; }
+.b3-dupe :is(h2, p) { margin: 0; }
+.b3-dupe :is(h2, p, span) { min-width: 0; overflow-wrap: anywhere; }
+.b3-dupe h2 a { color: inherit; text-decoration: none; }
+.b3-dupe h2 a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+.b3-dupes .t-caption { color: var(--color-text-2); }
+.b3-dupe ul, .b3-sides { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.b3-dupe li { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: var(--space-4); width: 180px; }
+.b3-dupe-picture { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-surface-2); color: var(--color-text-3); }
+.b3-dupe-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.b3-dupe-picture .c-photo-tile-badge { position: absolute; top: var(--space-8); right: var(--space-8); left: auto; }
+.b3-dupes > .b3-acts { justify-content: start; }
+.library3:has(.b3-dupes:not([hidden])) #filters { display: none; }
+.b3-dupe .b3-dupe-label { display: inline-flex; white-space: nowrap; align-items: center; gap: var(--space-4); padding: 3px var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-2); }
+.b3-dupe-label .ico3 { width: 12px; height: 12px; }
+.b3-dupe .b3-dupe-label.is-keep { background: var(--color-ok-bg); color: var(--color-ok); }
+.b3-dupe .b3-dupe-label.is-trash { background: var(--color-err-bg); color: var(--color-err); }
+.b3-sides { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); width: 100%; gap: var(--space-16); }
+.b3-sides .b3-dupe { align-content: start; justify-items: start; gap: var(--space-8); }
+.b3-sides a { width: 100%; }
+@media (max-width: 767px) {
+  .b3-dupe li { width: 104px; }
+}

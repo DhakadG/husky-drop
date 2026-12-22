@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
 import { judge, percent, totals } from "../public/share-zip-v3.js";
-import { cannotPlay, itemUrl, takenText, total } from "../public/share-viewer-parts-v3.js";
+import { cannotPlay, itemUrl, pairLive, slideAfter, takenText, total, unseen, withClips } from "../public/share-viewer-parts-v3.js";
 import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
@@ -101,9 +101,37 @@ assert.equal(total(26, [{ nextPageToken: "" }], { images: 214, videos: 18 }), 26
 assert.match(takenText("2026:12:12 18:04:00"), /2026/);
 assert.equal(takenText("0000:00:00 00:00:00"), "");
 assert.equal(cannotPlay("codec", NaN, true), true);
+// Live Photos: only a short clip with the photo's name, place and day is hidden.
+const at = Date.UTC(2026, 11, 1);
+const shot = (name, more) => ({ id: name, name, at, dur: 0, size: 1, ...more });
+const live = [shot("IMG_1.HEIC"), shot("img_1.mov", { dur: 2800 }), shot("IMG_2.MOV", { dur: 2800 }), shot("IMG_3.HEIC"), shot("IMG_3.MOV", { dur: 42_000 }),
+  shot("IMG_4.JPG"), shot("IMG_4.MOV", { dur: 3000, at: at + 9 * 86_400_000 }), shot("IMG_5.JPG", { path: ["a"] }), shot("IMG_5.MOV", { dur: 3000, path: ["b"] }), shot("IMG_6.JPG"), shot("IMG_6.MOV")];
+assert.deepEqual(live.filter((f) => !pairLive(live).includes(f)).map((f) => f.name), ["img_1.mov"]);
+assert.deepEqual(withClips(live.slice(0, 1)).map((f) => f.name), ["IMG_1.HEIC", "img_1.mov"], "a download has both files");
+assert.equal(withClips([live[1], live[0]]).length, 2, "a clip picked before its photo arrived goes once");
+assert.equal(live[0]._clip._still, live[0]);
+assert.equal(pairLive(live.slice(0, 1)).length, 1);
+assert.equal(live[0]._clip, null, "pairs are found again for each listing");
+// The slideshow ends only when no page is left to read.
+const last = { at: 199, by: 1, length: 200, unread: false, loop: false };
+assert.equal(slideAfter({ ...last, at: 3 }), 4);
+assert.equal(slideAfter({ ...last, at: 0, by: -1 }), 0);
+assert.equal(slideAfter(last), "end");
+assert.equal(slideAfter({ ...last, loop: true }), 0);
+assert.equal(slideAfter({ ...last, unread: true, loop: true }), "more", "a loop starts over only after the whole folder");
+assert.deepEqual(unseen(["a", "b"], ["b", "c", "a", "d"]), ["c", "d"]);
 assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
 assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
 assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
 assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
 
+const { nextVisit } = await import("../public/share-viewer-parts-v3.js");
+const HOUR = 3_600_000;
+const first = nextVisit(null, 10 * HOUR);
+assert.deepEqual(first, { base: 0, seen: 10 * HOUR, at: 10 * HOUR }, "nothing is new on a first visit");
+const reload = nextVisit(first, 10.2 * HOUR);
+assert.deepEqual([reload.base, reload.seen], [0, 10 * HOUR], "a reload is the same visit");
+const back = nextVisit(reload, 20 * HOUR);
+assert.deepEqual([back.base, back.seen], [10 * HOUR, 20 * HOUR]);
+assert.equal(nextVisit(back, 20.4 * HOUR).base, 10 * HOUR, "and keeps what was new");
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

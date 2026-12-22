@@ -1,0 +1,245 @@
+import { ask, fillMenu, moreButton, saveCsv } from "./admin-actions-v3.js";
+import { api } from "./admin-api-v3.js";
+import { blockPerson } from "./admin-block-v3.js";
+import { ago, blockedPeople, csv, feed, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
+import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
+import { face } from "./admin-faces-v3.js";
+import { toast } from "./v3-feedback.js";
+
+// People (/admin/people?ui=3): everyone who used a link, what happened, and who is blocked.
+
+const FRESH = 60_000; // the server folds 90 days of events for the list, so it is not asked on every visit
+const OLDER = 7; // days per "Load earlier"
+const guests = { people: null, bans: null, days: [], oldest: "", at: 0, failed: false };
+let state = null;
+let go = null;
+let view = "all";
+let q = "";
+let on = "people";
+let visits = false;
+
+const plural = (n, word) => `${n.toLocaleString()} ${n === 1 ? word : word === "person" ? "people" : `${word}s`}`;
+export const personPath = (key) => `/admin/people/${encodeURIComponent(key)}`;
+export const placeNames = ({ overview }) => new Map([...(overview?.links || []).map((x) => [`drop:${x.slug}`, x.label]), ...(overview?.shares || []).map((x) => [`share:${x.slug}`, x.label])]);
+export const allGuests = () => guests;
+
+// ---- Loading ----
+
+const days = (before, n) => api(`/api/admin/events?before=${before}&days=${n}`);
+let asking = null;
+export function loadGuests(force = false) {
+  if (asking && !force) return asking;
+  if (!force && guests.people && Date.now() - guests.at < FRESH) return Promise.resolve();
+  const mine = (asking = Promise.allSettled([api("/api/admin/people?days=90"), api("/api/admin/bans"), days(tomorrow(), 3)]).then(([people, bans, events]) => {
+    if (asking !== mine) return; // a newer load is on its way
+    asking = null;
+    guests.failed = people.status === "rejected";
+    if (bans.value) guests.bans = bans.value.bans || [];
+    if (events.value) Object.assign(guests, joinDays(guests, events.value));
+    if (people.value) Object.assign(guests, { people: people.value.people || [], at: Date.now() });
+  }));
+  return mine;
+}
+
+async function older(button) {
+  button.disabled = true;
+  const from = guests.oldest;
+  try {
+    const more = await days(from, OLDER);
+    if (guests.oldest === from) Object.assign(guests, { days: [...guests.days, ...more.days], oldest: more.oldest });
+    paint();
+  } catch {
+    toast("Couldn’t load earlier days. Try again.", { kind: "error" });
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// ---- Rows ----
+
+const linkTo = (of, slug) => `/admin/${of === "share" ? "shares" : "links"}/${encodeURIComponent(slug)}?ui=3`;
+// A failed password or an error does not say which kind of link it was.
+const kindOf = (row) => row.of || (state.overview?.shares.some((x) => x.slug === row.slug) && !state.overview.links.some((x) => x.slug === row.slug) ? "share" : "drop");
+const exists = (of, slug) => !!slug && !!state.overview?.[of === "share" ? "shares" : "links"].some((x) => x.slug === slug);
+
+function who(name, key, sure, warn) {
+  const photo = face(sure ? name : "", key?.startsWith("email:") ? key.slice(6) : "", `is-32${warn ? " is-warn" : ""}`);
+  const label = h(key ? "a" : "span", "a3-name t-label", name);
+  if (key) Object.assign(label, { href: `${personPath(key)}?ui=3` });
+  return h("td", "p3-who", h("span", "a3-with-tile", photo, label));
+}
+
+function where(row, label) {
+  const of = kindOf(row);
+  if (!label) return h("td", "p3-where");
+  const link = exists(of, row.slug);
+  const el = h(link ? "a" : "span", "a3-fact", i3(of === "share" ? "share" : "inbox"), h("span", "", label));
+  if (link) el.href = linkTo(of, row.slug);
+  return h("td", "p3-where", el);
+}
+
+function when(at) {
+  const time = h("time", "", ago(at));
+  Object.assign(time, { dateTime: new Date(at).toISOString(), title: new Date(at).toLocaleString("en-GB") });
+  return h("td", "p3-when", time);
+}
+
+function menu(name, key, row, p) {
+  const button = moreButton(`Actions for ${name}`, () => []);
+  button.addEventListener("click", () => fillMenu(button, [
+    key && ["user", "Open profile", () => go(personPath(key))],
+    exists(kindOf(row), row.slug) && [kindOf(row) === "share" ? "share" : "inbox", `Open ${kindOf(row)}`, () => go(linkTo(kindOf(row), row.slug).split("?")[0])],
+    p && ["ban", "Block…", () => void blockPerson(p, () => loadGuests(true).then(paint)), "is-destructive"],
+  ]));
+  return h("td", "a3-act", ...(key || row.slug ? [button] : []));
+}
+
+function what(row, times = 1) {
+  const text = times > 1 ? `${row.what} ×${times}` : row.what;
+  const cell = h("td", `p3-what${row.icon === "alert" ? " is-warn" : ""}`, h("span", "a3-fact", i3(row.icon), h("span", "", text)));
+  cell.title = text; // a long file name is cut off
+  return cell;
+}
+const placeOf = (row) => row.label || placeNames(state).get(`${kindOf(row)}:${row.slug}`) || row.slug;
+
+function personRow(row) {
+  const name = nameOf(row.p);
+  return h("tr", "", who(name, row.p.key, known(row.p), row.icon === "alert"), what(row), where(row, placeOf(row)), when(row.at), menu(name, row.p.key, row, row.p));
+}
+function eventRow(row) {
+  const p = guests.people?.find((x) => x.key === row.key);
+  const key = p ? row.key : "";
+  return h("tr", "", who(row.who, key, !row.who.startsWith("Unknown"), row.icon === "alert"), what(row, row.times), where(row, row.where), when(row.at), menu(row.who, key, row, p));
+}
+
+function blockedRow(g) {
+  const button = h("button", "c-button is-secondary is-s", "Unblock");
+  button.type = "button";
+  button.setAttribute("aria-label", `Unblock ${g.who}`);
+  button.addEventListener("click", () => void unblock(g, button));
+  const face = h("span", "c-avatar is-32 p3-ban", i3("ban"));
+  return h("tr", "", h("td", "p3-who", h("span", "a3-with-tile", face, h("span", "a3-name t-label", g.who))), h("td", "p3-covers", g.covers), Object.assign(h("td", "p3-reason", g.reason || "–"), { title: g.reason }), h("td", "p3-when", short(g.at)), h("td", "p3-un", button));
+}
+
+async function unblock(g, button) {
+  if (!(await ask({ title: `Unblock ${g.who}?`, body: `They can open your drops and galleries again. This covers ${g.covers}, and can take up to 30 seconds.`, ok: "Unblock" }))) return;
+  button.disabled = true;
+  try {
+    await api("/api/admin/bans", "DELETE", { items: g.items });
+    toast(`${g.who} is unblocked`);
+    await loadGuests(true);
+  } catch {
+    toast(`Couldn’t unblock ${g.who}. Try again.`, { kind: "error" });
+    button.disabled = false;
+  }
+  paint();
+}
+
+// ---- Page ----
+
+const events = () => guests.days.flatMap((d) => d.events);
+function rowsOf(tab) {
+  if (tab === "blocked") return blockedPeople(guests.bans || []);
+  if (tab === "activity") return feed(events(), { view, q, names: placeNames(state), people: new Map((guests.people || []).map((p) => [p.key, p])) });
+  return peopleRows((guests.people || []).filter((p) => visits || !oneVisit(p)), { view, q });
+}
+
+const EMPTY = {
+  people: ["users", "No one yet", "Guests show up here after they open a drop or a share."],
+  activity: ["activity", "Nothing in these days", "Load earlier days to look further back."],
+  blocked: ["check-circle", "No one is blocked", "You can block someone from their profile."],
+};
+function none(tab) {
+  const looking = tab !== "blocked" && (q.trim() || view !== "all");
+  const [icon, title, body] = looking ? ["search", "Nothing matches", "Try another word, or choose All."] : EMPTY[tab];
+  return [h("span", "a3-first-icon", i3(icon)), h("h2", "t-heading", title), h("p", "t-body-small", body)];
+}
+
+function button(text, run) {
+  const el = h("button", "c-button is-ghost is-s", text);
+  el.type = "button";
+  el.addEventListener("click", () => run(el));
+  return el;
+}
+
+function foot(tab, rows) {
+  if (tab === "activity") return [h("span", "", `Since ${guests.oldest ? short(Date.parse(guests.oldest)) : "today"}`), button("Load earlier", older)];
+  if (tab === "blocked" || !guests.people.length) return [];
+  const once = guests.people.filter(oneVisit).length;
+  const old = Object.assign(h("a", "c-button is-ghost is-s", "Merge profiles"), { href: "/admin/people" }); // v2 page
+  return [h("span", "", `${plural(rows.length, "person")} in the last 90 days`), ...(once ? [button(visits ? "Hide one-time visits" : `Show ${plural(once, "one-time visit")}`, () => { visits = !visits; paint(); })] : []), old];
+}
+
+const HEADS = { people: ["Who", "What", "Where", "When"], activity: ["Who", "What", "Where", "When"], blocked: ["Who", "Blocked by", "Reason", "Since"] };
+const ROW = { people: personRow, activity: eventRow, blocked: blockedRow };
+
+function table(tab, rows) {
+  const title = h("caption", "a3-sr", tab[0].toUpperCase() + tab.slice(1));
+  const heads = HEADS[tab].map((text) => Object.assign(h("th", `is-${text.split(" ")[0].toLowerCase()}`, text), { scope: "col" }));
+  return h("table", `a3-table p3-table is-${tab}`, title, h("thead", "", h("tr", "", ...heads, h("th", "a3-act", h("span", "a3-sr", "Actions")))), h("tbody", "", ...rows.map(ROW[tab])));
+}
+
+function panel(tab) {
+  const rows = rowsOf(tab);
+  const missing = (tab === "blocked" && !guests.bans) || (tab === "activity" && !guests.oldest);
+  const note = tab === "blocked" ? [h("p", "p3-note t-body-small", i3("info"), h("span", "", "Blocked people can’t open any drop or gallery with the accounts and devices below. Changes can take up to 30 seconds."))] : [];
+  if (missing) return [h("p", "a3-empty t-body-small", "Couldn’t load this. Trying again soon.")];
+  return [...note, rows.length ? table(tab, rows) : h("div", "a3-first", ...none(tab)), h("div", "p3-foot t-caption", ...foot(tab, rows))];
+}
+
+function paint() {
+  if ($("people-view").hidden) return;
+  const ready = !!guests.people;
+  $("people-loading").hidden = ready || guests.failed;
+  $("people-none").hidden = ready || !guests.failed;
+  $("people-body").hidden = !ready;
+  $("people-csv").disabled = !ready;
+  if (!ready) return;
+  $("people-count").textContent = guests.people.filter((p) => !oneVisit(p)).length.toLocaleString();
+  $("people-chips").hidden = on === "blocked";
+  $("people-q").closest(".c-search-field").hidden = on === "blocked";
+  draw($(`panel-${on}`), [guests.at, guests.oldest, guests.bans, view, q, visits, Math.floor(Date.now() / 60_000), [...placeNames(state)]], () => panel(on));
+}
+
+export function renderPeople(next) {
+  state = next;
+  paint();
+}
+
+export function openPeople(next, nextGo) {
+  state = next;
+  go = nextGo;
+  loadGuests().then(paint);
+}
+
+// ---- Export ----
+
+const sheets = {
+  people: (r) => [nameOf(r.p), r.p.emails.join(" "), r.p.names.join(" "), r.what, placeOf(r), new Date(r.at).toISOString(), r.p.uploads, r.p.shareOpens, r.p.places.join("; ")],
+  activity: (r) => [r.who, r.times > 1 ? `${r.what} ×${r.times}` : r.what, r.where, new Date(r.at).toISOString(), r.on],
+  blocked: (g) => [g.who, g.covers, g.reason, new Date(g.at).toISOString()],
+};
+const COLUMNS = { people: ["Who", "Email", "Names", "What", "Where", "When", "Files sent", "Views", "Places"], activity: ["Who", "What", "Where", "When", "Device"], blocked: ["Who", "Blocked by", "Reason", "Since"] };
+
+$("people-csv").addEventListener("click", () => saveCsv(on, csv(COLUMNS[on], rowsOf(on).map(sheets[on]))));
+
+tabs($("people-tabs"), (name) => {
+  on = name;
+  paint();
+});
+$("people-chips").addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-chip]");
+  if (!chip) return;
+  view = chip.dataset.chip;
+  for (const c of $("people-chips").children) c.setAttribute("aria-pressed", c === chip);
+  paint();
+});
+$("people-q").addEventListener("input", (event) => {
+  q = event.target.value;
+  paint();
+});
+$("people-retry").addEventListener("click", () => {
+  guests.failed = false;
+  paint();
+  loadGuests(true).then(paint);
+});
