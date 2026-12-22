@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — The nightly preview runs stopped and nobody noticed
+
+GitHub stops the schedule of a public repository after 60 days without activity. On 7 December it did that to `transcode-previews` and `transcode-share-previews`: no new video, HEIC or RAW file got a preview after that, and "Run now" could not start them either. The Worker's nightly cron now looks at the workflows and switches on the ones GitHub put to sleep. A workflow that was switched off by hand stays off. `GET /api/admin/pipelines` lists what is off in `github.off`.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
