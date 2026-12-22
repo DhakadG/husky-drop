@@ -179,8 +179,17 @@ Review round (CodeRabbit), the parts that explain themselves badly in code:
 - A folder link past the first listing page is found by reading on (folders
   come first in a listing), at most ten pages.
 - "Download original" ignores the smaller-file preference; plain Download does not.
-- Not changed: the ZIP tracker stops hearing about Cancel after 60 reports. The
-  cap keeps subrequests bounded, and our page aborts the download itself.
+- A folder page that fails to load shows the error with Retry. It used to count
+  as "no such folder" and drop the folder from the address.
+- **Retrying a ZIP cannot reach a folder the owner has since taken out.** The
+  ticket remembers the folders of the share; if one is gone, Retry starts over
+  from what is in the share now.
+- Not changed: Cancel reaches the server with the answer to a progress report, and
+  after 59 of those only the final one is left (the cap keeps subrequests
+  bounded). They go out every 2%, so that needs files larger than their listed
+  size. The browser's own cancel always works.
+- Not changed: a ticket still answers for its status for up to two hours after its
+  share is deleted. It names only files the guest had asked for.
 
 ## 2026-12-22 — Arukura v3 gallery: select mode and ZIP progress (PR 5c)
 

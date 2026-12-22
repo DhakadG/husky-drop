@@ -217,6 +217,11 @@ assert.deepEqual(unzip((await download(again.ticket)).bytes), { "2.jpg": "data2"
 assert.equal((await ticketFor({ slug: "other", track: true, retry: r.ticket })).http, 403);
 assert.equal((await ticketFor({ pin: "1111", track: true, retry: r.ticket })).http, 403);
 assert.equal((await ticketFor({ track: true, retry: "nope" })).http, 404);
+values.set("share:s", JSON.stringify({ ...share, folderIds: ["elsewhere"] }));
+assert.equal((await ticketFor({ track: true, retry: r.ticket })).http, 410, "a retry does not reach a folder the owner took out");
+values.set("share:s", JSON.stringify({ ...share, folderIds: ["elsewhere", "root"] }));
+assert.equal((await ticketFor({ track: true, retry: r.ticket })).http, 200, "adding one changes nothing");
+values.set("share:s", JSON.stringify(share));
 
 // ---- a file that breaks midway ends the archive ----
 r = await five();
