@@ -41,6 +41,7 @@ import { summaryFromStats } from "./share-index.js";
 import { sharePreviewFields, sharePreviewIndex } from "./share-previews.js";
 import { maybeCheckChanges } from "./share-changes.js";
 import { ownerForGuests } from "./settings.js";
+import { noteFollower } from "./share-digest.js";
 
 // Expired shares are revoked lazily the first time anyone touches them after
 // expiry (no cron needed on the free tier).
@@ -297,6 +298,7 @@ export async function listShareFiles(request, env, ctx) {
   if (gate.error) return gate.error;
   const failure = await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`);
   if (failure) return failure;
+  ctx?.waitUntil?.(noteFollower(env, share, gate.viewer, new URL(request.url).origin).catch((error) => console.warn("The visit was not noted for the album e-mail.", error.message)));
   if (!env.GOOGLE_CLIENT_ID) return json({ folders: [], allowZip: share.allowZip !== false });
 
   const resolved = await resolveShareTargets(env, share, b);

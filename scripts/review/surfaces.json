@@ -430,6 +430,7 @@
       "public/drop-receipt-v3.js",
       "public/state-v3.js",
       "public/state-v3-page.js",
+      "public/state-v3-unsubscribe.js",
       "src/drop-api.js"
     ],
     "html": [

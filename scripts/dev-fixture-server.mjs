@@ -1019,7 +1019,7 @@ async function serveDropApiRequest(request, response, requestPath) {
   if (request.method !== "POST") return false;
   if (["/api/hello", "/api/client-error"].includes(requestPath)) sendNoContent(response);
   else if (requestPath === "/api/verify") sendJson(response, 403, { error: "wrong pin" });
-  else if (requestPath === "/api/auth/logout") sendJson(response, 200, { ok: true });
+  else if (["/api/auth/logout", "/api/unsubscribe"].includes(requestPath)) sendJson(response, 200, { ok: true });
   else if (["/api/opened", "/api/preflight", "/api/identify"].includes(requestPath)) sendJson(response, 200, { results: [] });
   else return false;
   return true;

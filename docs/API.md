@@ -284,8 +284,12 @@ the stored refresh token, so uploads and galleries cannot work until it is
 replaced (see RUNBOOK). Each link and share has `lastDay`: the newest UTC day
 (`YYYY-MM-DD`) with any traffic, or `null`.
 
+`GET /api/unsubscribe?u=<id>` is the page behind the link in an album e-mail; it
+changes nothing. `POST` stops these e-mails for that guest, `&on=1` turns them on
+again. `<id>` is keyed with the signing secret and does not expire.
+
 `GET /api/admin/settings` returns `{name, contact, photoAt, allowZip, showLocation,
-dark, newBadges}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
+dark, newBadges, digest}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
 under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 `contact` takes an email address or an `https://` address, else 400. `allowZip`
 and `showLocation` only preset the v3 form for a new share. Changes reach every
