@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { duplicates } from "../public/library-duplicates-data-v3.js";
 import { hider, ruleFor, shoots, totals } from "../public/library-hidden-data-v3.js";
-import { buildIndex, find, readAsk, withPeople } from "../public/library-search-data-v3.js";
+import { buildIndex, find, months, readAsk, withPeople } from "../public/library-search-data-v3.js";
 import { versions } from "../public/library-versions-data-v3.js";
 import { hiddenRules, setHidden } from "../src/library-hidden.js";
 
@@ -56,6 +56,18 @@ assert.equal(guess(many("raw", 120, 60, 1)), "work", "one line for the whole job
 assert.deepEqual([guess(many("trip", 120, 60, 9)), guess(many("trip", 120, 10, 1)), guess(many("trip", 90, 90, 1))], ["", "", ""], "too long, too few RAW, too small");
 assert.deepEqual([guess(many("trip", 120, 60, 1), { folders: { trip: "show" } }), guess(many("raw", 120, 60, 1), work)], ["", ""], "answered already");
 assert.deepEqual([totals(indexOf({ folders: { client: "all" } })).get("work").n, totals(indexOf({ folders: { client: "all" } })).get("work").out], [4, 3]);
+
+// ---- Each switch builds the index again, so dates must cost by day and not by photo ----
+const { toLocaleDateString } = Date.prototype;
+let dates = 0;
+Date.prototype.toLocaleDateString = function (...args) {
+  dates += 1;
+  return toLocaleDateString.apply(this, args);
+};
+const days = Array.from({ length: 3000 }, (_, i) => file(`d${i}`, "trip", { taken: Date.UTC(2001, 2, 1 + (i % 5), i % 24) }));
+months(indexOf(undefined, days).files);
+Date.prototype.toLocaleDateString = toLocaleDateString;
+assert.ok(dates <= 5 * 3, `3,000 photos of 5 days wrote ${dates} dates`);
 
 // ---- Saving ----
 let text = "";
