@@ -1,6 +1,7 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, thumb, tileState } from "./library-data-v3.js";
+import { playOnHover } from "./library-player-v3.js";
 import { makeCopies } from "./library-copies-v3.js";
 import { toast } from "./v3-feedback.js";
 import { computeJustifiedRows } from "./share-gallery-layout.js";
@@ -8,8 +9,6 @@ import { computeJustifiedRows } from "./share-gallery-layout.js";
 const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
 const GAP = 4;
 const phone = matchMedia("(max-width: 767px)");
-// Drive's own picture, or the one of our copy where Drive made none.
-export const thumb = (f) => `/api/library/thumb/${f.thumb || !f.pic ? `${encodeURIComponent(f.id)}/${f.rev}` : f.pic}`;
 const set = (el, attrs) => Object.assign(el, attrs);
 const go = (id, cls, ...kids) => {
   const a = set(h("a", cls, ...kids), { href: address(id) });
@@ -130,6 +129,7 @@ function tile(f) {
   } else blind(el, f, state);
   if (f.raw) el.append(h("span", "c-photo-tile-badge", "RAW + JPG"));
   else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
+  playOnHover(el, f);
   return el;
 }
 

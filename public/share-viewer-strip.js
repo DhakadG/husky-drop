@@ -1,6 +1,6 @@
 import { STRIP_HEIGHTS, STRIP_WIDTHS, lightboxItems, readScale, uiIcon } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
-import { stripSizeDescription, iconFor, thumbUrl } from "./share.js";
+import { stripSizeDescription, iconFor, thumbUrl } from "./share-urls.js";
 
 // PhotoSwipe viewer + Swiper thumbstrip.
 import { vs, viewerChrome } from "./share-viewer-state.js";

@@ -1,12 +1,13 @@
 // Photos and videos of the library, one at a time. The look is the guest
-// viewer's (share-viewer-v3.css); its engine is not used, because it lives on
-// share links and tokens. The library reads its files with the admin session.
+// viewer's (share-viewer-v3.css), and so is the video player. The library reads
+// its files with the admin session.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { clock, isVideo } from "./library-data-v3.js";
+import { clock, isVideo, thumb } from "./library-data-v3.js";
 import { favButton, paintFav } from "./library-favourites-v3.js";
 import { index } from "./library-index-v3.js";
 import { follow, selecting } from "./library-select-v3.js";
-import { fileOfTile, shownFiles, thumb } from "./library-view-v3.js";
+import { handOver, playable } from "./library-player-v3.js";
+import { fileOfTile, shownFiles } from "./library-view-v3.js";
 import { takenText } from "./share-viewer-parts-v3.js";
 
 const DRAWER = 340;
@@ -70,7 +71,7 @@ function openItem(id = new URLSearchParams(location.search).get("item")) {
 
 // ---- Slides ----
 
-const slide = (f) => ({ file: f, type: isVideo(f) ? "video" : "image", width: f.w || 1600, height: f.h || (isVideo(f) ? 900 : 1200), msrc: f.thumb || f.pic ? thumb(f) : "", src: isVideo(f) ? undefined : `${thumb(f)}/max` });
+const slide = (f) => ({ file: playable(f), type: isVideo(f) ? "video" : "image", width: f.w || 1600, height: f.h || (isVideo(f) ? 900 : 1200), msrc: f.thumb || f.pic ? thumb(f) : "", src: isVideo(f) ? undefined : `${thumb(f)}/max` });
 
 function failure(f) {
   const video = isVideo(f);
@@ -81,30 +82,21 @@ function failure(f) {
   return el;
 }
 
-function videoSlide(f) {
-  const video = Object.assign(document.createElement("video"), { controls: true, playsInline: true, preload: "metadata", src: f.copy ? `/api/library/video/${encodeURIComponent(f.id)}/${f.copy}` : `${original(f)}?inline=1`, poster: f.thumb || f.pic ? thumb(f) : "" });
-  video.setAttribute("aria-label", f.name);
-  const box = h("div", "b3-video", video);
-  video.addEventListener("error", () => box.replaceChildren(failure(f)));
-  return box;
+// The connection broke. The button is the engine's own, with its handler.
+function lost(retry) {
+  retry.className = "c-button is-secondary";
+  retry.replaceChildren(i3("retry"), "Retry");
+  return h("div", "vw3-fail", i3("alert"), h("b", "t-heading", "The video didn’t load"), h("p", "t-body-small", "The file itself is fine."), h("div", "vw3-fail-actions", retry));
 }
 
-function slides(pswp) {
-  pswp.on("contentLoad", (event) => {
-    const { content } = event;
-    if (content.type !== "video") return;
-    event.preventDefault();
-    content.element = videoSlide(content.data.file);
-    content.state = "loaded";
-  });
-  pswp.on("contentDeactivate", ({ content }) => content.element?.querySelector?.("video")?.pause());
-  // The video's own controls are for the video, not for swiping.
-  pswp.on("pointerDown", (event) => {
-    const { target, clientY } = event.originalEvent;
-    if (target.closest?.("video") && clientY > target.getBoundingClientRect().bottom - 80) event.preventDefault();
-  });
-  pswp.addFilter("contentErrorElement", (_, content) => failure(content.data.file));
-}
+// What the shared engine asks of the page's own viewer.
+const own = {
+  videoError: async (panel, kind, file) => {
+    const el = kind === "codec" ? failure(file.row) : lost(panel.querySelector("[data-video-retry]"));
+    el.classList.add("is-video");
+    panel.replaceChildren(el);
+  },
+};
 
 // ---- Info ----
 
@@ -223,7 +215,7 @@ function keydown(event) {
 async function openAt(at) {
   if (ui) return void ui.pswp.goTo(at);
   const here = address();
-  const { default: PhotoSwipe } = await import("/vendor/photoswipe.esm.min.js");
+  const [{ default: PhotoSwipe }, { registerVideoContent }, { vs }] = await Promise.all([import("/vendor/photoswipe.esm.min.js"), import("./share-viewer-video.js"), import("./share-viewer-state.js")]);
   if (ui || here !== address()) return; // the owner went elsewhere meanwhile
   under = here;
   const items = shownFiles().map(slide);
@@ -231,16 +223,19 @@ async function openAt(at) {
   const pswp = new PhotoSwipe({
     dataSource: items, index: at, loop: false, bgOpacity: 1, mainClass: "vw3", counter: false, zoom: false, close: false,
     showHideAnimationType: still.matches ? "none" : "fade", arrowPrevSVG: arrow("chevron-left"), arrowNextSVG: arrow("chevron-right"), arrowPrevTitle: "Previous", arrowNextTitle: "Next",
-    paddingFn: () => ({ top: BAR, bottom: phone.matches ? 0 : 24, left: 0, right: ui?.panel && !phone.matches ? DRAWER : 0 }),
+    paddingFn: (_, item) => ({ top: BAR, bottom: item.type === "video" ? 72 : phone.matches ? 0 : 24, // the video's controls
+      left: 0, right: ui?.panel && !phone.matches ? DRAWER : 0 }),
   });
   let stepped = false; // closed by Back, so the address is right already
-  ui = { pswp, items, file: () => items[pswp.currIndex].file, leave: () => (stepped = true) && pswp.close() };
-  slides(pswp);
+  ui = { pswp, items, file: () => items[pswp.currIndex].file.row, leave: () => (stepped = true) && pswp.close() };
+  Object.assign(vs, { pswp, v3: own });
+  registerVideoContent(pswp);
+  pswp.addFilter("contentErrorElement", (_, content) => failure(content.data.file.row));
   pswp.on("keydown", keydown);
   pswp.on("change", changed);
   pswp.on("destroy", () => {
     clearTimeout(ui.timer);
-    ui = null;
+    ui = vs.pswp = null;
     if (!stepped && history.state?.viewer) history.back();
   });
   pswp.on("uiRegister", () => Object.assign(ui, frame(pswp)));
@@ -250,10 +245,11 @@ async function openAt(at) {
 
 function click(event) {
   const el = event.target.closest(".c-photo-tile");
-  if (!el || selecting() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!el || selecting() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || (event.shiftKey && !el.classList.contains("scrubbing")) || event.altKey) return;
   event.preventDefault();
   const { id } = fileOfTile(el);
-  openAt(find(id)).then(() => !ui || history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
+  const release = handOver(el);
+  openAt(find(id)).finally(release).then(() => !ui || history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
     console.warn("The viewer did not load.", error.message);
     if (el.href) window.open(el.href, "_blank", "noopener"); // Drive shows it too
   });

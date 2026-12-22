@@ -3,7 +3,7 @@ import { VIEWER_MOTION_KEY, current, lightboxItems } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { stopHoverPreview, videoWarmLease } from "./share-preview.js";
 import { cancelTouchSelection } from "./share-select.js";
-import { loadNextPage, setGalleryToolsOpen, thumbUrl } from "./share.js";
+import { page, thumbUrl } from "./share-urls.js";
 
 // PhotoSwipe viewer + Swiper thumbstrip.
 import { vs, viewerChrome } from "./share-viewer-state.js";
@@ -75,7 +75,7 @@ async function growViewer() {
   if (vs.pswp.currIndex < vs.pswp.getNumItems() - 3) return;
   growing = true;
   try {
-    await loadNextPage(folders[0]);
+    await page.more(folders[0]);
     const ds = vs.pswp?.options.dataSource;
     if (!Array.isArray(ds) || !ds.every((item, i) => item.file === lightboxItems[i])) return;
     for (let i = ds.length; i < lightboxItems.length; i++) ds.push(pswpItem(lightboxItems[i]));
@@ -107,7 +107,7 @@ export function pswpItem(file) {
 export async function openViewer(index, sourceEl) {
   if (index < 0 || index >= lightboxItems.length) return;
   cancelTouchSelection();
-  setGalleryToolsOpen(false);
+  page.tools(false);
   const file = lightboxItems[index];
   const openingLease = /^video\//.test(file?.mime || "") ? videoWarmLease(file) : null;
   const openingOwner = sourceEl || openViewer;

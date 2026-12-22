@@ -10,7 +10,7 @@ import {
 } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { ensureFreshDownload } from "./share-download.js";
-import { inlineUrl, thumbUrl } from "./share.js";
+import { inlineUrl, thumbUrl } from "./share-urls.js";
 
 // PhotoSwipe viewer + Swiper thumbstrip.
 import { vs } from "./share-viewer-state.js";

@@ -14,7 +14,8 @@ export function tokenFresh(file) {
 }
 
 export async function ensureFreshDownload(file, force = false, signal) {
-  if (!force && tokenFresh(file)) return file.dl;
+  // The owner's own files have an address that does not run out.
+  if (file.dlExpiresAt === Infinity || (!force && tokenFresh(file))) return file.dl;
   const r = await fetch("/api/share/refresh-dl", {
     method: "POST",
     headers: { "content-type": "application/json" },
