@@ -134,7 +134,7 @@ export function blockedPeople(bans) {
     groups.get(id).items.push({ kind: b.kind, value: b.value });
   }
   const n = (g, kind) => g.items.filter((x) => x.kind === kind).length;
-  return [...groups.values()].map((g) => ({ ...g, covers: covers(n(g, "email"), n(g, "device") || n(g, "fp")) })).sort((a, b) => b.at - a.at);
+  return [...groups.values()].map((g) => ({ ...g, covers: covers(n(g, "email"), Math.max(n(g, "device"), n(g, "fp"))) })).sort((a, b) => b.at - a.at);
 }
 
 // ---- CSV ----
@@ -151,6 +151,8 @@ export { ago, short };
 
 // The newest days, asked again, in front of what "Load earlier" already brought.
 export function joinDays(had, { days = [], oldest = "" }) {
+  // A tab that slept for days has a hole between the two: start again.
+  if (had.at && new Date(had.at).toISOString().slice(0, 10) < oldest) return { days, oldest };
   const kept = had.days.filter((d) => d.day < oldest);
   return { days: [...days, ...kept], oldest: kept.length ? had.oldest : oldest };
 }

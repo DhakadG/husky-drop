@@ -83,9 +83,11 @@ export function personKey(record, ids) {
 // session came from the guest's browser and knows the device and account.
 export function withVisitor(records, among = records) {
   const session = (r) => `${r.s} ${r.si}`; // the browser picks the id, so two links can have the same one
-  const starts = new Map(among.filter((r) => r?.t === "start" && r.si).map((r) => [session(r), r]));
+  // A browser can use one id for days, under another account: the start that came last before the upload counts.
+  const starts = Map.groupBy(among.filter((r) => r?.t === "start" && r.si).sort((a, b) => b.at - a.at), session);
+  const startOf = (r) => starts.get(session(r))?.find((s, i, all) => s.at <= r.at || i === all.length - 1);
   return records.map((r) => {
-    const from = r && !r.d && !r.p && !r.e && r.si && starts.get(session(r));
+    const from = r && !r.d && !r.p && !r.e && r.si && startOf(r);
     return from ? { ...r, d: from.d, p: from.p, e: from.e, c: r.c || from.c } : r;
   });
 }

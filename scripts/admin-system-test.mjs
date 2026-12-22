@@ -7,7 +7,7 @@ const base = (over = {}) => ({ now, github: { configured: true, runs: [] }, shar
 const row = (p, id) => jobRows(p).find((x) => x.id === id);
 const labels = (x) => x.actions.map((a) => a[1]);
 const run = (over) => ({ id: 7, kind: "share-previews", status: "in_progress", updatedAt: now, ...over });
-const report = (over) => ({ made: 400, had: 10, failed: 2, startedAt: now - 412_000, updatedAt: now, shards: { 0: { total: 600 } }, ...over });
+const report = (over) => ({ id: "7", made: 400, had: 10, failed: 2, startedAt: now - 412_000, updatedAt: now, shards: { 0: { total: 600 } }, ...over });
 
 assert.deepEqual(jobRows(null), []);
 assert.deepEqual(jobRows(base()).map((x) => x.id), ["thumbs", "videos", "index", "archive"]);
@@ -16,6 +16,7 @@ assert.equal(failedJobs(base()).length, 0);
 const live = row(base({ github: { configured: true, runs: [run()] }, shareThumbs: { runs: [report()] } }), "thumbs");
 assert.deepEqual([live.state, live.status, live.detail, labels(live)], ["running", "Running · 412 of 600", "About 4 min left", ["Cancel"]]);
 assert.deepEqual(live.actions[0][3], { runId: 7 });
+assert.equal(row(base({ github: { configured: true, runs: [run({ id: 8 })] }, shareThumbs: { runs: [report()] } }), "thumbs").status, "Running", "the counts of the run before are not shown");
 const justCrashed = (startedAt) => row(base({ github: { configured: true, runs: [run({ status: "completed", conclusion: "failure" })] }, shareThumbs: { runs: [report({ startedAt })] } }), "thumbs").state;
 assert.deepEqual([justCrashed(now - 60_000), justCrashed(now + 60_000)], ["failed", "running"], "a fresh unfinished report does not hide a crash, a newer run does");
 const badVideos = row(base({ github: { configured: true, runs: [run({ kind: "video-previews", status: "completed", conclusion: "failure" })] }, videoPreviews: { indexed: 3, failed: 2 } }), "videos");

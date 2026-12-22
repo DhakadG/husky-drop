@@ -45,7 +45,8 @@ function ownBans(method, body) {
   if (method === "GET") return { bans };
   const same = (b) => body.items.some((x) => x.kind === b.kind && x.value === b.value);
   bans = bans.filter((b) => !same(b));
-  if (method === "POST") bans = [...body.items.map((x) => ({ ...x, reason: body.reason, who: body.who, at: Date.now() })), ...bans];
+  const at = Date.now();
+  if (method === "POST") bans = [...body.items.map((x) => ({ ...x, reason: body.reason, who: body.who, at })), ...bans];
   return { ok: true };
 }
 

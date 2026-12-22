@@ -947,6 +947,10 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     response.end(body);
     return;
   }
+  if (decodedPath.startsWith("/api/library/zip/")) {
+    response.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="fixture.zip"' });
+    return response.end(Buffer.concat([Buffer.from("PK\x05\x06"), Buffer.alloc(18)])); // an empty ZIP
+  }
   if (decodedPath.startsWith("/api/library/file/")) {
     // Every fourth video has a format that browsers cannot play.
     const n = Number(decodedPath.replace(/\D/g, ""));

@@ -1,6 +1,6 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { address, cardLine, clock, crumbs, explain, extension, fileIcon, fileLine, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { address, cardLine, clock, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
 import { computeJustifiedRows } from "./share-gallery-layout.js";
 
 const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
@@ -135,7 +135,7 @@ function sync(parent, els) {
 
 function fill(grid, files) {
   const els = files.map((f) => {
-    const key = `${f.id} ${f.raw?.id || ""}`;
+    const key = [idForTrash(f), f.rev, f.name, f.thumb, f.raw && idForTrash(f.raw)].join(" ");
     if (!tiles.has(key)) tiles.set(key, tile(f));
     fileOf.set(tiles.get(key), f);
     return tiles.get(key);

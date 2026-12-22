@@ -94,6 +94,8 @@ assert.match(picture.headers.get("cache-control"), /private/);
 const f = (name, over = {}) => ({ id: name, name, mime: "image/jpeg", in: "d", thumb: true, added: 0, ...over });
 const [pair] = pairUp([f("DSC_1.JPG"), f("dsc_1.nef")]);
 assert.equal(pair.raw.name, "dsc_1.nef");
+// A shortcut has the id of its target, but it is an entry of its own.
+assert.deepEqual(pairUp([f("a.jpg"), f("a.nef", { id: "x", self: "link" }), f("b.nef", { id: "x" })]).map((p) => p.name), ["a.jpg", "b.nef"]);
 assert.equal(pairUp([f("a.jpg"), f("a.nef", { in: "other" })]).length, 2, "two folders, two photos");
 assert.equal(pairUp([f("a.jpg", { id: "1" }), f("a.jpg", { id: "2" }), f("a.nef")]).length, 3, "no guess between two JPGs");
 assert.equal(pairUp([...[f("a.jpg")], ...[f("a.nef")]]).length, 1, "halves from two pages meet");

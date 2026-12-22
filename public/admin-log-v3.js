@@ -55,8 +55,10 @@ function choose(next) {
   Object.assign($("log-area"), { value: filter.area });
   for (const chip of $("log-chips").children) chip.setAttribute("aria-pressed", chip.dataset.level === filter.level);
   rows = [];
+  more = false;
   loaded = false;
   trouble = "";
+  renderLog();
 }
 export const showLog = choose; // the page loads it when it opens
 

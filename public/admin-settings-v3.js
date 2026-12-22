@@ -18,6 +18,7 @@ let busy = false;
 let savedAt = 0;
 let reads = 0; // only the last request of each kind counts
 let picks = 0;
+let picking = false; // a photo is being read
 let shell = { state: null, redraw: () => {} };
 
 // ponytail: KV may serve the old record for a minute after a save, so the answer to
@@ -80,7 +81,7 @@ export function renderSettings(state) {
   paintAvatar($("settings-photo"), (name || "?").charAt(0).toUpperCase(), photo || (photoAt && `/api/owner/photo?v=${photoAt}`));
   $("settings-photo-off").hidden = !photo && !photoAt;
   $("settings-contact-hint").textContent = `Shown on expired and paused pages as “Message ${name || "the owner"}”.`;
-  $("settings-save").disabled = busy || !dirty();
+  $("settings-save").disabled = busy || picking || !dirty();
 }
 
 function wrong(text = "") {
@@ -92,6 +93,8 @@ function wrong(text = "") {
 async function pick(file) {
   if (!file) return;
   const mine = ++picks;
+  picking = true;
+  renderSettings();
   try {
     const picture = await createImageBitmap(file);
     if (mine !== picks) return picture.close();
@@ -106,6 +109,7 @@ async function pick(file) {
   } catch {
     if (mine === picks) toast("This browser can’t read that picture. Try a JPEG or PNG.", { kind: "error" });
   }
+  if (mine === picks) picking = false;
   renderSettings();
 }
 
@@ -134,7 +138,7 @@ async function save() {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (dirty() && !busy) void save();
+  if (dirty() && !busy && !picking) void save();
 });
 form.addEventListener("input", (event) => {
   if (event.target.name === "contact") wrong();
@@ -147,6 +151,7 @@ $("settings-file").addEventListener("change", (event) => {
 });
 $("settings-photo-off").addEventListener("click", () => {
   picks++;
+  picking = false;
   photo = "";
   photoAt = 0;
   renderSettings();

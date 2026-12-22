@@ -23,7 +23,7 @@ const tiles = () => [...document.querySelectorAll("#grid:not([hidden]) .c-photo-
 
 function mark(el) {
   const file = fileOfTile(el);
-  const yes = on && picked.has(file.id);
+  const yes = on && picked.has(idForTrash(file));
   el.classList.toggle("b3-on", yes);
   if (on) {
     el.setAttribute("role", "checkbox");
@@ -66,15 +66,15 @@ export function select(yes) {
 
 function set(el, yes) {
   const file = fileOfTile(el);
-  if (yes) picked.set(file.id, file);
-  else picked.delete(file.id);
+  if (yes) picked.set(idForTrash(file), file);
+  else picked.delete(idForTrash(file));
 }
 
 function click(event) {
   const el = on && event.target.closest(".c-photo-tile");
   if (!el || !fileOfTile(el)) return;
   event.preventDefault();
-  const yes = !picked.has(fileOfTile(el).id);
+  const yes = !picked.has(idForTrash(fileOfTile(el)));
   const all = tiles();
   const [from, to] = [all.indexOf(last), all.indexOf(el)].sort((a, b) => a - b);
   for (const one of event.shiftKey && from >= 0 ? all.slice(from, to + 1) : [el]) set(one, yes);

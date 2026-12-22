@@ -34,9 +34,9 @@ export function loadGuests(force = false) {
     if (asking !== mine) return; // a newer load is on its way
     asking = null;
     guests.failed = people.status === "rejected";
-    if (people.value) Object.assign(guests, { people: people.value.people || [], at: Date.now() });
     if (bans.value) guests.bans = bans.value.bans || [];
     if (events.value) Object.assign(guests, joinDays(guests, events.value));
+    if (people.value) Object.assign(guests, { people: people.value.people || [], at: Date.now() });
   }));
   return mine;
 }

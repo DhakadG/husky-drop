@@ -24,15 +24,15 @@ export function pairUp(files) {
   const hidden = new Set();
   for (const { raw, jpg } of groups.values()) {
     if (raw.length !== 1 || jpg.length !== 1) continue;
-    pairs.set(jpg[0].id, raw[0]);
-    hidden.add(raw[0].id);
+    pairs.set(jpg[0], raw[0]);
+    hidden.add(raw[0]);
   }
-  return files.filter((f) => !hidden.has(f.id)).map((f) => (pairs.has(f.id) ? { ...f, raw: pairs.get(f.id) } : f));
+  return files.filter((f) => !hidden.has(f)).map((f) => (pairs.has(f) ? { ...f, raw: pairs.get(f) } : f));
 }
 
 // A tile of a RAW and a JPG stands for two files.
 export const filesOf = (files) => files.flatMap((f) => (f.raw ? [f, f.raw] : [f]));
-// A shortcut stands for itself here, not for the file it points to.
+// The entry in Drive: a shortcut stands for itself here, not for the file it points to.
 export const idForTrash = (f) => f.self || f.id;
 
 // How a tile looks. Drive makes a video's picture itself, some time after the

@@ -307,7 +307,7 @@
         <section class="a3-panel x3-drive" id="settings-drive" hidden>
           <span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
           <div><h2 class="t-heading">Google Drive is disconnected</h2><p class="t-body-small">Guests see “Uploads are paused” and galleries don’t load until you reconnect. Nothing has been lost.</p>
-          <p class="t-body-small">To reconnect, on the computer you deploy from: run <code>node scripts/get-refresh-token.mjs</code>, sign in to Google, then run <code>npx wrangler secret put GOOGLE_REFRESH_TOKEN</code> and paste the new token there.</p></div>
+          <p class="t-body-small">To reconnect, on the computer you deploy from: run <code>node scripts/get-refresh-token.mjs CLIENT_ID CLIENT_SECRET</code>, sign in to Google, then run <code>npx wrangler secret put GOOGLE_REFRESH_TOKEN</code> and paste the new token there.</p></div>
         </section>
         <div class="a3-table a3-wait" id="settings-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="settings-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t load the settings</h2><p class="t-body-small">Nothing was changed.</p><button type="button" class="c-button is-secondary" id="settings-retry">Try again</button></div>

@@ -55,7 +55,7 @@
     "html": [
       "public/admin-v3.html"
     ],
-    "endpoints": [
+    "api": [
       "/api/admin/people",
       "/api/admin/bans",
       "/api/admin/events"
@@ -79,7 +79,7 @@
     "html": [
       "public/admin-v3.html"
     ],
-    "endpoints": [
+    "api": [
       "/api/admin/pipelines",
       "/api/admin/logs",
       "/api/admin/settings"
@@ -104,7 +104,7 @@
     "html": [
       "public/library-v3.html"
     ],
-    "endpoints": [
+    "api": [
       "/api/library/list",
       "/api/library/card",
       "/api/library/home",
