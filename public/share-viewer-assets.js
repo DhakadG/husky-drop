@@ -270,6 +270,7 @@ export function handleAssetState(state) {
 }
 
 export function syncAssetError(state, file) {
+  if (vs.v3) return vs.v3.assetError(state, file);
   vs.pswp?.element?.querySelectorAll(`.pswp-progressive-wrap[data-file-id="${CSS.escape(file.id)}"]`).forEach((wrap) => {
     let notice = wrap.querySelector(".pswp-progressive-error");
     if (!state.error) {

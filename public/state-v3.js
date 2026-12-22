@@ -14,7 +14,7 @@ export function stateKind(status, link, error = "", now = Date.now()) {
   if (link.state === "archived") return "closed";
   if (link.state === "expired" || link.expired) return "expired";
   if (link.budgetHit) return "budget"; // a budget stop is also "paused"
-  if (link.paused) return "paused";
+  if (link.paused || link.state === "paused") return "paused";
   return link.driveDown ? "drive" : "";
 }
 
@@ -25,14 +25,21 @@ const REPORT = { icon: "alert", label: "Report a problem", report: true };
 
 // The service has no way to reach the owner, so "Ask Lena" is a sentence here
 // and the button does something the page can really do.
-export function stateCopy(kind, link, wait = 60) {
+export function stateCopy(kind, link, wait = 60, share = false) {
   const who = link?.ownerName || "";
   const Who = who || "The owner";
   const ask = who || "whoever sent it";
   const drive = who ? `${who}’s Drive` : "Google Drive";
   const album = link?.label || "This link";
   const on = link?.expiresAt ? ` on ${new Date(link.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
-  return {
+  // A gallery visitor never sent anything, so these say nothing about uploads.
+  const gallery = {
+    expired: `${album} closed${on}. Ask ${ask} for a new link.`,
+    closed: `${Who} closed this album. Ask ${ask} for a new link.`,
+    paused: `The album is on hold for now. Ask ${ask} when it reopens.`,
+    error: "This one is on our side. Try again in a moment.",
+  };
+  const copy = {
     missing: { art: "no-results", title: "Page not found", body: "There is nothing at this address. Check it for a typo.", action: HOME },
     notfound: { art: "not-found", title: "Link not found", body: "Check the address for a typo, or ask the person who sent it.", action: HOME },
     expired: { art: "expired", title: "This link has expired", body: `${album} closed${on}. Files already sent are safe in ${drive}. Ask ${ask} for a new link.`, action: HOME },
@@ -45,13 +52,14 @@ export function stateCopy(kind, link, wait = 60) {
     offline: { art: "offline", title: "Can’t reach this link", body: "Check your connection, then try again.", action: RETRY },
     error: { art: "drive-off", title: "Something went wrong", body: "This one is on our side. Try again in a moment. Nothing you sent is lost.", action: RETRY },
   }[kind];
+  return share && gallery[kind] ? { ...copy, body: gallery[kind] } : copy;
 }
 
 // Static markup; every value goes in with textContent.
 const FRAME = `<img class="s3-art" alt="" width="96" height="96" /><span class="s3-chip t-caption"></span><h1 class="s3-title"></h1><p class="s3-body t-body"></p><a class="c-button"><svg class="ico3" aria-hidden="true"><use></use></svg><span></span></a>`;
 
-export function showState(kind, link, { wait, report } = {}) {
-  const c = stateCopy(kind, link, wait);
+export function showState(kind, link, { wait, report, share } = {}) {
+  const c = stateCopy(kind, link, wait, share);
   const el = document.getElementById("state3");
   el.innerHTML = FRAME;
   el.dataset.kind = kind;

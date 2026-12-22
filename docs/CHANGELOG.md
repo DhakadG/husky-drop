@@ -138,6 +138,136 @@ Library arrives with PR 8 and its link is a 404 until then.
 Not carried over from v2 yet: the chart's metric picker and closing a stuck
 upload by hand. Both stay on the v2 pages until PR 7d.
 
+## 2026-12-22 — Arukura v3 viewer (PR 6)
+
+- **New chrome, same engine.** `share-viewer-v3.js` draws the bars, the info
+  panel and the failure panels. PhotoSwipe, the image tiers, the video session
+  and the filmstrip are the ones v2 uses, so fixes there reach both pages.
+- **Every item has an address.** Opening one adds `?item=<id>` as its own
+  history entry: Back closes the viewer, Forward opens it again. A page opened
+  on such a link first puts the album in the history, so closing never leaves
+  the site. A PIN is still asked for first and is never in the link.
+- **A search result links to its own folder**, so `/api/share/search` now
+  returns the folder path of each file.
+- **"Can't play" is checked, not guessed.** Browsers report a refused download
+  and an unknown format with the same error code. The page asks the server for
+  one byte and names the format only if the server hands the file over.
+- **Not in the design, so no buttons:** rotate (`[` `]` `0`), fullscreen (`F`),
+  hide filmstrip (`T`) and motion (`A`) keep their keys. The guide, the pinned
+  info panel, filmstrip size and skip-10 buttons are gone from v3; skip 10 is
+  still `,` and `.`. "Load original" for heavy photos moved into Info.
+- **Photos open from the keyboard.** A v3 card takes focus and Enter opens it.
+  In v2 only the select and download buttons could be reached.
+- **Review fixes to the gallery:** the report button on a state page shows its
+  own result, Retry no longer reads an old listing, and the grid gap follows
+  the same 640 px rule as the stylesheet.
+- **Signing in keeps your place.** The page remembers the whole address, so
+  Google sign-in returns to the same page version, folder and item.
+- **Left out:** "Location hidden by …". There is no setting that hides it yet,
+  and saying so would be untrue: originals still carry their GPS data.
+- **Known limit:** a linked item past the first 2,000 files of a folder reads
+  as "not here any more".
+
+Review round (CodeRabbit), the parts that explain themselves badly in code:
+
+- A photo opened from search has its own folder in the address, so a reload or a
+  copied link finds it. The history entry keeps the folder it was opened over
+  (`at`), which is what Back and Forward compare.
+- A linked item is looked up in the folder's files, not in the filtered tiles; a
+  saved filter that hides it is set back to All. A page that fails to load is
+  an error, not "that photo is not here any more".
+- A folder link past the first listing page is found by reading on (folders
+  come first in a listing), at most ten pages.
+- "Download original" ignores the smaller-file preference; plain Download does not.
+- Not changed: the ZIP tracker stops hearing about Cancel after 60 reports. The
+  cap keeps subrequests bounded, and our page aborts the download itself.
+
+## 2026-12-22 — Arukura v3 gallery: select mode and ZIP progress (PR 5c)
+
+- **"All" is a scope, not a list.** The gallery is paged, so a list of what is
+  on screen was never the whole album. With `all: true` the server takes the
+  files from the share index, keeps the folder paths in the archive, and the
+  page sends only the exceptions. With a filter or a search on, Select all
+  means the files shown, because the server's "all" knows neither.
+- **Too many files is an answer, not a cut.** v2 silently stops at 1,000. A
+  tracked request gets `413` with the count, and the page offers the album
+  folder by folder.
+- **Progress and Cancel.** The LiveTracker holds each ZIP's status in memory,
+  with at most 60 reports per download and no KV writes. A lost status or a
+  slow tracker never stops the download itself.
+- **Retry sends only what is missing when the ZIP arrived whole** (`short`:
+  some files would not open; they are listed in `MISSING FILES.txt`). After a
+  broken or cancelled ZIP it sends everything, because browsers discard the
+  partial file.
+- **v2 is unchanged.** Requests without `track: true` get the same ticket and
+  the same archive as before.
+- **Not tested on Cloudflare:** noticing that a guest hung up, and the CPU time
+  of a ZIP near 6 GB (estimated at 14 of the 30 seconds allowed).
+
+## 2026-12-22 — Arukura v3 gallery: folders, View panel, search (PR 5b)
+
+- **Search covers the whole album.** `POST /api/share/search` reads the share
+  index in R2, never Drive, and only sees folders that are in the share now.
+  Without an index the page filters the folder that is open and says so.
+- **Results are a normal listing.** They go through `render()`, so the viewer,
+  selection, sorting and tile size work on them. The real folder waits in
+  `current.base` and comes back when the search is cleared.
+- **View panel.** Show, tile size, sort, file names, zoom and download format
+  in one place: a popover on wide screens, a sheet on phones. The new controls
+  drive the old hidden ones, so stored preferences still apply. The two sheet
+  heights in Figma are one sheet at its content height.
+- **Files without a preview** show their type and name instead of an empty box.
+- **Folder heads** say when the folder was last updated, from the folder stats.
+- **Signed-in guests** see their account at the bottom, with Switch account.
+
+## 2026-12-22 — Arukura v3 gallery: gate and album (PR 5a)
+
+The gallery behind `/s/:slug?ui=3`. Screens: gallery gate, wrong, locked,
+album, skeleton, empty, load error, offline, at 1200 and 375. Without the
+parameter nothing changes: the v2 page was compared with `main` element by
+element and is identical.
+
+- **Same engine.** `share-v3.html` runs `share.js`; the v3 parts live in
+  `share-v3.js`, imported only on that page. If the import fails, the page
+  says so instead of staying on the skeleton.
+- **v2 CSS one layer down.** `share-v3.css` imports `style.css` into
+  `@layer v2`, so the viewer and hover previews keep working until PR 6. The
+  PhotoSwipe and Swiper sheets go in the same layer: left outside it, they beat
+  `style.css` and broke the viewer toolbar.
+- **One PIN field, not four boxes.** The service knows whether a PIN is all
+  digits but not how long it is. "4 tries left" is out for the same reason:
+  the server does not send a count. A lockout does count down.
+- **Load error.** A root listing that fails shows "Couldn't load this page"
+  with Retry. v2 can show that as an empty album. A folder that fails before
+  anything is painted gets the same block, and Retry opens that folder.
+- **A lockout is a wait, not an error.** Amber with a clock and a countdown;
+  only a wrong PIN is red.
+- **Differs from Figma on purpose.** Loading rows are as tall as real photo
+  rows so the page does not jump, and the footer stays at the bottom.
+- **State pages for shares.** Same template, but the wording never mentions
+  uploads. A paused share is now recognised (`state: "paused"`).
+- **Offline line is literal.** It says downloads need a connection; it does
+  not promise they will wait, because nothing queues them until PR 19.
+- **`ownerName`** is in the share metadata, as it already was for drops.
+- **Not here yet:** search and the final View sheet (5b), Select, "All" and
+  ZIP states (5c).
+
+## 2026-12-22 — New Arukura mark and clearer icons
+
+The first mark was a plain house with a slot. It looked like a property logo
+and its thin roof line disappeared at 16 px.
+
+- **New mark.** A letter A drawn as the curved roof of a kura (storehouse),
+  with one print kept inside: *aru*, there is; *kura*, storehouse. Flat feet
+  and a gap round the print keep it clear at 16 px. `brand-mark-v3.svg` is
+  still used as a CSS mask, so it follows the theme colour.
+- **v3 pages get their own tab and home-screen icons**, `favicon-v3.svg` and
+  `apple-touch-icon-v3.png`. The v2 pages keep the old ones.
+- **15 icons redrawn.** Settings read as a sun, log out pointed back like "go
+  back", and refresh was a copy of retry. The others were too fine at 18 px.
+  They are ahead of Figma: update the masters before exporting the sprite.
+
+
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
 One template for every link that cannot open. Screens: ST-paused, ST-closed,

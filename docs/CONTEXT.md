@@ -131,7 +131,7 @@ HTML pages: `index.html`, `admin.html`, `drop.html`, `share.html`,
 `uiIcon()` validates every name against the catalog.
 Arukura v3 foundations sit beside these; only the 404 page and `?ui=3` use them:
 `tokens-v3.css` (from `docs/v3/tokens-v3.json`, the Figma export),
-`icons-v3.svg` (70 Figma masters), `fonts/figtree-latin-wght.woff2` and
+`icons-v3.svg` (70 icons; 15 are newer than their Figma masters), `fonts/figtree-latin-wght.woff2` and
 `grain-v3.png` (written by `scripts/grain-v3.mjs`). Components: `v3-controls.css`,
 `v3-inputs.css` + `.js`, `v3-feedback.css` + `.js`, `v3-display.css`, `v3-media.css`, `v3-nav.css`,
 `v3-viewer.css`, `v3-admin.css`; state art in `art-v3/`.
@@ -142,6 +142,14 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `state-v3.js` + `.css` is the one template for links that cannot open;
 `state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
 and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
+`/s/:slug?ui=3` serves `share-v3.html`: the same engine as `share.html`, plus
+`share-v3.js`, which `share.js` imports only when `data-ui="3"`, and
+`share-tools-v3.js` (View panel, album search, DOM helpers) and
+`share-zip-v3.js` (select mode, ZIP dock and job),
+`share-viewer-v3.js` + `share-viewer-parts-v3.js` (viewer chrome and `?item=`). `share-v3.css`
+pulls `style.css` into a lower cascade layer (`v2`) because the viewer and tile
+internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
+
 `/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
@@ -176,6 +184,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `docs-test.mjs` | doc links resolve, and every path this file names still exists |
 | `review-test.mjs` | the deep-review tooling: surfaces name real files, sharding covers each file once, unchanged targets are skipped |
 | `dev-fixture-server.mjs` (+ its test) | a local server with fake media so the share page can run with no Drive credentials; `/__v3/*` serves design fixture pages from `test/dev-fixtures/v3/` |
+| `share-v3-test.mjs` | v3 gallery ids, lazy v3 import, share wording on state pages |
 | `state-v3-test.mjs` | which state page a link gets, and the Drive-disconnected signal |
 | `v3-tokens-test.mjs`, `v3-components-test.mjs`, `grain-v3.mjs` | v3 tokens, sprite, grain and font must match `docs/v3/tokens-v3.json`; the grain generator |
 | `build-icons.mjs`, `get-refresh-token.mjs`, `migrate-r2.mjs` | tools, not tests |

@@ -427,7 +427,7 @@ async function main() {
   assert.equal(await (await worker.fetch(request("/d/spiti"), policyEnv)).text(), "page:/drop.html");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop.html");
-  assert.equal(await (await worker.fetch(request("/s/spiti?ui=3"), policyEnv)).text(), "page:/share.html", "?ui=3 does not touch share links");
+  assert.equal(await (await worker.fetch(request("/s/spiti?ui=3"), policyEnv)).text(), "page:/share-v3.html", "?ui=3 serves the v3 gallery");
   // A person at a wrong address gets the state page, still a 404; a script gets a bare one.
   const lostEnv = makeEnv({ ASSETS: { fetch: async (req) => (req.url.endsWith("/state-v3.html") ? new Response("state", { headers: { "content-type": "text/html" } }) : new Response(null, { status: 404 })) } });
   const lost = await worker.fetch(request("/zzz", { headers: { accept: "text/html" } }), lostEnv);
@@ -999,6 +999,7 @@ async function main() {
   const shareMeta = await res.json();
   assert.equal(shareMeta.requiresPin, true);
   assert.equal(shareMeta.state, "active");
+  assert.equal(shareMeta.ownerName, env.OWNER_DISPLAY_NAME || "", "the gallery names its owner");
   assert.equal("folderIds" in shareMeta, false, "share meta must not expose folder IDs");
 
   res = await worker.fetch(

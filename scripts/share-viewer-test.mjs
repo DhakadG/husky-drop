@@ -178,7 +178,7 @@ assert.match(shareJs, /img\.draggable\s*=\s*false/);
 assert.match(shareJs, /addEventListener\(\s*["']touchmove["'][\s\S]+touchSelection\.isActive\(\)[\s\S]+preventDefault\(\)[\s\S]+passive:\s*false/);
 assert.match(shareJs, /addEventListener\(\s*["']contextmenu["'][\s\S]+firesTouchEvents[\s\S]+preventDefault\(\)/);
 assert.doesNotMatch(shareJs, /document\.addEventListener\(\s*["']contextmenu["']/);
-assert.match(shareJs, /if \(selected\.size\) return toggleSelect\(file, fig\);[\s\S]+openViewer/);
+assert.match(shareJs, /if \(sel3\.on \|\| selected\.size\) return toggleSelect\(file, fig\);[\s\S]+openViewer/);
 assert.doesNotMatch(shareJs, /touchHoldTimer/);
 assert.doesNotMatch(shareJs, /touch-scrubbing/);
 assert.match(shareHtml, /id="mobile-sel-info"[^>]+aria-live="polite"/);
