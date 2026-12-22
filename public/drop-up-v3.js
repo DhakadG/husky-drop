@@ -32,6 +32,7 @@ export const failedV3 = () => queue.filter(failed).length;
 const VIEWS = [
   { key: "all", label: "All", count: () => totals.count },
   { key: "sending", label: "Sending", count: () => totals.uploading, has: (it) => it.state === "uploading" },
+  { key: "waiting", label: "Waiting", count: () => totals.queued, has: (it) => it.state === "queued", optional: true },
   { key: "failed", label: "Failed", count: failedV3, has: failed },
   { key: "skipped", label: "Skipped", count: () => queue.filter(skipped).length, has: skipped, optional: true },
   { key: "done", label: "Done", count: () => totals.done, has: (it) => it.state === "done", newestFirst: true },

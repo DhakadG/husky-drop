@@ -71,6 +71,7 @@ html:has(.land4) { scroll-behavior: smooth; background: var(--st-yellow, #ffcb05
 .l4-route::before { content: ""; position: absolute; left: 0; right: calc(-1 * var(--edge)); top: 28px; height: 8px; background: var(--st-yellow); transform-origin: left; }
 .l4-route li { position: relative; padding-right: 12px; }
 .l4-route .ico3 { box-sizing: border-box; width: 64px; height: 64px; padding: 16px; border: 6px solid var(--st-yellow); border-radius: 50%; background: var(--st-blue); stroke-width: 1.9; }
+.l4-route li:nth-child(-n+2) .ico3 { background: var(--st-yellow); color: var(--st-ink); }
 .l4-route h3 { margin: 22px 0 6px; font-size: 24px; line-height: 1.15; font-weight: 700; }
 .l4-route p, .l4-note { color: var(--color-text-2); }
 .l4-note { display: flex; gap: 12px; align-items: center; margin-top: clamp(40px, 6vw, 80px) !important; }
