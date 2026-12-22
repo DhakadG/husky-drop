@@ -19,9 +19,11 @@
 .l3-go { display: flex; flex-wrap: wrap; gap: var(--space-12); }
 .l3-facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px var(--space-16); color: var(--color-text-2); font-size: 13px; }
 .l3-facts li { display: flex; align-items: center; gap: 6px; }
-.l3-stage { position: relative; aspect-ratio: 700 / 632; }
+.l3-stage { --kura: light-dark(#135861, #2f7f89); position: relative; aspect-ratio: 700 / 632; }
 .l3-kura { display: block; width: 100%; height: 100%; }
-.l3-kura { --kura: light-dark(#135861, #2f7f89); }
+/* In 3D the drawing keeps only its shadow. */
+.l3-stage.is-3d .l3-kura { visibility: visible; }
+.l3-stage.is-3d .l3-kura > :not(.is-shadow) { visibility: hidden; }
 .l3-kura .is-left { fill: var(--kura); }
 .l3-kura .is-right { fill: color-mix(in srgb, var(--kura) 78%, white); }
 .l3-kura .is-roof { fill: color-mix(in srgb, var(--kura) 92%, white); }
