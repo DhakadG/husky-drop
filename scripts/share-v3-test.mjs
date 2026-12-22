@@ -1,0 +1,109 @@
+// The v3 gallery page (public/share-v3.html) runs the same engine as
+// share.html. Guards: every element id the engine looks up exists, share.js
+// loads the v3 module only on the v3 page, and a gallery visitor never reads
+// upload wording on a state page.
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { stateCopy, stateKind } from "../public/state-v3.js";
+import { judge, percent, totals } from "../public/share-zip-v3.js";
+import { cannotPlay, itemUrl, takenText, total } from "../public/share-viewer-parts-v3.js";
+import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
+
+const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
+
+const engine = (await readdir(new URL("../public/", import.meta.url))).filter((f) => /^share.*\.js$/.test(f));
+const [html, v2, share, sprite, ...sources] = await Promise.all([
+  read("public/share-v3.html"), read("public/share.html"), read("public/share.js"), read("public/icons-v3.svg"),
+  ...engine.map((f) => read(`public/${f}`)),
+]);
+const ids = (s) => new Set([...s.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]));
+const pageIds = ids(html);
+const v2Ids = ids(v2);
+v2Ids.delete("gone"); // the v2 closed panel; showGone() in share-v3.js replaces it
+for (const [i, source] of sources.entries()) {
+  for (const [, id] of source.matchAll(/(?:\$|getElementById)\("([\w-]+)"\)/g)) {
+    // The v3 modules run only here; other modules may name an element they create.
+    if (/-v3\.js$/.test(engine[i]) || v2Ids.has(id)) assert.ok(pageIds.has(id), `${engine[i]} looks up #${id}, which share-v3.html does not have`);
+  }
+}
+assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+
+// The dock is drawn with component classes: its sheet must be on the page.
+assert.match(html, /href="\/v3-viewer\.css"/, "share-v3.html needs v3-viewer.css for the selection dock");
+
+// Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar).
+assert.ok(!/href="\/vendor\/[^"]*\.css"/.test(html), "share-v3.html must not link vendor CSS directly");
+const css = await read("public/share-v3.css");
+for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", "/style.css"]) {
+  assert.ok(css.includes(`@import url("${sheet}") layer(v2);`), `share-v3.css must import ${sheet} into layer(v2)`);
+}
+// Live v2 galleries have always dropped the query string from history URLs.
+assert.equal(share.split('location.pathname + (V3 ? location.search : "")').length - 1, 3, "three history URLs keep the query only under V3");
+assert.ok(!/location\.pathname \+ location\.search/.test(share), "share.js must not keep the query string outside V3");
+
+const v3Sources = sources.filter((_, i) => /-v3\.js$/.test(engine[i]));
+for (const [, a, b] of [html, ...v3Sources].join("\n").matchAll(/icons-v3\.svg#([\w-]+)"|\bi3\("([\w-]+)"/g)) {
+  const icon = a || b;
+  assert.ok(sprite.includes(`id="${icon}"`), `icon ${icon} is not in icons-v3.svg`);
+}
+
+const link = { label: "Himachal trip 2026", ownerName: "Lena", expiresAt: Date.UTC(2026, 0, 3, 12) };
+for (const [state, kind] of [["expired", "expired"], ["archived", "closed"], ["paused", "paused"], ["active", ""]]) {
+  assert.equal(stateKind(200, { ...link, state }), kind, `a share in state ${state}`);
+}
+for (const kind of ["notfound", "expired", "closed", "paused", "banned", "offline", "error"]) {
+  for (const who of [link, null]) {
+    const c = stateCopy(kind, who, 60, true);
+    assert.ok(c.title && c.body && c.action, `${kind} has copy`);
+    assert.ok(!/upload|sent|send|collect|undefined/i.test(`${c.title} ${c.body}`.replace("sent it", "")), `${kind} talks about uploads: ${c.body}`);
+  }
+}
+assert.equal(hintText("tent", 7, 7), "7 matches");
+assert.equal(hintText("tent", 1, 1), "1 match");
+assert.equal(hintText("sunset", 0, 0), "No matches for “sunset”");
+assert.equal(hintText("a b", 340, 200), "200 of 340 matches");
+assert.equal(hintText("tent", 3, 3, true), "3 matches in this folder");
+const now = new Date(2026, 2, 20, 9).getTime();
+const ago = (days, hour = 9) => updatedText(new Date(2026, 2, 20 - days, hour).getTime(), now);
+assert.deepEqual([ago(0), ago(1, 23), ago(2), ago(29), ago(17 + 20)], ["updated today", "updated yesterday", "updated 2 days ago", "updated 29 days ago", "updated 11 Feb"]);
+assert.equal(updatedText(new Date(2026, 2, 3).getTime(), new Date(2026, 4, 1).getTime()), "updated 3 Mar");
+assert.deepEqual([1, 3.75, 4, 5, 6, 6.25, 9].map(nearestSize), [3, 3, 5, 5, 5, 7, 7]);
+assert.ok(matchesName("Tent 2.JPG", "  tent  jpg") && !matchesName("Landscape.png", "tent"));
+
+// ---- ZIP job: every way a status answer can end it ----
+const fresh = (extra) => ({ seen: false, sent: 0, total: 0, at: 0, ...extra });
+const min = 60000;
+let job = fresh();
+assert.equal(judge(job, { state: "waiting" }, min), "waiting");
+assert.equal(judge(job, null, min), "waiting", "one missed answer is not the end");
+assert.equal(judge(job, { state: "waiting" }, 3 * min), "failed", "the browser never asked for the file");
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 3 * min), "running");
+assert.deepEqual([job.seen, percent(job)], [true, 64]);
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 4 * min), "running", "a pause is allowed");
+assert.equal(judge(job, { state: "running", sent: 64, total: 100 }, 9 * min), "lost", "no progress for five minutes");
+assert.equal(judge(job, null, 9 * min), "lost");
+assert.equal(judge(job, { state: "waiting" }, 4 * min), "lost", "the status was evicted");
+assert.equal(judge(fresh(), { state: "gone" }, 0), "lost");
+assert.deepEqual(["done", "short", "failed", "cancelled"].map((state) => judge(fresh(), { state }, 0)), ["done", "short", "failed", "failed"]);
+assert.equal(percent(fresh()), 0, "no division by zero");
+const pickedFiles = new Map([["a", { size: 5 }], ["b", { size: 7 }]]);
+assert.deepEqual(totals({ all: false }, pickedFiles), { n: 2, bytes: 12 });
+assert.deepEqual(totals({ all: true, except: pickedFiles }, new Map(), { files: 232, bytes: 100 }), { n: 230, bytes: 88 });
+
+// The viewer's address keeps ?ui=3 and the folder, and closing takes only the item away.
+const album = "https://x.test/s/a?ui=3#d1";
+assert.equal(itemUrl(album, "f 1"), "https://x.test/s/a?ui=3&item=f+1#d1");
+assert.equal(itemUrl(itemUrl(album, "f1")), album);
+assert.equal(itemUrl("https://x.test/s/a?ui=3", "f1", ["d1", "d2"]), "https://x.test/s/a?ui=3&item=f1#d1/d2", "a search result links to its own folder");
+assert.equal(total(200, [{ nextPageToken: "p" }], { images: 214, videos: 18 }), 232);
+assert.equal(total(26, [{ nextPageToken: "" }], { images: 214, videos: 18 }), 26, "a filtered or whole list counts itself");
+assert.match(takenText("2026:12:12 18:04:00"), /2026/);
+assert.equal(takenText("0000:00:00 00:00:00"), "");
+assert.equal(cannotPlay("codec", NaN, true), true);
+assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
+assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
+assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
+assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
+
+console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

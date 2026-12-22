@@ -48,18 +48,19 @@ export async function ensureFreshDownload(file, force = false, signal) {
 export const downloadFormat = () => localStorage.getItem("lhdb_dl_format") === "webp" ? "webp" : "original";
 export const smallerAvailable = (file) => downloadFormat() === "webp" && !!file?.previewImage && !!file.previewImageUrl;
 
-export async function downloadFile(file) {
-  trackEvent("download", file.name, { size: file.size, mime: file.mime, blocked: !!file.downloadBlocked, format: downloadFormat() });
+export async function downloadFile(file, { original = false } = {}) {
+  const smaller = !original && smallerAvailable(file);
+  trackEvent("download", file.name, { size: file.size, mime: file.mime, blocked: !!file.downloadBlocked, format: original ? "original" : downloadFormat() });
   if (file.downloadBlocked) {
     toast("Download blocked", file.downloadBlockReason || "This public share blocks risky file types.", "warn");
     return;
   }
   try {
     const webpName = (file.name || "file").replace(/\.[^.]+$/, "") + ".webp";
-    const url = smallerAvailable(file) ? `${file.previewImageUrl}?dl=${encodeURIComponent(webpName)}` : await ensureFreshDownload(file);
+    const url = smaller ? `${file.previewImageUrl}?dl=${encodeURIComponent(webpName)}` : await ensureFreshDownload(file);
     const a = document.createElement("a");
     a.href = url;
-    a.download = smallerAvailable(file) ? webpName : file.name || "";
+    a.download = smaller ? webpName : file.name || "";
     document.body.appendChild(a);
     a.click();
     a.remove();

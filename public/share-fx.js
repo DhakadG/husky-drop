@@ -82,7 +82,7 @@
   let lastPointer = { x: 0, y: 0 };
 
   function installCursor() {
-    if (cursorInstalled || !canHover || reduced) return;
+    if (cursorInstalled || !canHover || reduced || document.documentElement.dataset.ui === "3") return;
     cursorInstalled = true;
     document.body.classList.add("has-fx-cursor");
 

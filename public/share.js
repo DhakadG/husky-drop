@@ -6,6 +6,7 @@ import {
   $,
   STRIP_WIDTHS,
   canHoverPreview,
+  allowZip,
   crumbs,
   current,
   fx,
@@ -31,14 +32,17 @@ import {
 import { toast, fmtDur } from "./share-utils.js";
 import { identify } from "./identity.js";
 import { trackEvent, installTracking } from "./share-beacon.js";
-import { downloadFile } from "./share-download.js";
+import { downloadFile, downloadFormat } from "./share-download.js";
 import { cachedJson, rememberJson } from "./share-cache.js";
 import { ensureVideoPoster, heatVideoTile, installHoverPreview, probeVideoMetadata, warmVideoTile } from "./share-preview.js";
 import { openViewer } from "./share-viewer.js";
+import { vs } from "./share-viewer-state.js";
 import {
   cancelTouchSelection,
   downloadZip,
   installTouchSelection,
+  isSelected,
+  sel3,
   selectAll,
   toggleSelect,
   updateSelInfo,
@@ -53,6 +57,8 @@ import {
 
 
 // Gallery density runs 1-9 in quarter steps; the strip slider stays integer.
+const V3 = document.documentElement.dataset.ui === "3";
+let v3 = null; // share-v3.js, loaded by init() on the v3 page only
 const clampTileScale = (value) => {
   const n = Number(value);
   return Math.max(1, Math.min(9, Number.isFinite(n) ? Math.round(n * 4) / 4 : 5));
@@ -104,7 +110,7 @@ const moreObserver =
 
 init();
 
-function showShareGone(eyebrow = "closed", title = "This share is not available.", sub = "It expired, was paused, or the URL is incomplete.") {
+function showGoneV2(eyebrow = "closed", title = "This share is not available.", sub = "It expired, was paused, or the URL is incomplete.") {
   const gone = $("gone");
   gone.querySelector(".eyebrow").textContent = eyebrow;
   gone.querySelector("h1").textContent = title;
@@ -117,7 +123,16 @@ function showShareGone(eyebrow = "closed", title = "This share is not available.
 
 async function init() {
   $("ws-state").dataset.state = "checking";
+  if (V3) {
+    try {
+      v3 = await import("./share-v3.js");
+    } catch {
+      $("loading").textContent = "Couldn’t load this page. Check your connection and reload.";
+      return;
+    }
+  }
   let r;
+  const showShareGone = (...copy) => (V3 ? v3.showGone(r ? r.status : 0, meta) : showGoneV2(...copy));
   try {
     r = await fetch(`/api/share/meta/${encodeURIComponent(slug)}`);
   } catch {
@@ -134,12 +149,19 @@ async function init() {
   const returnHash = sessionStorage.getItem(`lhdb_sreturn_${slug}`);
   if (returnHash) {
     sessionStorage.removeItem(`lhdb_sreturn_${slug}`);
+    if (!V3 && returnHash.startsWith("?")) { // sign-in came back without ?ui=3
+      const place = new URL(returnHash, location.href);
+      const failed = new URLSearchParams(location.search).get("signinError");
+      if (failed) place.searchParams.set("signinError", failed);
+      return location.replace(place);
+    }
     if (location.hash.length <= 1) history.replaceState(null, "", returnHash);
   }
   if (meta.state === "expired") return showShareGone("expired", "This share has closed.", "Ask whoever sent it for a fresh link.");
   if (meta.state !== "active") return showShareGone("paused", "This share is paused right now.", "Ask whoever sent it to reopen it.");
   $("ws-state").dataset.state = "secure";
-  document.title = `${meta.label} - LostHusky's DropBox`;
+  document.title = V3 ? `${meta.label} · Arukura` : `${meta.label} - LostHusky's DropBox`;
+  if (V3) v3.paintOwner(meta);
   applyTheme(meta.theme || {});
   logOpenOnce();
   identify({ slug, kind: "share", linkedId: meta.viewer?.email || "" });
@@ -156,9 +178,11 @@ async function init() {
 }
 
 function applyTheme(theme) {
-  document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
-  document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
-  if (theme.backgroundUrl) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;
+  if (!V3) {
+    document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
+    document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
+  }
+  if (theme.backgroundUrl && !V3) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;
   if (theme.logoUrl) {
     $("link-logo").src = theme.logoUrl;
     $("link-logo").classList.remove("hidden");
@@ -177,6 +201,12 @@ function logOpenOnce() {
 }
 
 // ---- Gate: Google sign-in + PIN combined on one screen ----
+
+// Signing in leaves the site and comes back to the bare link.
+function rememberPlace() {
+  const place = (V3 ? location.search : "") + location.hash;
+  if (place.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, place);
+}
 
 export function showGate(needsAuth, needsPin) {
   const gate = $("gate");
@@ -199,10 +229,11 @@ export function showGate(needsAuth, needsPin) {
   $("gate-pin").classList.toggle("hidden", !needsPin);
   $("pin").inputMode = meta?.pinDigits === false ? "text" : "numeric";
   $("pin-go").classList.toggle("hidden", !needsPin || needsAuth);
+  if (V3) v3.paintGate(meta, needsAuth, needsPin);
   const startGoogleSignIn = () => {
     // The OAuth round trip lands on /s/:slug; keep the folder path so the
     // viewer comes back to the folder they were sent to.
-    if (location.hash.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, location.hash);
+    rememberPlace();
     location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
   };
   $("google-signin").onclick = startGoogleSignIn;
@@ -226,12 +257,13 @@ function handleSigninError() {
   $("gate-err").textContent = err;
   fx.shake($("gate"));
   q.delete("signinError");
-  const clean = location.pathname + (q.toString() ? `?${q}` : "");
+  const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
 }
 
 async function tryPin() {
   const candidate = $("pin").value.trim();
+  if (V3 && !candidate) return;
   if (!(await verifyPinValue(candidate))) return;
   setPin(candidate);
   sessionStorage.setItem(`lhdb_spin_${slug}`, pin);
@@ -258,9 +290,10 @@ async function verifyPinValue(candidate, silent = false) {
   if (r.status === 401 && d.authRequired) {
     $("gate-err").textContent = "Please sign in with Google first.";
   } else if (r.status === 429) {
-    $("gate-err").textContent = `Too many attempts. Try again in ${d.retryAfter || 60}s.`;
+    if (V3) v3.lockGate(d.retryAfter || 60);
+    else $("gate-err").textContent = `Too many attempts. Try again in ${d.retryAfter || 60}s.`;
   } else {
-    $("gate-err").textContent = d.error || "Wrong password.";
+    $("gate-err").textContent = V3 && /^wrong/i.test(d.error || "") ? v3.wrongPin(meta) : d.error || "Wrong password.";
   }
   fx.shake($("gate"));
   return false;
@@ -288,7 +321,7 @@ async function doRedirect() {
   box.innerHTML = "";
   d.urls.forEach((url, i) => {
     const a = document.createElement("a");
-    a.className = "btn";
+    a.className = V3 ? "c-button is-primary" : "btn";
     a.href = url;
     a.rel = "noreferrer";
     a.textContent = d.urls.length === 1 ? "Open the folder in Google Drive" : `Open folder ${i + 1} in Google Drive`;
@@ -300,8 +333,8 @@ async function doRedirect() {
 async function showGallery() {
   $("main").classList.remove("hidden");
   $("label").textContent = meta.label;
-  $("select-all").addEventListener("click", () => selectAll(true));
-  $("select-none").addEventListener("click", () => selectAll(false));
+  $("select-all").addEventListener("click", () => (V3 ? v3.zip.selectAll() : selectAll(true)));
+  $("select-none").addEventListener("click", () => (V3 ? v3.zip.clear() : selectAll(false)));
   $("zip-btn").addEventListener("click", downloadZip);
   $("mobile-clear")?.addEventListener("click", () => selectAll(false));
   $("mobile-zip")?.addEventListener("click", downloadZip);
@@ -320,6 +353,7 @@ async function showGallery() {
   installDownloadFormatControl();
   installFilterControl();
   installGalleryTools();
+  if (V3) installV3Tools();
   window.addEventListener("resize", scheduleLayout);
   window.addEventListener("blur", cancelTouchSelection);
   document.addEventListener("visibilitychange", () => document.hidden && cancelTouchSelection());
@@ -331,26 +365,103 @@ async function showGallery() {
   // landing on the root and forgetting where the viewer was.
   const fids = location.hash.slice(1).split("/").filter(Boolean);
   loadFolderStats();
-  await navigate(crumbs[0], { push: false, fromHistory: fids.length > 0, quiet: fids.length > 0 });
-  await restorePath(fids);
+  await openAlbum(fids);
+  await openItem();
   installSmartGalleryHeader();
 }
 
+// The photo a link names, once its folder is on the page.
+async function openItem() {
+  const linked = new URL(location.href).searchParams.has("item");
+  if (!V3 || !linked) return;
+  const gone = () => toast("That photo is not here any more", "It may have been moved or removed. Here is the rest of the album.", "info");
+  await import("./share-viewer-v3.js").then((m) => m.openLinked(gone)).catch(() => toast("That photo could not be opened", "Check your connection, then tap it in the album.", "error"));
+}
+
+function installV3Tools() {
+  v3.tools.installView();
+  v3.tools.installSearch({
+    slug,
+    block: v3.block,
+    blockButton: v3.blockButton,
+    pin: () => pin,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    listOrder,
+    reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
+    openHash: () => onPopState(),
+  });
+  v3.zip.install({
+    slug,
+    sel: sel3,
+    selected,
+    isSelected,
+    visible: visibleFiles,
+    toast,
+    pin: () => pin,
+    allowZip: () => allowZip,
+    current: () => current,
+    here: () => crumbs.at(-1),
+    stats: () => folderStats,
+    filter: () => filterMode,
+    format: downloadFormat,
+    closeView: () => setGalleryToolsOpen(false),
+    open: (sub) => navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true }),
+    track: (type, data) => trackEvent(type, meta?.label || slug, data),
+  });
+  if (viewer) v3.paintAccount(viewer, (button, error) => void switchGoogleAccount({
+    button,
+    error,
+    logout: () => fetch("/api/auth/logout", { method: "POST" }),
+    navigate: () => {
+      rememberPlace();
+      location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
+    },
+  }));
+}
+
+async function openAlbum(fids) {
+  await navigate(crumbs[0], { push: false, fromHistory: fids.length > 0, quiet: fids.length > 0 });
+  await restorePath(fids);
+}
+
+// Folders come first in a listing, so one that is not on the page is on the next few.
+async function findFolder(fid, pages = 10) {
+  const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
+  const folder = (current?.folders || []).find((f) => f.nextPageToken && f.subfolders?.length);
+  if (sub || !V3 || !folder || !pages) return sub;
+  const page = await prefetchMore(folder); // a failure is not "no such folder"
+  if (!page) return null;
+  addPage(folder, page);
+  return findFolder(fid, pages - 1);
+}
+
+const openAgain = (fids) => {
+  crumbs.splice(1); // or navigate() skips the folder already last in the trail
+  setCurrent(null); // or a second failure restores the path from an old listing
+  return openAlbum(fids).then(openItem);
+};
+
 async function restorePath(fids) {
+  if (V3 && !current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
-    const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid);
+    const sub = await findFolder(fid).catch(() => false);
+    if (sub === false) return v3.showLoadError($("folders"), () => openAgain(fids)); // the address stays
     if (!sub) {
       // Stale or foreign path: stay where we got to and fix the URL.
-      history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname);
+      history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + (V3 ? location.search : ""));
       render();
       loadSummary();
       return;
     }
     await navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true, fromHistory: true, quiet: i < fids.length - 1 });
+    // v3: the folder did not load and navigate() showed the error block; keep it and the hash for Retry.
+    if (V3 && crumbs.at(-1)?.fid !== fid) return;
   }
   // Belt and braces: the URL always reflects the crumbs we ended up on.
   const path = crumbs.slice(1).map((c) => c.fid).join("/");
-  if (fids.length && location.hash.slice(1) !== path) history.replaceState({ fid: crumbs.at(-1)?.fid || "" }, "", path ? `#${path}` : location.pathname);
+  if (fids.length && location.hash.slice(1) !== path) history.replaceState({ fid: crumbs.at(-1)?.fid || "" }, "", path ? `#${path}` : location.pathname + (V3 ? location.search : ""));
 }
 
 // ---- Navigation core (stable fid, dedupe, browser history) ----
@@ -390,7 +501,7 @@ async function loadSummary() {
     if (!r.ok) return;
     const d = await r.json();
     if (seq !== summarySeq || !current) return;
-    current.summary = d;
+    ((V3 && current.base) || current).summary = d;
     renderMeta();
     refreshLoadMoreCopy();
   } catch {
@@ -453,6 +564,7 @@ async function resolveListing(entry) {
 export async function navigate(entry, { push = true, fromHistory = false, quiet = false } = {}) {
   cancelTouchSelection();
   setGalleryToolsOpen(false);
+  if (V3) v3.tools.stop();
   if (navigating) {
     navSeq += 1;
     navPending?.resolve();
@@ -467,7 +579,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
   const host = $("folders");
   // Cached listings paint immediately; only a fetch slow enough to notice
   // gets a skeleton.
-  const done = delayedSkeleton(host, (entry.fid ? skelFolders(3) : "") + skelTiles(12));
+  const done = delayedSkeleton(host, V3 ? v3.SKELETON : (entry.fid ? skelFolders(3) : "") + skelTiles(12));
   try {
     const d = await resolveListing(entry);
     if (mySeq !== navSeq) return;
@@ -481,12 +593,16 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
         .map((c) => c.fid)
         .filter(Boolean)
         .join("/");
-      history.pushState({ fid }, "", path ? `#${path}` : location.pathname);
+      history.pushState({ fid }, "", path ? `#${path}` : location.pathname + (V3 ? location.search : ""));
     }
     setListFetchedAt(Date.now());
     setCurrent(d);
     current.summary = null;
     setAllowZip(d.allowZip !== false);
+    if (V3) {
+      v3.tools.reset();
+      v3.zip.moved();
+    }
     if (quiet) return;
     render();
     loadSummary();
@@ -496,6 +612,14 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       setViewer(null);
       $("main").classList.add("hidden");
       showGate(true, !!meta.requiresPin);
+    } else if (V3 && !host.querySelector(".gallery-folder")) {
+      // Nothing painted (first load, or a deep link whose folder failed): a toast would leave a blank page.
+      const fids = location.hash.slice(1).split("/").filter(Boolean);
+      done();
+      v3.showLoadError(host, () => {
+        if (current && !quiet) return navigate(entry, { push, fromHistory }).then(openItem); // the folder that failed
+        return openAgain(fids);
+      });
     } else {
       toast("Could not open folder", String(err.message || err).slice(0, 80), "err");
     }
@@ -511,7 +635,8 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
   }
 }
 
-async function onPopState() {
+async function onPopState(event) {
+  if (V3 && event && vs.v3?.popItem()) return; // a search result is a new folder, not a step back
   const fids = (location.hash.slice(1) || "").split("/").filter(Boolean);
   const targetFid = fids.at(-1) || "";
   const idx = crumbs.findIndex((c) => c.fid === targetFid);
@@ -540,6 +665,7 @@ function goToCrumb(index) {
 }
 
 function renderCrumbs() {
+  if (V3) return v3.paintHead(meta, crumbs, goToCrumb);
   const box = $("crumbs");
   box.innerHTML = "";
   crumbs.forEach((c, i) => {
@@ -611,8 +737,14 @@ export function render(revealOnlyIds = null) {
   visibleFiles.clear();
   setLightboxItems([]);
   const folders = current?.folders || [];
+  if (V3 && current?.search && !folders.some((f) => sortFiles(f.files).length || sortFolders(f.subfolders).length)) {
+    v3.tools.showNone(host);
+    updateSelInfo();
+    return;
+  }
   if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length)) {
-    host.innerHTML = `<div class="empty">Nothing in this folder yet.</div>`;
+    if (V3) v3.showEmpty(host, meta, crumbs, goToCrumb);
+    else host.innerHTML = `<div class="empty">Nothing in this folder yet.</div>`;
     updateSelInfo();
     return;
   }
@@ -665,7 +797,7 @@ export function render(revealOnlyIds = null) {
     host.appendChild(section);
   }
   // A share whose root holds only folders looked empty at first glance.
-  if (!folders.some((f) => f.files.length) && folders.some((f) => f.subfolders?.length)) {
+  if (!(V3 && current.search) && !folders.some((f) => f.files.length) && folders.some((f) => f.subfolders?.length)) {
     const hint = document.createElement("div");
     hint.className = "empty folder-hint";
     hint.innerHTML = `${uiIcon("folder-open")}<span>Everything is inside the folder${folders.reduce((n, f) => n + (f.subfolders?.length || 0), 0) === 1 ? "" : "s"} above - open one to browse.</span>`;
@@ -735,7 +867,22 @@ function updateLoadMoreCopy(button, folder, state = "") {
   button.querySelector(".load-more-sub").textContent = total ? `${loaded} of ${total} shown` : `${loaded} shown - counting total`;
 }
 
-async function loadMore(folder, button) {
+function addPage(folder, page) {
+  folder._prefetch = null;
+  folder._prefetchPromise = null;
+  folder.files.push(...page.files);
+  for (const sub of page.subfolders || []) {
+    if (!folder.subfolders.some((s) => s.fid === sub.fid)) folder.subfolders.push(sub);
+  }
+  folder.nextPageToken = page.nextPageToken;
+}
+
+function loadMore(folder, button) {
+  folder._more = nextPage(folder, button);
+  return folder._more;
+}
+
+async function nextPage(folder, button) {
   button.disabled = true;
   updateLoadMoreCopy(button, folder, "loading");
   // Tiles in the space the next page will fill, so the page does not sit
@@ -746,15 +893,9 @@ async function loadMore(folder, button) {
   button.insertAdjacentElement("beforebegin", pending);
   try {
     const page = await prefetchMore(folder);
-    folder._prefetch = null;
-    folder._prefetchPromise = null;
     if (!page) throw new Error("No page returned");
     const newIds = new Set((page.files || []).map((file) => file.id));
-    folder.files.push(...page.files);
-    for (const sub of page.subfolders || []) {
-      if (!folder.subfolders.some((s) => s.fid === sub.fid)) folder.subfolders.push(sub);
-    }
-    folder.nextPageToken = page.nextPageToken;
+    addPage(folder, page);
     if (!appendPage(folder, button, page)) render(newIds);
   } catch {
     button.disabled = false;
@@ -806,7 +947,8 @@ function appendPage(folder, button, page) {
 // the "Load next" button (appends when it can), so the grid stays in step.
 export function loadNextPage(folder) {
   const button = [...document.querySelectorAll(".load-more-card")].find((b) => b._folder === folder);
-  return button && !button.disabled ? loadMore(folder, button) : null;
+  if (!button) return null;
+  return button.disabled ? folder._more : loadMore(folder, button);
 }
 
 export async function prefetchMore(folder) {
@@ -842,14 +984,23 @@ async function fetchMorePage(folder) {
 export function renderMeta() {
   const el = $("meta");
   el.innerHTML = "";
-  const folders = current?.folders || [];
+  // v3 search paints results over the folder; the head keeps describing the folder.
+  const live = (V3 && current?.base) || current;
+  const folders = live?.folders || [];
   const loadedCount = folders.reduce((t, f) => t + f.files.length, 0);
   const subCount = folders.reduce((t, f) => t + (f.subfolders?.length || 0), 0);
   const loadedBytes = folders.reduce((t, f) => t + f.files.reduce((x, y) => x + y.size, 0), 0);
-  const summary = current?.summary;
+  const summary = live?.summary;
   const count = summary?.files ?? loadedCount;
   const folderCount = summary?.folders ?? subCount;
   const bytes = summary?.bytes ?? loadedBytes;
+  if (V3) {
+    const newest = crumbs.length > 1
+      ? folderStats?.[crumbs.at(-1).fid]?.newest
+      : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
+    v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    return updateSelInfo(); // the summary sizes the "All" button
+  }
   el.append(chip(summary ? `${count} file${count === 1 ? "" : "s"}` : `${loadedCount} shown - counting`));
   if (folderCount) el.append(chip(`${folderCount} folder${folderCount === 1 ? "" : "s"}`));
   el.append(chip(fmtBytes(bytes)));
@@ -980,8 +1131,8 @@ export function setGalleryToolsOpen(open) {
   toggle.setAttribute("aria-expanded", String(open));
   document.body.classList.toggle("gallery-tools-open", open);
   if (open) refreshSmartGalleryHeader();
-  if (open) sheet.querySelector("button, input, select")?.focus();
-  else if (wasOpen && galleryToolsMedia.matches) toggle.focus({ preventScroll: true });
+  if (open) sheet.querySelector(V3 ? "input:checked" : "button, input, select")?.focus();
+  else if (wasOpen && (V3 || galleryToolsMedia.matches)) toggle.focus({ preventScroll: true });
 }
 
 function installSmartGalleryHeader() {
@@ -1058,6 +1209,8 @@ function installGalleryTools() {
   document.addEventListener("pointerdown", (event) => {
     const sheet = $("gallery-tools-sheet");
     if (sheet.hidden || sheet.contains(event.target) || $("gallery-tools-toggle").contains(event.target)) return;
+    // v3 closes on the scrim's click, or the tap falls through to the tile below.
+    if (V3 && event.target.id === "view-scrim") return;
     setGalleryToolsOpen(false);
   });
   syncGalleryToolsPlacement();
@@ -1093,7 +1246,8 @@ async function loadFolderStats() {
     }
     if (seq !== folderStatsSeq || !d?.indexed) return;
     folderStats = d.folders || {};
-    document.querySelectorAll(".folder-card[data-fid]").forEach((el) => decorateFolderCard(el, folderStats[el.dataset.fid]));
+    document.querySelectorAll("#folders [data-fid]").forEach((el) => decorateFolderCard(el, folderStats[el.dataset.fid]));
+    if (V3 && current) renderMeta(); // "updated ..." comes from the stats
     // Stats change folder order for every mode except name: re-render.
     if ((sortMode !== "name" || filterMode !== "all") && current) render();
   } catch {
@@ -1112,6 +1266,7 @@ function fmtAgo(ms) {
 }
 
 function decorateFolderCard(el, stats) {
+  if (V3) return v3.paintFolder(el, stats);
   if (!stats || el.classList.contains("rich") || !(stats.files || stats.folders)) return;
   el.classList.add("rich");
   const cover = document.createElement("span");
@@ -1234,10 +1389,14 @@ function folderCard(sub) {
   el.dataset.cursor = "folder";
   el.dataset.fid = sub.fid;
   el.dataset.name = sub.name;
-  installFolderHover(el, sub);
-  el.innerHTML = `${uiIcon("folder")}<span></span>${folderStats ? "" : `<i class="skel-bone folder-pending"></i>`}`;
-  el.querySelector("span").textContent = sub.name;
-  el.addEventListener("click", () => navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true }));
+  if (V3) v3.paintFolder(el);
+  else {
+    installFolderHover(el, sub);
+    el.innerHTML = `${uiIcon("folder")}<span></span>${folderStats ? "" : `<i class="skel-bone folder-pending"></i>`}`;
+    el.querySelector("span").textContent = sub.name;
+  }
+  // Only v3 search results carry a path: they can be anywhere in the album.
+  el.addEventListener("click", () => (V3 && sub.path ? v3.tools.openFound(sub.path) : navigate({ fid: sub.fid, name: sub.name, token: sub.ls }, { push: true })));
   if (folderStats) decorateFolderCard(el, folderStats[sub.fid]);
   return el;
 }
@@ -1319,8 +1478,13 @@ export function card(file) {
     e.stopPropagation();
     downloadFile(file);
   });
+  if (V3) {
+    fig.tabIndex = 0;
+    fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);
+    fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });
+  }
   fig.addEventListener("click", () => {
-    if (selected.size) return toggleSelect(file, fig);
+    if (sel3.on || selected.size) return toggleSelect(file, fig);
     // The viewer module loads on first use; on a dropped connection say so.
     if (file._lbIndex != null) {
       openViewer(file._lbIndex, fig).catch((error) => {
@@ -1332,17 +1496,18 @@ export function card(file) {
     }
     else downloadFile(file);
   });
-  installTouchSelection(fig, file);
+  if (!V3 || allowZip) installTouchSelection(fig, file); // v3 selects only to download
   installHoverPreview(fig, file);
   fig.addEventListener("pointerenter", () => clampHoverZoom(fig));
   fx.tileDepth(fig);
   if (cardObserver) cardObserver.observe(fig);
   if (hotObserver && /^video\//.test(file.mime)) hotObserver.observe(fig);
-  fig.classList.toggle("selected", selected.has(file.id));
+  fig.classList.toggle("selected", isSelected(file.id));
   return fig;
 }
 
 function plainIcon(file) {
+  if (V3) return v3.noPreview(file, iconFor(file.mime));
   const ico = document.createElement("div");
   ico.className = "file-ico";
   ico.innerHTML = `<span>${iconFor(file.mime)}</span><b>${esc(shortName(file.name))}</b>`;
@@ -1386,7 +1551,7 @@ export function scheduleLayout() {
 }
 
 function aspectOf(file) {
-  const a = file.aspect || (file.w && file.h ? file.w / file.h : /^(image|video)\//.test(file.mime) && file.thumb ? 4 / 3 : 1);
+  const a = file.aspect || (file.w && file.h ? file.w / file.h : V3 || (/^(image|video)\//.test(file.mime) && file.thumb) ? 4 / 3 : 1);
   return Math.min(2.8, Math.max(0.45, a));
 }
 
@@ -1397,14 +1562,14 @@ function layoutGallery(grid) {
   const stops = [0.52, 0.62, 0.72, 0.84, 1, 1.18, 1.36, 1.58, 1.82];
   const lo = Math.min(8, Math.floor(tileScale) - 1);
   const base = stops[lo] + (stops[Math.min(8, lo + 1)] - stops[lo]) * (tileScale - 1 - lo);
-  const target = Math.round((W < 640 ? 148 : W < 1280 ? 210 : 250) * base);
+  const target = Math.round((V3 ? (W < 640 ? 118 : 200) : W < 640 ? 148 : W < 1280 ? 210 : 250) * base);
   const planned = computeJustifiedRows(
     files.map((file) => ({ id: file.id, aspect: aspectOf(file) })),
     {
       containerWidth: W,
-      gap: W <= 640 ? 3 : 2,
+      gap: V3 ? (matchMedia("(max-width: 640px)").matches ? 3 : 4) : W <= 640 ? 3 : 2,
       targetHeight: target,
-      maxItems: W <= 640 ? 2 : Infinity,
+      maxItems: W <= 640 ? (V3 ? 3 : 2) : Infinity,
       wideThreshold: W <= 640 ? 2.2 : Infinity,
     },
   );

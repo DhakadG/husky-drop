@@ -19,6 +19,7 @@ export const vs = {
   mobileViewerControlsCleanup: () => {},
   viewerMotion: loadViewerMotion(),
   pswp: null,
+  v3: null, // share-viewer-v3.js on ?ui=3 pages
   pswpModulePromise: null,
   strip: null,
   viewerAssets: null,

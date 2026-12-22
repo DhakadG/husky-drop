@@ -23,8 +23,8 @@ export function mountStrip(instance, bar) {
     grabCursor: true,
     simulateTouch: true,
     slideToClickedSlide: false,
-    centeredSlides: false,
-    centeredSlidesBounds: false,
+    centeredSlides: !!vs.v3, // v3 keeps the open photo in the middle
+    centeredSlidesBounds: !!vs.v3,
     watchOverflow: true,
     nested: true,
     touchMoveStopPropagation: true,
@@ -129,6 +129,7 @@ export function stripSlide(f, i) {
     img.referrerPolicy = "no-referrer";
     img.src = thumbUrl(f, 160);
     img.alt = "";
+    if (vs.v3) img.onerror = () => img.remove(); // a plain tile, not a broken picture
     el.appendChild(img);
   } else {
     const span = document.createElement("span");

@@ -152,11 +152,15 @@
       "public/share-state.js",
       "public/share-gallery-layout.js",
       "public/share-select.js",
+      "public/share-v3.js",
+      "public/share-tools-v3.js",
+      "public/share-zip-v3.js",
       "public/share-selection-engine.js",
       "public/share-smart-header.js",
       "public/share-cache.js",
       "public/share-download.js",
-      "src/share.js"
+      "src/share.js",
+      "src/share-search.js"
     ],
     "html": [
       "public/share.html"
@@ -164,6 +168,7 @@
     "api": [
       "/api/share/list",
       "/api/share/summary",
+      "/api/share/search",
       "/api/share/stats",
       "/api/share/warm"
     ]
@@ -180,6 +185,8 @@
       "public/share-viewer-panels.js",
       "public/share-viewer-strip.js",
       "public/share-viewer-video.js",
+      "public/share-viewer-v3.js",
+      "public/share-viewer-parts-v3.js",
       "public/share-preview.js",
       "src/exif.js"
     ],
@@ -198,6 +205,8 @@
       "src/media-cache.js",
       "src/share-media.js",
       "src/share-zip.js",
+      "src/share-zip-scope.js",
+      "src/share-zip-track.js",
       "src/share-token.js",
       "src/share-previews.js"
     ],
@@ -206,7 +215,9 @@
       "/api/share/media/*",
       "/api/share/dl/*",
       "/api/share/zip-ticket",
-      "/api/share/zip/*"
+      "/api/share/zip/*",
+      "/api/share/zip-status/*",
+      "/api/share/zip-cancel/*"
     ]
   },
   "share-index": {

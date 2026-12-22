@@ -15,10 +15,16 @@ import { trackEvent } from "./share-beacon.js";
 import { downloadFormat } from "./share-download.js";
 
 // Selection (click, drag, touch) + zip download.
+
+// The v3 gallery selects in an explicit mode, and its "all" is a scope the
+// server resolves, not a list of files (share-zip-v3.js). v2 leaves this alone.
+export const sel3 = { on: false, all: false, except: new Map(), paint: null };
+export const isSelected = (id) => (sel3.all ? !sel3.except.has(id) : selected.has(id));
+
 // ---- Selection + zip ----
 
 const touchSelection = createDragSelectionController({
-  isSelected: (fileId) => selected.has(fileId),
+  isSelected,
   setSelected: (fileId, on) => {
     const file = visibleFiles.get(fileId);
     if (!file?._el) return;
@@ -119,17 +125,19 @@ export function installTouchSelection(fig, file) {
 }
 
 function setSelection(file, fig, on) {
-  const changed = selected.has(file.id) !== on;
-  if (on) selected.set(file.id, file);
+  const changed = isSelected(file.id) !== on;
+  if (sel3.paint) sel3.on = true;
+  if (sel3.all) on ? sel3.except.delete(file.id) : sel3.except.set(file.id, file);
+  else if (on) selected.set(file.id, file);
   else selected.delete(file.id);
   fig.classList.toggle("selected", on);
   if (changed && on) fx.pop(fig.querySelector(".g-check"));
-  document.body.classList.toggle("selecting", selected.size > 0);
+  document.body.classList.toggle("selecting", sel3.on || selected.size > 0);
   updateSelInfo();
 }
 
 export function toggleSelect(file, fig) {
-  setSelection(file, fig, !selected.has(file.id));
+  setSelection(file, fig, !isSelected(file.id));
 }
 
 export function selectAll(on) {
@@ -149,6 +157,7 @@ export function selectAll(on) {
 }
 
 export function updateSelInfo() {
+  if (sel3.paint) return sel3.paint();
   const files = [...selected.values()];
   const bytes = files.reduce((t, f) => t + f.size, 0);
   $("sel-info").textContent = files.length ? `${files.length} selected - ${fmtBytes(bytes)}` : "";
