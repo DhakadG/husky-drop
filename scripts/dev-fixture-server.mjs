@@ -142,6 +142,7 @@ const GALLERY_STATES = {
   "fx-favsfail": {}, // hearts cannot be saved
   "fx-order": { sort: "custom" }, // the last folder comes first
   "fx-live": {}, // Live Photos
+  "fx-new": {}, // every fourth photo came an hour ago; the last visit is what the browser keeps
   "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
   "fx-pin": { requiresPin: true },
   "fx-locked": { requiresPin: true },
@@ -605,7 +606,21 @@ function galleryList(gallery, slug, folderToken) {
       subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}`, ...(slug === "fx-order" && { pos: subfolders.length - subfolders.indexOf(key) }) })),
     }],
     allowZip: true,
+    now: Date.now(),
   }];
+}
+
+const HOUR = 3_600_000;
+const isLate = (file) => Number(file.id.split("-")[1]) % 4 === 0;
+const withAdded = (file) => ({ ...file, added: Date.now() - (isLate(file) ? 1 : 24 * 30) * HOUR });
+function newList(gallery, token) {
+  const [, answer] = galleryList(gallery, "fx-new", token);
+  answer.folders[0].files = answer.folders[0].files.map(withAdded);
+  return [200, answer];
+}
+function newFiles(gallery, since, from = 0) {
+  const files = searchGallery(gallery, "").files.map(withAdded).filter((file) => file.added > since);
+  return [200, { indexed: true, total: files.length, files: files.slice(from, from + 200) }];
 }
 
 const PAGE = 3;
@@ -653,8 +668,8 @@ const GALLERY_POSTS = {
     return GALLERY_STATES[slug].requiresPin && pin !== "1234" ? [403, { error: "wrong PIN" }] : [200, { ok: true }];
   },
   redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
-  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken), folderToken) : galleryList(gallery, slug, folderToken)),
-  search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
+  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-new" ? newList(gallery, folderToken) : slug === "fx-paged" ? pagedList(gallery, Number(pageToken), folderToken) : galleryList(gallery, slug, folderToken)),
+  search: (gallery, { slug, q, since, from }) => since !== undefined ? newFiles(gallery, since, from) : [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
   favs: (gallery, body) => favsAnswer(gallery, body),
   comments: (gallery, body) => commentsAnswer(gallery, body),
   summary(gallery, { slug, folderToken = "" }) {

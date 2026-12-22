@@ -337,7 +337,7 @@ export async function listShareFiles(request, env, ctx) {
       hasMore: !!page.nextPageToken,
     });
   }
-  return json({ folders, allowZip: share.allowZip !== false });
+  return json({ folders, allowZip: share.allowZip !== false, now: Date.now() });
 }
 
 export async function resolveShareTargets(env, share, body) {

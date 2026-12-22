@@ -8,7 +8,7 @@ import { toast } from "./v3-feedback.js";
 
 const form = $("settings-form");
 const TEXT = ["name", "contact"];
-const FLAGS = ["allowZip", "showLocation", "dark"];
+const FLAGS = ["allowZip", "showLocation", "dark", "newBadges"];
 let saved = null;
 let photo = ""; // a new picture that is not saved yet
 let photoAt = 0;

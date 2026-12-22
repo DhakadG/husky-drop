@@ -80,6 +80,10 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   share-index blob in R2; `{indexed:false}` until the first index lands.
 > - `POST /api/share/summary` answers from the same blob when the share is
 >   indexed (`indexedAt` present) and only walks Drive otherwise.
+> - `POST /api/share/search` with `{slug, pin, since, from?}` instead of `q` gives
+>   what was added to the whole share after `since` (ms, Drive's `createdTime`),
+>   newest first: `{indexed, total, files}`, 200 `files` from number `from`. A
+>   listing carries the server's `now` for the next `since`.
 > - `POST /api/share/search` `{slug, pin, q, folderToken?}` - file and folder
 >   names below the share's current folders (or below `folderToken`), answered
 >   from the share-index blobs, never Drive. Every word of `q` must occur in
@@ -281,7 +285,7 @@ replaced (see RUNBOOK). Each link and share has `lastDay`: the newest UTC day
 (`YYYY-MM-DD`) with any traffic, or `null`.
 
 `GET /api/admin/settings` returns `{name, contact, photoAt, allowZip, showLocation,
-dark}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
+dark, newBadges}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
 under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 `contact` takes an email address or an `https://` address, else 400. `allowZip`
 and `showLocation` only preset the v3 form for a new share. Changes reach every

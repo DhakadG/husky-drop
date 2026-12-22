@@ -30,7 +30,7 @@ values.set("share:s", JSON.stringify(share));
 values.set("share:open", JSON.stringify({ ...share, slug: "open", pinHash: null }));
 values.set("share:go", JSON.stringify({ ...share, slug: "go", mode: "redirect" }));
 
-const row = (id, f, n, t, extra = {}) => ({ id, f, n, s: 10, m: "image/jpeg", t, r: "abc123", th: 1, w: 1, d: 0, ...extra });
+const row = (id, f, n, t, extra = {}) => ({ id, f, n, s: 10, m: "image/jpeg", t, c: t, r: "abc123", th: 1, w: 1, d: 0, ...extra });
 const folders = {
   root: { name: "Root", path: "Root", root: true, subfolders: ["trip"] },
   trip: { name: "Goa Trip", path: "Root/Goa Trip", parent: "root", subfolders: ["day"] },
@@ -110,6 +110,14 @@ const banned = await worker.fetch(new Request("https://drop.test/api/share/searc
   LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async () => Response.json({ banned: true }) }) },
 }, { waitUntil() {} });
 assert.deepEqual([banned.status, await banned.json()], [403, { error: "blocked" }], "a banned visitor cannot search");
+
+const all = await search({ since: 0 });
+assert.deepEqual([all.status, all.total, all.files.length], [200, 209, 200], "since: the whole share");
+const times = all.files.map((f) => f.added);
+assert.deepEqual(times, [...times].sort((x, y) => y - x), "newest first");
+assert.equal((await search({ since: times[0] })).total, 0, "nothing after the newest");
+assert.equal((await search({ since: 0, from: 200 })).files.length, 9, "the rest");
+assert.equal((await search({ since: 0, pin: "" })).status, 403);
 
 assert.deepEqual(outbound.filter((u) => u.includes("googleapis")), [], "search never calls Drive");
 console.log("share-search test: ok");

@@ -3,6 +3,7 @@
 import { allowZip, current, meta } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { forget, planSave, readStatus, refreshPage, save, savedVideos, works } from "./share-offline-save-v3.js";
+import { addedSince } from "./share-new-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 import { render } from "./share.js";
 
@@ -211,9 +212,12 @@ export function sync() {
 }
 
 // The server's totals for the whole album, against the ones that were saved.
-export function compare(summary) {
+export async function compare(summary) {
   if (!status?.complete || job || away() || (summary.files === status.files && summary.bytes === status.total)) return;
-  tell("accent", "refresh", `Your offline copy is from ${day(status.at)}. The album has changed since then.`, ["Update", () => void run(null, status.withVideos)], { stale: true });
+  const added = (await addedSince(status.at))?.total;
+  if (!status || job) return;
+  const what = added ? `${meta.ownerName || "The owner"} added ${some(added, "item")} since then.` : "The album has changed since then.";
+  tell("accent", "refresh", `Your offline copy is from ${day(status.at)}. ${what}`, ["Update", () => void run(null, status.withVideos)], { stale: true });
 }
 
 export async function begin() {
