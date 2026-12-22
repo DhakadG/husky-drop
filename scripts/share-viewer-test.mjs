@@ -10,9 +10,9 @@ try {
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const [shareJs, shareHtml, shareCss, shareFx, publicJs, viewerEngine, shareBackend, worker, drive, pkg] = await Promise.all([
-  Promise.all(["share", "share-state", "share-utils", "share-beacon", "share-download", "share-preview", "share-viewer", "share-viewer-state", "share-viewer-assets", "share-viewer-video", "share-viewer-panels", "share-viewer-info", "share-viewer-strip", "share-select"].map((n) => read(`public/${n}.js`))).then((parts) => parts.join("\n").replace(/\bvs\./g, "")),
+  Promise.all(["share", "share-urls", "share-state", "share-utils", "share-beacon", "share-download", "share-preview", "share-viewer", "share-viewer-state", "share-viewer-assets", "share-viewer-video", "share-viewer-panels", "share-viewer-info", "share-viewer-strip", "share-select"].map((n) => read(`public/${n}.js`))).then((parts) => parts.join("\n").replace(/\bvs\./g, "")),
   read("public/share.html"),
-  read("public/style.css"),
+  Promise.all([read("public/player.css"), read("public/style.css")]).then((parts) => parts.join("\n")),
   read("public/share-fx.js"),
   read("public/public.js"),
   read("public/share-viewer-engine.js"),

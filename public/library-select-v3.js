@@ -8,6 +8,7 @@ import { coverItems } from "./library-arrange-v3.js";
 import { areFavs, favourite } from "./library-favourites-v3.js";
 import { hide } from "./library-index-v3.js";
 import { openTags, startTags, untag } from "./library-people-v3.js";
+import { whileChoosing } from "./library-player-v3.js";
 import { fileOfTile } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
@@ -20,6 +21,7 @@ let last = null; // the tile clicked last, for shift-click
 let page = { redraw() {}, folder: () => null, name: () => "", person: () => null };
 
 export const selecting = () => on;
+whileChoosing(selecting);
 const tiles = () => [...document.querySelectorAll("#grid:not([hidden]) .c-photo-tile, #months:not([hidden]) .c-photo-tile")];
 
 // ---- Marking tiles ----

@@ -1,12 +1,12 @@
 // The Duplicates page: groups of copies, one group side by side, and the trash.
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { clock, count, isVideo } from "./library-data-v3.js";
+import { clock, count, isVideo, thumb } from "./library-data-v3.js";
 import { arrange, duplicates, freeable } from "./library-duplicates-data-v3.js";
 import { button, drawNotes, indexFailed, stage } from "./library-found-v3.js";
 import { hide, index, readTagsAgain } from "./library-index-v3.js";
 import { putBack } from "./library-select-v3.js";
-import { bones, thumb } from "./library-view-v3.js";
+import { bones } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 const AT_ONCE = 4; // as in src/library-duplicates.js

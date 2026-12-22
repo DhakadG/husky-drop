@@ -3,7 +3,7 @@ import { createVideoSession, projectVideoTimeline } from "./share-video-session.
 import { fx, uiIcon } from "./share-state.js";
 import { downloadFile, ensureFreshDownload, tokenFresh } from "./share-download.js";
 import { adoptPreviewVideo, videoWarmLease } from "./share-preview.js";
-import { inlineUrl, previewUrl, thumbUrl } from "./share.js";
+import { inlineUrl, previewUrl, thumbUrl } from "./share-urls.js";
 
 // PhotoSwipe viewer + Swiper thumbstrip.
 import { formatVideoTime, syncRefreshedVideoThumbnails, applyImageTransform } from "./share-viewer.js";
@@ -115,6 +115,7 @@ export function registerVideoContent(instance) {
         return source;
       },
       onState: ({ state, error, errorKind }) => {
+        if (state === "error" && errorKind === "codec" && wantHd && previewUrl(file)) return backToPreview();
         if (state === "playing") hasPlayed = true;
         if (state === "playing") resumeAfterRefresh = true;
         if (["paused", "ended"].includes(state)) resumeAfterRefresh = false;
@@ -138,6 +139,14 @@ export function registerVideoContent(instance) {
         }
       },
     });
+    // The browser cannot play the original (HEVC on many computers): the copy goes on, and HD is off for this video.
+    const backToPreview = () => {
+      wantHd = false;
+      quality.disabled = true;
+      quality.setAttribute("aria-pressed", "false");
+      quality.title = "Your browser cannot play the original of this video";
+      queueMicrotask(() => session.retry({ play: true, preserveTime: true }).catch(() => {}));
+    };
     const syncTime = () => {
       const { currentTime, duration } = projectVideoTimeline(video);
       seek.max = String(duration);
