@@ -321,6 +321,10 @@
       "public/share-comments-v3.js",
       "public/share-slideshow-v3.js",
       "public/share-live-v3.js",
+      "public/share-offline-v3.js",
+      "public/share-offline-save-v3.js",
+      "public/sw.js",
+      "public/sw-keys.js",
       "public/share-music-v3.js",
       "src/profiles.js",
       "public/v3-profile.js"

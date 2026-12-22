@@ -8,9 +8,10 @@ import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import * as live from "./share-live-v3.js";
+import * as offline from "./share-offline-v3.js";
 import * as comments from "./share-comments-v3.js";
 
-export { comments, favs, live, tools, zip };
+export { comments, favs, live, offline, tools, zip };
 export { pairLive } from "./share-viewer-parts-v3.js";
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
@@ -37,11 +38,11 @@ function report(event) {
 }
 $("report-btn").addEventListener("click", report);
 
-const offline = (on) => $("offline-note").classList.toggle("hidden", !on);
-addEventListener("offline", () => offline(true));
-addEventListener("online", () => offline(false));
-offline(!navigator.onLine);
-$("offline-close").addEventListener("click", () => offline(false));
+const noNetwork = (on) => $("offline-note").classList.toggle("hidden", !on);
+addEventListener("offline", () => noNetwork(true));
+addEventListener("online", () => noNetwork(false));
+noNetwork(!navigator.onLine);
+$("offline-close").addEventListener("click", () => noNetwork(false));
 
 let locked = 0;
 const syncUnlock = () => { $("pin-go").disabled = locked > 0 || !$("pin").value.trim(); };
@@ -60,6 +61,10 @@ export function showGone(status, meta) {
 }
 
 export function paintOwner(meta) {
+  if (meta.offline) { // sw.js answered from the copy on this device
+    $("offline-text").textContent = "You’re offline. This is the copy saved on this device.";
+    noNetwork(true);
+  }
   const initial = (meta.ownerName || meta.label || "?").trim().charAt(0).toUpperCase();
   for (const el of document.querySelectorAll(".g3-initial")) paintAvatar(el, initial, meta.ownerPhoto);
   for (const el of document.querySelectorAll(".g3-album")) el.textContent = meta.label;
@@ -181,6 +186,7 @@ export const SKELETON = `<div class="g3-skeleton"><div class="is-folders">${'<sp
 
 // A file with no thumbnail (or one that failed): icon, type and name.
 export function noPreview(file, kind) {
+  if (file.thumb && offline.away()) return h("div", "file-ico g3-nopreview o3-lost", i3("wifi-off"), h("span", "", "Not saved offline"));
   const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1].toUpperCase() || kind;
   return h(
     "div", "file-ico g3-nopreview",
@@ -188,6 +194,12 @@ export function noPreview(file, kind) {
     h("span", "", ext),
     h("b", "", `${file.name} · ${fmtBytes(file.size)}`),
   );
+}
+
+// After every drawing of a listing.
+export function painted(current) {
+  live.sync(current);
+  offline.sync();
 }
 
 // One edit at a time, and its result everywhere the guest's name stands.

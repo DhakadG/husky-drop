@@ -386,6 +386,10 @@ const pairOf = (n, videoSize, dl) => {
   return clip;
 };
 
+const ready = (record) => {
+  Object.assign(record.listing, { preview: fixtureMediaPath("h264-video"), previewExpiresAt: FAR_FUTURE, previewState: "ready" });
+  return record;
+};
 const waiting = (record) => {
   record.listing.previewState = "queued";
   return record;
@@ -407,7 +411,7 @@ function buildGallery(videoSize) {
   ];
   const videos = (from) => [galleryRecord(from, videoSize), galleryRecord(from + 1, videoSize)]; // ids >= 300: 16:9 thumbs
   return new Map([
-    ["", { fid: "", name: "Himachal trip 2026", files: [...named(photos(0, 24)), ...videos(302)], subfolders: ["day1", "day2", "day3", "videos"] }],
+    ["", { fid: "", name: "Himachal trip 2026", files: [...named(photos(0, 24)), ...videos(302).map(ready)], subfolders: ["day1", "day2", "day3", "videos"] }],
     ["fx:day1", { fid: "fx-day1", name: "Day 1 · Manali", files: named(photos(100, 8)), subfolders: ["oldtown"] }],
     ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
     ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: [...photos(200, 6), ...odd], subfolders: [] }],

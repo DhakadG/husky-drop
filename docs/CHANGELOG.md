@@ -4,6 +4,20 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: save an album offline
+
+"Save offline" keeps an album on the device: every folder, two sizes of each photo, and the 720p previews of videos if the guest wants them. With no signal the same link opens the copy.
+
+- **The network always comes first** for pages, scripts and lists. The copy answers only when a request gets no answer at all, so a deploy is never hidden behind an old copy. Photos and videos come from the copy first, because one version of a file never changes.
+- **The service worker (`sw.js`) is there only for guests who save.** It covers `/s/` and nothing else. The RUNBOOK says how to take it back.
+- **The copy ends with the album.** It is deleted after the last day of the album, when the album is paused, closed or gone, when its PIN changes, and when the guest signs out or uses another account. A device that stays offline knows only the last day.
+- **Downloads off means no copy**, for an album and for a single photo.
+- A PIN album asks for its PIN offline too.
+- A save can pause and continue, and it skips what is already there. A full device keeps what it has and offers to save only the photos.
+- "About 1.2 GB" is an estimate from the number of photos and the length of the videos. The server does not know the size of a preview.
+- **"Only on Wi-Fi"** shows only on devices that tell the browser about their connection. Safari and Firefox do not.
+- When the album changes, the page says so and offers an update. It does not say how many photos are new, because the totals do not tell.
+
 ## 2026-12-22 — Arukura v3: "Preparing a preview"
 
 A video that the browser cannot play, and that still waits for its 720p preview, now says that the preview is being made. Before, it said only that the format cannot play, as if nothing would change. A video whose preview failed keeps the old text. The text says "later" and not "in a few minutes" as in the design, because previews can wait for the nightly run.
