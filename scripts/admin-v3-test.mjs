@@ -143,6 +143,8 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   const [svg, days] = chart([{ day: new Date().toISOString().slice(0, 10), bytes: 2048 }]);
   assert.equal(svg.kids.length, 30);
   assert.match(days.kids[1].kids[0], /^Most: 2.* on \d+ \w+$/);
+  const [, , note] = chart([{ day: new Date().toISOString().slice(0, 10), bytes: 2048, files: 7 }], "files");
+  assert.equal(note.kids[0], "7 today · 7 in 30 days", "a count is not shown as bytes");
 }
 
 console.log("admin-v3-test: ok");

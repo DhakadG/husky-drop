@@ -270,6 +270,7 @@ $("banner-close").addEventListener("click", () => {
   bannerClosed = true;
   $("drive-banner").hidden = true;
 });
+$("home-metric").addEventListener("change", render);
 $("banner-check").addEventListener("click", refresh);
 $("load-retry").addEventListener("click", () => {
   polls = SLOW_EVERY; // everything again, the open page too

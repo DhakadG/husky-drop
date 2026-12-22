@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — v3 admin: last pieces of the old pages
+
+- The chart on Home can show files, people uploading, drop page opens, album opens and downloads again, not only what was received.
+- A drop without a Drive folder (Drive was away when it was made) has a button that makes the folder. v3 only said that it was being made.
+
 ## 2026-12-23 — v3 admin: image archive
 
 `/admin/images` is a v3 page now, one step below System, Jobs. Choose folders, see at once how much smaller their photos get, and start. Jobs and rules are on the same page.
