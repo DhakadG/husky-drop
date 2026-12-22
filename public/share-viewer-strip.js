@@ -54,8 +54,8 @@ export function fillStrip(from = 0) {
   const row = vs.strip.wrapperEl;
   [...row.children].slice(from).forEach((el) => el.remove());
   row.append(...lightboxItems.slice(from).map((f, i) => stripSlide(f, from + i)));
-  applyStripScale(vs.pswp.element, false);
-  syncStrip(vs.pswp.currIndex);
+  applyStripScale(vs.pswp.element, true);
+  syncStripActive();
 }
 
 export function stopFilmstripPropagation(host) {
@@ -154,15 +154,13 @@ export function stripSlide(f, i) {
 
 export function syncStripActive() {
   if (!vs.strip) return;
-  vs.strip.slides.forEach((el) => {
-    el.classList.toggle("active", Number(el.dataset.i) === vs.pswp?.currIndex);
-  });
+  vs.strip.wrapperEl.querySelector(".active")?.classList.remove("active");
+  vs.strip.wrapperEl.children[vs.pswp?.currIndex]?.classList.add("active");
 }
 
 export function syncStrip(index) {
   if (!vs.strip) return;
-  vs.strip.update();
-  vs.strip.slideTo(index, 0, false);
+  // No update() here: it measures every thumbnail, and only a new size or new files need that.
   requestAnimationFrame(() => centerStripSlide(index));
   syncStripActive();
 }

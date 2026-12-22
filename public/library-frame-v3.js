@@ -72,13 +72,15 @@ export function assetError(state, file) {
   clearFailure();
   if (!state.error) return;
   const shown = [...(vs.pswp.currSlide?.content?.element?.querySelectorAll("img") || [])].some((img) => img.naturalWidth);
-  const retry = button("c-button is-ghost", "", () => {
+  const none = /unavailable|HTTP 404/.test(state.error); // else Drive was busy, or the connection broke
+  const retry = (kind) => button(`c-button ${kind}`, "", () => {
     clearFailure();
     void (state.failedTier === "full" ? vs.viewerAssets?.ensureFull(file, { force: true }) : vs.viewerAssets?.activate(file));
   }, i3("retry"), "Retry");
   // A small picture is still the photo: say so quietly instead of covering it.
-  ui.root.append(shown ? h("div", "vw3-soft t-body-small", "Showing a smaller preview.", retry)
-    : failure("image", "No preview", "Google Drive has no picture of this file. The file itself is fine.", ...waysOut(file.row)));
+  ui.root.append(shown ? h("div", "vw3-soft t-body-small", "Showing a smaller preview.", retry("is-ghost"))
+    : none ? failure("image", "No preview", "Google Drive has no picture of this file. The file itself is fine.", ...waysOut(file.row))
+      : failure("alert", "The preview didn’t load", "Google Drive may be busy. The file itself is fine.", retry("is-secondary"), ...waysOut(file.row)));
   ui.root.classList.toggle("is-failed", !shown);
 }
 
