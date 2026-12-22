@@ -61,6 +61,25 @@
       "/api/admin/events"
     ]
   },
+  "admin-v3-system": {
+    "title": "Admin v3 — system",
+    "what": "/admin/pipelines?ui=3 (background jobs with their buttons) and /admin/logs?ui=3 (the app log).",
+    "files": [
+      "public/admin-jobs-v3.js",
+      "public/admin-jobs-data-v3.js",
+      "public/admin-log-v3.js",
+      "public/admin-system-v3.css",
+      "src/pipelines.js",
+      "src/applog.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "endpoints": [
+      "/api/admin/pipelines",
+      "/api/admin/logs"
+    ]
+  },
   "admin-v3-shares": {
     "title": "Admin v3 — shares",
     "what": "/admin/shares?ui=3: the shares list, and one share with its folders and viewers.",

@@ -1,0 +1,78 @@
+/* v3 admin: System (jobs, log). */
+.s3-tabs { display: flex; gap: var(--space-24); border-bottom: 1px solid var(--color-border); }
+.s3-tabs a { padding: 10px 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--color-text-3); font: 500 15px/20px var(--font-sans); text-decoration: none; }
+.s3-tabs a:hover { color: var(--color-text); }
+.s3-tabs a[aria-current] { border-color: var(--color-accent); color: var(--color-text); }
+.s3-links { display: none; }
+:is(.s3-tabs a, .s3-links a, .j3-link, .l3-line):focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); border-radius: var(--radius-sm); }
+.s3-page { display: flex; flex-direction: column; gap: var(--space-20); }
+
+.j3-list { margin: 0; padding: 0 var(--space-20); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; }
+.j3-row { display: grid; grid-template-columns: 40px minmax(0, 260px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-16); min-height: 73px; padding: var(--space-12) 0; }
+.j3-row + .j3-row { border-top: 1px solid var(--color-border); }
+.j3-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--color-surface-2); color: var(--color-text-2); }
+.j3-row.is-failed .j3-tile { background: var(--color-err-bg); color: var(--color-err); }
+.j3-tile .ico3 { width: 18px; height: 18px; }
+.j3-name h2 { margin: 0; overflow-wrap: anywhere; }
+.j3-of { font-weight: 400; color: var(--color-text-2); }
+.j3-status { display: flex; align-items: center; gap: 6px; color: var(--color-text-2); }
+.j3-status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-3); }
+.j3-status.is-running::before { background: var(--color-ok); }
+.j3-status.is-paused::before { background: var(--color-warn); }
+.j3-status.is-failed { color: var(--color-err); }
+.j3-status.is-failed::before { background: currentColor; }
+.j3-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); }
+.j3-more p:empty { display: none; }
+.j3-more p { margin: 0; color: var(--color-text-2); overflow-wrap: anywhere; }
+.j3-bar { flex: 1 0 100%; height: 4px; border: 0; border-radius: 2px; overflow: hidden; background: var(--color-surface-2); accent-color: var(--color-accent); appearance: none; }
+.j3-bar::-webkit-progress-bar { background: var(--color-surface-2); }
+.j3-bar::-webkit-progress-value { background: var(--color-accent); }
+.j3-bar::-moz-progress-bar { background: var(--color-accent); }
+.j3-link { position: relative; padding: 0; border: 0; background: none; color: var(--color-accent); font-family: inherit; text-decoration: none; cursor: pointer; }
+.j3-link::after { content: ""; position: absolute; inset: -13px -6px; } /* 44px target */
+.j3-link:hover { text-decoration: underline; }
+.j3-acts { display: flex; gap: var(--space-8); }
+.j3-foot { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); color: var(--color-text-2); }
+
+.l3-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+.l3-tools .c-filter-chip[aria-pressed="true"] { border-color: var(--color-text) !important; background: var(--color-text) !important; color: var(--color-surface) !important; }
+.l3-tools .a3-select { margin-left: auto; }
+.l3-list { margin: 0; padding: 0 var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; }
+.l3-day { padding: var(--space-12) var(--space-8) var(--space-4); color: var(--color-text-2); }
+.l3-row { border-bottom: 1px solid var(--color-border); }
+.l3-row:last-child { border-bottom: 0; }
+.l3-line { display: grid; grid-template-columns: 68px 44px minmax(0, 1fr) 20px; align-items: baseline; gap: var(--space-12); padding: 10px var(--space-8); font: 400 14px/20px var(--font-sans); list-style: none; }
+summary.l3-line { cursor: pointer; }
+summary.l3-line::-webkit-details-marker { display: none; }
+.l3-line .ico3 { align-self: center; width: 16px; height: 16px; color: var(--color-text-2); }
+details[open] .l3-line .ico3 { transform: rotate(180deg); }
+.l3-time { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.l3-level { color: var(--color-text-2); font-size: 12px; font-weight: 500; }
+.l3-level.is-error { color: var(--color-err); }
+.l3-level.is-warn { color: var(--color-warn); }
+.l3-text { overflow-wrap: anywhere; }
+.l3-area { color: var(--color-text-3); }
+.l3-detail { max-height: 320px; margin: 0 var(--space-8) var(--space-12); padding: var(--space-12); overflow: auto; border-radius: var(--radius-control); background: var(--color-surface-2); font: 400 12px/18px ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.l3-trouble { display: flex; align-items: center; align-self: flex-start; gap: var(--space-8); padding: var(--space-4) var(--space-8) var(--space-4) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.l3-trouble > .ico3 { width: 16px; height: 16px; color: var(--color-warn); }
+.s3-page [hidden] { display: none; }
+#log-older { align-self: flex-start; }
+#log-csv, .a3-head > .j3-online { margin-left: auto; }
+
+@media (max-width: 767px) {
+  .s3-page { gap: var(--space-12); }
+  .s3-tabs { display: none; }
+  .s3-links { display: flex; gap: var(--space-24); }
+  .s3-links a { padding: 12px 0; color: var(--color-accent); font: 500 15px/20px var(--font-sans); text-decoration: none; }
+  .a3-head > .j3-online { flex: 0 0 100%; order: 1; margin: 0; }
+  .j3-list { display: grid; gap: var(--space-12); padding: 0; border: 0; background: none; }
+  .j3-row, .j3-row + .j3-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-4) var(--space-12); padding: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+  .j3-more { grid-area: 2 / 2 / 3 / 4; }
+  .j3-more:not(:has(.j3-bar, .j3-link, p:not(:empty))) { display: none; }
+  .j3-acts { grid-area: 1 / 3; }
+  .l3-list { padding: 0; border: 0; background: none; }
+  .l3-line { grid-template-columns: 62px 38px minmax(0, 1fr) 16px; gap: var(--space-8); padding: var(--space-12) 0; }
+  .l3-day { padding-inline: 0; }
+  #log-older { width: 100%; }
+  .l3-tools .a3-select { margin-left: 0; }
+}

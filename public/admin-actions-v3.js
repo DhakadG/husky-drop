@@ -178,3 +178,9 @@ export const linkItems = (link, act, extra = {}) => [
   link.archived ? ["inbox", "Unarchive", () => act.unarchive([link])] : ["archive", "Archive", () => act.archive([link])],
   ["trash", "Delete", extra.remove || (() => act.remove([link])), "is-destructive"],
 ];
+
+export function saveCsv(name, text) {
+  const a = Object.assign(h("a"), { href: URL.createObjectURL(new Blob([text], { type: "text/csv" })), download: `arukura-${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}

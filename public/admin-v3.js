@@ -1,9 +1,12 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
-import { failedJobs, mergeLive } from "./admin-data-v3.js";
+import { mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { failedJobs } from "./admin-jobs-data-v3.js";
+import { openJobs, renderJobs } from "./admin-jobs-v3.js";
+import { loadLog, renderLog } from "./admin-log-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
 import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
@@ -15,7 +18,7 @@ import { toast } from "./v3-feedback.js";
 // the polling. Each screen has its own module; sections without one yet open
 // their v2 pages.
 // series and failed stay null until loaded, so "could not check" never reads as "nothing".
-const state = { overview: null, series: null, live: [], failed: null, driveDown: false, failedLoad: false };
+const state = { overview: null, series: null, live: [], jobs: null, failed: null, driveDown: false, failedLoad: false };
 const POLL_MS = 60_000; // the overview walks every link in KV; live rows come over the socket
 const SLOW_EVERY = 5; // charts and jobs, in polls
 let on = false;
@@ -38,6 +41,8 @@ const VIEWS = {
   share: { nav: "/admin/shares", title: "Share", render: renderShare },
   people: { nav: "/admin/people", title: "People", render: renderPeople },
   person: { nav: "/admin/people", title: "Person", render: renderPerson },
+  jobs: { nav: "/admin/pipelines", title: "System", render: renderJobs },
+  log: { nav: "/admin/pipelines", title: "Log", render: renderLog },
 };
 const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"], people: ["people", "person"] };
 const OPEN = { drop: openDrop, share: openShare, person: openPerson };
@@ -46,6 +51,8 @@ function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
+  if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
+  if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
   if (!list) return null;
   return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
@@ -68,6 +75,8 @@ function show(focus) {
   if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
   if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
   if (route.view === "people") openPeople(state, go);
+  if (route.view === "jobs") openJobs(state, redraw, go);
+  if (route.view === "log") loadLog();
   render();
   if (!focus) return;
   scrollTo(0, 0);
@@ -153,6 +162,7 @@ function render() {
   const failed = !state.overview && state.failedLoad;
   $("load-error").hidden = !failed;
   document.body.classList.toggle("is-failed", failed); // no placeholders next to the message
+  if (state.jobs) state.failed = failedJobs(state.jobs);
   if (!state.overview) return;
   $("home-loading").hidden = true;
   renderShell();
@@ -169,6 +179,7 @@ async function refresh() {
     route.view === "drop" && loadDrop(),
     route.view === "share" && loadShare(),
     route.view === "people" && slow && loadGuests(),
+    route.view === "log" && loadLog(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
@@ -177,7 +188,7 @@ async function refresh() {
     state.live = overview.value.active || [];
   }
   if (series.value) state.series = series.value.rows || [];
-  if (pipelines.value) state.failed = failedJobs(pipelines.value);
+  if (pipelines.value) state.jobs = pipelines.value;
   state.failedLoad = overview.status === "rejected";
   render();
 }

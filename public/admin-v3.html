@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/admin-drops-v3.css" />
 <link rel="stylesheet" href="/admin-shares-v3.css" />
 <link rel="stylesheet" href="/admin-people-v3.css" />
+<link rel="stylesheet" href="/admin-system-v3.css" />
 <link rel="stylesheet" href="/admin-form-v3.css" />
 </head>
 <!-- The v3 admin, served for /admin?ui=3 while it is built. drop-v3.css is here
@@ -54,7 +55,7 @@
       <li><a class="c-rail-link" href="/admin/links?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
       <li><a class="c-rail-link" href="/admin/shares?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
       <li><a class="c-rail-link" href="/admin/people?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
-      <li><a class="c-rail-link" href="/admin/pipelines"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></a></li>
+      <li><a class="c-rail-link" href="/admin/pipelines?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></a></li>
     </ul>
     <div class="c-rail-spacer"></div>
     <div class="c-rail-footer">
@@ -257,6 +258,41 @@
       </div>
       <div class="a3-drop-acts" id="person-acts"></div>
     </div>
+
+    <div class="a3-page" data-view="jobs" id="jobs-view" hidden>
+      <header class="a3-head">
+        <div><h1 class="t-title" tabindex="-1">System</h1></div>
+        <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
+        <div class="j3-online"><span class="c-status t-caption" id="jobs-online"></span></div>
+        <button type="button" class="c-icon-button" id="jobs-refresh" aria-label="Check again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
+      </header>
+      <div class="s3-page">
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a></nav>
+        <div class="a3-table a3-wait" id="jobs-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
+        <div class="a3-first" id="jobs-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t check the jobs</h2><p class="t-body-small">They keep running. Only this page couldn’t load.</p><button type="button" class="c-button is-secondary" id="jobs-retry">Try again</button></div>
+        <ul class="j3-list" id="jobs-list" hidden></ul>
+        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a></nav>
+        <p class="j3-foot t-caption" id="jobs-foot" hidden></p>
+      </div>
+    </div>
+
+    <div class="a3-page" data-view="log" id="log-view" hidden>
+      <header class="a3-head">
+        <a class="c-icon-button a3-phone" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <div><h1 class="t-title" tabindex="-1"><span class="a3-wide">System <span class="a3-sr">log</span></span><span class="a3-phone">Log</span></h1></div>
+        <button type="button" class="c-button is-secondary is-s a3-wide" id="log-csv" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Export</button>
+      </header>
+      <div class="s3-page">
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a></nav>
+        <div class="l3-tools"><div class="p3-chips" id="log-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-level="" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-level="warn" aria-pressed="false">Warnings</button><button type="button" class="c-filter-chip" data-level="error" aria-pressed="false">Errors</button></div>
+          <select class="a3-select" id="log-area" aria-label="Show entries from"><option value="">Everything</option><option value="client">Guest devices</option><option value="drive">Drive</option><option value="email">Email</option><option value="images">Image archive</option><option value="people">People</option><option value="previews">Video previews</option><option value="rules">Image rules</option><option value="share-index">Share index</option><option value="share-previews">Thumbnails</option></select></div>
+        <div class="a3-table a3-wait" id="log-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
+        <div class="a3-first" id="log-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg></span><h2 class="t-heading">Nothing here</h2><p class="t-body-small">No entries match. The log keeps the newest 3,000.</p></div>
+        <ul class="l3-list" id="log-list" hidden></ul>
+        <div class="l3-trouble t-body-small" id="log-trouble" role="status" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span id="log-trouble-text"></span><button type="button" class="c-button is-ghost is-s" id="log-again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Retry</button></div>
+        <button type="button" class="c-button is-secondary" id="log-older" hidden>Load older</button>
+      </div>
+    </div>
   </main>
 
   <nav class="c-tab-bar" aria-label="Admin sections">
@@ -264,7 +300,7 @@
     <a href="/admin/links?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
     <a href="/admin/shares?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
     <a href="/admin/people?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
-    <a href="/admin/pipelines"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></span><span>System</span></a>
+    <a href="/admin/pipelines?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></span><span>System</span></a>
   </nav>
 </div>
 <div class="c-menu a3-row-menu" id="row-menu" popover></div>
