@@ -40,9 +40,10 @@ import { dedupeShareFolder, listShareIndexJobs, runShareIndexChunk, shareIndexGa
 import { maybeCheckChanges, runDueShareIndex, sweepOrphans } from "./share-changes.js";
 import { cancelPipelineRun, pipelinesOverview, reportShareThumbs } from "./pipelines.js";
 import { shareStats, startShareIndex } from "./share-stats.js";
+import { searchShare } from "./share-search.js";
 import { listPendingSharePreviews, listPendingShareThumbs, migratePreviewsToDrive, putSharePreview, putShareThumb, reportSharePreviews, shareThumbSource, startSharePreviews, sweepStaleTiers } from "./share-previews.js";
 import { refreshShareDownload, shareDownload, shareFileInfo, shareMedia, shareThumbnail, shareWarm } from "./share-media.js";
-import { createShareZipTicket, shareZipDownload } from "./share-zip.js";
+import { createShareZipTicket, shareZipCancel, shareZipDownload, shareZipStatus } from "./share-zip.js";
 import {
   adminAuthCallback,
   adminAuthLogin,
@@ -133,8 +134,8 @@ export default {
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
         const v3 = url.searchParams.get("ui") === "3";
         if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
-        // ?ui=3 opts a drop link into the Arukura v3 page while it is built.
-        const page = p.startsWith("/s/") ? "/share.html" : v3 ? "/drop-v3.html" : "/drop.html";
+        // ?ui=3 opts a link into the Arukura v3 page while it is built.
+        const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
         return withDeviceId(request, await servePage(env, url, page));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
@@ -217,7 +218,7 @@ async function api(request, env, url, ctx) {
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
-  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
+  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
   if (m === "GET" && p.startsWith("/api/link/")) {
     return getPublicLink(request, env, p.slice("/api/link/".length));
   }
@@ -239,6 +240,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/share/track") return shareTrack(request, env);
   if (m === "POST" && p === "/api/share/list") return listShareFiles(request, env, ctx);
   if (m === "POST" && p === "/api/share/summary") return shareSummary(request, env);
+  if (m === "POST" && p === "/api/share/search") return searchShare(request, env);
   if (m === "POST" && p === "/api/share/stats") return shareStats(request, env);
   if (m === "POST" && p === "/api/share/refresh-dl") return refreshShareDownload(request, env);
   if (m === "POST" && p === "/api/share/file-info") return shareFileInfo(request, env);
@@ -259,8 +261,10 @@ async function api(request, env, url, ctx) {
     return shareDownload(request, env, p.slice("/api/share/dl/".length), ctx);
   }
   if (m === "GET" && p.startsWith("/api/share/zip/")) {
-    return shareZipDownload(request, env, p.slice("/api/share/zip/".length));
+    return shareZipDownload(request, env, p.slice("/api/share/zip/".length), ctx);
   }
+  if (m === "GET" && p.startsWith("/api/share/zip-status/")) return shareZipStatus(env, p.slice("/api/share/zip-status/".length));
+  if (m === "POST" && p.startsWith("/api/share/zip-cancel/")) return shareZipCancel(env, p.slice("/api/share/zip-cancel/".length));
 
   // Google sign-in used only to attribute /s/ share-link viewing sessions.
   if (m === "GET" && p === "/api/auth/login") return authLogin(request, env, url);

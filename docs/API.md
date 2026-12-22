@@ -19,6 +19,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   the folder from Drive in that order (send it with every `pageToken` of the
 >   same listing); default is by name.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
+>   `ownerName` is the display name from `OWNER_DISPLAY_NAME`, or "".
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
 > - `POST /api/share/opened` `{slug}` - share open counter (DO-batched).
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists
@@ -48,6 +49,15 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   share-index blob in R2; `{indexed:false}` until the first index lands.
 > - `POST /api/share/summary` answers from the same blob when the share is
 >   indexed (`indexedAt` present) and only walks Drive otherwise.
+> - `POST /api/share/search` `{slug, pin, q, folderToken?}` - file and folder
+>   names below the share's current folders (or below `folderToken`), answered
+>   from the share-index blobs, never Drive. Every word of `q` must occur in
+>   the name (NFKC, case-insensitive; under 2 characters is a 400, as is a
+>   redirect share). Returns `{indexed, complete, total, files, folders}`:
+>   up to 200 `files`, newest first, shaped as in a listing plus `in` (folder
+>   name, "" for a shared root) and `path` (folder ids from the album down); `w`/`h` are 0 unless a video preview supplies
+>   them. Up to 20 `folders` `{fid, name, ls, path}`, `path` running from the
+>   shared root's child to the folder itself. `{indexed:false}` until indexed.
 > - Listing a share also runs the cheap change check in the background: one
 >   Drive `changes.list` per `CHANGE_WINDOW_SEC` across the whole app; a hit
 >   starts a targeted share-index job for exactly the ids that changed.
@@ -471,6 +481,42 @@ Storage: KV `share-index:jobs` (written at job start/end only), KV
 `share-stats:<slug>` pointer, R2 `stats/<slug>.json` (folders),
 `stats/<slug>.files.json` (file rows), `stats/<slug>.job.json` (cursor), KV
 `changes:cursor` (one Drive change token for the app).
+
+### Share ZIP (`/api/share/zip*`)
+
+`POST /api/share/zip-ticket` `{slug, pin, files: [{dl}], format?}` ->
+`{ticket, url, expiresAt, count, blocked}`; `GET /api/share/zip/:ticket`
+streams the archive. The ticket lives 15 minutes and a selection is cut at
+1000 files.
+
+With `track: true` the ticket lives 2 hours, the response adds `bytes`, and:
+
+- **Folder scope.** `{slug, pin, format?, track: true, all: true,
+  folderToken?, direct?: true, except?: [fileId]}` takes every indexed file in the share (or
+  under that folder) that the share's folders reach today. Entry names keep the
+  folder path below the scope (`Day 1/IMG_1.jpg`). `direct` leaves subfolders
+  out. Adds `complete` (`false`:
+  the index is partial and files may be absent). `409 {error: "not indexed",
+  indexed: false}`; `400` for redirect shares.
+- **Limit.** Over 1000 files (after `except`), scoped or selected: `413
+  {error, count, limit: 1000}` and no ticket.
+- **Download.** A file that will not open is tried twice, then left out and
+  listed in `MISSING FILES.txt`. A file that breaks midway aborts the archive.
+- `GET /api/share/zip-status/:ticket` -> `{state: "waiting"}` or `{state:
+  running|done|short|failed|cancelled, sent, total, files, missing: [names, max
+  50], missingCount}`. `sent`/`total` are file bytes. Updated at most once a
+  second and every 2%. Held in memory only: it can read `waiting` again later.
+- `POST /api/share/zip-cancel/:ticket` -> `{ok: true}`. A running download
+  stops at its next report.
+- **Retry.** `{slug, pin, track: true, retry: "<ticket>"}` -> a new ticket for
+  the old one's missing files after `short`, and for all of its files after
+  `failed`, `cancelled` or no final status (browsers discard a broken ZIP); `400
+  {error: "nothing to retry"}` after `done`; `403` for another share's ticket;
+  `410` if a folder has been taken out of the share since, so start over.
+
+Status and cancel need only the ticket (`404` unknown or untracked, `503` when
+the status tracker does not answer). Blocked
+visitors get `403` on all of these.
 
 ### `GET /api/admin/upload-sessions/:slug?type=&file=&since=&limit=`
 

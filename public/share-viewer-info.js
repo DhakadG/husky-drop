@@ -45,7 +45,7 @@ export function mountBottomBar(instance) {
 
 export function mountViewerChromeMetrics(instance) {
   const root = instance.element;
-  const top = root.querySelector(".pswp__top-bar");
+  const top = root.querySelector(vs.v3 ? ".vw3-top" : ".pswp__top-bar");
   const counter = root.querySelector(".pswp__counter");
   const assetLadder = root.querySelector(".pswp-asset-ladder");
   const bottom = root.querySelector(".pswp-bottom-bar");
