@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The library uses the 720p copies of videos
+
+The library said "Google Drive has no preview for some MP4, MOV files". Albums solved that long ago with our own 720p copies; the library never asked for them. More than nine in ten of the videos without a picture were in shared albums and had a copy already.
+
+- Rows of videos get the picture, length and size of the copy where Drive has none, and the viewer plays the copy, so MOV and HEVC play in every browser.
+- The list of copies is one request for the page (`GET /api/library/videos`). It is joined in the browser: folders and the index need the same list, and the stored index stays what Drive said.
+- The nightly run makes copies only for shared albums. For the other videos the folder offers "Make previews". Those files wait in the index with their name and size, because the scan of the shares does not see them.
+- A video that failed three times says so and is not offered again.
+
 ## 2026-12-23 — The viewer's tools are back in v3 albums
 
 The new viewer kept the engine of the old one and left out most of its toolbar. The keys for turning, the filmstrip, motion and fullscreen still worked, but nothing on the screen said so, and `?` and `P` were switched off.

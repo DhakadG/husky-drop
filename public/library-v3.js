@@ -2,6 +2,7 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
+import { withCopies } from "./library-copies-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
@@ -54,6 +55,13 @@ let size = SIZES.includes(store.get("b3-size")) ? store.get("b3-size") : "M";
 const isList = (id) => Object.hasOwn(LISTS, id);
 const listUrl = (view, cursor = "") => `/api/library/list?${new URLSearchParams({ folder: view.id, order: view.order, ...(cursor ? { cursor } : {}) })}`;
 
+// A page of a folder, with what our own copies know about its videos.
+async function list(url) {
+  const [page] = await Promise.all([api(url), withCopies([])]);
+  await withCopies(page.files);
+  return page;
+}
+
 // ---- Folder cards: a count and a picture each, a few at a time ----
 
 async function fillCards(view) {
@@ -87,7 +95,7 @@ function drawFolder(view) {
   const files = view.files.filter(here);
   if (view.sort) files.sort(FILE_ORDER[view.sort]);
   const more = !!view.next;
-  contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size);
+  contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size, () => draw(view));
   $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
   $("more").hidden = !more;
   sortButton(view.head, view.list ? "" : view.sort);
@@ -210,18 +218,18 @@ function clear(view) {
 // A shared folder has the order its guests see. Whether it is shared shows only with
 // the answer, so a long folder is asked for again when the order differs.
 async function firstPage(view) {
-  const page = await api(listUrl(view));
+  const page = await list(listUrl(view));
   view.sort = view.list ? "" : await guestSort(page.folder);
   if (!view.sort || !page.next || orderFor(view.sort) === view.order) return page;
   view.order = orderFor(view.sort);
-  return api(listUrl(view));
+  return list(listUrl(view));
 }
 
 async function load(view) {
   clear(view);
   try {
     // The week's photos are an extra: without them the folders still show.
-    const recent = view.id === "root" ? api("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
+    const recent = view.id === "root" ? list("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
     const page = await firstPage(view);
     Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(folderCard), loaded: true });
     if (view === now) {
@@ -250,7 +258,7 @@ async function loadMore() {
   button.disabled = true;
   button.textContent = "Loading…";
   try {
-    const page = await api(listUrl(view, view.next));
+    const page = await list(listUrl(view, view.next));
     view.folders.push(...page.folders);
     view.files.push(...page.files);
     view.cards.push(...page.folders.map(folderCard));

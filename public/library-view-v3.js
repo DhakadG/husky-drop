@@ -1,12 +1,15 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { address, cardLine, clock, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { makeCopies } from "./library-copies-v3.js";
+import { toast } from "./v3-feedback.js";
 import { computeJustifiedRows } from "./share-gallery-layout.js";
 
 const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
 const GAP = 4;
 const phone = matchMedia("(max-width: 767px)");
-export const thumb = (f) => `/api/library/thumb/${encodeURIComponent(f.id)}/${f.rev}`;
+// Drive's own picture, or the one of our copy where Drive made none.
+export const thumb = (f) => `/api/library/thumb/${f.thumb || !f.pic ? `${encodeURIComponent(f.id)}/${f.rev}` : f.pic}`;
 const set = (el, attrs) => Object.assign(el, attrs);
 const go = (id, cls, ...kids) => {
   const a = set(h("a", cls, ...kids), { href: address(id) });
@@ -16,9 +19,21 @@ const go = (id, cls, ...kids) => {
 // Drive opens in its own tab. A file without a link is only named.
 const drive = (link, cls, ...kids) => (link ? set(h("a", cls, ...kids), { href: link, target: "_blank", rel: "noopener noreferrer" }) : h("div", cls, ...kids));
 
-export function notice({ tone, icon, text, link, label }) {
+export function notice({ tone, icon, text, link, label, act }) {
   const el = h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text));
   if (link) el.append(drive(link, "b3-ask t-label", label));
+  if (act) {
+    const button = set(h("button", "c-notice__action", act.label), { type: "button" });
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      act.go().catch((error) => {
+        console.warn(act.label, error.message);
+        button.disabled = false;
+        toast("That didn’t work. Try again in a minute.", { kind: "error" });
+      });
+    });
+    el.append(button);
+  }
   return el;
 }
 
@@ -104,6 +119,11 @@ function tile(f) {
     img.addEventListener("error", () => {
       img.remove();
       if (!navigator.onLine) return unsaved(el, img, f);
+      if (f.thumb && f.pic) {
+        f.thumb = false; // Drive has no picture after all; ours comes next
+        img.src = thumb(f);
+        return el.prepend(img);
+      }
       blind(el, f, "none");
     });
     el.append(img);
@@ -147,7 +167,7 @@ function sync(parent, els) {
 
 function fill(grid, files) {
   const els = files.map((f) => {
-    const key = [idForTrash(f), f.rev, f.name, f.thumb, f.raw && idForTrash(f.raw)].join(" ");
+    const key = [idForTrash(f), f.rev, f.name, f.thumb, f.pic, f.wait, f.raw && idForTrash(f.raw)].join(" ");
     if (!tiles.has(key)) tiles.set(key, tile(f));
     fileOf.set(tiles.get(key), f);
     return tiles.get(key);
@@ -180,7 +200,7 @@ export function fileRows(files) {
 }
 
 // Everything under the title, from what is loaded so far.
-export function contents({ head, folders, files }, cards, size) {
+export function contents({ head, folders, files }, cards, size, again) {
   const list = pairUp(files);
   $("cards").hidden = !folders.length;
   $("cards").replaceChildren(...cards.map((c) => c.el));
@@ -188,7 +208,9 @@ export function contents({ head, folders, files }, cards, size) {
   fileRows(list.filter((f) => !isMedia(f)));
   const locked = folders.find((f) => f.locked);
   const text = locked && `You can’t open ${locked.name}. ${locked.owner ? `Drive says it belongs to ${locked.owner} and isn’t shared with you.` : "Drive says it isn’t shared with you."}`;
-  const notes = [explain(list), locked && { tone: "warn", icon: "lock", text, link: locked.link, label: "Ask in Drive" }];
+  const videos = copyNote(list);
+  if (videos?.ask) videos.act = { label: "Make previews", go: () => makeCopies(videos.ask).then(again) };
+  const notes = [explain(list), videos, locked && { tone: "warn", icon: "lock", text, link: locked.link, label: "Ask in Drive" }];
   $("notes").replaceChildren(...notes.filter(Boolean).map(notice));
   $("title").textContent = head.name;
 }

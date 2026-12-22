@@ -104,7 +104,7 @@ function role(group, f) {
 }
 
 function picture(f) {
-  const box = h("span", "b3-dupe-picture", f.thumb ? Object.assign(h("img"), { src: thumb(f), alt: "", loading: "lazy" }) : i3(isVideo(f) ? "video" : "image"));
+  const box = h("span", "b3-dupe-picture", f.thumb || f.pic ? Object.assign(h("img"), { src: thumb(f), alt: "", loading: "lazy" }) : i3(isVideo(f) ? "video" : "image"));
   if (f.dur) box.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
   return box;
 }
