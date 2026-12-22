@@ -65,7 +65,7 @@
 .b3-notes .c-notice__text { flex: 1; }
 .b3-ask { color: var(--color-accent); text-decoration: none; white-space: nowrap; border-radius: var(--radius-sm); }
 
-.b3-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-12); }
+.b3-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-12); }
 .b3-cards .c-folder-card { width: auto; }
 .b3-cards .is-no-access :is(.c-folder-card-shared, .c-folder-card-icon-badge) { display: none; }
 .b3-part { margin: var(--space-8) 0 calc(-1 * var(--space-4)); }

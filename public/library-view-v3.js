@@ -128,7 +128,7 @@ export function layout(size) {
 }
 
 function fit({ grid, files }, size) {
-  const width = grid.clientWidth;
+  const width = Math.floor(grid.getBoundingClientRect().width); // clientWidth rounds up: then the last tile of every row wraps
   if (!width || !files.length) return;
   const items = files.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
   const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
