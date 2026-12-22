@@ -183,11 +183,15 @@ Pipelines tab still loads.
 
 Guests who saved an album have `sw.js` on their device, and a rollback of the
 site does not remove it. If it misbehaves, do not delete the file. Ship this as
-`public/sw.js` and leave it there; it removes itself at the next visit:
+`public/sw.js` and leave it there; it removes itself and the
+saved copies at the next visit:
 
 ```js
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.registration.unregister()));
+self.addEventListener("activate", (event) => event.waitUntil((async () => {
+  for (const name of await caches.keys()) if (name.startsWith("arukura-offline-")) await caches.delete(name);
+  await self.registration.unregister();
+})()));
 ```
 
 ---

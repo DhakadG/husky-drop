@@ -59,10 +59,10 @@ async function meta(request, slug) {
   }
 }
 
-// The PIN of the saved copy no longer opens the album: the owner changed it.
-async function dropOldPin(slug, pin) {
+// The owner changed the PIN: the one of the copy is refused, or another one opens the album.
+async function dropOldPin(slug, pin, opened) {
   const copy = await copyOf(slug);
-  if (copy?.status.lock && (await K.digest(slug, pin)) === copy.status.lock) await caches.delete(K.cacheName(slug));
+  if (copy?.status.lock && ((await K.digest(slug, pin)) === copy.status.lock) !== opened) await caches.delete(K.cacheName(slug));
 }
 
 async function answerPost(request, slug) {
@@ -70,11 +70,11 @@ async function answerPost(request, slug) {
   const body = await request.clone().json().catch(() => ({}));
   try {
     const response = await fetch(request);
-    if (response.status === 401 && pathname.endsWith("/verify")) await dropOldPin(slug, body.pin || "");
+    if ([200, 401].includes(response.status) && pathname.endsWith("/verify")) await dropOldPin(slug, body.pin || "", response.ok);
     return response;
   } catch (error) {
     const copy = await copyOf(slug);
-    if (!copy) throw error;
+    if (!copy || body.pageToken) throw error; // the copy holds whole folders, not pages
     if (pathname.endsWith("/verify")) return (await K.digest(slug, body.pin || "")) === copy.status.lock ? answer({ ok: true }) : answer({ error: "wrong pin" }, 401);
     const hit = await copy.cache.match(K.postKey(pathname, body));
     if (!hit) throw error;
@@ -100,6 +100,7 @@ async function logout(request) {
 }
 
 function handler(request, url) {
+  if (request.cache === "reload") return null; // the saver
   const { pathname } = url;
   if (request.method === "POST") return pathname === "/api/auth/logout" ? logout : POSTS.has(pathname) ? answerPost : null;
   if (request.method !== "GET" || /^\/api\/share\/(dl|zip)\//.test(pathname) || request.destination === "document" && !K.slugOf(url)) return null;
