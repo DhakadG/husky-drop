@@ -38,7 +38,7 @@ export function pairLive(files) {
     return false;
   });
 }
-export const withClips = (files) => files.flatMap((file) => (file._clip ? [file, file._clip] : [file]));
+export const withClips = (files) => [...new Set(files.flatMap((file) => (file._clip ? [file, file._clip] : [file])))];
 
 // The slideshow: files that it does not have yet, and where a step goes. "more"
 // asks for the next page of the folder.
