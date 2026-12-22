@@ -108,6 +108,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `previews.js` | 720p **video** previews (a separate, older pipeline) |
 | `images.js`, `images-run.js`, `images-rules.js` | the image-archive re-encode jobs and their recurring rules |
 | `pipelines.js` | the admin Pipelines tab: one read-only view over all of the above |
+| `runners.js` | starts a GitHub workflow, and switches it on first when GitHub had put it to sleep |
 | `exif.js` | EXIF parsing for the viewer's file-info panel |
 
 ### `public/` — the browser (no bundler, no framework)
