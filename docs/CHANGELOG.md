@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: QR code as PNG and as a poster
+
+"Show QR code" on a drop or a share has the address, "Download PNG" and "Print poster". The poster is one A4 page for an event: what to do, the code, the PIN and the closing date.
+
+- **The owner types the PIN for the poster.** The server has only a hash of it. Right after a link is made, the field is already filled.
+- PNG instead of SVG, because chat apps and most printers' software do not take SVG.
+- The code has the empty edge of four modules that scanners need, and is black on white in the dark theme too.
+- The poster has its own print rules in `admin-drops-v3.css`. Other admin pages print as before.
+
 ## 2026-12-22 — Arukura v3: e-mail about new photos
 
 Settings has "Tell viewers about new photos". When it is on, a guest who opened an album with their Google account gets one e-mail when it has new files, at most one a night for each album.

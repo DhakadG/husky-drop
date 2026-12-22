@@ -51,6 +51,27 @@ body:has(#drops-bulk:not([hidden])) .c-toast-region { bottom: 92px; }
 .a3-row-menu a { text-decoration: none; }
 .a3-qr #qr-code svg { display: block; width: 240px; max-width: 100%; margin: var(--space-16) auto; border-radius: var(--radius-sm); }
 .a3-qr a { text-decoration: none; }
+.a3-qr #qr-url { margin: 0 0 var(--space-16); text-align: center; overflow-wrap: anywhere; color: var(--color-text-2); }
+.a3-qr-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-16); }
+.a3-qr-acts button[type="submit"] { grid-column: 1 / -1; }
+@media (max-width: 480px) { .a3-qr-acts { grid-template-columns: minmax(0, 1fr); } }
+
+/* The A4 poster. Black on white: browsers leave backgrounds out, and paper has no dark theme. */
+.a3-poster { display: none; }
+@page poster { size: A4; margin: 0; }
+@media print {
+  body:has(#poster:not(:empty)) > :not(#poster) { display: none !important; }
+  .a3-poster:not(:empty) { page: poster; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6mm; height: 296mm; padding: 24mm 20mm 0; background: #fff; color: #1a1917; text-align: center; font: 400 15pt/22pt var(--font-sans); overflow: hidden; }
+  .a3-poster > * { margin: 0; max-width: 100%; }
+  .a3-poster-brand { display: flex; align-items: center; gap: 2.5mm; font-weight: 600; font-size: 13pt; }
+  .a3-poster-brand .d3-mark { width: 8mm; height: 8mm; background: #135861; print-color-adjust: exact; }
+  .a3-poster h1 { font: 600 34pt/40pt var(--font-sans); letter-spacing: -0.02em; }
+  .a3-poster h2 { font: 600 20pt/26pt var(--font-sans); overflow-wrap: anywhere; }
+  .a3-poster svg { width: 96mm; border: 0.3mm solid #dcd8d0; border-radius: 6mm; print-color-adjust: exact; }
+  .a3-poster-how { width: 140mm; }
+  .a3-poster-pin { font: 600 24pt/30pt var(--font-sans); overflow-wrap: anywhere; }
+  .a3-poster-url { font-size: 11pt; line-height: 16pt; overflow-wrap: anywhere; }
+}
 
 /* One drop */
 .a3-drop { display: flex; flex-direction: column; gap: var(--space-20); }

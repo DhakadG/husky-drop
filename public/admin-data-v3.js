@@ -189,3 +189,17 @@ export function activity(events, names = new Map(), limit = 6) {
   }
   return out;
 }
+
+// The words on the printed poster of a drop or a share.
+export function posterText(link, word, owner) {
+  const who = owner && owner !== "Owner" ? `${owner}’s` : "the owner’s";
+  const drop = word === "drop";
+  const pin = (link.pin || "").trim();
+  const how = drop ? `Scan, add your name, choose photos. Originals go straight to ${who} Google Drive.` : "Scan to open the album and save the photos you like.";
+  return {
+    title: drop ? "Send us your photos" : "See the photos",
+    how: `${how} ${link.requireAuth ? "You sign in with your Google account." : "No app or account needed."}`,
+    pin: pin && `${/^\d+$/.test(pin) ? "PIN" : "Password"} ${pin}`,
+    until: link.expiresAt ? `open until ${new Date(link.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "",
+  };
+}

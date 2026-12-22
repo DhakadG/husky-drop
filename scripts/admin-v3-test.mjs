@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -113,4 +113,14 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);
 }));
+{
+  const drop = posterText({ pin: " 4821 ", expiresAt: new Date(2027, 0, 3, 23).getTime() }, "drop", "Lena");
+  assert.deepEqual([drop.title, drop.pin, drop.until], ["Send us your photos", "PIN 4821", "open until 3 Jan"]);
+  assert.match(drop.how, /Lena’s Google Drive\. No app or account needed\.$/);
+  const share = posterText({ pin: "sea and sand", requireAuth: true }, "share", "Owner");
+  assert.deepEqual([share.pin, share.until], ["Password sea and sand", ""]);
+  assert.match(share.how, /sign in with your Google account/);
+  assert.equal(posterText({}, "drop", "Owner").pin, "");
+}
+
 console.log("admin-v3-test: ok");

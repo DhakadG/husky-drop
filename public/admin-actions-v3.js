@@ -1,11 +1,12 @@
 import { api } from "./admin-api-v3.js";
-import { $, h, i3, s } from "./admin-dom-v3.js";
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { showQr } from "./admin-qr-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 import { copyLink } from "./v3-inputs.js";
 
 // What the owner can do to a drop or a share, for the lists, the bulk bar and the detail pages.
 
-const DROP = { word: "drop", base: "/api/admin/links", rows: "links", path: "/d/" };
+export const DROP = { word: "drop", base: "/api/admin/links", rows: "links", path: "/d/" };
 export const SHARE = { word: "share", base: "/api/admin/shares", rows: "shares", path: "/s/" };
 const count = (n, kind) => (n === 1 ? kind.word : `${n} ${kind.word}s`);
 export const linkUrl = (slug, kind = DROP) => `${location.origin}${kind.path}${encodeURIComponent(slug)}`;
@@ -33,22 +34,6 @@ export async function copy(slug, kind = DROP) {
   } catch {
     toast("Couldn’t copy the link. Open the page and copy it there.", { kind: "error" });
   }
-}
-
-export function showQr(slug, label, kind = DROP) {
-  const q = qrcode(0, "M");
-  q.addData(linkUrl(slug, kind));
-  q.make();
-  const n = q.getModuleCount();
-  let d = "";
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  const svg = s("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `-3 -3 ${n + 6} ${n + 6}`, role: "img", "aria-label": `QR code for ${label}`, "shape-rendering": "crispEdges" }, s("path", { d: `M-3 -3h${n + 6}v${n + 6}h-${n + 6}z`, fill: "#fff" }), s("path", { d, fill: "#000" }));
-  $("qr-title").textContent = label;
-  $("qr-code").replaceChildren(svg);
-  const file = $("qr-save");
-  file.href = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-  file.download = `${slug}-qr.svg`;
-  $("qr").showModal();
 }
 
 // The answer to a change to a share leaves its index state and the visits of the last minutes out.
@@ -171,7 +156,7 @@ export function moreButton(label, items) {
 export const linkItems = (link, act, extra = {}) => [
   ...(extra.first || []),
   ["copy", "Copy link", () => copy(link.slug, act.kind)],
-  ["qr", "Show QR code", () => showQr(link.slug, link.label, act.kind)],
+  ["qr", "Show QR code", () => showQr(link, act.kind)],
   link.folderId && ["drive", "Open in Drive", `https://drive.google.com/drive/folders/${encodeURIComponent(link.folderId)}`],
   ...(extra.middle || []),
   !link.archived && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),

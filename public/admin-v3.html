@@ -357,8 +357,11 @@
 <dialog class="c-dialog a3-qr" id="qr" aria-labelledby="qr-title">
   <h2 class="c-dialog__title t-heading" id="qr-title"></h2>
   <div id="qr-code"></div>
-  <form method="dialog" class="c-dialog__actions"><button type="submit" class="c-dialog__btn">Close</button><a class="c-dialog__btn is-primary" id="qr-save">Download</a></form>
+  <p class="t-caption" id="qr-url"></p>
+  <label class="d3-field" id="qr-pin-row"><span class="t-label">PIN or password on the poster (optional)</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><input id="qr-pin" type="text" maxlength="60" autocomplete="off" /></span></label>
+  <form method="dialog" class="a3-qr-acts"><a class="c-button is-secondary" id="qr-save"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download PNG</a><button type="button" class="c-button is-primary" id="qr-print" autofocus><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#printer"/></svg>Print poster</button><button type="submit" class="c-button is-ghost">Close</button></form>
 </dialog>
+<section id="poster" class="a3-poster"></section>
 <dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
   <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
   <nav aria-label="Folder path"><ol id="folders-path"></ol></nav>
