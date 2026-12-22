@@ -4,6 +4,29 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: drops list and detail (PR 7b-1)
+
+`/admin/links?ui=3` and `/admin/links/<slug>?ui=3`. The addresses are the v2
+ones, so bookmarks survive the switch. The page changes screens without a
+reload; an address with no v3 screen yet opens the v2 page.
+
+- **Last activity is new data.** The overview sends `lastDay` per drop and share
+  (`lastDays` in `live-analytics.js`, one indexed read each, no KV writes). The
+  activity feed and the live list refine it to minutes. What the owner does is
+  not counted.
+- **Failed counts files, not problems.** The session API's `errors` also counts
+  retries and lost connections. A file is failed when its last event is an
+  error and it is not in the drop.
+- **Bulk changes run one at a time**, because every delete rewrites the shared
+  list of links. Paused drops are skipped, so the reason they were paused stays.
+- **Polls do not disturb the page.** `draw()` rebuilds a part only when its data
+  changed and returns the focus.
+- **Thumbnails** cost one Drive call each, so only rows on screen ask, at most
+  four per person.
+- Differences from Figma: archived drops sit under Ended with their own label;
+  the detail page adds a file search and sort, and shows the facts on phones.
+  Settings opens the v2 page until PR 7b-2.
+
 ## 2026-12-22 — Arukura v3 admin: shell, sign-in and home (PR 7a)
 
 `/admin?ui=3` serves `admin-v3.html`. It is a new page, not a reskin: `admin.js`

@@ -26,4 +26,5 @@ assert.equal(today.files, 5);
 assert.equal(today.shareOpens, 7, "gallery opens get their own series");
 assert.equal(today.downloads, 3, "downloads include the pending share delta");
 assert.equal(today.servedBytes, 4_000_500);
+assert.deepEqual(a.lastDays(["wedding", "share:album", "never"]), { wedding: today.day, "share:album": today.day }, "newest day per slug, unused slugs left out");
 console.log("timeseries-test: ok");

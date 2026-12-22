@@ -1,5 +1,5 @@
 // Fake admin API for the fixture server. The page's ?fx= picks the state:
-// signedout, expired, first, drive, quiet, error, partial, slow. The shapes copy
+// signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
@@ -17,13 +17,37 @@ const events = () => [
   { t: "lock", at: Date.now() - 65 * 60_000, s: "wedding-album", l: "" },
 ];
 
+const back = (min) => Date.now() - min * 60_000;
+const link = (slug, label, files, gb, daysAgo, over = {}) => ({
+  slug, label, archived: false, disabled: false, disabledReason: "", state: "active", folderId: `folder-${slug}`, folderName: label, folderPending: false,
+  hasPin: false, requireAuth: false, createdAt: back(60 * 24 * 40), expiresAt: null, lastDay: daysAgo == null ? null : day(daysAgo),
+  settings: { concurrency: 4, chunkMB: 32, adaptiveConcurrency: true, perUploaderFolders: false, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 0, maxTotalFiles: 0, maxSessions: 0 },
+  theme: { welcome: "Send the full-resolution photos and videos here." }, notify: { enabled: false, start: true, complete: false },
+  stats: { opens: 31, sessions: 12, files, bytes: gb * GB }, ...over,
+});
+const links = (fx) => [
+  link("himachal", "Himachal trip 2026", 214, 6.1, 0, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderName: "Himachal" }),
+  link("wedding", "Wedding · Sana & Kabir", 1402, 38.2, 0, { requireAuth: true }),
+  link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached" }),
+  link("diwali-2026", "Diwali 2026", 412, 9.8, 30, { state: "expired", expiresAt: back(60 * 24 * 20) }),
+  link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19),
+  ...(fx === "many" ? Array.from({ length: 12 }, (_, i) => link(`extra-${i}`, i ? `Extra ${i}` : "A very long drop title that goes on and on <b>and</b> never seems to want to stop anywhere", i * 7, i, i ? 40 + i : null, i === 3 ? { archived: true, state: "archived" } : {})) : []),
+];
+const sent = (who, files, gb, minutes) => Array.from({ length: files }, (_, i) => ({ n: `${who.split(" ")[0].toUpperCase()}_${String(1000 + i)}.${i % 9 === 8 ? "MOV" : "JPG"}`, s: (gb * GB) / files, m: i % 9 === 8 ? "video/quicktime" : "image/jpeg", u: who, f: `${who.split(" ")[0].toLowerCase()}-${i}`, at: back(minutes + i) }));
+const uploads = () => [...sent("Priya Sharma", 40, 2.9, 2), ...sent("Rahul Mehta", 86, 1.8, 60), ...sent("Ananya", 52, 0.9, 300), ...sent("Kabir", 24, 0.4, 700), ...sent("Sana", 12, 0.1, 1500)];
+const sessions = () => [
+  { sessionId: "s-rahul-1", slug: "himachal", viewer: "Rahul Mehta", startedAt: back(90), lastAt: back(60), files: 2, errors: 2, events: [
+    { t: "session_start", name: "", at: back(90), data: {} }, { t: "upload_retry", name: "IMG_4412.CR3", at: back(70), data: { retry: 2, status: 503 } }, { t: "upload_error", name: "IMG_4412.CR3", at: back(65), data: { message: "network lost" } }, { t: "upload_complete", name: "RAHUL_1000.JPG", at: back(60), data: {} }] },
+  { sessionId: "s-ananya-1", slug: "himachal", viewer: "Ananya", startedAt: back(320), lastAt: back(300), files: 52, errors: 0, events: [{ t: "session_start", name: "", at: back(320), data: {} }, { t: "upload_complete", name: "ANANYA_1000.JPG", at: back(300), data: {} }] },
+];
+
 const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
     driveDown: fx === "drive",
     totals: {},
-    links: fx === "first" ? [] : [{ slug: "himachal", label: "Himachal trip 2026" }],
+    links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : [{ slug: "wedding-album", label: "Wedding album" }],
     active: ["first", "quiet"].includes(fx) ? [] : live(),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
@@ -40,6 +64,27 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (path !== "/api/admin/me" && fx === "error") return sendJson(response, 500, { error: "internal error" });
   if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
+  const rest = path.match(/^\/api\/admin\/(links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
+  if (rest) return serveLink(request, response, fx, rest[1], decodeURIComponent(rest[2]), sendJson);
   if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
   return sendJson(response, 200, bodies[path](fx));
+}
+
+// Changes are answered as if they were saved but not kept: the next poll brings the old rows back.
+async function serveLink(request, response, fx, kind, slug, sendJson) {
+  if (kind === "thumb") return sendJson(response, 200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` });
+  if (request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
+  if (kind === "live" || kind === "uploads" || request.method === "DELETE") return sendJson(response, 200, { ok: true });
+  const found = links(fx).find((l) => l.slug === slug);
+  if (!found) return sendJson(response, 404, { error: "link not found" });
+  if (kind === "upload-sessions") {
+    const type = new URL(request.url, "http://x").searchParams.get("type");
+    return sendJson(response, 200, { sessions: slug === "himachal" ? sessions().filter((x) => !type || x.events.some((e) => e.t === type)) : [], batches: 2 });
+  }
+  if (kind === "link") return sendJson(response, 200, { link: found, uploads: slug === "himachal" ? uploads() : [], active: live().filter((x) => x.slug === slug) });
+  let body = "";
+  for await (const chunk of request) body += chunk;
+  const saved = { ...found, ...JSON.parse(body) };
+  saved.state = saved.archived ? "archived" : saved.disabled ? "paused" : "active";
+  return sendJson(response, 200, saved);
 }

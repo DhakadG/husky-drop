@@ -40,6 +40,30 @@
       "/api/admin/live"
     ]
   },
+  "admin-v3-drops": {
+    "title": "Admin v3 — drops",
+    "what": "/admin/links?ui=3: the drops list with filter, search, sort and bulk actions, and one drop with its uploads and sessions.",
+    "files": [
+      "public/admin-drops-v3.js",
+      "public/admin-drop-v3.js",
+      "public/admin-actions-v3.js",
+      "public/admin-api-v3.js",
+      "public/admin-data-v3.js",
+      "public/admin-drops-v3.css",
+      "src/admin-api.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/overview",
+      "/api/admin/links",
+      "/api/admin/link",
+      "/api/admin/uploads",
+      "/api/admin/upload-sessions",
+      "/api/admin/thumb"
+    ]
+  },
   "admin-live": {
     "title": "Admin — Live tab",
     "what": "Upload sessions happening right now, over a hibernatable WebSocket, plus finished-this-hour.",
