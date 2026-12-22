@@ -111,5 +111,8 @@ export function drawFound(view, size) {
   monthGrids(months(files), size);
   $("months").hidden = !files.length;
   $("more").hidden = !view.next;
-  if (!found.files.length && !found.folders.length) nothing(ask);
+  if (!found.files.length && !found.folders.length) return nothing(ask);
+  if (index.state !== "reading" || index.status.live) return;
+  bones(false); // more photos are on their way
+  $("bones").hidden = false;
 }
