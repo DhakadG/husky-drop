@@ -1,0 +1,108 @@
+/* The station: the look of the public front door (landing-v3.html, drop-v3.html).
+   A yellow station board, blue coaches, an arrivals board. It only gives the
+   v3 tokens other values under body.st3, so the shared components follow. The
+   gallery, library and admin keep tokens-v3.css as it is. */
+
+@font-face { font-family: "Anek"; src: url("/fonts/anek-latin.woff2") format("woff2"); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; }
+/* Only the letters of the name, for the board. */
+@font-face { font-family: "Anek Name"; src: url("/fonts/anek-devanagari-arukura.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "MPlus Name"; src: url("/fonts/mplus-arukura.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+.st3 {
+  --st-yellow: #ffcb05;
+  --st-yellow-deep: #f0b400;
+  --st-ink: #14120c;
+  --st-blue: #1d3f94;
+  --st-blue-deep: #142c6b;
+  --st-sky: #c9d8f7;
+  --st-red: #c4281c;
+  --st-cream: #fbf1d3;
+
+  --color-bg: light-dark(#e9edf4, #0b1530);
+  --color-surface: light-dark(#ffffff, #142350);
+  --color-surface-2: light-dark(#dde3ee, #1e3069);
+  --color-surface-raised: light-dark(#ffffff, #1b2c61);
+  --color-border: light-dark(#c8d0e0, #2c407e);
+  --color-border-strong: light-dark(#66718a, #8496c8);
+  --color-text: light-dark(#14120c, #f4f6fc);
+  --color-text-2: light-dark(#3c4256, #c9d3ee);
+  --color-text-3: light-dark(#525a70, #a9b7dd);
+  --color-accent: light-dark(#1d3f94, #ffcb05);
+  --color-accent-hover: light-dark(#17347c, #ffd83d);
+  --color-accent-pressed: light-dark(#142c6b, #f0b400);
+  --color-accent-text: light-dark(#ffffff, #14120c);
+  --color-focus-ring: light-dark(#1d3f94, #ffcb05);
+  --color-selection: light-dark(#1d3f9424, #ffcb0530);
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-sheet: 16px;
+  --font-sans: "Anek", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  accent-color: var(--color-accent);
+}
+
+/* On the yellow board: ink on yellow, in the light and in the dark. */
+.st-board {
+  --color-text: #14120c;
+  --color-text-2: #37300f;
+  --color-text-3: #4a4010;
+  --color-surface: #fff7d6;
+  --color-surface-2: #ffe173;
+  --color-border: #a88400;
+  --color-border-strong: #5e4c05;
+  --color-accent: #14120c;
+  --color-accent-hover: #2e2a1c;
+  --color-accent-pressed: #000000;
+  --color-accent-text: #ffcb05;
+  --color-focus-ring: #14120c;
+  --color-selection: #14120c1f;
+  --color-ok: #14532d;
+  --color-warn: #6b3a00;
+  --color-err: #a01a10;
+  background-color: var(--st-yellow);
+  color: var(--st-ink);
+}
+
+/* On coach blue: white on blue, yellow for what to press. */
+.st-coach {
+  --color-text: #ffffff;
+  --color-text-2: #dbe5fb;
+  --color-text-3: #c0d0f3;
+  --color-surface: #17357f;
+  --color-surface-2: #2b50ad;
+  --color-surface-raised: #17357f;
+  --color-border: #4b6dc0;
+  --color-border-strong: #a9bdec;
+  --color-accent: #ffcb05;
+  --color-accent-hover: #ffd83d;
+  --color-accent-pressed: #f0b400;
+  --color-accent-text: #14120c;
+  --color-focus-ring: #ffcb05;
+  --color-selection: #ffcb0538;
+  --color-ok: #8fe3b0;
+  --color-warn: #ffd873;
+  --color-err: #ffb3a8;
+  --color-ok-bg: #17357f;
+  --color-warn-bg: #17357f;
+  --color-err-bg: #17357f;
+  background-color: var(--st-blue);
+  color: #ffffff;
+}
+
+.st3::before { display: none; } /* no paper grain here */
+.st3 ::selection { background: #14120c; color: #ffcb05; }
+.st3 .c-button { font-weight: 600; font-size: 16px; }
+.st3 .c-button:not(.is-s) { min-height: 48px; padding-inline: 20px; }
+.st3 .c-button:active:not(:disabled) { transform: scale(.98); }
+.st3 .c-button { transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform 140ms cubic-bezier(.23, 1, .32, 1); }
+
+.st-name { margin: 0; font-family: var(--font-sans); font-weight: 700; font-stretch: 112%; letter-spacing: -.025em; line-height: .98; text-wrap: balance; }
+.st-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+@supports not (color: light-dark(#000, #fff)) {
+  .st3 {
+    --color-bg: #e9edf4; --color-surface: #ffffff; --color-surface-2: #dde3ee; --color-surface-raised: #ffffff; --color-border: #c8d0e0; --color-border-strong: #66718a;
+    --color-text: #14120c; --color-text-2: #3c4256; --color-text-3: #525a70; --color-accent: #1d3f94; --color-accent-hover: #17347c; --color-accent-pressed: #142c6b;
+    --color-accent-text: #ffffff; --color-focus-ring: #1d3f94; --color-selection: #1d3f9424;
+  }
+}
+.st3 .s3-chip { background: var(--st-ink); color: var(--st-yellow); }

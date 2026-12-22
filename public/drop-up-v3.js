@@ -1,3 +1,5 @@
+import { paintAvatar } from "./owner-photo-v3.js";
+import { letter } from "./v3-profile.js";
 import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
 import { enter } from "./motion-v3.js";
@@ -19,7 +21,6 @@ export function moreV3() {
   if (phone.matches) phoneOpen = !phoneOpen;
   else st.logFilter = "done";
 }
-const RING = 2 * Math.PI * 58; // circumference of the r=58 progress ring
 
 // The server answers an oversize file with 413, which the engine files as a
 // budget stop; the file's size against the link's limit tells them apart.
@@ -31,6 +32,7 @@ export const failedV3 = () => queue.filter(failed).length;
 const VIEWS = [
   { key: "all", label: "All", count: () => totals.count },
   { key: "sending", label: "Sending", count: () => totals.uploading, has: (it) => it.state === "uploading" },
+  { key: "waiting", label: "Waiting", count: () => totals.queued, has: (it) => it.state === "queued", optional: true },
   { key: "failed", label: "Failed", count: failedV3, has: failed },
   { key: "skipped", label: "Skipped", count: () => queue.filter(skipped).length, has: skipped, optional: true },
   { key: "done", label: "Done", count: () => totals.done, has: (it) => it.state === "done", newestFirst: true },
@@ -42,7 +44,10 @@ export function renderUploadV3() {
   const who = $("who").value.trim();
   const kind = receiptKind();
   document.body.dataset.receipt = kind;
-  if (who) $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
+  if (who) {
+    $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
+    paintAvatar($("ready-avatar"), letter(who), $("who-face").querySelector("img")?.src);
+  }
   if (kind) return paintReceipt(kind);
   paintCard();
   paintNotice();
@@ -54,7 +59,7 @@ function paintCard() {
   const landed = totals.done + totals.warning + totals.skipped;
   const bytes = totals.bytes - queue.filter(tooBig).reduce((n, it) => n + it.file.size, 0);
   const frac = bytes ? Math.min(1, totals.sent / bytes) : 0;
-  $("up-ring-fill").style.strokeDashoffset = String(RING * (1 - frac));
+  $("up-train").style.setProperty("--at", frac);
   $("up-count").textContent = `${landed} of ${totals.count}`;
   const left = bytes - totals.sent;
   let sub;
@@ -104,7 +109,7 @@ function paintNotice() {
 }
 
 function view() {
-  return VIEWS.find((v) => v.key === st.logFilter) || VIEWS[0];
+  return VIEWS.find((v) => v.key === st.logFilter && !(v.optional && !v.count())) || VIEWS[0]; // a tab that emptied is hidden
 }
 
 function paintTabs() {
