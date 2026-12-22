@@ -93,7 +93,7 @@ function bar(row) {
 function jobRow(row) {
   const wait = starting.has(row.id) && !["running", "queued"].includes(row.state);
   const status = h("span", `j3-status t-caption is-${wait ? "queued" : row.state}`, wait ? "Starting…" : row.status);
-  const name = h("div", "j3-name", h("h2", "t-label", row.name, ...(row.of ? [h("span", "j3-of", ` · ${row.of}`)] : [])), status);
+  const name = h("div", "j3-name", h("h2", "t-label", row.name, ...(row.of ? [h("span", "j3-of", h("i", "", " · "), row.of)] : [])), status);
   const more = h("div", "j3-more", ...(row.done != null ? [bar(row)] : []), h("p", "t-body-small", wait ? "It can take a minute to show up here." : row.detail), ...links(row));
   return h("li", `j3-row is-${row.state}`, h("span", "j3-tile", i3(row.icon)), name, more, h("div", "j3-acts", ...(wait ? [] : row.actions.map((a) => actionButton(row, a)))));
 }
@@ -107,7 +107,7 @@ export function renderJobs(next) {
   state = next;
   for (const [id, at] of starting) if (Date.now() - at > STARTING_MS) starting.delete(id);
   const down = state.failedLoad || state.jobsFailed;
-  const word = down ? "Can’t reach the Worker" : state.driveDown ? "Worker online · Drive disconnected" : "Worker online";
+  const word = down ? "Can’t reach the Worker" : `Worker online · Drive ${state.driveDown ? "disconnected" : "connected"}`;
   $("jobs-online").textContent = word;
   $("jobs-online").className = `c-status t-caption ${down || state.driveDown ? "is-failed" : "is-open"}`;
   const p = state.jobs;

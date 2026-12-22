@@ -287,7 +287,7 @@
       <div class="s3-page">
         <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="l3-tools"><div class="p3-chips" id="log-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-level="" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-level="warn" aria-pressed="false">Warnings</button><button type="button" class="c-filter-chip" data-level="error" aria-pressed="false">Errors</button></div>
-          <select class="a3-select" id="log-area" aria-label="Show entries from"><option value="">Everything</option><option value="client">Guest devices</option><option value="drive">Drive</option><option value="email">Email</option><option value="images">Image archive</option><option value="people">People</option><option value="previews">Video previews</option><option value="rules">Image rules</option><option value="share-index">Share index</option><option value="share-previews">Thumbnails</option></select></div>
+          <span class="l3-pick"><select class="a3-select l3-area-pick" id="log-area" aria-label="Show entries from"><option value="">Everything</option><option value="client">Guest devices</option><option value="drive">Drive</option><option value="email">Email</option><option value="images">Image archive</option><option value="people">People</option><option value="previews">Video previews</option><option value="rules">Image rules</option><option value="share-index">Share index</option><option value="share-previews">Thumbnails</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></span></div>
         <div class="a3-table a3-wait" id="log-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="log-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg></span><h2 class="t-heading">Nothing here</h2><p class="t-body-small">No entries match. The log keeps the newest 3,000.</p></div>
         <ul class="l3-list" id="log-list" hidden></ul>
@@ -300,11 +300,12 @@
       <header class="a3-head">
         <a class="c-icon-button a3-phone" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
         <div><h1 class="t-title" tabindex="-1"><span class="a3-wide">System <span class="a3-sr">settings</span></span><span class="a3-phone">Settings</span></h1></div>
+        <button type="submit" form="settings-form" class="c-button is-primary" id="settings-save" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Save</button>
       </header>
       <div class="s3-page">
         <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
         <section class="a3-panel x3-drive" id="settings-drive" hidden>
-          <span class="j3-tile"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
+          <span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
           <div><h2 class="t-heading">Google Drive is disconnected</h2><p class="t-body-small">Guests see “Uploads are paused” and galleries don’t load until you reconnect. Nothing has been lost.</p>
           <p class="t-body-small">To reconnect, on the computer you deploy from: run <code>node scripts/get-refresh-token.mjs</code>, sign in to Google, then run <code>npx wrangler secret put GOOGLE_REFRESH_TOKEN</code> and paste the new token there.</p></div>
         </section>
@@ -312,18 +313,14 @@
         <div class="a3-first" id="settings-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t load the settings</h2><p class="t-body-small">Nothing was changed.</p><button type="button" class="c-button is-secondary" id="settings-retry">Try again</button></div>
         <form class="x3-form" id="settings-form" novalidate hidden>
           <section class="a3-panel x3-part"><h2 class="t-heading">What guests see</h2>
-            <div class="x3-photo"><span class="c-avatar" id="settings-photo" aria-hidden="true"></span><button type="button" class="c-button is-secondary is-s" id="settings-photo-pick">Change photo</button><button type="button" class="c-button is-ghost is-s" id="settings-photo-off">Remove</button><input type="file" id="settings-file" accept="image/*" aria-label="Photo" hidden /></div>
+            <div class="x3-photo"><span class="c-avatar" id="settings-photo" aria-hidden="true"></span><button type="button" class="c-button is-secondary is-s" id="settings-photo-pick"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Change photo</button><button type="button" class="c-button is-ghost is-s" id="settings-photo-off">Remove</button><input type="file" id="settings-file" accept="image/*" aria-label="Photo" hidden /></div>
             <div class="d3-field"><label class="t-label" for="settings-name">Display name</label><div class="d3-input"><input class="t-body" id="settings-name" name="name" type="text" maxlength="60" autocomplete="off" /></div></div>
-            <div class="d3-field"><label class="t-label" for="settings-contact">Contact link (optional)</label><div class="d3-input"><input class="t-body" id="settings-contact" name="contact" type="text" inputmode="email" maxlength="300" autocomplete="off" autocapitalize="none" placeholder="you@example.com or https://…" aria-describedby="settings-contact-err settings-contact-hint" /></div><p class="a3-err t-caption" id="settings-contact-err"></p><p class="a3-hint t-caption" id="settings-contact-hint"></p></div>
+            <div class="d3-field"><label class="t-label" for="settings-contact">Contact link (optional)</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg><input class="t-body" id="settings-contact" name="contact" type="text" inputmode="email" maxlength="300" autocomplete="off" autocapitalize="none" placeholder="you@example.com or https://…" aria-describedby="settings-contact-err settings-contact-hint" /></div><p class="a3-err t-caption" id="settings-contact-err"></p><p class="a3-hint t-caption" id="settings-contact-hint"></p></div>
           </section>
-          <section class="a3-panel x3-part"><h2 class="t-heading">Defaults for new shares</h2>
-            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Show photo location</b><span>In a photo’s info panel.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="showLocation" /><span class="c-switch-track"></span></span></label>
-            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Allow ZIP downloads</b><span>Links you already made keep their own setting.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="allowZip" /><span class="c-switch-track"></span></span></label>
-          </section>
-          <section class="a3-panel x3-part"><h2 class="t-heading">This admin</h2>
-            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Dark when the device is dark</b><span>Guest pages follow their own setting.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="dark" /><span class="c-switch-track"></span></span></label>
-          </section>
-          <button type="submit" class="c-button is-primary" id="settings-save" disabled>Save</button>
+          <div class="x3-side">
+            <section class="a3-panel x3-part"><h2 class="t-heading">Defaults for new shares</h2><label class="a3-switch t-body-small"><span>Show photo location</span><span class="c-switch"><input type="checkbox" role="switch" name="showLocation" /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><span>Allow ZIP downloads</span><span class="c-switch"><input type="checkbox" role="switch" name="allowZip" /><span class="c-switch-track"></span></span></label><p class="a3-hint t-caption">Shares you already made keep their own setting.</p></section>
+            <section class="a3-panel x3-part"><h2 class="t-heading">This admin</h2><label class="a3-switch t-body-small"><span>Dark when the device is dark</span><span class="c-switch"><input type="checkbox" role="switch" name="dark" /><span class="c-switch-track"></span></span></label></section>
+          </div>
         </form>
       </div>
     </div>
