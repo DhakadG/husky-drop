@@ -57,5 +57,5 @@ assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index",
 const off = row(base({ github: { configured: true, runs: [], off: ["video-previews"] } }), "videos");
 assert.deepEqual([off.state, off.actions.length], ["failed", 0], "a workflow GitHub switched off is not idle");
 const ended = (over) => runRows(base({ github: { runs: [run({ status: "completed", conclusion: "success", startedAt: now - 180_000, event: "schedule", ...over })] } }))[0];
-assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · 3 min", "Nightly", "Done", "failed"]);
+assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · took 3 min", "Nightly", "Done", "failed"]);
 console.log("admin-system-test: ok");

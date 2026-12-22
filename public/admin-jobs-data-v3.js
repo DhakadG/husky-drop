@@ -130,7 +130,7 @@ export function runRows(p) {
   return (p?.github?.runs || []).slice(0, 8).map((r) => {
     const [state, word] = r.status !== "completed" ? ["running", r.status === "in_progress" ? "Running" : "Queued"] : ENDS[r.conclusion] || ["failed", "Failed"];
     const time = r.status === "completed" ? took(r.updatedAt - r.startedAt) : "";
-    return { id: r.id, name: RUNS[r.kind] || r.kind, state, status: [word, time].filter(Boolean).join(" · "), how: r.event === "schedule" ? "Nightly" : "Started by you or an upload", at: r.startedAt, url: r.url };
+    return { id: r.id, name: RUNS[r.kind] || r.kind, state, status: time ? `${word} · took ${time}` : word, how: r.event === "schedule" ? "Nightly" : "Started by you or an upload", at: r.startedAt, url: r.url };
   });
 }
 
