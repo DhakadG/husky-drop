@@ -84,6 +84,7 @@ assert.deepEqual([file.status, await file.text()], [200, "hello"]);
 assert.match(file.headers.get("content-disposition"), /^attachment/);
 assert.match((await call("file/page?inline=1")).headers.get("content-disposition"), /^attachment/, "an SVG never opens on this origin");
 assert.match((await call("file/mine?inline=1")).headers.get("content-disposition"), /^inline/);
+assert.match((await call("file/mine?inline=1")).headers.get("cache-control"), /^private/, "no shared cache keeps a private original");
 assert.equal((await call("file/folder")).status, 404);
 assert.equal((await call("file/missing")).status, 404);
 
