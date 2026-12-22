@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: landing page, privacy and terms
+
+`/`, `/privacy` and `/terms` have v3 pages behind `?ui=3`. The landing page has no scripts of its own.
+
+- **The legal text is complete.** The design shows a few short paragraphs. The new pages use its layout and its "In short" box, and keep every sentence of the current pages; `landing-test.mjs` fails when one is missing. Change both files until v2 is gone.
+- **Some claims are softer than in the design**, where the code or Google's behaviour does not support them: "720p preview made for every video", "Split 2 GB ZIPs that often fail", "No preview available". The design answers one of its six questions; the other five answers describe what the code does.
+- The photos are drawn. The design's photos have no recorded licence, and this repository is public.
+- **Search engines**: `/d/*`, `/s/*`, `/admin*` and `/library*` now send `X-Robots-Tag: noindex, nofollow`, in v2 too. They are not disallowed in `robots.txt`, unlike in the design, because a crawler that may not open a page never sees that header. `sitemap.xml` lists the three public pages under `arukura.losthusky.qzz.io`.
+- "Create a drop link" opens `/admin/create`. The design's `?next=` does not exist.
+
 ## 2026-12-22 — Arukura v3: motion
 
 The movements from the "Behaviour v2" page of the design, in `v3-motion.css` and `motion-v3.js`.

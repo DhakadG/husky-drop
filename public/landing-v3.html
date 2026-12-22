@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-ui="3">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Arukura · Google Drive photo gallery and upload links</title>
+<meta name="description" content="Browse Google Drive as a fast photo and video library, collect originals from anyone with one upload link, and share folders as albums." />
+<link rel="canonical" href="https://arukura.losthusky.qzz.io/" />
+<link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+<link rel="stylesheet" href="/tokens-v3.css" />
+<link rel="stylesheet" href="/v3-controls.css" />
+<link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/public-v3.css" />
+<link rel="stylesheet" href="/landing-v3.css" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Arukura · Google Drive photo gallery and upload links" />
+<meta property="og:description" content="Browse Google Drive as a fast photo and video library, collect originals from anyone with one upload link, and share folders as albums." />
+<meta property="og:url" content="https://arukura.losthusky.qzz.io/" />
+<meta property="og:image" content="https://arukura.losthusky.qzz.io/og-v3.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Photos flying into a small storehouse" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Arukura", "url": "https://arukura.losthusky.qzz.io/", "description": "Browse Google Drive as a fast photo and video library, collect originals from anyone with one upload link, and share folders as albums.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where are the files stored?", "acceptedAnswer": {"@type": "Answer", "text": "In your own Google Drive. The files go straight from the guest’s browser to Google."}}, {"@type": "Question", "name": "Is there a file size limit?", "acceptedAnswer": {"@type": "Answer", "text": "Arukura has none of its own: a file can be as large as Google Drive takes, up to 5 TB. You can set a smaller limit for a link. Google takes up to 750 GB a day for one account."}}, {"@type": "Question", "name": "Can I stop a link?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, at any time. Pause it, close it, or give it an end date when you make it. Files that already arrived stay in your Drive."}}, {"@type": "Question", "name": "Do guests need a Google account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link, type a name and choose files. If you want to know who comes in, you can ask for a PIN or a Google sign-in."}}, {"@type": "Question", "name": "Which formats preview?", "acceptedAnswer": {"@type": "Answer", "text": "JPEG, PNG, WebP, HEIC and the RAW files of most cameras, such as DNG, CR3, NEF and ARW. Videos get a 720p preview. The original file is never changed."}}, {"@type": "Question", "name": "Who can see a shared album?", "acceptedAnswer": {"@type": "Answer", "text": "Anyone who has the link, until you add a PIN or a Google sign-in. Albums ask search engines to stay away."}}]}]</script>
+</head>
+<body class="v3-paper drop3 land3">
+<svg width="0" height="0" class="l3-defs" aria-hidden="true"><symbol id="p3-hills" viewBox="0 0 120 80"><path class="a" d="M0 0H120V80H0Z"/><path class="b" d="M0 56 34 22 58 46 82 18 120 52V80H0Z"/><path class="c" d="M0 68 26 48 52 62 88 40 120 62V80H0Z"/></symbol></svg>
+<header class="d3-top">
+  <a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
+  <nav class="l3-nav t-body-small" aria-label="Page"><a href="#how">How it works</a><a href="#fixes">What it fixes</a><a href="#faq">FAQ</a></nav>
+  <a class="c-button is-secondary is-s" href="/admin?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg>Owner sign-in</a>
+</header>
+<main>
+  <section class="l3-hero">
+    <div class="l3-say">
+      <p class="l3-chip t-label"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Google Drive photo gallery and upload links</p>
+      <h1>A Google Drive photo gallery that plays every file</h1>
+      <p class="l3-lead">Browse your Drive as a fast photo and video library. Send one upload link and everyone adds originals straight into it, no Google account needed. Share any folder back as an album with RAW, HEIC and playable video previews.</p>
+      <div class="l3-go"><a class="c-button is-primary" href="/admin/create?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Create a drop link</a><a class="c-button is-secondary" href="#how"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-right"/></svg>See how it works</a></div>
+      <ul class="l3-facts t-body-small"><li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#lock"/></svg>Originals stay in your Drive</li><li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Guests need no account</li><li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg>Uploads resume after drops</li></ul>
+    </div>
+    <div class="l3-stage" id="kura-stage">
+      <svg class="l3-kura" viewBox="530 50 350 316" width="700" height="632" role="img" aria-label="Photos flying into a small storehouse">
+        <ellipse class="is-shadow" cx="742" cy="332" rx="133" ry="24"/>
+        <path class="is-left" d="M637 176 742 220V326L637 277Z"/><path class="is-right" d="M847 176 742 220V326L847 277Z"/>
+        <path class="is-under" d="M637 180 742 224 847 180V186L742 234 637 186Z"/>
+        <path class="is-roof" d="M742 109 623 174 742 222Z"/><path class="is-roof-lit" d="M742 109 860 174 742 222Z"/>
+        <path class="is-slot" d="M665 244 715 267V277L665 254Z"/>
+        <g transform="translate(683 229) rotate(24)" opacity="1"><rect x="-24.0" y="-18.0" width="48" height="36" class="is-paper"/><svg class="p3-pic is-dusk" x="-22.0" y="-16.0" width="44" height="32" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg></g><g transform="translate(673 95) rotate(6)" opacity="1"><rect x="-39.0" y="-28.0" width="78" height="56" class="is-paper"/><svg class="p3-pic is-snow" x="-37.0" y="-26.0" width="74" height="52" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg></g><g transform="translate(605 126) rotate(14)" opacity="0.8"><rect x="-31.0" y="-23.0" width="62" height="46" class="is-paper"/><svg class="p3-pic is-moss" x="-29.0" y="-21.0" width="58" height="42" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg></g><g transform="translate(567 177) rotate(22)" opacity="0.6"><rect x="-24.0" y="-18.0" width="48" height="36" class="is-paper"/><svg class="p3-pic is-sand" x="-22.0" y="-16.0" width="44" height="32" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg></g>
+      </svg>
+    </div>
+  </section>
+  <section class="l3-sec" id="why" aria-labelledby="why-title">
+    <p class="l3-kick t-label">After every trip</p>
+    <h2 id="why-title">The photos end up everywhere except one place</h2>
+    <p class="l3-lead">WhatsApp squeezes them, pen drives get lost, and Drive shows a cropped grid of squares and videos that are still processing.</p>
+    <ul class="l3-cards">
+      <li><span class="l3-tile is-err"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><h3>Chat apps compress</h3><p>A 12 MB photo arrives as 300 KB, and video loses its detail.</p></li>
+      <li><span class="l3-tile is-err"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg></span><h3>Pen drives and SSDs</h3><p>Someone has to collect the drive, copy it and upload it again.</p></li>
+      <li><span class="l3-tile is-err"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg></span><h3>Drive crops your grid</h3><p>Square thumbnails hide the photo, and big folders load slowly.</p></li>
+      <li><span class="l3-tile is-err"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg></span><h3>Videos won’t play</h3><p>“Still processing” for a long time, and some HEVC and RAW files show no preview.</p></li>
+    </ul>
+  </section>
+  <section class="l3-sec" id="fixes" aria-labelledby="fixes-title">
+    <p class="l3-kick t-label">How Arukura fixes it</p>
+    <h2 id="fixes-title">Two links do the work</h2>
+    <div class="l3-two">
+      <article>
+        <h3><span class="l3-tile"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg></span>Collect with a drop link</h3>
+        <p>Everyone sends originals to one Drive folder.</p>
+        <div class="l3-demo is-drop" aria-hidden="true"><span class="l3-zone"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><b>Drop photos and videos</b><span>or choose files</span></span><span class="l3-bars"><span class="l3-bar"><svg class="p3-pic is-lake" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><i class="is-100"></i></span><span class="l3-bar"><svg class="p3-pic is-dusk" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><i class="is-80"></i></span><span class="l3-bar"><svg class="p3-pic is-wood" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><i class="is-45"></i></span><span class="l3-bar"><svg class="p3-pic is-snow" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><i class="is-10"></i></span></span></div>
+        <ul>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Guests need no account. A PIN or password is enough.</li>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg>Big files resume on hotel Wi-Fi</li>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>A subfolder per person, and you see who sent what, live</li>
+        </ul>
+      </article>
+      <article>
+        <h3><span class="l3-tile"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></span>Share with a gallery link</h3>
+        <p>Any Drive folder becomes a fast album.</p>
+        <div class="l3-demo is-grid" aria-hidden="true"><svg class="p3-pic is-snow w9" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-wood w6" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-moss w9" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-dusk w7" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-lake w6" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-night w11" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-sand w6" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg><svg class="p3-pic is-rose w5" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice"><use href="#p3-hills"/></svg></div>
+        <ul>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg>Photos keep their shape in a justified grid</li>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Videos get a playable preview, and the original is always one tap away</li>
+          <li><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download a selection or the whole album as a ZIP</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+  <section class="l3-sec" id="compare" aria-labelledby="compare-title">
+    <p class="l3-kick t-label">Compared with Drive’s own interface</p>
+    <h2 id="compare-title">Google Drive vs Arukura for photos and videos</h2>
+    <table class="l3-vs">
+      <thead><tr><td></td><th scope="col">Google Drive</th><th scope="col">Arukura</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Grid</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>Square, cropped thumbnails</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>Justified grid, true proportions</span></td></tr>
+        <tr><th scope="row">Loading</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>Thumbnails fetched from Google each visit</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>Edge-cached; folders warm up as they open</span></td></tr>
+        <tr><th scope="row">Video</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>“Still processing”, codecs that won’t play</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>720p previews for the videos in your albums</span></td></tr>
+        <tr><th scope="row">RAW and HEIC</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>Often no preview</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>Previews from DNG, CR3, NEF, ARW and HEIC</span></td></tr>
+        <tr><th scope="row">Download all</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>Split into several ZIPs</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>One streamed ZIP, up to 1,000 files</span></td></tr>
+        <tr><th scope="row">Collecting files</th><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span>Guests need an account or a public folder</span></td><td><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>A drop link with a PIN, expiry and size cap</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="l3-sec" id="how" aria-labelledby="how-title">
+    <p class="l3-kick t-label">How it works</p>
+    <h2 id="how-title">Ready in a minute</h2>
+    <ol class="l3-steps">
+      <li><span class="l3-num" aria-hidden="true">1</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><h3>Pick a Drive folder</h3><p>Name the link and choose where files go. Add a PIN, an expiry or a size cap.</p></li>
+      <li><span class="l3-num" aria-hidden="true">2</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><h3>Send the link</h3><p>Share it in the group chat or print the QR code. Guests open it on any device.</p></li>
+      <li><span class="l3-num" aria-hidden="true">3</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><h3>Watch it fill</h3><p>Files land in a subfolder per person. Share the folder back as an album.</p></li>
+    </ol>
+  </section>
+  <section class="l3-sec" id="faq" aria-labelledby="faq-title">
+    <p class="l3-kick t-label">Questions</p>
+    <h2 id="faq-title">Before you send the first link</h2>
+    <div class="l3-faq">
+      <details open><summary><h3>Where are the files stored?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>In your own Google Drive. The files go straight from the guest’s browser to Google.</p></details>
+      <details><summary><h3>Is there a file size limit?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>Arukura has none of its own: a file can be as large as Google Drive takes, up to 5 TB. You can set a smaller limit for a link. Google takes up to 750 GB a day for one account.</p></details>
+      <details><summary><h3>Can I stop a link?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>Yes, at any time. Pause it, close it, or give it an end date when you make it. Files that already arrived stay in your Drive.</p></details>
+      <details><summary><h3>Do guests need a Google account?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>No. They open the link, type a name and choose files. If you want to know who comes in, you can ask for a PIN or a Google sign-in.</p></details>
+      <details><summary><h3>Which formats preview?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>JPEG, PNG, WebP, HEIC and the RAW files of most cameras, such as DNG, CR3, NEF and ARW. Videos get a 720p preview. The original file is never changed.</p></details>
+      <details><summary><h3>Who can see a shared album?</h3><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary><p>Anyone who has the link, until you add a PIN or a Google sign-in. Albums ask search engines to stay away.</p></details>
+    </div>
+  </section>
+  <section class="l3-last"><div><h2>Send one link after your next trip</h2><p>Originals arrive in your Drive, sorted by who sent them.</p></div><a class="c-button is-primary" href="/admin/create?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Create a drop link</a></section>
+</main>
+<footer class="d3-foot t-caption l3-foot"><a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a><span><a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><a href="/admin?ui=3">Owner sign-in</a></span></footer>
+</body>
+</html>
