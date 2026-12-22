@@ -108,6 +108,7 @@ assert.equal(summary(all), "1 folder · 1 photo · 1 video · 1 other file");
 assert.equal(summary({ ...all, more: true }), "Showing the first 4 items", "no total while there is more");
 assert.equal(summary({ folders: [], files: [f("a.jpg"), f("a.nef")], more: false }), "1 photo", "a pair is one photo");
 assert.equal(summary({ folders: [], files: [], more: false }), "Empty folder");
+assert.equal(summary({ folders: [{ shortcut: true }, { shortcut: true }], files: [], more: false }), "2 shortcuts");
 assert.equal(summary({ folders: [], files: [pdf], more: false }), "No photos or videos · 1 file shown as a list");
 assert.equal(explain([f("a.jpg")]), null);
 assert.match(explain([f("a.psd", { thumb: false })]).text, /PSD/);

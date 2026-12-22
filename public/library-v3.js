@@ -71,6 +71,7 @@ function draw(view) {
 function drawRecent(view) {
   const show = view.id === "root" && !view.next && !!view.recent?.length && $("grid").hidden;
   $("recent-title").hidden = !show;
+  $("cards-title").hidden = !show;
   if (!show) return;
   photos(pairUp(view.recent), size);
   $("view").hidden = false;
@@ -89,7 +90,7 @@ function empty(view) {
     a.dataset.go = "";
     acts.push(a);
   }
-  if (view.head.link) acts.push(Object.assign(h("a", "c-button is-secondary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
+  if (view.head.link) acts.push(Object.assign(h("a", "c-button is-primary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
   stage(view.id === "videos" ? "video" : "folder", title, body, acts);
 }
 
@@ -115,7 +116,7 @@ function failed(view, error) {
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "files", "more", "recent-title", "sort-box", "view"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
