@@ -1,34 +1,21 @@
-// Photos and videos of the library, one at a time. The look is the guest
-// viewer's (share-viewer-v3.css), and so is the video player. The library reads
-// its files with the admin session.
-import { $, h, i3 } from "./admin-dom-v3.js";
-import { clock, isVideo, thumb } from "./library-data-v3.js";
-import { favButton, paintFav } from "./library-favourites-v3.js";
-import { index } from "./library-index-v3.js";
-import { follow, selecting } from "./library-select-v3.js";
+// Photos and videos of the library, one at a time: opening one, and its address.
+// The viewer is the albums' (share-viewer.js); library-frame-v3.js has the
+// library's bars and panels for it, and loads with the first photo.
+import { $ } from "./admin-dom-v3.js";
+import { selecting } from "./library-select-v3.js";
 import { handOver, playable } from "./library-player-v3.js";
 import { fileOfTile, shownFiles } from "./library-view-v3.js";
-import { takenText } from "./share-viewer-parts-v3.js";
+import { setLightboxItems } from "./share-state.js";
+import { page as host } from "./share-urls.js";
+import { vs } from "./share-viewer-state.js";
 
-const DRAWER = 340;
-const BAR = 56;
-const phone = matchMedia("(max-width: 640px)");
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-const original = (f) => `/api/library/file/${encodeURIComponent(f.id)}`;
-
-let ui = null; // the open viewer
+let open = null; // the open viewer
+let opening = false;
+let leave = null; // closes it without a step in the history
+let timer = 0;
 let under = null; // the address of the page it lies on
-let page = { title: () => "", more: async () => {}, rest: () => false };
-
-function button(cls, label, action, ...kids) {
-  const el = Object.assign(h("button", cls, ...kids), { type: "button" });
-  if (label) Object.assign(el, { title: label }).setAttribute("aria-label", label);
-  el.addEventListener("click", (event) => {
-    event.stopPropagation();
-    action();
-  });
-  return el;
-}
+export let page = { title: () => "", more: async () => {}, rest: () => false };
+host.frame = () => import("./library-frame-v3.js");
 
 // ---- The address: ?item= over the page's own, so Back closes the viewer ----
 
@@ -42,11 +29,11 @@ function address(id) {
 // True when a history step only opened or closed the viewer.
 export function viewerStep() {
   if (under === null || under !== address()) {
-    ui?.leave();
+    leave?.();
     return false;
   }
   if (history.state?.viewer) openItem();
-  else ui?.leave();
+  else leave?.();
   return true;
 }
 
@@ -69,178 +56,38 @@ function openItem(id = new URLSearchParams(location.search).get("item")) {
   history.replaceState(null, "", address()); // gone, or further down than what is loaded
 }
 
-// ---- Slides ----
-
-const slide = (f) => ({ file: playable(f), type: isVideo(f) ? "video" : "image", width: f.w || 1600, height: f.h || (isVideo(f) ? 900 : 1200), msrc: f.thumb || f.pic ? thumb(f) : "", src: isVideo(f) ? undefined : `${thumb(f)}/max` });
-
-function failure(f) {
-  const video = isVideo(f);
-  const acts = [button("c-button is-primary", "", () => follow(original(f), f.name), i3("download"), "Download")];
-  if (f.link) acts.unshift(Object.assign(h("a", "c-button is-secondary", i3("external"), "Open in Drive"), { href: f.link, target: "_blank", rel: "noopener noreferrer" }));
-  const el = h("div", "vw3-fail", i3(video ? "video" : "image"), h("b", "t-heading", video ? "This video can’t play here" : "No preview"), h("p", "t-body-small", video ? "Your browser may not know its format. The file itself is fine." : "Google Drive has no picture of this file. The file itself is fine."), h("div", "vw3-fail-actions", ...acts));
-  el.setAttribute("role", "alert");
-  return el;
-}
-
-// The connection broke. The button is the engine's own, with its handler.
-function lost(retry) {
-  retry.className = "c-button is-secondary";
-  retry.replaceChildren(i3("retry"), "Retry");
-  return h("div", "vw3-fail", i3("alert"), h("b", "t-heading", "The video didn’t load"), h("p", "t-body-small", "The file itself is fine."), h("div", "vw3-fail-actions", retry));
-}
-
-// What the shared engine asks of the page's own viewer.
-const own = {
-  videoError: async (panel, kind, file) => {
-    const el = kind === "codec" ? failure(file.row) : lost(panel.querySelector("[data-video-retry]"));
-    el.classList.add("is-video");
-    panel.replaceChildren(el);
-  },
-};
-
-// ---- Info ----
-
-export function infoRows(f, known) {
-  const more = known?.files.find((one) => one.id === f.id);
-  const taken = f.taken || more?.taken;
-  // The camera's clock has no time zone, so it is shown as it stands.
-  const when = taken ? ["Taken", takenText(new Date(taken).toISOString().slice(0, 19))] : f.added && ["Added", takenText(new Date(f.added).toISOString())];
-  const cam = f.cam || more?.cam;
-  const place = more && known.folders.find((one) => one.id === more.in);
-  return [
-    ["File", f.name],
-    ["Size", [f.w && f.h && `${f.w} × ${f.h}`, f.size && fmtBytes(f.size)].filter(Boolean).join(" · ")],
-    f.dur && ["Length", clock(f.dur)],
-    when,
-    cam && ["Camera", cam],
-    place && ["Folder", place.name],
-    f.raw && ["RAW file", `${f.raw.name} · ${fmtBytes(f.raw.size)}`],
-  ].filter((row) => row && row[1]);
-}
-
-function fillInfo() {
-  const f = ui.file();
-  const close = button("vw3-icon", "Close info", toggleInfo, i3("close"));
-  const acts = [button("c-button is-primary", "", () => follow(original(f), f.name), i3("download"), f.raw ? "Download JPG" : "Download")];
-  if (f.raw) acts.push(button("c-button is-secondary", "", () => follow(original(f.raw), f.raw.name), i3("download"), "Download RAW"));
-  if (f.link) acts.push(Object.assign(h("a", "c-button is-secondary", i3("external"), "Open in Drive"), { href: f.link, target: "_blank", rel: "noopener noreferrer" }));
-  ui.panel.replaceChildren(h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"), close),
-    h("dl", "c-viewer-info-list", ...infoRows(f, index.data).map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", value)))), ...acts);
-}
-
-function toggleInfo() {
-  const show = !ui.panel;
-  if (show) {
-    ui.panel = h("aside", "c-viewer-info vw3-info");
-    ui.panel.setAttribute("aria-label", "Info");
-    ui.pswp.element.append(ui.panel);
-    fillInfo();
-    ui.panel.querySelector("button").focus({ preventScroll: true });
-  } else {
-    ui.panel.remove();
-    ui.panel = null;
-    ui.info.focus({ preventScroll: true });
-  }
-  ui.info.setAttribute("aria-expanded", String(show));
-  ui.pswp.element.classList.toggle("has-info", show);
-  ui.pswp.updateSize(true);
-}
-
-// ---- The viewer ----
-
-function frame(pswp) {
-  const name = h("span", "c-viewer-top-name t-body-small");
-  const place = h("span", "c-viewer-top-count t-body-small");
-  const info = button("vw3-icon", "Info", toggleInfo, i3("info"));
-  info.setAttribute("aria-expanded", "false");
-  const fav = favButton(() => ui.file());
-  const bar = h("header", "c-viewer-top vw3-top", button("vw3-icon", "Back to the library", () => pswp.close(), i3("arrow-left")),
-    h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", page.title())), h("div", "c-viewer-top-file", name, place), fav, info,
-    button("vw3-icon", "Download", () => follow(original(ui.file()), ui.file().name), i3("download")));
-  const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "Esc"].map((key) => h("kbd", "", key)));
-  keys.setAttribute("aria-hidden", "true");
-  pswp.element.dataset.theme = "dark";
-  pswp.element.append(bar, keys);
-  return { name, place, info, fav };
-}
-
-// The page has more files, or the same ones in another order.
-function sync(pswp, items, files) {
-  if (items.every((item, i) => item.file.id === files[i]?.id)) return items.push(...files.slice(items.length).map(slide));
-  const at = files.findIndex((f) => f.id === ui.file().id);
-  if (at < 0) return;
-  items.splice(0, items.length, ...files.map(slide));
-  items.forEach((_, i) => pswp.contentLoader.removeByIndex(i));
-  pswp.currIndex = pswp.potentialIndex = at;
-  pswp.mainScroll.itemHolders.forEach((holder, i) => pswp.setContent(holder, at - 1 + i, true));
-  pswp.currSlide.setIsActive(true);
-  pswp.dispatch("change"); // the arrows know where they are
-}
-
-// Near the end the page loads more, and the viewer goes on with it.
-async function grow() {
-  const { pswp, items } = ui;
-  if (ui.busy || pswp.currIndex < items.length - 3) return;
-  ui.busy = true;
-  await page.more();
-  if (!ui || ui.pswp !== pswp) return;
-  sync(pswp, items, shownFiles());
-  ui.busy = false;
-  count();
-}
-
-const count = () => (ui.place.textContent = `${ui.pswp.currIndex + 1} / ${ui.items.length}${page.rest() ? "+" : ""}`);
-
-function changed() {
-  const f = ui.file();
-  ui.name.textContent = f.name;
-  count();
-  paintFav(ui.fav, f);
-  if (ui.panel) fillInfo();
-  clearTimeout(ui.timer);
-  // Safari throws after 100 history calls in 30 s, and holding an arrow key gets there.
-  ui.timer = setTimeout(() => history.state?.viewer && history.replaceState(history.state, "", address(f.id)), 300);
-  grow().catch(console.error);
-}
-
-const KEYS = { i: toggleInfo, d: () => follow(original(ui.file()), ui.file().name) };
-function keydown(event) {
-  const key = event.originalEvent;
-  if (key.key === "Escape" && ui.panel) toggleInfo();
-  else if (KEYS[key.key.toLowerCase()] && !key.ctrlKey && !key.metaKey && !key.altKey) KEYS[key.key.toLowerCase()]();
-  else return;
-  event.preventDefault();
-}
+// ---- Opening ----
 
 async function openAt(at) {
-  if (ui) return void ui.pswp.goTo(at);
-  const here = address();
-  const [{ default: PhotoSwipe }, { registerVideoContent }, { vs }] = await Promise.all([import("/vendor/photoswipe.esm.min.js"), import("./share-viewer-video.js"), import("./share-viewer-state.js")]);
-  if (ui || here !== address()) return; // the owner went elsewhere meanwhile
-  under = here;
-  const items = shownFiles().map(slide);
-  const arrow = (icon) => i3(icon).outerHTML;
-  const pswp = new PhotoSwipe({
-    dataSource: items, index: at, loop: false, bgOpacity: 1, mainClass: "vw3", counter: false, zoom: false, close: false,
-    showHideAnimationType: still.matches ? "none" : "fade", arrowPrevSVG: arrow("chevron-left"), arrowNextSVG: arrow("chevron-right"), arrowPrevTitle: "Previous", arrowNextTitle: "Next",
-    paddingFn: (_, item) => ({ top: BAR, bottom: item.type === "video" ? 72 : phone.matches ? 0 : 24, // the video's controls
-      left: 0, right: ui?.panel && !phone.matches ? DRAWER : 0 }),
-  });
-  let stepped = false; // closed by Back, so the address is right already
-  ui = { pswp, items, file: () => items[pswp.currIndex].file.row, leave: () => (stepped = true) && pswp.close() };
-  Object.assign(vs, { pswp, v3: own });
-  registerVideoContent(pswp);
-  pswp.addFilter("contentErrorElement", (_, content) => failure(content.data.file.row));
-  pswp.on("keydown", keydown);
-  pswp.on("change", changed);
-  pswp.on("destroy", () => {
-    clearTimeout(ui.timer);
-    ui = vs.pswp = null;
-    if (!stepped && history.state?.viewer) history.back();
-  });
-  pswp.on("uiRegister", () => Object.assign(ui, frame(pswp)));
-  pswp.init();
-  changed();
+  if (open) return void open.goTo(at);
+  if (opening) return;
+  opening = true;
+  try {
+    const here = address();
+    const [{ openViewer, loadPswp }] = await Promise.all([import("./share-viewer.js"), host.frame()]);
+    await loadPswp();
+    if (here !== address()) return; // the owner went elsewhere meanwhile
+    under = here;
+    setLightboxItems(shownFiles().map((f) => playable(f)));
+    await openViewer(at);
+    open = vs.pswp;
+    let stepped = false; // closed by Back, so the address is right already
+    leave = () => (stepped = true) && open.close();
+    open.on("destroy", () => {
+      clearTimeout(timer);
+      open = leave = null;
+      if (!stepped && history.state?.viewer) history.back();
+    });
+  } finally {
+    opening = false;
+  }
+}
+
+// The address follows the photo.
+export function atItem(id) {
+  clearTimeout(timer);
+  // Safari throws after 100 history calls in 30 s, and holding an arrow key gets there.
+  timer = setTimeout(() => history.state?.viewer && history.replaceState(history.state, "", address(id)), 300);
 }
 
 function click(event) {
@@ -249,7 +96,7 @@ function click(event) {
   event.preventDefault();
   const { id } = fileOfTile(el);
   const release = handOver(el);
-  openAt(find(id)).finally(release).then(() => !ui || history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
+  openAt(find(id)).finally(release).then(() => !open || history.state?.viewer || history.pushState({ viewer: true }, "", address(id)), (error) => {
     console.warn("The viewer did not load.", error.message);
     if (el.href) window.open(el.href, "_blank", "noopener"); // Drive shows it too
   });

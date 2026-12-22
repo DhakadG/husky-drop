@@ -48,6 +48,16 @@ export function mountStrip(instance, bar) {
   syncStripActive();
 }
 
+// Draws the thumbnails again from this one on.
+export function fillStrip(from = 0) {
+  if (!vs.strip || vs.strip.destroyed) return;
+  const row = vs.strip.wrapperEl;
+  [...row.children].slice(from).forEach((el) => el.remove());
+  row.append(...lightboxItems.slice(from).map((f, i) => stripSlide(f, from + i)));
+  applyStripScale(vs.pswp.element, false);
+  syncStrip(vs.pswp.currIndex);
+}
+
 export function stopFilmstripPropagation(host) {
   // These listeners are installed after Swiper, so Swiper receives the event
   // first and PhotoSwipe's parent gesture/zoom handlers do not receive it.
@@ -131,7 +141,7 @@ export function stripSlide(f, i) {
     img.alt = "";
     if (vs.v3) img.onerror = () => img.remove(); // a plain tile, not a broken picture
     el.appendChild(img);
-  } else {
+  } else if (!isVideo) { // a video has its play mark
     const span = document.createElement("span");
     span.textContent = iconFor(f.mime);
     el.appendChild(span);

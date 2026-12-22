@@ -1,5 +1,6 @@
 // The library uses the albums' player. It must not load the album page with it,
 // and the owner's own files must never ask the guest endpoints for anything.
+// The viewer is theirs as well, with the library's own bars around it.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
@@ -8,12 +9,20 @@ const seen = new Set();
 (function walk(name) {
   if (seen.has(name)) return;
   seen.add(name);
-  for (const [, next] of read(name).matchAll(/(?:from |import\()"\.\/([\w-]+\.js)"/g)) if (name !== "share-viewer.js" || next !== "share-viewer-v3.js") walk(next);
+  for (const [, next] of read(name).matchAll(/(?:from |import\()"\.\/([\w-]+\.js)"/g)) walk(next);
 })("library-v3.js");
 assert.ok(seen.has("share-viewer-video.js") && seen.has("share-preview.js"), "the library lost the player");
 assert.ok(!seen.has("share.js"), "the library loads the album page (share.js)");
+const frame = read("library-frame-v3.js");
+const asked = new Set([...seen].flatMap((name) => [...read(name).matchAll(/\bvs\.v3\??\.(\w+)/g)].map((m) => m[1])));
+assert.ok(asked.size > 5, "the engine asks its frame for nothing: did the name change?");
+for (const part of asked) assert.match(frame, new RegExp(`export (async )?(function|const) ${part}\\b|export \\{[^}]*\\b${part}\\b`), `the library's viewer lacks ${part}, which the engine uses`);
+for (const does of ["mountStrip(", "mountTools(", "qualityMark(", "rotateCurrentMedia(90)", "ensureFull("]) assert.ok(frame.includes(does), `the library's viewer lost ${does}`);
 
 const html = read("library-v3.html");
+assert.ok(html.indexOf("/vendor/gsap.min.js") > 0 && html.indexOf("/vendor/gsap.min.js") < html.indexOf("/share-fx.js"), "share-fx.js looks for gsap once, when it loads");
+assert.match(html, /swiper-bundle\.min\.js/, "the filmstrip needs Swiper");
+for (const page of ["library-v3.css", "share.html", "share-v3.css"]) assert.match(read(page), /\/viewer\.css/, `${page} has no filmstrip styles`);
 assert.ok(html.indexOf("/share-fx.js") < html.indexOf("/library-v3.js"), "share-state.js needs share-fx.js before it");
 for (const page of ["library-v3.html", "share.html", "share-v3.css"]) assert.match(read(page), /\/player\.css/, `${page} has no player styles`);
 
