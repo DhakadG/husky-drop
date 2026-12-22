@@ -113,5 +113,10 @@ export async function untag(files, person, onDone) {
 export function startTags() {
   $("tag-form").addEventListener("submit", tag);
   $("tag-q").addEventListener("input", typed);
+  $("tag-clear").addEventListener("click", () => {
+    $("tag-q").value = "";
+    $("tag-q").focus();
+    typed();
+  });
   for (const id of ["tag-close", "tag-cancel"]) $(id).addEventListener("click", () => $("tag-box").close());
 }

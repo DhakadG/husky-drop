@@ -379,6 +379,12 @@ function rail(d) {
 
 $("more-open").addEventListener("click", () => $("more-box").showModal());
 $("more-box").addEventListener("click", (event) => event.target === $("more-box") && $("more-box").close());
+// On a phone a sheet also closes when its top is pulled down, by the same button.
+for (const head of document.querySelectorAll(".b3-sheet-head")) {
+  let from = Infinity;
+  head.addEventListener("pointerdown", (event) => (from = event.pointerType === "touch" ? event.clientY : Infinity));
+  head.addEventListener("touchend", (event) => event.changedTouches[0].clientY - from > 40 && head.querySelector("button").click());
+}
 startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent, person: () => (now?.ask?.who.length === 1 && index.data?.people.find((p) => p.id === now.ask.who[0])) || null });
 startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
