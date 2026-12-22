@@ -37,6 +37,9 @@
 .l3-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
 .l3-tools .c-filter-chip[aria-pressed="true"] { border-color: var(--color-text) !important; background: var(--color-text) !important; color: var(--color-surface) !important; }
 .l3-tools .a3-select { margin-left: auto; }
+.l3-area-pick { height: 36px; padding-right: 36px; border-radius: var(--radius-pill); font: 500 14px/20px var(--font-sans); appearance: none; }
+.l3-pick { position: relative; margin-left: auto; }
+.l3-pick > .ico3 { position: absolute; inset: 10px 12px auto auto; width: 16px; height: 16px; pointer-events: none; }
 .l3-list { margin: 0; padding: 0 var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; }
 .l3-day { padding: var(--space-12) var(--space-8) var(--space-4); color: var(--color-text-2); }
 .l3-row { border-bottom: 1px solid var(--color-border); }
@@ -57,17 +60,18 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .l3-trouble > .ico3 { width: 16px; height: 16px; color: var(--color-warn); }
 .s3-page [hidden] { display: none; }
 #log-older { align-self: flex-start; }
-#log-csv, .a3-head > .j3-online { margin-left: auto; }
+#log-csv, #settings-save, .a3-head > .j3-online { margin-left: auto; }
 
-.x3-form { display: grid; gap: var(--space-20); max-width: 640px; }
+.x3-form { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: var(--space-24); }
+.x3-side { display: grid; gap: var(--space-24); }
+.x3-part .a3-switch { margin-block: -6px; }
 .x3-part { display: grid; gap: var(--space-16); }
 .x3-part h2, .x3-drive h2, .x3-drive p { margin: 0; }
 .x3-photo { display: flex; align-items: center; gap: var(--space-12); }
 .x3-photo .c-avatar { width: 64px; height: 64px; font-size: 24px; }
-.x3-form > .c-button { justify-self: start; }
-.x3-drive { display: flex; gap: var(--space-16); max-width: 640px; border-color: var(--color-err); }
+.x3-drive { display: flex; align-items: center; gap: var(--space-16); }
 .x3-drive > div { display: grid; gap: var(--space-8); min-width: 0; }
-.x3-drive .j3-tile { flex: none; background: var(--color-err-bg); color: var(--color-err); }
+.x3-drive .a3-first-icon { flex: none; background: var(--color-warn-bg); color: var(--color-warn); }
 .x3-drive code { font: 400 13px/20px ui-monospace, monospace; overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
@@ -85,5 +89,13 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
   .l3-line { grid-template-columns: 62px 38px minmax(0, 1fr) 16px; gap: var(--space-8); padding: var(--space-12) 0; }
   .l3-day { padding-inline: 0; }
   #log-older { width: 100%; }
-  .l3-tools .a3-select { margin-left: 0; }
+  .l3-pick { margin-left: 0; }
+  .l3-area-pick { height: 44px; }
+  .l3-pick > .ico3 { top: 14px; }
+  .l3-area { display: block; font-size: 12px; }
+  .l3-area i, .j3-of i { display: none; }
+  .j3-of { display: block; }
+  .x3-form { grid-template-columns: minmax(0, 1fr); gap: var(--space-20); }
+  .x3-form .x3-part { padding: 0; border: 0; background: none; }
+  .x3-drive { align-items: start; }
 }

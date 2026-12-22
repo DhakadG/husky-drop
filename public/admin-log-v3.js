@@ -67,7 +67,7 @@ const areaName = (area) => [...$("log-area").options].find((o) => o.value === ar
 function line(r) {
   const time = h("time", "l3-time", new Date(r.at).toLocaleTimeString("en-GB"));
   time.dateTime = new Date(r.at).toISOString();
-  const parts = [time, h("span", `l3-level is-${r.level}`, LEVELS[r.level] || r.level), h("span", "l3-text", r.message, h("span", "l3-area", ` · ${areaName(r.area)}`))];
+  const parts = [time, h("span", `l3-level is-${r.level}`, LEVELS[r.level] || r.level), h("span", "l3-text", r.message, h("span", "l3-area", h("i", "", " · "), areaName(r.area)))];
   if (!r.detail) return h("li", "l3-row", h("div", "l3-line", ...parts));
   const box = h("details", "", h("summary", "l3-line", ...parts, i3("chevron-down")), h("pre", "l3-detail", pretty(r.detail)));
   box.dataset.k = r.id;
