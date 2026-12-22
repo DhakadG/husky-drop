@@ -56,6 +56,16 @@ export function problems(v, link = null, now = Date.now()) {
   return out;
 }
 
+// Left empty, the saved password stays; it goes only when the drop stops asking for one.
+function pinChange(v, link) {
+  if (wantsPin(v)) return v.pin ? { pin: v.pin } : {};
+  return link?.hasPin ? { pin: "" } : {};
+}
+
+// form field, API field, conversion. A file limit of 0 is stored as the server's cap.
+const whole = (n) => Number(n) || 0;
+const SETTINGS = [["total", "maxTotalBytes", toBytes], ["file", "maxTransferBytes", toBytes], ["maxFiles", "maxTotalFiles", whole], ["maxSessions", "maxSessions", whole], ["perUploaderFolders", "perUploaderFolders", Boolean]];
+
 // For a new drop, everything. For a saved one only what was changed, so a limit
 // that is not a round number, or a date, is never rewritten by an unrelated save.
 // `old` is what the form showed when it opened: a browser may show a value its
@@ -67,15 +77,9 @@ export function toBody(v, link = null, old = link && fromLink(link)) {
   if (changed("folderId") && v.folderId) Object.assign(body, { folderId: v.folderId, folderName: v.folderName });
   if (changed("closes")) body.expiresAt = v.closes ? endOfDay(v.closes) : null;
   if (changed("access")) body.requireAuth = v.access === "google";
-  if (wantsPin(v) && v.pin) body.pin = v.pin; // left empty: the saved one stays
-  if (!wantsPin(v) && link?.hasPin) body.pin = "";
+  Object.assign(body, pinChange(v, link));
 
-  const settings = {};
-  if (changed("total")) settings.maxTotalBytes = toBytes(v.total);
-  if (changed("file")) settings.maxTransferBytes = toBytes(v.file); // 0 is stored as the cap
-  if (changed("maxFiles")) settings.maxTotalFiles = Number(v.maxFiles) || 0;
-  if (changed("maxSessions")) settings.maxSessions = Number(v.maxSessions) || 0;
-  if (changed("perUploaderFolders")) settings.perUploaderFolders = v.perUploaderFolders;
+  const settings = Object.fromEntries(SETTINGS.filter(([k]) => changed(k)).map(([k, name, value]) => [name, value(v[k])]));
   if (changed("speed") && SPEEDS[v.speed]) [settings.concurrency, settings.chunkMB, settings.adaptiveConcurrency] = SPEEDS[v.speed];
   if (Object.keys(settings).length) body.settings = settings;
 

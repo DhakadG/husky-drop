@@ -144,23 +144,22 @@ function fill(values) {
 const same = (a, b) => JSON.stringify({ ...a, pin: "" }) === JSON.stringify({ ...b, pin: "" });
 
 // What was typed survives a sign-in, which reloads the page. The password is never stored.
-function draft() {
+// A browser that blocks storage loses only the draft; the form still works.
+function stored(use) {
   try {
-    return JSON.parse(sessionStorage.getItem(DRAFT));
-  } catch {
+    return use(sessionStorage);
+  } catch (error) {
+    console.warn("no draft", error.message);
     return null;
   }
 }
+const draft = () => stored((box) => JSON.parse(box.getItem(DRAFT)));
 export const hasDraft = () => draft()?.slug === "";
-export function dropDraft() {
-  sessionStorage.removeItem(DRAFT);
-}
+export const dropDraft = () => stored((box) => box.removeItem(DRAFT));
 
 function keep(values) {
-  if (same(values, start)) return dropDraft();
-  try {
-    sessionStorage.setItem(DRAFT, JSON.stringify({ slug: link?.slug || "", values: { ...values, pin: "" } }));
-  } catch {} // no storage: the form still works
+  if (same(values, start)) dropDraft();
+  else stored((box) => box.setItem(DRAFT, JSON.stringify({ slug: link?.slug || "", values: { ...values, pin: "" } })));
 }
 
 // ---- Painting ----
@@ -279,7 +278,7 @@ async function submit() {
 const watch = new IntersectionObserver((seen) => {
   const top = seen.filter((x) => x.isIntersecting).at(-1);
   if (top && Date.now() - jumped > 1000) current(top.target.id.slice(5));
-}, { rootMargin: "0px 0px -80% 0px" });
+}, { rootMargin: "-104px 0px -70% 0px" });
 for (const part of form.querySelectorAll(".a3-form-part")) watch.observe(part);
 
 form.addEventListener("submit", (event) => {
