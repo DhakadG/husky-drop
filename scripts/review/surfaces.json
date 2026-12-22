@@ -124,6 +124,7 @@
       "public/admin-share-form-v3.js",
       "public/admin-forms-v3.js",
       "public/admin-actions-v3.js",
+      "public/admin-qr-v3.js",
       "public/admin-shares-v3.css",
       "src/share-detail.js",
       "src/share-admin.js"
@@ -154,6 +155,7 @@
       "public/admin-drops-v3.js",
       "public/admin-drop-v3.js",
       "public/admin-actions-v3.js",
+      "public/admin-qr-v3.js",
       "public/admin-api-v3.js",
       "public/admin-data-v3.js",
       "public/admin-drops-v3.css",
