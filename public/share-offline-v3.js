@@ -159,7 +159,7 @@ async function offer() {
   const planned = await planSave().catch(() => null);
   if (!dialog.open) return;
   if (!planned) return body.replaceChildren("The album didn’t load. Check your connection and try again.");
-  const videos = toggle("video", "Include video previews (720p)", planned.videos.length > 0);
+  const videos = toggle("video", "Include videos (smaller copies)", planned.videos.length > 0);
   const wifi = toggle("wifi", "Videos only on Wi-Fi", true);
   const bytes = () => planned.photoBytes + (videos.input.checked ? planned.videoBytes : 0);
   const go = press("is-primary", "", () => {
