@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const count = (n) => n.toLocaleString("en-GB");
 const day = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const some = (n, one) => `${count(n)} ${one}${n === 1 ? "" : "s"}`;
-const about = (bytes) => (bytes < 1e9 ? `${Math.max(1, Math.round(bytes / 1e6))} MB` : `${(bytes / 1e9).toFixed(1)} GB`);
+const about = (bytes) => (bytes < 1e9 ? `${Math.max(1, Math.round(bytes / 1e6))}\u00a0MB` : `${(bytes / 1e9).toFixed(1)}\u00a0GB`);
 const link = navigator.connection; // only phones say if this is Wi-Fi
 const knowsWifi = !!link?.type && link.type !== "unknown";
 const onWifi = () => ["wifi", "ethernet"].includes(link?.type);
@@ -93,7 +93,7 @@ function savedLine() {
     line = null;
     return paint();
   }
-  tell("ok", "check-circle", `${some(status.photos, "photo")} saved.${left}${missed}`, status.left ? ["Save videos", () => void run(null, true)] : ["Try again", () => void run(null, status.withVideos)]);
+  tell(missed ? "warn" : "ok", missed ? "alert" : "check-circle", `${some(status.photos, "photo")} saved.${left}${missed}`, status.left ? ["Save videos", () => void run(null, true)] : ["Try again", () => void run(null, status.withVideos)]);
 }
 
 // ---- One save ----
