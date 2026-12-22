@@ -49,7 +49,8 @@ async function allFollowers(env) {
 
 const mayHear = async (env, { mail }) => {
   const r = await liveStub(env).fetch("https://live.internal/banned", { method: "POST", body: JSON.stringify({ email: mail.toLowerCase(), did: "", fp: "" }) });
-  return r.ok && !(await r.json()).banned;
+  if (!r.ok) throw new Error(`the list of blocked guests did not answer (${r.status})`); // no answer is not a "no"
+  return !(await r.json()).banned;
 };
 
 // The guests of one album who have something new, with how much and the newest of it.
