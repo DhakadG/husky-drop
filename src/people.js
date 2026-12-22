@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS aliases (
 )`;
 
 const SHARE_TYPES = /^share/;
-export const eventKind = (t) => (SHARE_TYPES.test(t) ? "share" : ["linknew", "linkedit", "linkdel", "sharenew", "shareedit", "sharedel", "lock", "global-lock"].includes(t) ? "admin" : "drop");
+export const eventKind = (t) => (SHARE_TYPES.test(t) ? "share" : ["linknew", "linkedit", "linkdel", "sharenew", "shareedit", "sharedel", "livedismiss", "lock", "global-lock"].includes(t) ? "admin" : "drop");
 
 // Inside the DO: remember which device belongs to which e-mail.
 export function rememberIdentity(sql, record) {

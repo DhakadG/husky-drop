@@ -212,6 +212,7 @@ async function withMockedGoogleDrive(fn) {
       name: "D Nested.jpg",
       size: "11",
       mimeType: "image/jpeg",
+      imageMediaMetadata: { location: { latitude: 32.2, longitude: 77.1, altitude: 2000 } },
       modifiedTime: "2026-07-05T00:00:00.000Z",
     },
     "file-raw": {
@@ -450,6 +451,24 @@ async function main() {
     env
   );
   assert.equal(res.status, 200, "admin can create a folder-backed drop link");
+
+  // A closing date is a moment: saving the form again must not push it out.
+  const closes = Date.now() + 5 * 86400_000;
+  const setClose = async (body) => worker.fetch(request("/api/admin/links/spiti", { method: "PATCH", headers: { authorization: "Bearer test-admin", "content-type": "application/json" }, body: JSON.stringify(body) }), env);
+  assert.equal((await (await setClose({ expiresAt: closes })).json()).expiresAt, closes);
+  assert.equal((await setClose({ expiresAt: Date.now() - 1000 })).status, 400, "a date that has passed is refused, not stored");
+  assert.equal((await setClose({ expiresAt: 0 })).status, 400, "zero is a date in 1970, not never");
+  assert.equal((await env.KV.get("link:spiti", "json")).expiresAt, closes);
+  assert.ok((await (await setClose({ expiresAt: closes * 2 })).json()).expiresAt <= Date.now() + 30 * 86400_000, "capped at 30 days");
+  assert.equal((await (await setClose({ expiresAt: null })).json()).expiresAt, null, "null means never");
+  assert.ok((await (await setClose({ expiresDays: 14 })).json()).expiresAt > closes, "days from now still work");
+
+  // The v3 form sends only what was changed: the rest must stay as it was.
+  await setClose({ settings: { maxTotalFiles: 7, perUploaderFolders: true }, theme: { welcome: "Hello", accentColor: "#123456" }, notify: { enabled: true, start: true, complete: true } });
+  const part = await (await setClose({ settings: { maxSessions: 3 }, theme: { promoTitle: "Hi" }, notify: { start: false } })).json();
+  assert.deepEqual([part.settings.maxTotalFiles, part.settings.perUploaderFolders, part.settings.maxSessions], [7, true, 3]);
+  assert.deepEqual([part.theme.welcome, part.theme.accentColor, part.theme.promoTitle], ["Hello", "#123456", "Hi"]);
+  assert.deepEqual([part.notify.start, part.notify.complete], [false, true]);
 
   const stored = await env.KV.get("link:spiti", "json");
   assert.equal(stored.folderId, "folder-123");
@@ -712,6 +731,29 @@ async function main() {
   res = await worker.fetch(request("/api/admin/upload-sessions/inbox?file=b.jpg", { headers: { authorization: "Bearer test-admin" } }), env);
   assert.deepEqual((await res.json()).sessions[0].events.map((e) => e.name), ["b.jpg"], "and by file name");
   delete env.LIVE_TRACKER;
+
+  // Last activity: the overview asks the Durable Object for each link's newest day.
+  env.LIVE_TRACKER = { idFromName: () => "live", get: () => ({ fetch: async (input, init = {}) => {
+    const path = new URL(typeof input === "string" ? input : input.url).pathname;
+    return Response.json(path === "/last-days" && JSON.parse(init.body).slugs.includes("inbox") ? { days: { inbox: "2026-12-01" } } : { active: [] });
+  } }) };
+  res = await worker.fetch(request("/api/admin/overview", { headers: { authorization: "Bearer test-admin" } }), env);
+  assert.deepEqual((await res.json()).links.map((l) => [l.slug, l.lastDay]).sort(), [["inbox", "2026-12-01"], ["spiti", null]], "each link row says when it was last used");
+  delete env.LIVE_TRACKER;
+
+  // Deleting several writes the shared index once; KV refuses a second write within a second.
+  const bulk = makeEnv();
+  await Promise.all(["one", "two", "three"].map((slug) => bulk.KV.put(`link:${slug}`, JSON.stringify({ slug, label: slug }))));
+  await bulk.KV.put("links:index", JSON.stringify(["one", "two", "three"]));
+  let indexWrites = 0;
+  const put = bulk.KV.put.bind(bulk.KV);
+  bulk.KV.put = async (key, ...rest) => { if (key === "links:index") indexWrites += 1; return put(key, ...rest); };
+  const remove = (body, headers = { authorization: "Bearer test-admin" }) => worker.fetch(request("/api/admin/links", { method: "DELETE", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }), bulk);
+  assert.equal((await remove({ slugs: ["one"] }, {})).status, 401, "bulk delete is admin only");
+  assert.equal((await remove({ slugs: [] })).status, 400);
+  assert.deepEqual(await (await remove({ slugs: ["one", "two"] })).json(), { ok: true, deleted: ["one", "two"] });
+  assert.deepEqual([indexWrites, await bulk.KV.get("links:index", "json"), await bulk.KV.get("link:one")], [1, ["three"], null]);
+
   await env.KV.put("recent:inbox", JSON.stringify([{ n: "IMG.HEIC", s: 200, m: "image/heic", u: "Riya", f: "drive-file-1", si: "session-1", at: Date.now() }]));
   res = await worker.fetch(request("/api/admin/uploads/inbox/drive-file-1", { method: "DELETE", headers: { authorization: "Bearer test-admin" } }), env);
   assert.equal(res.status, 200, "admin can trash a delivered upload");
@@ -1028,6 +1070,12 @@ async function main() {
     assert.equal(res.headers.get("location"), "/admin");
     const adminCookie = (res.headers.get("set-cookie") || "").split(";")[0];
     assert.match(adminCookie, /^hd_admin=/, "admin OAuth callback sets the admin cookie");
+    res = await worker.fetch(request("/api/admin/auth/login?ui=3"), driveEnv);
+    const v3State = encodeURIComponent(new URL(res.headers.get("location")).searchParams.get("state"));
+    res = await worker.fetch(request(`/api/admin/auth/callback?code=fake-code&state=${v3State}`), driveEnv);
+    assert.equal(res.headers.get("location"), "/admin?ui=3", "a sign-in from the v3 admin returns to it");
+    res = await worker.fetch(request(`/api/admin/auth/callback?state=${v3State}`), driveEnv);
+    assert.match(res.headers.get("location"), /\/admin\?ui=3&adminSigninError=/, "a cancelled v3 sign-in returns to v3 too");
     res = await worker.fetch(request("/api/admin/overview", { headers: { cookie: adminCookie } }), driveEnv);
     assert.equal(res.status, 200, "admin OAuth cookie authorizes admin APIs");
 
@@ -1192,6 +1240,25 @@ async function main() {
     assert.equal(foldersBlob.folders["drive-folder"].files, 4, "root direct files");
     assert.equal(foldersBlob.folders["nested-folder"].files, 2, "nested direct files");
     assert.equal(foldersBlob.folders["drive-folder"].cover?.id, "file-img", "cover is the newest photo with a thumbnail");
+    const adminGet = async (path) => (await worker.fetch(request(path, { headers: { authorization: "Bearer test-admin" } }), driveEnv)).json();
+    const shareView = await adminGet("/api/admin/shares/drive-share");
+    assert.equal(shareView.folders.reduce((n, f) => n + f.files, 0), 6, "folder cards count every indexed file once");
+    assert.deepEqual(shareView.folders.map((f) => [f.id, f.files]).sort(), [["drive-folder", 4], ["nested-folder", 2]], "one shared folder shows its subfolders and its loose files");
+    assert.ok(shareView.folders.find((f) => f.id === "drive-folder").covers.some((src) => src.includes("file-img")));
+    assert.equal(shareView.share.index.files, 6);
+    assert.ok((await adminGet("/api/admin/shares/drive-share/cover")).cover.startsWith("/api/admin/media/"));
+    const { cover } = await adminGet("/api/admin/shares/drive-share/cover");
+    const record = await driveEnv.KV.get("share:drive-share");
+    await driveEnv.KV.put("share:drive-share", JSON.stringify({ ...JSON.parse(record), disabled: true, requireAuth: true }));
+    const asOwner = { headers: { authorization: "Bearer test-admin" } };
+    const picture = await worker.fetch(request((await adminGet("/api/admin/shares/drive-share/cover")).cover, asOwner), driveEnv, { waitUntil() {} });
+    assert.equal(picture.status, 200, "the owner sees the cover of a paused share");
+    assert.match(picture.headers.get("content-type"), /^image\//);
+    assert.equal((await worker.fetch(request(cover), driveEnv)).status, 401, "owner pictures are not public");
+    assert.equal((await worker.fetch(request("/api/admin/media/a%2Fb/r1", asOwner), driveEnv)).status, 404);
+    await driveEnv.KV.put("share:drive-share", record);
+    assert.equal((await adminGet("/api/admin/shares/nope")).error, "share not found");
+    assert.equal((await worker.fetch(request("/api/admin/shares/drive-share"), driveEnv)).status, 401);
     const kvWritesBefore = driveEnv.KV.values.size;
     res = await worker.fetch(publicJsonRequest("/api/share/summary", { slug: "drive-share", pin: "2468" }), driveEnv);
     const listCallsBefore = calls.listPageSizes.length;
@@ -1649,6 +1716,16 @@ async function main() {
         },
       }),
     };
+    const setShare = (change) => worker.fetch(jsonRequest("/api/admin/shares/gated-share", change, "test-admin", "PATCH"), driveEnv);
+    assert.equal((await (await setShare({ emailOnFirst: true })).json()).emailOnFirst, true);
+    const mails = [];
+    const mockedFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      if (!String(input).startsWith("https://api.resend.com/")) return mockedFetch(input, init);
+      mails.push(JSON.parse(init.body));
+      return Response.json({ id: "mail" });
+    };
+    Object.assign(driveEnv, { RESEND_API_KEY: "re_test", NOTIFY_TO: "owner@example.com", NOTIFY_FROM: "drop@example.com" });
     const openedRequest = () => new Request("https://drop.test/api/share/opened", {
       method: "POST",
       headers: { "content-type": "application/json", cookie: viewerCookie },
@@ -1659,6 +1736,26 @@ async function main() {
     const openMessages = openCalls
       .filter(({ body }) => body?.record?.t === "share-open")
       .map(({ body }) => body.record.m);
+    assert.equal(mails.length, 1, "one mail for a guest's first view");
+    // Opened before signing in: the second call adds the name, not a second open.
+    viewerSeen = false;
+    const before = openCalls.length;
+    const again = (cookie) => worker.fetch(new Request("https://drop.test/api/share/opened", { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ slug: "gated-share", again: true }) }), driveEnv);
+    assert.equal((await again("")).status, 200);
+    assert.equal(openCalls.length, before, "nothing to add for a guest without a name");
+    assert.equal((await again(viewerCookie)).status, 200);
+    assert.deepEqual(openCalls.slice(before).filter(({ path }) => path === "/share-stat" || path === "/event").map(({ path, body }) => [path, body.opens, body.viewer?.email]), [["/share-stat", 0, "viewer@example.com"]]);
+    assert.equal(mails.pop() && mails.length, 1, "and it still sends the first-view mail");
+    assert.match(mails[0].subject, /opened Updated Gallery$/);
+    viewerSeen = false;
+    await setShare({ disabled: true });
+    await worker.fetch(openedRequest(), driveEnv);
+    await setShare({ disabled: false, emailOnFirst: false });
+    viewerSeen = false;
+    await worker.fetch(openedRequest(), driveEnv);
+    assert.equal(mails.length, 1, "no mail for a paused share, or with the setting off");
+    globalThis.fetch = mockedFetch;
+    for (const k of ["RESEND_API_KEY", "NOTIFY_TO", "NOTIFY_FROM"]) delete driveEnv[k];
     assert.deepEqual(openMessages, ["first open", ""], "Durable Object viewer state marks only the first identified share open");
     delete driveEnv.LIVE_TRACKER;
 
@@ -1679,6 +1776,29 @@ async function main() {
     assert.equal(res.status, 200, "admin can turn requireAuth off");
     res = await worker.fetch(publicJsonRequest("/api/share/list", { slug: "gated-share" }), driveEnv);
     assert.equal(res.status, 200, "listing succeeds without sign-in once requireAuth is off");
+    const photo = (await res.json()).folders.flatMap((f) => f.files).find((f) => /^image\//.test(f.mime));
+    const placeOf = async () => (await (await worker.fetch(publicJsonRequest("/api/share/file-info", { slug: "gated-share", dl: photo.dl }), driveEnv)).json()).exif.location;
+    assert.equal((await placeOf()).latitude, 32.2, "shares made before the setting keep showing the location");
+    await setShare({ showLocation: false });
+    assert.equal(await placeOf(), null, "the location stays on the server");
+
+    const stored = await driveEnv.KV.get("share:gated-share");
+    const onDrive = JSON.stringify({ ...JSON.parse(stored), mode: "redirect", permissionIds: { "nested-folder": "perm-1" } });
+    await driveEnv.KV.put("share:gated-share", onDrive);
+    const drive = globalThis.fetch;
+    const revoked = [];
+    globalThis.fetch = async (input, init = {}) => {
+      if (!String(input).includes("/permissions/")) return drive(input, init);
+      revoked.push(init.method);
+      return new Response(null, { status: 204 });
+    };
+    assert.equal((await setShare({ mode: "gallery", expiresAt: 1 })).status, 400);
+    assert.equal(await driveEnv.KV.get("share:gated-share"), onDrive, "a refused save leaves Drive access alone");
+    assert.deepEqual(revoked, [], "and asks Drive for nothing");
+    assert.equal((await setShare({ mode: "gallery" })).status, 200);
+    assert.deepEqual(revoked, ["DELETE"], "an accepted one takes the access away");
+    globalThis.fetch = drive;
+    await driveEnv.KV.put("share:gated-share", stored);
   });
 
   res = await worker.fetch(jsonRequest("/api/admin/shares/kareri-album", { disabled: true }, "test-admin", "PATCH"), env);

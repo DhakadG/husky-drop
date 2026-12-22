@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { serveAdminFixture } from "../test/dev-fixtures/admin-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, "public");
@@ -939,6 +940,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
+  if (decodedPath.startsWith("/api/admin/")) return serveAdminFixture(request, response, decodedPath, sendJson);
+
   if (decodedPath.startsWith("/api/") && await serveDropApiRequest(request, response, decodedPath)) return;
 
   if (decodedPath.startsWith(MEDIA_PATH_PREFIX)) {
@@ -970,6 +973,9 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   let isFixtureShare = false;
   if (decodedPath === "/") {
     requestPath = "/index.html";
+  } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
+    // As in production: without ui=3 it is the v2 page, where v3 sends what it has no screen for.
+    requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html";
   } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {
     const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
     requestPath = !v3 ? "/share.html" : decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";

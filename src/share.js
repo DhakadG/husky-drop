@@ -31,6 +31,7 @@ import {
 } from "./store.js";
 import { getViewer } from "./auth.js";
 import { previewFields, previewIndex } from "./previews.js";
+import { mailsFirstView, notifyFirstView } from "./share-stats.js";
 import { revokeSharePermissions } from "./share-admin.js";
 import { signShareToken, signShareTokenWithExpiry, verifyShareToken, publicDownloadSafety } from "./share-token.js";
 import { mediaThumbs } from "./media-cache.js";
@@ -107,7 +108,10 @@ export async function logShareOpened(request, env) {
   const share = await env.KV.get(`share:${slug}`, "json");
   if (!share) return json({ error: "share not found" }, 404);
   const viewer = await getViewer(request, env);
+  const again = b.again === true; // the visit was counted before the guest signed in
+  if (again && !viewer?.email) return json({ ok: true });
   const tracker = env.LIVE_TRACKER ? liveStub(env) : null;
+  const mails = await mailsFirstView(env, share, viewer); // asked before this visit is counted
   let first = false;
   if (tracker) {
     const result = await tracker
@@ -116,7 +120,7 @@ export async function logShareOpened(request, env) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           slug,
-          opens: 1,
+          opens: again ? 0 : 1,
           viewer: viewer ? { email: viewer.email, name: viewer.name || "" } : null,
         }),
       })
@@ -132,7 +136,7 @@ export async function logShareOpened(request, env) {
     request
   );
   if (tracker) {
-    await tracker
+    if (!again) await tracker
       .fetch("https://live.internal/event", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -141,13 +145,14 @@ export async function logShareOpened(request, env) {
       .catch(() => {});
   } else {
     await bumpShareStats(env, slug, {
-      opens: 1,
+      opens: again ? 0 : 1,
       downloads: 0,
       bytes: 0,
       viewers: viewer?.email ? { [viewer.email]: { n: viewer.name || "", at: Date.now() } } : {},
     });
-    await mergeEventsKV(env, [record]);
+    if (!again) await mergeEventsKV(env, [record]);
   }
+  if (first && mails) await notifyFirstView(env, share, viewer);
   return json({ ok: true });
 }
 

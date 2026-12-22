@@ -1,0 +1,134 @@
+import { activity, ago, daily, liveRow, monthToDate } from "./admin-data-v3.js";
+import { $, draw, h, i3, s } from "./admin-dom-v3.js";
+
+// Home: what is arriving now, how the month is going, and what needs a look.
+const DAYS = 30;
+const JOBS = "/admin/pipelines"; // v2 page until the System screens are built
+
+export function initials(name) {
+  const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
+  return ((a[0] || "?") + (b[0] || "")).toUpperCase();
+}
+
+function pills({ live, failed, driveDown }) {
+  const running = live.filter((x) => x.state === "uploading").length;
+  const out = [h("span", "a3-pill t-caption", h("i", "a3-dot"), driveDown ? "0 live · paused" : `${running} live`)];
+  if (failed?.length) {
+    const link = h("a", "a3-pill is-err t-caption", i3("alert"), `${failed.length} job${failed.length === 1 ? "" : "s"} failed`, i3("chevron-right"));
+    link.href = JOBS;
+    link.dataset.k = "jobs";
+    out.push(link);
+  }
+  return out;
+}
+
+function tile(label, short, value, ...rest) {
+  return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), h("span", "c-kpi-tile-value", value), ...rest);
+}
+
+function spark(points) {
+  const max = Math.max(1, ...points.map((p) => p.v));
+  const xy = points.map((p, i) => `${(2 + (i * 176) / (points.length - 1)).toFixed(1)},${(26 - (24 * p.v) / max).toFixed(1)}`);
+  return s("svg", { class: "chart-svg", viewBox: "0 0 180 28", "aria-hidden": "true" }, s("polyline", { points: xy.join(" ") }));
+}
+
+const RETRY = "Couldn’t load. Trying again soon.";
+
+function tiles({ series, failed, driveDown }) {
+  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `Share index failed: ${x.label || x.slug}`)].filter(Boolean);
+  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
+  attention.classList.add("a3-wide");
+  attention.classList.toggle("is-alert", problems.length > 0);
+  if (!series) {
+    const none = () => h("span", "c-kpi-tile-delta a3-wide is-quiet", RETRY);
+    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), attention];
+  }
+  const month = monthToDate(series);
+  const week = daily(series, "files", 7);
+  const files = week.reduce((n, p) => n + p.v, 0);
+  const today = week.at(-1).v;
+  const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${month.change > 0 ? "+" : ""}${month.change}% vs ${month.name}`;
+  const delta = h("span", "c-kpi-tile-delta a3-wide", change);
+  delta.classList.toggle("is-quiet", !(month.change > 0));
+  return [
+    tile("Delivered this month", "This month", fmtBytes(month.bytes), delta),
+    tile("Files this week", "This week", files.toLocaleString(), spark(week), h("span", `c-kpi-tile-delta a3-wide${today ? "" : " is-quiet"}`, today ? `+${today.toLocaleString()} today` : "None today")),
+    attention,
+  ];
+}
+
+// Rows are kept and updated in place: the socket sends a change every second or so.
+const rows = new Map();
+function liveList({ live, driveDown }) {
+  const listed = live.filter((x) => x.state !== "done");
+  for (const id of rows.keys()) if (!listed.some((x) => x.id === id)) rows.delete(id);
+  return listed.map((x) => {
+    let row = rows.get(x.id);
+    if (!row) {
+      const [name, dest, status, pill] = ["name", "dest", "status", "pill"].map((part) => h("span", `c-live-session-${part}`));
+      const track = h("div", "c-live-session-track", h("span", "c-live-session-fill"));
+      track.setAttribute("role", "progressbar");
+      const avatar = h("span", "c-live-session-avatar");
+      avatar.setAttribute("aria-hidden", "true");
+      const el = h("div", "c-live-session", avatar, h("div", "c-live-session-body", h("div", "c-live-session-head", name, dest), track, status), pill);
+      row = { el, avatar, name, dest, track, status, pill };
+      rows.set(x.id, row);
+    }
+    const who = x.uploader || "Guest";
+    const now = liveRow(x, Date.now(), driveDown);
+    row.avatar.textContent = initials(who);
+    row.name.textContent = who;
+    row.dest.textContent = `→ ${x.label || x.slug}`;
+    row.status.textContent = now.status;
+    row.pill.textContent = now.pill;
+    row.el.classList.toggle("is-stale", now.stale);
+    row.track.style.setProperty("--progress", `${x.pct || 0}%`);
+    row.track.setAttribute("aria-label", `${who} to ${x.label || x.slug}`);
+    row.track.setAttribute("aria-valuenow", x.pct || 0);
+    return row.el;
+  });
+}
+
+function chart(series) {
+  if (!series) return [h("p", "a3-empty t-body-small", RETRY)];
+  const points = daily(series, "bytes", DAYS);
+  const max = Math.max(1, ...points.map((p) => p.v));
+  const bars = points.map((p, i) => {
+    const height = p.v ? Math.max(3, (108 * p.v) / max) : 2;
+    const at = new Date(`${p.day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    return s("rect", { x: (i * 11.3).toFixed(1), y: (108 - height).toFixed(1), width: 8, height: height.toFixed(1), rx: 1.5, class: i === DAYS - 1 ? "is-today" : "" }, s("title", {}, `${at}: ${fmtBytes(p.v)}`));
+  });
+  const text = `${fmtBytes(points.at(-1).v)} today · ${fmtBytes(monthToDate(series).bytes)} this month`;
+  return [s("svg", { viewBox: "0 0 336 108", role: "img", "aria-label": `Received per day, last ${DAYS} days. ${text}` }, ...bars), h("p", "a3-chart-note", text)];
+}
+
+function activityList({ overview }) {
+  const names = new Map([...(overview.links || []).map((x) => [`drop:${x.slug}`, x.label]), ...(overview.shares || []).map((x) => [`share:${x.slug}`, x.label])]);
+  return activity(overview.events || [], names).map((e) => {
+    const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text), h("time", "t-caption", ago(e.at)));
+    row.lastChild.dateTime = new Date(e.at).toISOString();
+    return row;
+  });
+}
+
+const fill = (id, kids, empty) => $(id).replaceChildren(...(kids.length ? kids : [h("p", "a3-empty t-body-small", empty)]));
+
+export function renderLive(state) {
+  // Kept while nothing changed: the socket redraws every second, and a new link would lose the focus.
+  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown], () => pills(state));
+  fill("home-live", liveList(state), "Nobody is sending files right now.");
+}
+
+export function renderHome(state) {
+  const { overview, series } = state;
+  const first = !overview.links?.length && !overview.shares?.length && !state.live.length;
+  $("home-first").hidden = !first;
+  $("home-body").hidden = first;
+  $("home-date").hidden = first;
+  if (first) return;
+  $("home-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
+  $("home-tiles").replaceChildren(...tiles(state));
+  $("home-chart").replaceChildren(...chart(series));
+  fill("home-activity", activityList(state), "No activity yet.");
+  renderLive(state);
+}

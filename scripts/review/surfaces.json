@@ -17,6 +17,85 @@
       "/api/admin/events"
     ]
   },
+  "admin-v3-home": {
+    "title": "Admin v3 — shell, sign-in and home",
+    "what": "/admin?ui=3: owner sign-in, the rail and tab bar, KPI tiles, live transfers, the 30-day chart and recent activity.",
+    "files": [
+      "public/admin-v3.js",
+      "public/admin-home-v3.js",
+      "public/admin-data-v3.js",
+      "public/admin-dom-v3.js",
+      "public/admin-v3.css",
+      "src/admin-api.js",
+      "src/auth.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/me",
+      "/api/admin/overview",
+      "/api/admin/timeseries",
+      "/api/admin/pipelines",
+      "/api/admin/live"
+    ]
+  },
+  "admin-v3-shares": {
+    "title": "Admin v3 — shares",
+    "what": "/admin/shares?ui=3: the shares list, and one share with its folders and viewers.",
+    "files": [
+      "public/admin-shares-v3.js",
+      "public/admin-share-v3.js",
+      "public/admin-share-form-v3.js",
+      "public/admin-forms-v3.js",
+      "public/admin-actions-v3.js",
+      "public/admin-shares-v3.css",
+      "src/share-detail.js",
+      "src/share-admin.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ]
+  },
+  "admin-v3-form": {
+    "title": "Admin v3 — drop form",
+    "what": "/admin/create?ui=3 and the Settings tab of a drop: the shared form, the Drive folder picker and the page after creating.",
+    "files": [
+      "public/admin-form-v3.js",
+      "public/admin-form-data-v3.js",
+      "public/admin-folders-v3.js",
+      "public/admin-create-v3.js",
+      "public/admin-form-v3.css",
+      "src/admin-api.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ]
+  },
+  "admin-v3-drops": {
+    "title": "Admin v3 — drops",
+    "what": "/admin/links?ui=3: the drops list with filter, search, sort and bulk actions, and one drop with its uploads and sessions.",
+    "files": [
+      "public/admin-drops-v3.js",
+      "public/admin-drop-v3.js",
+      "public/admin-actions-v3.js",
+      "public/admin-api-v3.js",
+      "public/admin-data-v3.js",
+      "public/admin-drops-v3.css",
+      "src/admin-api.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/overview",
+      "/api/admin/links",
+      "/api/admin/link",
+      "/api/admin/uploads",
+      "/api/admin/upload-sessions",
+      "/api/admin/thumb"
+    ]
+  },
   "admin-live": {
     "title": "Admin — Live tab",
     "what": "Upload sessions happening right now, over a hibernatable WebSocket, plus finished-this-hour.",

@@ -190,13 +190,15 @@ function applyTheme(theme) {
 }
 
 function logOpenOnce() {
+  // A guest who signs in comes back to a second load: it adds the name, not a second open.
   const key = `lhdb_sopen_${slug}`;
-  if (sessionStorage.getItem(key)) return;
-  sessionStorage.setItem(key, "1");
+  const seen = sessionStorage.getItem(key);
+  if (seen === "named" || (seen && !meta.viewer)) return;
+  sessionStorage.setItem(key, meta.viewer ? "named" : "1");
   fetch("/api/share/opened", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ slug }),
+    body: JSON.stringify({ slug, again: !!seen }),
   }).catch(() => {});
 }
 
