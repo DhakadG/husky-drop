@@ -152,7 +152,8 @@ internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 
 `/library` serves `library-v3.html`: `library-v3.js` (addresses, loading, paging),
 `library-view-v3.js` (drawing) and `library-data-v3.js` (pairs, counts and wording, no DOM).
-The server side is `src/library.js`, behind `isAdmin()` but outside `/api/admin/`.
+The server side is `src/library.js` (live folders), `src/library-index.js` (the index of the whole Drive in R2,
+`scripts/library-index-test.mjs`) and `src/library-drive.js` (Drive calls and rows for both), behind `isAdmin()` but outside `/api/admin/`.
 `scripts/library-test.mjs` covers both; the folder ID picks the fixture state.
 
 `/admin?ui=3` serves `admin-v3.html` (every `/admin/...` address below needs `?ui=3` too, else v2 opens): `admin-v3.js` (sign-in, shell, polling, live

@@ -13,6 +13,7 @@
 //   share*.js    - outbound Share Links (gallery + redirect modes)
 
 import { libraryApi } from "./library.js";
+import { readNightly } from "./library-index.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import {
   ADMIN_SESSION_TTL,
@@ -125,6 +126,7 @@ export default {
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
+    ctx.waitUntil(readNightly(env, ctx));
     ctx.waitUntil(runIdentityStitch(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "people", message: `identity stitch crashed: ${e.message}` })));
   },
   async fetch(request, env, ctx) {
@@ -283,7 +285,10 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/admin/login") return adminLogin(request, env);
   if (m === "POST" && p === "/api/admin/logout") return adminLogout();
 
-  if (p.startsWith("/api/library/")) return (await isAdmin(request, env)) ? libraryApi(request, env, ctx, url) : json({ error: "unauthorized" }, 401);
+  if (p.startsWith("/api/library/")) {
+    if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
+    return sameOriginOk(request, url) ? libraryApi(request, env, ctx, url) : json({ error: "bad origin" }, 403);
+  }
 
   if (p.startsWith("/api/admin/")) {
     if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
