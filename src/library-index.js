@@ -5,6 +5,7 @@
 //         live  the finished read that search uses   { run, pages, files, at }
 //         next  the read in progress                 { run, pages, files, startedAt, phase, token, queue, asking, seen, batch }
 //         old   the read before `live`; a page may still be loading it
+//         gone  files moved to the trash since the last read began { id: time }
 //   R2  library/<run>/<n>.json   { folders, files }: one answer of Drive
 //
 // Drive lists the whole Drive flat, 1,000 rows a call, so every read starts
@@ -49,7 +50,7 @@ export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
 
 function mediaRow(f) {
   const img = f.imageMediaMetadata || {};
-  const row = { ...fileRow(f), taken: takenAt(img.time), cam: cameraName(img), gps: img.location ? 1 : 0, mine: f.ownedByMe === false ? 0 : 1 };
+  const row = { ...fileRow(f), taken: takenAt(img.time), cam: cameraName(img), gps: img.location ? 1 : 0 };
   delete row.link; // the page makes it from the id
   return Object.fromEntries(Object.entries(row).filter(([k, v]) => v || k === "mine")); // thousands of rows: leave out what is empty
 }
@@ -100,8 +101,23 @@ async function readPage(env, next) {
 const begin = () => ({ run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], asking: [], seen: [], batch: FOLDERS_AT_ONCE });
 
 function finish(state) {
-  const { run, pages, files } = state.next;
-  return { live: { run, pages, files, at: Date.now() }, next: null, old: state.live || null };
+  const { run, pages, files, startedAt } = state.next;
+  const gone = Object.fromEntries(Object.entries(state.gone || {}).filter(([, at]) => at >= startedAt)); // this read may have seen those
+  return { live: { run, pages, files, at: Date.now() }, next: null, old: state.live || null, gone };
+}
+
+// The index lists a trashed file until the next read, so search has to be told.
+export async function noteGone(env, ids, isGone, tries = 4) {
+  if (!env.MEDIA_BUCKET) return;
+  const { state, etag } = await loadState(env);
+  if (!etag) return; // no index yet
+  const gone = { ...state.gone };
+  for (const id of ids) {
+    if (isGone) gone[id] = Date.now();
+    else delete gone[id];
+  }
+  if ((await saveState(env, { ...state, gone }, etag)) || tries <= 1) return;
+  await noteGone(env, ids, isGone, tries - 1);
 }
 
 const dropPages = (env, read) => read && env.MEDIA_BUCKET.delete(Array.from({ length: Math.min(read.pages, 1000) }, (_, n) => pageKey(read.run, n))).catch((error) => console.warn("Old library pages stay in R2.", error));
@@ -154,7 +170,7 @@ const publicRead = (read, before) => read && { run: read.run, pages: read.pages,
 export async function indexStatus(env) {
   if (!env.MEDIA_BUCKET) return json({ error: "search needs the media bucket", code: "off" }, 503);
   const [{ state }, ...skip] = await Promise.all([loadState(env), env.KV.get("previews:folder"), env.KV.get("share-previews:folder")]);
-  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, skip: skip.filter(Boolean) });
+  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}) });
 }
 
 // Reads on for up to 20 seconds. The page repeats this until `next` is gone.

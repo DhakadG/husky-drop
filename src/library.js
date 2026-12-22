@@ -2,6 +2,7 @@
 // live. Every route here sits behind isAdmin() in worker.js.
 import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
+import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
 import { ownerForGuests } from "./settings.js";
@@ -27,11 +28,11 @@ async function trail(env, id, rootId, above = []) {
 
 async function folderHead(env, id) {
   if (id === "root") return { id, name: "My Drive", top: "drive", above: [] };
-  const [root, meta] = await Promise.all([driveMeta(env, "root", "id"), driveMeta(env, id, "id,name,mimeType,parents,trashed,ownedByMe,owners(displayName),webViewLink")]);
+  const [root, meta] = await Promise.all([driveMeta(env, "root", "id"), driveMeta(env, id, "id,name,mimeType,parents,trashed,ownedByMe,owners(displayName),webViewLink,capabilities(canAddChildren)")]);
   if (meta.mimeType !== FOLDER || meta.trashed) throw Object.assign(new Error("not an open folder"), { drive: 404 });
   if (meta.id === root.id) return { id: "root", name: "My Drive", top: "drive", above: [] };
   const { top, above } = meta.parents?.length ? await trail(env, meta.parents[0], root.id) : { top: meta.ownedByMe ? "drive" : "shared", above: [] };
-  return { id, name: cleanText(meta.name || "Folder", 200), owner: owner(meta), link: meta.webViewLink || "", top, above };
+  return { id, name: cleanText(meta.name || "Folder", 200), owner: owner(meta), link: meta.webViewLink || "", canAdd: !!meta.capabilities?.canAddChildren, top, above };
 }
 
 // The app's own preview videos and pictures are not the owner's photos.
@@ -107,16 +108,25 @@ export function libraryThumb(request, env, ctx, [id, rev]) {
   return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT.base, rev, store: false });
 }
 
+function libraryPost(request, env, p) {
+  if (p === "index") return readOn(env);
+  if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
+  if (p === "zip") return libraryZip(request, env);
+  return json({ error: "not found" }, 404);
+}
+
 export function libraryApi(request, env, ctx, url) {
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Google Drive is not connected", code: "disconnected" }, 503);
   const p = url.pathname.slice("/api/library/".length);
-  if (request.method === "POST" && p === "index") return readOn(env);
+  if (request.method === "POST") return libraryPost(request, env, p);
   if (request.method !== "GET") return json({ error: "not found" }, 404);
   if (p === "index") return indexStatus(env);
   if (p.startsWith("index/")) return indexPage(env, p.split("/").slice(1));
   if (p === "list") return libraryList(env, url);
   if (p === "card") return libraryCard(env, url);
   if (p === "home") return libraryHome(env);
+  if (p.startsWith("file/")) return libraryFile(request, env, ctx, p.slice(5));
+  if (p.startsWith("zip/")) return libraryZipFile(env, p.slice(4));
   if (p.startsWith("thumb/")) return libraryThumb(request, env, ctx, p.split("/").slice(1));
   return json({ error: "not found" }, 404);
 }

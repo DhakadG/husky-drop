@@ -4,6 +4,24 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: selecting photos, trash, download and error lines (PR 11a)
+
+- **Trash takes only the owner's own files,** and the server checks each one in Drive, whatever the
+  page says. Folders are refused. A shortcut goes to the trash itself, not the file it points to.
+- **A tile of a RAW and a JPG counts as two files** in the total, the ZIP and the trash question.
+- **Undo restores only what was moved.** Files that Drive refused are named in a second message.
+- **The index keeps a list of trashed files** until its next read. Without it they would come back
+  in search and the timeline after a reload.
+- **A ZIP starts from a link that works for ten minutes,** as on shares. A form post would need no
+  link, but the site's security policy forbids forms.
+- **"Collect more into this folder"** makes a drop link with one subfolder per guest. More options
+  opens the full form with the folder filled in. It is hidden where Drive does not let the owner add files, and in My Drive itself.
+- When Drive asks us to slow down, the page keeps what it has, counts down 40 seconds and tries again.
+- Reconnecting Drive still happens in the settings. "Cached 3 hours ago" and "Not saved offline"
+  need the offline work of PR 19.
+- PR 11 is four pull requests: this one, the photo viewer (11b), a selection shared as an album (11c)
+  and people tags (11d).
+
 ## 2026-12-22 — Arukura v3 library: search, filters and timeline (PR 9)
 
 - **The page searches, not the server.** It loads the index once and answers each key press itself.

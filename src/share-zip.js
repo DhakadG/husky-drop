@@ -182,25 +182,37 @@ export async function shareZipDownload(request, env, ticket, ctx) {
   if (!files.length) {
     return json({ error: "This ZIP contains no files allowed by the public-download safety policy." }, 451, { "x-robots-tag": "noindex, nofollow, noarchive" });
   }
-  const headers = new Headers({
-    "content-type": "application/zip",
-    "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(payload.zipName || "share.zip")}`,
-    "cache-control": "private, no-store",
-    "x-content-type-options": "nosniff",
-    "x-robots-tag": "noindex, nofollow, noarchive",
-  });
-
+  const headers = zipHeaders(payload.zipName || "share.zip");
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   if (payload.tracked) {
     // waitUntil: the last report still goes out after the guest hangs up.
     ctx?.waitUntil(trackedZip(zipTracker(env, id, files), files, writer));
   } else {
-    zipStoreStream(files, async (chunk) => writer.write(chunk))
-      .then(() => writer.close())
-      .catch((err) => writer.abort(err));
+    sendZip(files, writer);
   }
   return new Response(readable, { headers });
+}
+
+const zipHeaders = (name) => new Headers({
+  "content-type": "application/zip",
+  "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}`,
+  "cache-control": "private, no-store",
+  "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex, nofollow, noarchive",
+});
+
+function sendZip(files, writer) {
+  zipStoreStream(files, async (chunk) => writer.write(chunk))
+    .then(() => writer.close())
+    .catch((err) => writer.abort(err));
+}
+
+// Files the owner picked in the library: { fileId, name, size }.
+export function zipResponse(env, files, name) {
+  const { readable, writable } = new TransformStream();
+  sendZip(files.map((f) => ({ ...f, stream: () => driveMediaStream(env, f.fileId) })), writable.getWriter());
+  return new Response(readable, { headers: zipHeaders(name) });
 }
 
 async function trackedZip(t, files, writer) {

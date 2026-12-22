@@ -6,6 +6,15 @@ import { buildIndex } from "./library-search-data-v3.js";
 export const index = { state: "off", status: { live: null, next: null }, data: null, error: null };
 let run = "";
 let pages = [];
+// Files moved to the trash from this page or since the last read.
+export const gone = new Set();
+export function hide(ids, yes) {
+  for (const id of ids) {
+    if (yes) gone.add(id);
+    else gone.delete(id);
+  }
+  if (index.data) index.data = buildIndex(pages, index.status.skip, gone);
+}
 let changed = () => {};
 export const whenIndexed = (fn) => (changed = fn);
 
@@ -14,7 +23,8 @@ function set(now) {
   changed();
 }
 
-async function loadPages({ live, next, skip }) {
+async function loadPages({ live, next, skip, gone: lately = [] }) {
+  for (const id of lately) gone.add(id);
   const read = live || next;
   if (!read) return;
   const kept = read.run === run ? pages : [];
@@ -22,7 +32,7 @@ async function loadPages({ live, next, skip }) {
   const more = await Promise.all(missing);
   if (run === read.run && !more.length) return;
   [run, pages] = [read.run, [...kept, ...more]];
-  index.data = buildIndex(pages, skip);
+  index.data = buildIndex(pages, skip, gone);
 }
 
 async function take(status) {

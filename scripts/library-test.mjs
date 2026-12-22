@@ -124,6 +124,6 @@ assert.deepEqual(crumbs({ id: "x", name: "X", top: "shared", above: [] }).map((c
 assert.deepEqual(crumbs({ id: "videos", name: "Videos" }), []);
 
 const html = await fs.readFile("public/library-v3.html", "utf8");
-const scripts = await Promise.all(["library-v3.js", "library-view-v3.js"].map((name) => fs.readFile(`public/${name}`, "utf8")));
+const scripts = await Promise.all(["library-v3.js", "library-view-v3.js", "library-select-v3.js"].map((name) => fs.readFile(`public/${name}`, "utf8")));
 for (const [, id] of scripts.join("").matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), `#${id} is missing`);
 console.log("library-test: ok");

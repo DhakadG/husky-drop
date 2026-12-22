@@ -4,13 +4,13 @@
 // edits (26), wait (30), and gone, slow, broken for the errors.
 const DAY = 86400_000;
 const ASPECTS = [1.67, 1.5, 1.33, 1, 0.75, 2]; // as thumbSvg in the fixture server
-const file = (n, over = {}) => ({ id: `p${n}`, name: `DSC_${1000 + n}.jpg`, mime: "image/jpeg", size: 4.2e6, at: Date.now() - n * DAY, added: Date.now() - n * DAY, rev: "r1", thumb: true, in: "f", w: 600 * ASPECTS[n % 6], h: 600, dur: 0, link: "https://drive.google.com/", ...over });
+const file = (n, over = {}) => ({ id: `p${n}`, name: `DSC_${1000 + n}.jpg`, mime: "image/jpeg", size: 4.2e6, at: Date.now() - n * DAY, added: Date.now() - n * DAY, rev: "r1", thumb: true, in: "f", w: 600 * ASPECTS[n % 6], h: 600, dur: 0, link: "https://drive.google.com/", mine: 1, ...over });
 const photos = (n, from = 0) => Array.from({ length: n }, (_, i) => file(from + i));
 const video = (n, over) => file(n, { name: `MVI_${n}.mov`, mime: "video/quicktime", dur: 42_000, w: 1920, h: 1080, id: `v${300 + n}`, ...over });
 const doc = (name, mime, size, ago) => file(900, { id: name.replace(/\W/g, ""), name, mime, size, at: Date.now() - ago * DAY, thumb: false, w: 0, h: 0 });
 const dir = (id, name, over) => ({ id, name, link: "https://drive.google.com/", ...over });
 const trip = { id: "trip", name: "Himachal trip 2026" };
-const head = (id, name, above = [trip], over = {}) => ({ id, name, owner: "", link: "https://drive.google.com/", top: "drive", above, ...over });
+const head = (id, name, above = [trip], over = {}) => ({ id, name, owner: "", link: "https://drive.google.com/", canAdd: true, top: "drive", above, ...over });
 
 const FOLDERS = {
   root: () => ({ folder: { id: "root", name: "My Drive", top: "drive", above: [] }, folders: [dir("trip", "Himachal trip 2026"), dir("wedding", "Wedding · Sana & Kabir"), dir("camera", "Camera uploads"), dir("office", "Office offsite", { owner: "Rahul" }), dir("family", "Family", { shortcut: true }), dir("empty", "Drop inbox")] }),
@@ -59,8 +59,11 @@ function indexFixture(url, request) {
   return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live, next: null, skip: [] };
 }
 
-export function libraryFixture(url, request) {
+export function libraryFixture(url, request, body) {
   if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
+  // p1 stays, as when Drive refuses one file.
+  if (/\/(trash|restore)$/.test(url.pathname)) return { done: body.ids.filter((id) => id !== "p1"), failed: body.ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) };
+  if (url.pathname.endsWith("/zip")) return { url: "/api/library/zip/fixture" };
   if (url.pathname.endsWith("/home")) return { name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] };
   const id = url.searchParams.get("folder") || "root";
   if (url.pathname.endsWith("/card")) return id === "gone" ? { closed: true } : { count: id === "camera" ? 1000 : COUNTS[id] ?? 12, more: id === "camera", ...(id === "empty" ? {} : { cover: { id: `p${id.length + 1}`, rev: "r1" } }) };

@@ -263,7 +263,7 @@ under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 and `showLocation` only preset the v3 form for a new share. Changes reach every
 guest after about a minute (KV).
 
-### `/api/library/*` (admin session, GET only)
+### `/api/library/*` (admin session; POST from the same origin only)
 
 The owner's library at `/library`, read live from Drive (`src/library.js`).
 
@@ -279,7 +279,15 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
 - `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side. It is not stored in R2.
 
-- `GET /api/library/index` returns `{live, next, skip}`. `live` is the finished index
+- `POST /api/library/trash` `{ids}` moves 1 to 20 files to the Drive trash; `POST /api/library/restore`
+  takes them out again. Both answer `{done, failed: [{id, why}]}`. Each file is checked in Drive
+  first: `why` is `owner`, `folder`, `access`, `slow` or `drive`. A row with `self` is a shortcut,
+  and `self` is the id to send, so that the file it points to stays.
+- `GET /api/library/file/:id` downloads a file, with Range. `?inline=1` shows photos, videos and audio
+  in the page; every other type stays a download.
+- `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
+  download link that works for 10 minutes and only with the admin session.
+- `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.
 - `POST /api/library/index` (same origin) reads Drive for up to 20 seconds, then answers like the

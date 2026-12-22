@@ -30,6 +30,11 @@ export function pairUp(files) {
   return files.filter((f) => !hidden.has(f.id)).map((f) => (pairs.has(f.id) ? { ...f, raw: pairs.get(f.id) } : f));
 }
 
+// A tile of a RAW and a JPG stands for two files.
+export const filesOf = (files) => files.flatMap((f) => (f.raw ? [f, f.raw] : [f]));
+// A shortcut stands for itself here, not for the file it points to.
+export const idForTrash = (f) => f.self || f.id;
+
 // How a tile looks. Drive makes a video's picture itself, some time after the
 // upload; an old video without one will not get it any more.
 export function tileState(f, now = Date.now()) {
