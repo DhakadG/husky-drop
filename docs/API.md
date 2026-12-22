@@ -15,10 +15,12 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   drop's completed uploads (name + size, + lastModified when recorded). At
 >   most 500 files per call (the client batches); matched against every
 >   verified completion in the Durable Object's index, plus the recent KV rows.
-> - `POST /api/share/list` accepts `order`: `new` | `old` | `size`, which lists
+> - `POST /api/share/list` accepts `order`: `new` | `old` | `size` | `added`, which lists
 >   the folder from Drive in that order (send it with every `pageToken` of the
->   same listing); default is by name.
+>   same listing); default is by name. A file has `taken` (the camera's clock, 0 when
+>   it has none) and `added`. A subfolder has `pos` when the owner gave it a place.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
+>   `sort` is the order that the owner chose, or "".
 >   `ownerName` is the display name from the settings (`OWNER_DISPLAY_NAME` until
 >   one is saved), or "". `ownerPhoto` is there when a photo is set. `ownerContact`
 >   (`mailto:` or `https:`) is there only when the link is not active. Drop links
@@ -270,7 +272,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `GET /api/library/list?folder=&cursor=&order=` returns `{folder?, folders, files, next}`,
   200 items a page. `folder` is a Drive folder ID, `root`, `shared` (folders shared with
   the owner), `videos` (all own videos) or `recent` (own photos and videos added in the
-  last 7 days, 24 at most). `order` is `name`, `new`, `old` or `size`, for real folders.
+  last 7 days, 24 at most). `order` is `name`, `new`, `old`, `size` or `added`, for real folders.
   The first page of a real folder has `folder: {id, name, owner, link, top, above}`: `above` is the
   trail, `top` is `drive` or `shared`. A folder row may have `shortcut`, `owner`
   or `locked` (the owner cannot open it). A file has `rev` for its picture.
@@ -480,6 +482,10 @@ pixel work with sharp + libraw + libheif + exiftool.
   `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a
   guest who signed in with Google opens the share for the first time). `POST`
   takes `indexSchedule` too.
+- `PATCH /api/admin/shares/:slug` also takes how guests see the share, and every answer with a share has it:
+  `covers` (`{folderId: fileId}`, the entry of the shared folder is the album cover), `order` (folder IDs, first
+  to last) and `sort` (`taken`, `taken-old`, `added`, `name`, `custom` or `""`). Each one replaces what was stored.
+  A cover that is not in the share's index any more falls back to the automatic one.
 - `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
   shares list, or `""`.
 - `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest

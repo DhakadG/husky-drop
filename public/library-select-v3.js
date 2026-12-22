@@ -4,6 +4,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { MAX_DAYS } from "./admin-form-data-v3.js";
 import { count, filesOf, idForTrash } from "./library-data-v3.js";
 import { openAlbum, startAlbum } from "./library-album-v3.js";
+import { coverItems } from "./library-arrange-v3.js";
 import { hide } from "./library-index-v3.js";
 import { openTags, startTags, untag } from "./library-people-v3.js";
 import { fileOfTile } from "./library-view-v3.js";
@@ -52,9 +53,12 @@ export function paintSelection() {
   $("pick-album").disabled = !files.length;
   $("pick-collect").hidden = !page.folder();
   $("pick-tag").disabled = $("pick-untag").disabled = !files.length;
+  coverItems(onlyPicked());
   $("pick-untag").hidden = !page.person();
   $("pick-untag-text").textContent = `Not ${page.person()?.name}`;
 }
+
+export const onlyPicked = () => (picked.size === 1 ? filesOf([...picked.values()])[0] : null);
 
 export function select(yes) {
   if (on === yes) return;

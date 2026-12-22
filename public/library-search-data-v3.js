@@ -1,4 +1,5 @@
 // Search, filters and months of the owner's library, over the index. No DOM.
+import { whenTaken } from "./share-order-v3.js";
 import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
 
 const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
@@ -27,7 +28,6 @@ function placeFolders(rows, skip) {
 }
 
 // The page needs one clock: the camera's where it is known, else the owner's.
-const whenTaken = (f) => f.taken || (f.at ? f.at - new Date(f.at).getTimezoneOffset() * 60_000 : 0);
 
 // ponytail: everything is held and searched in the page. Tens of thousands of
 // photos are fine; a much larger Drive needs a search on the server.

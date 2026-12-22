@@ -11,7 +11,7 @@ import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
 import { ownerForGuests } from "./settings.js";
 import { cleanText, json } from "./util.js";
 
-const ORDER = { name: "folder,name_natural", new: "folder,modifiedTime desc", old: "folder,modifiedTime", size: "folder,quotaBytesUsed desc" };
+const ORDER = { name: "folder,name_natural", new: "folder,modifiedTime desc", old: "folder,modifiedTime", added: "folder,createdTime desc", size: "folder,quotaBytesUsed desc" };
 const WEEK_MS = 7 * 86400_000;
 const MAX_DEPTH = 24;
 

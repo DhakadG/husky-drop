@@ -8,7 +8,7 @@ const SHORTCUT = "application/vnd.google-apps.shortcut";
 export const FILE_FIELDS =
   "id,name,size,mimeType,parents,createdTime,modifiedTime,hasThumbnail,md5Checksum,webViewLink,ownedByMe,owners(displayName)," +
   "capabilities(canListChildren),shortcutDetails(targetId,targetMimeType)," +
-  "imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis)";
+  "imageMediaMetadata(width,height,rotation,time),videoMediaMetadata(width,height,durationMillis)";
 export const MEDIA = "(mimeType contains 'image/' or mimeType contains 'video/')";
 export const validId = (id) => /^[\w-]{1,120}$/.test(id);
 
@@ -47,6 +47,13 @@ export function folderRow(f) {
   return row;
 }
 
+// The camera's clock has no time zone, so this is the time on that clock, as if in UTC.
+export function takenAt(time) {
+  const m = /^(\d{4})[:-](\d\d)[:-](\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/.exec(time || "");
+  const at = m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6] || 0) : 0;
+  return at > 0 ? at : 0; // a camera with an empty clock writes 0000:00:00
+}
+
 export function fileRow(f) {
   const img = f.imageMediaMetadata || {};
   const vid = f.videoMediaMetadata || {};
@@ -60,6 +67,7 @@ export function fileRow(f) {
     size: Number(f.size) || 0,
     at: Date.parse(f.modifiedTime) || 0,
     added: Date.parse(f.createdTime) || 0,
+    taken: takenAt(img.time),
     rev: mediaRev(f),
     thumb: !!(f.hasThumbnail || f.shortcutDetails),
     in: f.parents?.[0] || "",

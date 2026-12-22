@@ -133,6 +133,8 @@ const GALLERY_META = {
 };
 const GALLERY_STATES = {
   "fx-album": {},
+  "fx-order": { sort: "custom" }, // the last folder comes first
+  "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
   "fx-pin": { requiresPin: true },
   "fx-locked": { requiresPin: true },
   "fx-signin": { requiresAuth: true },
@@ -570,10 +572,18 @@ function galleryList(gallery, slug, folderToken) {
     folders: [{
       index: 0, fid: folder.fid, name: folder.name, nextPageToken: "", loadedCount: files.length, hasMore: false,
       files: files.map((file) => file.listing),
-      subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}` })),
+      subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}`, ...(slug === "fx-order" && { pos: subfolders.length - subfolders.indexOf(key) }) })),
     }],
     allowZip: true,
   }];
+}
+
+const PAGE = 3;
+function pagedList(gallery, from) {
+  const [, { folders: [folder], allowZip }] = galleryList(gallery, "fx-paged", "");
+  const files = folder.files.map((f, i) => ({ ...f, taken: Date.UTC(2026, 11, 1 + ((i * 5) % 11)) }));
+  const next = from + PAGE < files.length ? String(from + PAGE) : "";
+  return [200, { folders: [{ ...folder, files: files.slice(from, from + PAGE), subfolders: from ? [] : folder.subfolders, nextPageToken: next, hasMore: !!next }], allowZip }];
 }
 
 // Each handler returns [status, body], or null to leave the request open.
@@ -584,7 +594,7 @@ const GALLERY_POSTS = {
     return GALLERY_STATES[slug].requiresPin && pin !== "1234" ? [403, { error: "wrong PIN" }] : [200, { ok: true }];
   },
   redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
-  list: (gallery, { slug, folderToken = "" }) => galleryList(gallery, slug, folderToken),
+  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken)) : galleryList(gallery, slug, folderToken)),
   search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
   summary(gallery, { slug, folderToken = "" }) {
     if (slug === "fx-empty") return [200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true }];
