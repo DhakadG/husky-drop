@@ -461,6 +461,13 @@ async function main() {
   assert.equal((await (await setClose({ expiresAt: null })).json()).expiresAt, null, "null means never");
   assert.ok((await (await setClose({ expiresDays: 14 })).json()).expiresAt > closes, "days from now still work");
 
+  // The v3 form sends only what was changed: the rest must stay as it was.
+  await setClose({ settings: { maxTotalFiles: 7, perUploaderFolders: true }, theme: { welcome: "Hello", accentColor: "#123456" }, notify: { enabled: true, start: true, complete: true } });
+  const part = await (await setClose({ settings: { maxSessions: 3 }, theme: { promoTitle: "Hi" }, notify: { start: false } })).json();
+  assert.deepEqual([part.settings.maxTotalFiles, part.settings.perUploaderFolders, part.settings.maxSessions], [7, true, 3]);
+  assert.deepEqual([part.theme.welcome, part.theme.accentColor, part.theme.promoTitle], ["Hello", "#123456", "Hi"]);
+  assert.deepEqual([part.notify.start, part.notify.complete], [false, true]);
+
   const stored = await env.KV.get("link:spiti", "json");
   assert.equal(stored.folderId, "folder-123");
   assert.ok(stored.pinSalt, "new PIN hashes must be salted");

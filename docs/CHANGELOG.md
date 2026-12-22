@@ -10,7 +10,8 @@ the way they are. Goal-by-goal status for the September round lives in
 
 - **A closing date is a moment.** `POST` and `PATCH` for links and shares accept
   `expiresAt`. `expiresDays` counts from now, so a form that sends it back pushes
-  the date out on every save. It still works; v2 uses it. The 30-day cap stays.
+  the date out on every save. It still works; v2 uses it. The 30-day cap stays,
+  to the minute, so the form offers 29 whole days.
 - **A save sends only what was changed.** A limit of 1.15 GB shown rounded, or a
   colour the browser cannot show, is not rewritten by an unrelated save.
 - **Access keeps both rules.** A drop can ask for Google sign-in and a password.
