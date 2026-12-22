@@ -76,7 +76,9 @@ export function maybeShowResumeBanner() {
   const banner = $("resume-banner");
   if (!banner || !resumeRecords.size || !st.link || $("main").classList.contains("hidden")) return;
   banner.classList.remove("hidden");
-  banner.querySelector("b").textContent = `You have ${resumeRecords.size} unfinished upload${resumeRecords.size === 1 ? "" : "s"} from a previous visit.`;
+  // Only a line of text: the page must go on without it.
+  const count = banner.querySelector("b");
+  if (count) count.textContent = `You have ${resumeRecords.size} unfinished upload${resumeRecords.size === 1 ? "" : "s"} from a previous visit.`;
 }
 
 export function hideResumeBanner() {

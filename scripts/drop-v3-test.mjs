@@ -21,6 +21,9 @@ for (const [f, s] of sources) {
   }
 }
 
+// Without the <b>, a guest who came back to an unfinished upload got a page whose buttons did nothing.
+assert.match(html, /id="resume-banner">(?:(?!<\/div>)[\s\S])*<b>/, "the resume banner needs its <b> for the number of files");
+
 assert.ok(!/drop-(court|bench|batch|trekker)/.test(html), "drop-v3.html must not load the court, bench, batch or trekker");
 assert.match(html, /<html lang="en" data-ui="3">/, "drop-v3.html must set data-ui=3 so drop.js takes the v3 paths");
 

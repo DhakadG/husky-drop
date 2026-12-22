@@ -124,6 +124,10 @@ assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not 
 assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
 assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
 assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
+// v3 shipped without the old viewer's tools once. Each has its place in the Tools panel, and no key is switched off.
+const toolsV3 = sources[engine.indexOf("share-viewer-tools-v3.js")];
+for (const does of ["rotateCurrentMedia(-90)", "rotateCurrentMedia(90)", "resetCurrentRotation", "jump(-10)", "jump(10)", "toggleFilmstrip", "applyStripScale", "toggleViewerMotion", "VIEWER_MOTION_LABELS", "toggleViewerFullscreen", "keysHere"]) assert.ok(toolsV3.includes(does), `the v3 viewer lost ${does}`);
+assert.doesNotMatch(sources[engine.indexOf("share-viewer-v3.js")], /^\s+(\w|"."): null/m, "a shortcut of the viewer is off in v3");
 
 const { nextVisit } = await import("../public/share-viewer-parts-v3.js");
 const HOUR = 3_600_000;
