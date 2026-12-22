@@ -8,6 +8,7 @@ import { listFavourites, setFavourites } from "./library-favourites.js";
 import { listPeople, tagPeople } from "./library-people.js";
 import { askForCopies, listCopies, playCopy } from "./library-videos.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
+import { followDrive } from "./library-changes.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
 import { ownerForGuests } from "./settings.js";
@@ -131,6 +132,7 @@ function libraryPost(request, env, p) {
   if (p === "duplicates") return setApart(request, env);
   if (p === "duplicates/trash") return trashCopies(request, env);
   if (p === "index") return readOn(env);
+  if (p === "index/changes") return followDrive(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
   if (p === "zip") return libraryZip(request, env);
   if (p === "people") return tagPeople(request, env);

@@ -52,17 +52,20 @@ const indexed = (i) => {
 };
 const INDEX_FOLDERS = [["trip", "Himachal trip 2026", "root"], ["day3", "Day 3 · Spiti", "trip"], ["wedding", "Wedding · Sana & Kabir", "root"], ["camera", "Camera uploads", "root"]].map(([id, name, up]) => ({ id, name, in: up }));
 const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Array.from({ length: 700 }, (_, i) => indexed(i)) }];
+// `fx=moved`: what Drive says a moment later. Two photos trashed, one moved, one renamed, one copied, a folder renamed.
+PAGES.push({ folders: [{ id: "camera", name: "Phone uploads", in: "root" }], files: [{ ...indexed(6), in: "trip" }, { ...indexed(5), name: "Best of Spiti.jpg" }, { ...indexed(8), id: "copy8", in: "day3" }] });
 
 function indexFixture(url, request) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx");
   const page = url.pathname.match(/\/index\/\w+\/(\d)$/)?.[1];
   if (page) return PAGES[page];
+  const moved = fx === "moved" && url.pathname.endsWith("/changes");
   const live = { run: "fixture1", pages: fx === "none" ? 1 : 2, files: 700, at: Date.now() - (fx === "stale" ? 3.2 : 0.1) * DAY };
   const next = { run: "fixture1", pages: 2, files: 1420, phase: fx === "part" ? "shared" : "files", ...(fx === "build" && { of: 4800 }) };
   if (fx === "down") return { status: 503, error: "no", code: "disconnected" };
   if (request.method === "POST" && (fx === "part" || fx === "busy")) return { status: 429, error: "no", code: "slow" };
   if (request.method === "POST" && fx === "build") return { live: null, next, skip: [], wait: 60_000 };
-  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live, next: null, skip: [] };
+  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live: moved ? { ...live, pages: 3 } : live, next: null, old: { ...live, at: live.at - DAY }, skip: [], gone: moved ? ["p0", "p1"] : [] };
 }
 
 let apart = [];

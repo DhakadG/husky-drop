@@ -27,3 +27,11 @@
 @media (max-width: 767px) {
   .b3-dupe li { width: 104px; }
 }
+/* The Changes page: rows as in a folder's list of files. */
+.b3-changes { display: grid; justify-items: start; gap: var(--space-8); width: 100%; }
+.b3-changes h2 { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
+.b3-changes h2 .ico3 { width: 16px; height: 16px; color: var(--color-text-2); }
+.b3-changes ul { width: 100%; }
+.b3-changes .b3-file-text .t-caption { overflow-wrap: anywhere; }
+.b3-changes .b3-file-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.b3-changes .b3-file-icon { overflow: hidden; }
