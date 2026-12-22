@@ -93,9 +93,13 @@ export async function openLinked(missing) {
   const was = opened;
   const left = () => current !== album || opened !== was; // the visitor went on without it
   const reloaded = history.state?.viewer;
+  const address = location.href;
   if (!reloaded) history.replaceState(history.state, "", itemUrl(location.href)); // closing lands on the album
   const loaded = () => album.folders.some((folder) => folder.files.some((file) => file.id === id));
-  await pageUntil(album, () => loaded() || left());
+  await pageUntil(album, () => loaded() || left()).catch((err) => {
+    if (!left()) history.replaceState(history.state, "", address); // a reload tries again
+    throw err;
+  });
   if (left()) return;
   if (loaded() && indexOf(id) < 0) drive("filter", "all"); // hidden by the saved filter
   const index = indexOf(id);

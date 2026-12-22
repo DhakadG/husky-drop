@@ -511,7 +511,8 @@ With `track: true` the ticket lives 2 hours, the response adds `bytes`, and:
 - **Retry.** `{slug, pin, track: true, retry: "<ticket>"}` -> a new ticket for
   the old one's missing files after `short`, and for all of its files after
   `failed`, `cancelled` or no final status (browsers discard a broken ZIP); `400
-  {error: "nothing to retry"}` after `done`; `403` for another share's ticket.
+  {error: "nothing to retry"}` after `done`; `403` for another share's ticket;
+  `410` if a folder has been taken out of the share since, so start over.
 
 Status and cancel need only the ticket (`404` unknown or untracked, `503` when
 the status tracker does not answer). Blocked

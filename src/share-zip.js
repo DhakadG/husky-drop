@@ -104,7 +104,7 @@ async function saveTicket(env, share, files, tracked) {
   const ticket = b64url(crypto.getRandomValues(new Uint8Array(18)));
   const expiresAt = Date.now() + ttl * 1000;
   const zipName = sanitizeFilename(`${share.label.replace(/[^\w-]+/g, "_") || "share"}.zip`);
-  await env.KV.put(`sharezip:${ticket}`, JSON.stringify({ slug: share.slug, label: share.label, zipName, files, expiresAt, ...(tracked ? { tracked } : {}) }), { expirationTtl: ttl });
+  await env.KV.put(`sharezip:${ticket}`, JSON.stringify({ slug: share.slug, label: share.label, zipName, files, expiresAt, ...(tracked ? { tracked, roots: share.folderIds || [] } : {}) }), { expirationTtl: ttl });
   return { ticket, url: `/api/share/zip/${ticket}`, expiresAt };
 }
 
@@ -133,6 +133,8 @@ async function retryTicket(env, share, old) {
   const { id, payload, error } = await loadTracked(env, old);
   if (error) return error;
   if (payload.slug !== share.slug) return json({ error: "invalid file selection" }, 403);
+  // A folder was taken out of the share: the page starts over from what is in it now.
+  if (!payload.roots?.every((id) => share.folderIds?.includes(id))) return json({ error: "this share has changed, start again" }, 410);
   const last = await liveZip(env, "status", { ticket: id });
   let files = payload.files;
   if (last?.state === "done") files = [];
