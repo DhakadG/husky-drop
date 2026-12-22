@@ -633,7 +633,7 @@
   outline-offset: var(--focus-gap);
 }
 
-.c-library-tab-bar a[aria-current="page"],
+.c-library-tab-bar :is(a, button)[aria-current="page"],
 .c-tab-bar a[aria-current="page"] {
   color: var(--color-accent);
 }

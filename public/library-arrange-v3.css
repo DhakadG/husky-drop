@@ -5,8 +5,9 @@
 .b3-arrange input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
 .b3-arrange p { margin: var(--space-8) 0 0; color: var(--color-text-2); }
 #arrange { flex: none; }
-.b3-order[hidden], #arrange[hidden] { display: none; }
-.b3-order ol { display: grid; gap: var(--space-20); margin: 0 0 var(--space-20); padding: 0; list-style: none; }
+.b3-order[hidden], #order-done[hidden], #arrange[hidden] { display: none; }
+#order-done { flex: none; }
+.b3-order ol { display: grid; gap: var(--space-20); margin: 0; padding: 0; list-style: none; }
 .b3-order li { display: flex; align-items: center; gap: var(--space-4); padding-right: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
 .b3-order li.is-moving { border-color: var(--color-accent); box-shadow: var(--elevation-overlay); }
 .b3-order li:focus-within { border-color: var(--color-accent); }
@@ -22,5 +23,4 @@
 }
 @media (max-width: 767px) {
   .b3-arrange label { min-height: 44px; }
-  #order-done { width: 100%; }
 }
