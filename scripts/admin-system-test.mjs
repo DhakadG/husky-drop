@@ -1,5 +1,6 @@
 // The v3 System pages: what a job row says, which button it gets, and how log pages join.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { albumRows, failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pageRows, pretty, runRows } from "../public/admin-jobs-data-v3.js";
 
 const now = Date.now();
@@ -55,7 +56,9 @@ assert.deepEqual([albumRows(stuck).ended, ...albumRows(stuck).rows.map((x) => `$
 assert.deepEqual(albumRows(stuck).rows[0].actions[0].slice(1, 3), ["Continue", "/api/admin/share-index/jobs/si-1/continue"]);
 assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "changes", "cleanup"]);
 const off = row(base({ github: { configured: true, runs: [], off: ["video-previews"] } }), "videos");
-assert.deepEqual([off.state, off.actions.length], ["failed", 0], "a workflow GitHub switched off is not idle");
+assert.deepEqual([off.state, off.actions[0][1]], ["failed", "Run now"], "a workflow GitHub switched off is not idle, and can be started");
+// The stretched link of a table row, in a list row without a box of its own, covered the whole page.
+assert.match(readFileSync(new URL("../public/admin-system-v3.css", import.meta.url), "utf8"), /\.j3-line \.a3-name::after \{ content: none; \}/);
 const ended = (over) => runRows(base({ github: { runs: [run({ status: "completed", conclusion: "success", startedAt: now - 180_000, event: "schedule", ...over })] } }))[0];
 assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · took 3 min", "Nightly", "Done", "failed"]);
 console.log("admin-system-test: ok");

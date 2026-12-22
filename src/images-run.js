@@ -15,6 +15,7 @@ import { json, cleanText, escapeHtml } from "./util.js";
 import { loadJobs, publicJob, saveJobs } from "./images.js";
 import { appLog } from "./applog.js";
 import { sendNotify } from "./store.js";
+import { startWorkflow } from "./runners.js";
 
 const MAX_UPLOAD = 90 * 1024 * 1024;
 const WORKFLOW = "transcode-images.yml";
@@ -24,12 +25,7 @@ const ACTIVE = ["running", "pausing"];
 
 async function dispatch(env, jobId) {
   if (!env.GITHUB_TOKEN) return { dispatched: false, reason: "GITHUB_TOKEN not set - run scripts/transcode-images.mjs locally with JOB_ID=" + jobId };
-  const repo = env.GITHUB_REPO || "DhakadG/husky-drop";
-  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW}/dispatches`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "user-agent": "husky-drop-worker", "content-type": "application/json" },
-    body: JSON.stringify({ ref: "main", inputs: { job: jobId } }),
-  });
+  const r = await startWorkflow(env, WORKFLOW, { job: jobId });
   return r.status === 204 ? { dispatched: true } : { dispatched: false, reason: `GitHub refused: ${r.status}` };
 }
 
