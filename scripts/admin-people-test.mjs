@@ -36,7 +36,7 @@ assert.equal(sent.length, 1, "nothing refused reaches the tracker");
 
 // ---- Who sent it ----
 const log = database();
-log.db.exec(`${IDENTITY_SCHEMA}; CREATE TABLE activity_events (at INTEGER, day TEXT, slug TEXT, record_json TEXT)`);
+for (const s of [IDENTITY_SCHEMA, "CREATE TABLE activity_events (at INTEGER, day TEXT, slug TEXT, record_json TEXT)"]) log.db.exec(s);
 const now = Date.now();
 const write = (r) => log.exec("INSERT INTO activity_events VALUES (?, '', ?, ?)", r.at, r.s || "", JSON.stringify(r));
 write({ t: "start", at: now - 50, s: "trip", l: "Trip", u: "Rahul", si: "up1", d: "d1", p: "", c: { o: "iPhone", l: "Pune, IN" } });
