@@ -217,7 +217,8 @@ export function renderActiveAsset(state) {
 export function updateAssetLadder(state = vs.activeAssetState) {
   if (!vs.assetLadderElement || !state) return;
   syncLoadOriginal(state);
-  const mapped = assetLampState(state);
+  const lamp = assetLampState(state);
+  const mapped = { ...lamp, label: vs.v3?.qualityWords(lamp, state) ?? lamp.label };
   const stateChanged = vs.assetLadderElement.dataset.state !== mapped.key;
   vs.assetLadderElement.dataset.state = mapped.key;
   vs.assetLadderElement.dataset.tier = state.tier;

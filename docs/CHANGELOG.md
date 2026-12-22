@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The viewer's tools are back in v3 albums
+
+The new viewer kept the engine of the old one and left out most of its toolbar. The keys for turning, the filmstrip, motion and fullscreen still worked, but nothing on the screen said so, and `?` and `P` were switched off.
+
+- **Tools** in the top bar (a sheet on phones): turn left and right, straighten, ten back or forward, fullscreen, filmstrip on or off and its 13 sizes, the 22 ways to change between items and their speed, and the list of shortcuts. Turn right and fullscreen are also in the bar itself.
+- The bar says which quality is on the screen (preview, high, full with its size in pixels) with the progress of the full one, and has "Load original" for heavy files.
+- Info shows shutter, aperture and ISO side by side, and "All details" has every field Drive and the file report. v3 showed eight of about forty.
+- `P` opens Info: the panel beside the photo always stays while you browse, so there is nothing to pin.
+- Shortcuts stopped after a click on any button, because a focused button counted as a text field. In v3 it does not.
+- `scripts/share-v3-test.mjs` fails when one of these tools goes missing or a key is switched off.
+
 ## 2026-12-23 — Fix: the drop page was dead after an interrupted upload
 
 A guest who came back to a drop with files that were not finished got the v3 page without working buttons: the banner about those files wrote its number into an element that the v3 page did not have, and the error stopped the page before the file pickers were connected. The banner says the number again, and a missing element no longer stops the page.
@@ -780,7 +791,6 @@ and its thin roof line disappeared at 16 px.
 - **15 icons redrawn.** Settings read as a sun, log out pointed back like "go
   back", and refresh was a copy of retry. The others were too fine at 18 px.
   They are ahead of Figma: update the masters before exporting the sprite.
-
 
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
