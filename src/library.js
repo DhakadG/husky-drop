@@ -101,11 +101,12 @@ export async function libraryHome(env) {
   }
 }
 
+// `size` is "max" for the viewer.
 // Pictures of files that may be in no share stay out of R2: the orphan sweep
 // would only delete them again.
-export function libraryThumb(request, env, ctx, [id, rev]) {
-  if (!validId(id || "") || !/^[a-z0-9]{1,16}$/i.test(rev || "")) return json({ error: "picture not found" }, 404);
-  return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT.base, rev, store: false });
+export function libraryThumb(request, env, ctx, [id, rev, size = "base"]) {
+  if (!validId(id || "") || !/^[a-z0-9]{1,16}$/i.test(rev || "") || !["base", "max"].includes(size)) return json({ error: "picture not found" }, 404);
+  return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT[size], rev, store: false });
 }
 
 function libraryItem(request, env, ctx, [kind, ...parts]) {

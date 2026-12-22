@@ -6,7 +6,7 @@ import { computeJustifiedRows } from "./share-gallery-layout.js";
 const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
 const GAP = 4;
 const phone = matchMedia("(max-width: 767px)");
-const thumb = (f) => `/api/library/thumb/${encodeURIComponent(f.id)}/${f.rev}`;
+export const thumb = (f) => `/api/library/thumb/${encodeURIComponent(f.id)}/${f.rev}`;
 const set = (el, attrs) => Object.assign(el, attrs);
 const go = (id, cls, ...kids) => {
   const a = set(h("a", cls, ...kids), { href: address(id) });
@@ -110,6 +110,7 @@ export function forgetTiles() {
 }
 
 let shown = []; // the grids on the page: { grid, files }
+export const shownFiles = () => shown.flatMap((part) => part.files);
 export function layout(size) {
   for (const part of shown) fit(part, size);
 }

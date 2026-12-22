@@ -947,6 +947,12 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     response.end(body);
     return;
   }
+  if (decodedPath.startsWith("/api/library/file/")) {
+    // Every fourth video has a format that browsers cannot play.
+    const n = Number(decodedPath.replace(/\D/g, ""));
+    const name = !decodedPath.includes("/v") ? "landscape-image" : n % 4 === 1 ? "unsupported-mov" : "h264-video";
+    return serveMediaRequest(request, response, mediaRoot, MEDIA_PATH_PREFIX + name, logger);
+  }
   if (decodedPath.startsWith("/api/library/")) {
     const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`), request, request.method === "POST" ? JSON.parse((await Array.fromAsync(request)).join("") || "{}") : null);
     setTimeout(() => sendJson(response, status, body), wait);
