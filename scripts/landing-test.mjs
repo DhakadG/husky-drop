@@ -18,13 +18,11 @@ assert.ok(description.length <= 160 && page.includes(`property="og:description" 
 
 const canonical = (html) => html.match(/rel="canonical" href="(.*?)"/)[1];
 const map = all(await read("sitemap.xml"), /<loc>(.*?)<\/loc>/gs);
-const pages = [page];
-for (const kind of ["privacy", "terms"]) {
-  const [old, now] = await Promise.all([read(`${kind}.html`), read(`${kind}-v3.html`)]);
-  pages.push(now);
+const legal = await Promise.all(["privacy", "terms"].map(async (kind) => [kind, await read(`${kind}.html`), await read(`${kind}-v3.html`)]));
+for (const [kind, old, now] of legal) {
   const said = new Set(all(now, /<(?:p|li)>(.*?)<\/(?:p|li)>/gs));
   for (const text of all(old.split('class="legal-date"')[1], /<(?:p|li)>(.*?)<\/(?:p|li)>/gs)) assert.ok(said.has(text.replaceAll("LostHusky Drop", "Arukura")), `${kind}-v3.html misses: ${text.slice(0, 80)}`);
   for (const [, id] of now.matchAll(/<a href="#([^"]+)"/g)) assert.ok(now.includes(`<h2 id="${id}">`), `${kind}-v3.html: no part called ${id}`);
 }
-assert.deepEqual(map, pages.map(canonical), "the sitemap lists the pages under their canonical addresses");
+assert.deepEqual(map, [page, ...legal.map(([, , now]) => now)].map(canonical), "the sitemap lists the pages under their canonical addresses");
 console.log("landing-test: ok");

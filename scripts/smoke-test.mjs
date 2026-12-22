@@ -423,13 +423,13 @@ async function main() {
   assert.equal(policyRes.status, 200, "terms route serves a page");
   assert.equal(await policyRes.text(), "page:/terms.html");
   assert.deepEqual(policyAssetRequests, ["/privacy.html", "/terms.html"]);
-  for (const [path, file] of [["/", "landing-v3"], ["/privacy", "privacy-v3"], ["/terms", "terms-v3"]]) {
+  await Promise.all([["/", "landing-v3"], ["/privacy", "privacy-v3"], ["/terms", "terms-v3"]].map(async ([path, file]) => {
     const res = await worker.fetch(request(`${path}?ui=3`), policyEnv);
     assert.equal(await res.text(), `page:/${file}.html`, `?ui=3 serves the v3 page at ${path}`);
     assert.equal(res.headers.get("x-robots-tag"), null, `search engines may list ${path}`);
-  }
-  for (const path of ["/d/spiti", "/s/spiti", "/admin", "/admin/links?ui=3", "/library"])
-    assert.match((await worker.fetch(request(path), policyEnv)).headers.get("x-robots-tag") || "", /noindex/, `${path} stays out of search engines`);
+  }));
+  await Promise.all(["/d/spiti", "/s/spiti", "/admin", "/admin/links?ui=3", "/library"].map(async (path) =>
+    assert.match((await worker.fetch(request(path), policyEnv)).headers.get("x-robots-tag") || "", /noindex/, `${path} stays out of search engines`)));
   // Drop links serve the current page unless ?ui=3 opts into the v3 one.
   assert.equal(await (await worker.fetch(request("/d/spiti"), policyEnv)).text(), "page:/drop.html");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
