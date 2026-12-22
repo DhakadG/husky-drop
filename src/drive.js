@@ -97,10 +97,11 @@ export function quotaFree(quota) {
   return Math.max(0, quota.limit - quota.usage);
 }
 
-export async function driveCreateFolder(env, name, parentId) {
+export async function driveCreateFolder(env, name, parentId, appProperties) {
   const tok = await accessToken(env);
   const body = { name, mimeType: "application/vnd.google-apps.folder" };
   if (parentId) body.parents = [parentId];
+  if (appProperties) body.appProperties = appProperties;
   const r = await fetch(
     "https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true",
     {
@@ -260,7 +261,8 @@ export async function driveBrowseFolders(env, parentId) {
   };
 }
 
-export async function driveFileMeta(env, fileId) {
+// null: no such file, or Drive did not answer. With `strict` the second one throws.
+export async function driveFileMeta(env, fileId, { strict = false } = {}) {
   const id = String(fileId || "").replace(/[^a-zA-Z0-9_-]/g, "");
   if (!id) return null;
   const tok = await accessToken(env);
@@ -273,8 +275,9 @@ export async function driveFileMeta(env, fileId) {
     supportsAllDrives: "true",
   });
   const r = await fetch(url, { headers: { authorization: `Bearer ${tok}` } });
-  if (!r.ok) return null;
-  return r.json();
+  if (r.ok) return r.json();
+  if (strict && r.status !== 404) throw new Error(`Drive said ${r.status} for a file`);
+  return null;
 }
 
 // Media requests (thumbnails, inline video, Range slices) hit the same file
@@ -366,7 +369,7 @@ export async function driveListFolder(env, folderId, pageToken, options = {}) {
   const params = new URLSearchParams({
     q: `'${driveQueryEscape(folderId)}' in parents and trashed=false`,
     fields:
-      "nextPageToken,files(id,name,size,mimeType,modifiedTime,createdTime,thumbnailLink,md5Checksum," +
+      "nextPageToken,files(id,name,size,mimeType,modifiedTime,createdTime,thumbnailLink,md5Checksum,shortcutDetails(targetId,targetMimeType)," +
       "imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis))",
     orderBy: options.orderBy || "folder,name",
     pageSize: String(pageSize),

@@ -20,7 +20,8 @@ import {
   isClosed,
   shareState,
 } from "./util.js";
-import { driveGrantAnyoneReader, driveListFolder } from "./drive.js";
+import { driveGrantAnyoneReader } from "./drive.js";
+import { listShareFolder } from "./share-album.js";
 import {
   bumpShareStats,
   gatePin,
@@ -307,7 +308,7 @@ export async function listShareFiles(request, env, ctx) {
   const [previews, imagePreviews] = await Promise.all([previewIndex(env), sharePreviewIndex(env)]);
   const folders = [];
   for (const [i, folderId] of targets) {
-    const page = await driveListFolder(env, folderId, single ? cleanText(b.pageToken || "", 500) : "", { orderBy: LIST_ORDER[b.order] });
+    const page = await listShareFolder(env, share.albumIds, folderId, single ? cleanText(b.pageToken || "", 500) : "", { orderBy: LIST_ORDER[b.order] });
     const files = [];
     const subfolders = [];
     for (const f of page.files || []) {
@@ -432,7 +433,7 @@ export async function shareSummary(request, env) {
     visited++;
     let pageToken = "";
     do {
-      const page = await driveListFolder(env, folderId, pageToken, { pageSize: 1000 });
+      const page = await listShareFolder(env, share.albumIds, folderId, pageToken, { pageSize: 1000 });
       for (const f of page.files || []) {
         if (f.mimeType === "application/vnd.google-apps.folder") {
           summary.folders++;

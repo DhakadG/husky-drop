@@ -10,7 +10,8 @@
 // PUT does not touch KV; the Action reports in batches and the worker merges
 // each report with a single write. Overview scans live in isolate memory.
 
-import { accessToken, driveEnsureFolder, driveListFolder, driveTrashFile } from "./drive.js";
+import { accessToken, driveEnsureFolder, driveTrashFile } from "./drive.js";
+import { listShareFolder } from "./share-album.js";
 import { json, shareState, cleanText } from "./util.js";
 import { mediaSig, sigScope } from "./share-token.js";
 import { MEDIA_TTL, TIER_VARIANT, mediaUrl } from "./media-cache.js";
@@ -123,7 +124,7 @@ async function scanShares(env, fresh = false) {
   // MAX_DEPTH are counted in `deeper` so coverage can say what it skipped.
   const queue = [];
   let active = 0;
-  const visit = async ({ slug, label, folderId, name, depth, parentId }) => {
+  const visit = async ({ slug, label, folderId, name, depth, parentId, albumIds }) => {
     if (seen.has(folderId)) return;
     seen.add(folderId);
     const node = { slug, label, folderId, parentId, name, depth, videos: [] };
@@ -132,7 +133,7 @@ async function scanShares(env, fresh = false) {
     do {
       let page;
       try {
-        page = await driveListFolder(env, folderId, pageToken);
+        page = await listShareFolder(env, albumIds, folderId, pageToken);
       } catch {
         node.unreadable = true;
         break;
@@ -168,7 +169,7 @@ async function scanShares(env, fresh = false) {
   for (const slug of slugs) {
     const share = await env.KV.get(`share:${slug}`, "json");
     if (shareState(share) !== "active") continue;
-    for (const id of share.folderIds || []) queue.push({ slug, label: share.label || slug, folderId: id, name: share.label || slug, depth: 0, parentId: null });
+    for (const id of share.folderIds || []) queue.push({ slug, label: share.label || slug, folderId: id, name: share.label || slug, depth: 0, parentId: null, albumIds: share.albumIds });
   }
   await Promise.all(Array.from({ length: CRAWL_PARALLEL }, worker));
 

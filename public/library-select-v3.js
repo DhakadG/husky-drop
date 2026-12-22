@@ -3,6 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { MAX_DAYS } from "./admin-form-data-v3.js";
 import { count, filesOf, idForTrash } from "./library-data-v3.js";
+import { openAlbum, startAlbum } from "./library-album-v3.js";
 import { hide } from "./library-index-v3.js";
 import { fileOfTile } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
@@ -47,6 +48,7 @@ export function paintSelection() {
   $("pick-text").textContent = files.length ? `${count(picked.size, "selected", "selected")} · ${fmtBytes(files.reduce((n, f) => n + (f.size || 0), 0))}` : "Choose photos";
   $("pick-get").disabled = !files.length;
   $("pick-trash").disabled = !files.length;
+  $("pick-album").disabled = !files.length;
   $("pick-collect").hidden = !page.folder();
 }
 
@@ -213,6 +215,11 @@ export function startSelection(options) {
     $("pick-menu").hidePopover();
     trash();
   });
+  $("pick-album").addEventListener("click", () => {
+    $("pick-menu").hidePopover();
+    openAlbum([...picked.values()], () => select(false));
+  });
+  startAlbum();
   $("pick-collect").addEventListener("click", () => {
     $("pick-menu").hidePopover();
     openCollect();

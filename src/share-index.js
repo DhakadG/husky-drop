@@ -18,7 +18,8 @@
 // real numbers, saves its cursor and re-invokes itself. Paid raises the
 // chunk size; the code never asks which plan it is on.
 
-import { driveFileMeta, driveFileMetaCached, driveListFolder, driveTrashFile } from "./drive.js";
+import { driveFileMeta, driveFileMetaCached, driveTrashFile } from "./drive.js";
+import { ALBUM_PAGE, listShareFolder } from "./share-album.js";
 import { patchPreviewDurations, previewIndex } from "./previews.js";
 import { cleanText, json, sha256 } from "./util.js";
 import { mediaRev, mediaThumbs } from "./media-cache.js";
@@ -145,7 +146,8 @@ export async function planShareIndex(env, ctx, share, { trigger = "manual", full
     }
     return { job: active, started: false, reason: "already indexing" };
   }
-  const isFull = full || !changed.length;
+  // The change feed names a photo and its real folder, never the album it is in.
+  const isFull = full || !changed.length || !!share.albumIds?.length;
   const job = { id: `si-${Date.now().toString(36)}-${share.slug.slice(0, 12)}`, slug: share.slug, status: "running", trigger, full: isFull, createdAt: Date.now(), startedAt: Date.now() };
   await writeJson(env, jobKey(share.slug), {
     id: job.id,
@@ -154,7 +156,7 @@ export async function planShareIndex(env, ctx, share, { trigger = "manual", full
     progress: { folders: 0, files: 0, warmed: 0 },
     changed: isFull ? [] : changed.slice(0, 2000),
     phase: "walk",
-    queue: isFull ? (share.folderIds || []).map((id, i) => ({ id, path: share.folderNames?.[i] || `Folder ${i + 1}`, parent: "", root: true })) : [],
+    queue: isFull ? rootNodes(share) : [],
     pageToken: "",
     warmAt: 0,
   });
@@ -192,9 +194,10 @@ export async function runShareIndexChunk(env, ctx, jobId, request) {
     // Changes folded into a running job (change feed while it walks or
     // warms) are applied whatever phase it is in; a folder they add is
     // queued and walked before the job may complete.
+    if (cur.changed.length && share.albumIds?.length) walkAgain(cur, share);
     if (cur.changed.length) await applyChanges(env, cur, state, budget);
     if (cur.queue.length && cur.phase !== "walk") cur.phase = "walk";
-    if (cur.phase === "walk") await walkChunk(env, cur, state, budget);
+    if (cur.phase === "walk") await walkChunk(env, cur, state, budget, share.albumIds);
     if (cur.phase === "warm") await warmChunk(env, cur, state, budget);
     // Preview entries that never got a duration (runs before the runner
     // reported one) are described from the preview file itself - one KV
@@ -251,9 +254,18 @@ function scheduleNextChunk(env, ctx, job, request) {
   );
 }
 
+const rootNodes = (share) => (share.folderIds || []).map((id, i) => ({ id, path: share.folderNames?.[i] || `Folder ${i + 1}`, parent: "", root: true }));
+
+// Changes that reach a running job of an album share: list its folders once more.
+function walkAgain(cur, share) {
+  cur.changed = [];
+  cur.queue.push(...rootNodes(share).filter((node) => !cur.queue.some((q) => q.id === node.id)));
+}
+
 // ---- phase: walk (queued folders, page by page; each page = 1 subrequest) ----
-async function walkChunk(env, cur, state, budget) {
-  while (cur.queue.length && budget.ok(1)) {
+async function walkChunk(env, cur, state, budget, albumIds = []) {
+  const cost = () => (albumIds.includes(cur.queue[0].id) ? 1 + ALBUM_PAGE : 1);
+  while (cur.queue.length && budget.ok(cost())) {
     const node = cur.queue[0];
     if (!cur.pageToken) {
       // Fresh walk of this folder: its old direct files are replaced as the
@@ -262,8 +274,8 @@ async function walkChunk(env, cur, state, budget) {
       state.files = state.files.filter((f) => f.f !== node.id);
       state.folders[node.id] = { ...(state.folders[node.id] || {}), name: node.path.split("/").pop(), path: node.path, parent: node.parent, root: !!node.root, subfolders: [] };
     }
-    const page = await driveListFolder(env, node.id, cur.pageToken, { pageSize: 1000 });
-    budget.left -= 1;
+    const page = await listShareFolder(env, albumIds, node.id, cur.pageToken, { pageSize: 1000, strict: true });
+    budget.left -= cost();
     for (const f of page.files || []) {
       if (f.mimeType === FOLDER_MIME) {
         if (SKIP_FOLDERS.test(f.name)) continue;
@@ -517,6 +529,7 @@ export async function knownIds(env, slug) {
 export async function dedupeShareFolder(env, ctx, request, { slug, folder, dryRun = true, limit = 200 }) {
   const share = await env.KV.get(`share:${slug}`, "json");
   if (!share) return { error: "share not found", status: 404 };
+  if (share.albumIds?.length) return { error: "an album shows photos that live in other folders, so duplicates are not removed here", status: 409 };
   const { folders } = await loadStats(env, slug);
   if (!folders) return { error: "share is not indexed yet", status: 409 };
   const rootId = folders[folder] ? folder : Object.keys(folders).find((id) => folders[id].path === folder || folders[id].name === folder);

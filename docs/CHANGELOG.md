@@ -4,6 +4,21 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: share picked photos as an album (PR 11c)
+
+- **An album is a Drive folder of shortcuts.** The photos are not copied or moved, and the owner can add or
+  remove some later in Drive. Albums are made in the folder "Arukura albums".
+- **Shortcuts are followed only in a folder that carries our mark** (`appProperties.arukuraAlbum`). In any
+  other shared folder they stay hidden, because a shortcut can point to something that was never meant to
+  be shared. The mark is read from Drive when a share is saved, never from the request.
+- **An album is indexed whole each time.** Drive reports a change with the photo's real folder, not with
+  the album, so the short path would have dropped the photo. Each photo also costs one request more.
+- A photo in the trash leaves the album. If Drive fails to answer for a photo, the index run fails and
+  is tried again later, instead of dropping the photo.
+- An album cannot be a redirect share (guests would see shortcuts they cannot open), and "remove
+  duplicates" refuses it, because it would trash photos in other folders.
+- The PIN has six digits and is shown once: only its hash is kept.
+
 ## 2026-12-22 — Arukura v3 library: the photo viewer (PR 11b)
 
 - **A click opens the photo here instead of in Google Drive.** Ctrl-click still opens Drive.
