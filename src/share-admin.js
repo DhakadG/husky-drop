@@ -217,7 +217,8 @@ export async function patchShare(request, env, slug, ctx) {
       share.pinAlgo = null;
     }
   }
-  for (const flag of ["allowZip", "showLocation", "likes", "comments", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
+  for (const flag of ["allowZip", "showLocation", "likes", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
+  if (b.comments || ("comments" in b && "comments" in share)) share.comments = !!b.comments; // guests of a share that never had them are not told "turned off"
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
   Object.assign(share, arrangementFrom(b));

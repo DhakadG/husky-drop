@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 import { adminComments } from "../src/share-comments.js";
-import { deleteShare } from "../src/share-admin.js";
+import { deleteShare, patchShare } from "../src/share-admin.js";
 import { makePinFields } from "../src/util.js";
 
 globalThis.fetch = async () => new Response("{}", { status: 500 });
@@ -88,6 +88,13 @@ await moderate("comment-2", "show");
 await moderate("comment-1", "delete");
 assert.deepEqual((await comments(RAVI)).comments.map((c) => c.id), ["comment-2"]);
 assert.deepEqual([(await moderate("comment-1", "hide")).status, (await moderate("comment-2", "burn")).status], [404, 400]);
+
+// Turning on and off
+const setting = async (slug, comments) => {
+  await patchShare(new Request("https://drop.test/", { method: "PATCH", body: JSON.stringify({ comments }) }), env, slug, { waitUntil() {} });
+  return (await env.KV.get(`share:${slug}`, "json")).comments;
+};
+assert.deepEqual([await setting("old", false), await setting("old", true), await setting("old", false)], [undefined, true, false], "never offered is not turned off");
 
 // Full, and storage that refuses
 store("comments/new.json", { list: Array.from({ length: 1000 }, (_, i) => ({ id: `old-${i}`, file: "z", who: {} })) });

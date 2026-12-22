@@ -85,12 +85,12 @@ const counted = new Map(); // ponytail: per-isolate, a minute old at most; a sto
 export async function otherLikes(env, slug, id, mine) {
   let hit = counted.get(slug);
   if (!hit || Date.now() - hit.at > 60_000) {
-    hit = { at: Date.now(), lists: newestLists(env, slug) };
+    // Awaited first: a request must not wait for the reads of another one.
+    hit = { at: Date.now(), lists: await newestLists(env, slug) };
     if (counted.size > 50) counted.clear();
     counted.set(slug, hit);
-    hit.lists.catch(() => counted.delete(slug));
   }
-  return (await hit.lists).filter((guest) => guest.key !== mine && guest.ids.includes(id)).length;
+  return hit.lists.filter((guest) => guest.key !== mine && guest.ids.includes(id)).length;
 }
 
 // ---- The owner ----
