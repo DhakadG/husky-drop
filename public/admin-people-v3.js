@@ -62,8 +62,8 @@ const linkTo = (of, slug) => `/admin/${of === "share" ? "shares" : "links"}/${en
 const kindOf = (row) => row.of || (state.overview?.shares.some((x) => x.slug === row.slug) && !state.overview.links.some((x) => x.slug === row.slug) ? "share" : "drop");
 const exists = (of, slug) => !!slug && !!state.overview?.[of === "share" ? "shares" : "links"].some((x) => x.slug === slug);
 
-function who(name, key, sure) {
-  const face = h("span", "c-avatar is-32", sure ? initials(name) : "??");
+function who(name, key, sure, warn) {
+  const face = h("span", `c-avatar is-32${warn ? " is-warn" : ""}`, sure ? initials(name) : "??");
   face.setAttribute("aria-hidden", "true");
   const label = h(key ? "a" : "span", "a3-name t-label", name);
   if (key) Object.assign(label, { href: `${personPath(key)}?ui=3` });
@@ -105,12 +105,12 @@ const placeOf = (row) => row.label || placeNames(state).get(`${kindOf(row)}:${ro
 
 function personRow(row) {
   const name = nameOf(row.p);
-  return h("tr", "", who(name, row.p.key, known(row.p)), what(row), where(row, placeOf(row)), when(row.at), menu(name, row.p.key, row, row.p));
+  return h("tr", "", who(name, row.p.key, known(row.p), row.icon === "alert"), what(row), where(row, placeOf(row)), when(row.at), menu(name, row.p.key, row, row.p));
 }
 function eventRow(row) {
   const p = guests.people?.find((x) => x.key === row.key);
   const key = p ? row.key : "";
-  return h("tr", "", who(row.who, key, !row.who.startsWith("Unknown")), what(row, row.times), where(row, row.where), when(row.at), menu(row.who, key, row, p));
+  return h("tr", "", who(row.who, key, !row.who.startsWith("Unknown"), row.icon === "alert"), what(row, row.times), where(row, row.where), when(row.at), menu(row.who, key, row, p));
 }
 
 function blockedRow(g) {

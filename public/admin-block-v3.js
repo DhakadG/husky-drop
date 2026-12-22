@@ -10,7 +10,7 @@ function lines({ emails, devices, shared }) {
   for (const d of devices) names.set(d.name, (names.get(d.name) || 0) + 1);
   return [
     ...emails.map((e) => li("user", e)),
-    ...[...names].map(([name, n]) => li("lock", n > 1 ? `${name} ×${n}` : name)),
+    ...[...names].map(([name, n]) => li("ban", n > 1 ? `${name} ×${n}` : name)),
     ...(shared ? [li("info", `${shared === 1 ? "1 device is" : `${shared} devices are`} left out: another account uses ${shared === 1 ? "it" : "them"} too.`)] : []),
   ];
 }
