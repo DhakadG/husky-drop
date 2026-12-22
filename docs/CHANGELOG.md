@@ -23,6 +23,29 @@ The house was generic: it said nothing about sending photos. The new idea is a r
 - **The 3D storehouse is gone** from all three pages, with `kura-v3.js` and three.js (136 KB compressed).
 - Type: Anek Latin, self-hosted like Figtree. The two small font files hold only the letters of the name in Devanagari and Katakana.
 
+## 2026-12-22 — The new privacy and terms pages open
+
+- `/privacy?ui=3` and `/terms?ui=3` showed the old pages in production. Both paths are also files in `public/`, so Cloudflare served the file and the Worker never saw the request. `run_worker_first` now lists them, which also gives both pages the security headers of every other page.
+
+## 2026-12-22 — Photo rows end at the edge
+
+- **Rows in the library stopped short of the right edge on scaled displays.** At 125% the grid is often a fraction of a pixel wide, and `clientWidth` rounds that up. Each row was then too wide by less than a pixel, so its last photo wrapped onto the next line. The width is now rounded down.
+- Albums lay their rows out again when the page changes width without a window resize, such as when a scrollbar appears.
+
+## 2026-12-22 — Library: Videos shows the videos
+
+The Videos page asked Google Drive for "every video I own", and for a large Drive the answer came back empty, so the page said "No videos yet" beside a Timeline with thousands of them. It now reads the same index as Timeline, Search and Favourites. `GET /api/library/list?folder=videos` is gone.
+
+Three smaller library fixes: the two folders that Arukura fills with preview copies are no longer listed among the owner's folders, the viewer shows "9 / 200+" while more files are still to load, and folder cards are wider so names can be read.
+
+## 2026-12-22 — The nightly preview runs stopped and nobody noticed
+
+GitHub stops the schedule of a public repository after 60 days without activity. On 7 December it did that to `transcode-previews` and `transcode-share-previews`: no new video, HEIC or RAW file got a preview after that, and "Run now" could not start them either. The Worker's nightly cron now looks at the workflows and switches on the ones GitHub put to sleep. A workflow that was switched off by hand stays off. `GET /api/admin/pipelines` lists what is off in `github.off`.
+
+## 2026-12-22 — Share index: a job no longer stops before its first step
+
+On 22 December the nightly index of all four open shares started at 04:15 and did nothing for 17 hours. A new job is written to KV, and its first step read the list from KV again. That read may be a minute old; when it did not show the job, the step quit without an error and the share stayed "Running" until the next night. The starter now hands the job to the step, and each step hands it to the next.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
@@ -1655,6 +1678,7 @@ The Logs tab's area dropdown was a hard-coded list without `share-index`,
 those areas in the alert strip set the select to a value it did not have, so
 it fell back to "all areas" and showed every error. The three options are
 added, and the strip adds an option on the fly for any area the list lacks.
+
 ## 2026-09-23 — A failed Drive revoke is retried instead of forgotten
 
 Redirect shares make their folders "anyone with the link" in Drive. When one
@@ -1673,6 +1697,7 @@ granted again since. `scripts/revoke-retry-test.mjs` covers both paths.
 key and a GitHub token in its environment, so whatever was published next
 ran with both. It is now pinned to the v1.18.32 commit like every other action
 in CI; bump the SHA on purpose.
+
 ## 2026-09-23 — Saving settings no longer pushes a link's expiry out
 
 The drop-link and share settings forms show the time left as whole days,
@@ -1681,6 +1706,7 @@ only the label on a link with 2 days 3 hours left reset it to 3 days from now,
 so any edit extended the link by up to a day. Both forms now send
 `expiresDays` only when the field was changed; the server already leaves the
 expiry alone when the field is absent.
+
 ## 2026-09-23 — A failed completion flush no longer loses upload counts
 
 `flushOne` wrote `recent:<slug>` before `stats:<slug>` and decided which files

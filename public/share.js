@@ -372,7 +372,13 @@ async function showGallery() {
   installFilterControl();
   installGalleryTools();
   if (V3) installV3Tools();
-  window.addEventListener("resize", scheduleLayout);
+  // The page can get narrower without a window resize (a scrollbar, a zoom step): rows that are too wide wrap.
+  let wide = 0;
+  new ResizeObserver(([entry]) => {
+    const width = Math.floor(entry.contentRect.width);
+    if (width !== wide) scheduleLayout();
+    wide = width;
+  }).observe(document.querySelector("main"));
   window.addEventListener("blur", cancelTouchSelection);
   document.addEventListener("visibilitychange", () => document.hidden && cancelTouchSelection());
   window.addEventListener("popstate", onPopState);

@@ -695,6 +695,9 @@ original, pending, last runs), the WebP thumbnail runs, video previews, the
 image-archive job, the Drive change feed cursor and the last orphan sweep.
 With `GITHUB_TOKEN` set it also lists recent GitHub Actions runs of the three
 transcode workflows with per-shard jobs for the active ones.
+`github.off` lists the kinds whose workflow GitHub does not run at the moment.
+The nightly cron switches on those that GitHub stopped for inactivity.
+
 `POST /api/admin/pipelines/cancel` `{runId}` cancels a GitHub run.
 
 ### `GET /api/admin/thumb/:fileId`
