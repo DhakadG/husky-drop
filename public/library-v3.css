@@ -100,6 +100,12 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .vw3:has(.pswp__item[aria-hidden="false"] .b3-video) .vw3-keys { display: none; } /* they would cover the video's controls */
 .library3 .vw3-info .c-viewer-info-head { margin-top: 0; padding-top: var(--space-4); }
 
+.b3-access { display: grid; gap: var(--space-4); margin: 0; padding: 0; border: 0; }
+.b3-access legend { padding: 0; }
+.b3-access label { display: flex; align-items: center; gap: var(--space-8); min-height: 32px; }
+.b3-access input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
+.b3-switch { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+
 /* Selecting: the bar floats over the photos. */
 #banner:empty { display: none; }
 #banner .c-notice__text { flex: 1; }
@@ -113,10 +119,10 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-menu .is-destructive { color: var(--color-err); }
 .library3:has(.b3-pick:not([hidden])) .c-toast-region { bottom: 100px; }
 .library3 .b3-collect { width: 440px; }
-.b3-collect form, #collect-done { display: flex; flex-direction: column; gap: var(--space-12); }
+.b3-collect form, #collect-done, #album-done { display: flex; flex-direction: column; gap: var(--space-12); }
 .b3-collect p { margin: 0; color: var(--color-text-2); }
-.b3-collect #collect-err { color: var(--color-err); }
-.b3-collect #collect-err:empty { display: none; }
+.b3-collect .d3-field-err { color: var(--color-err); }
+.b3-collect .d3-field-err:empty { display: none; }
 
 @media (max-width: 767px) {
   .b3-app { display: block; }

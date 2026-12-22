@@ -1,0 +1,74 @@
+// An album is a Drive folder of shortcuts: photos picked in the library, which
+// stay where they are. Only folders that carry our mark have their shortcuts
+// followed. In any other shared folder a shortcut stays hidden, because it can
+// point to something the owner never meant to share.
+import { accessToken, driveCreateFolder, driveEnsureFolder, driveFileMeta, driveFileMetaCached, driveListFolder } from "./drive.js";
+import { cleanText, json } from "./util.js";
+
+const FOLDER = "application/vnd.google-apps.folder";
+const SHORTCUT = "application/vnd.google-apps.shortcut";
+const ALBUMS_FOLDER = "Arukura albums";
+const ADD_AT_ONCE = 20;
+// A shortcut tells nothing about its photo, so each one costs a request more.
+export const ALBUM_PAGE = 20;
+
+export const isAlbum = (meta) => meta?.appProperties?.arukuraAlbum === "1";
+const validId = (id) => typeof id === "string" && /^[\w-]{1,120}$/.test(id);
+
+// One page of a shared folder, with the photos themselves in place of an
+// album's shortcuts. `strict` fails the page when Drive does not answer for a
+// photo: the index must not take that for a photo that is gone.
+export async function listShareFolder(env, albumIds, id, pageToken, { strict = false, ...options } = {}) {
+  if (!albumIds?.includes(id)) return driveListFolder(env, id, pageToken, options);
+  const page = await driveListFolder(env, id, pageToken, { ...options, pageSize: ALBUM_PAGE });
+  const describe = strict ? (target) => driveFileMeta(env, target, { strict }) : (target) => driveFileMetaCached(env, target);
+  const files = await Promise.all((page.files || []).map((f) => {
+    if (f.mimeType !== SHORTCUT) return f;
+    return f.shortcutDetails?.targetMimeType === FOLDER ? null : describe(f.shortcutDetails?.targetId);
+  }));
+  return { ...page, files: files.filter((f) => f?.id && !f.trashed && f.mimeType !== SHORTCUT) };
+}
+
+// What the share form and the drop form ask about each folder.
+export async function describeRoots(env, folderIds, mode) {
+  if (!env.GOOGLE_CLIENT_ID) return { names: folderIds, albumIds: [] };
+  const metas = await Promise.all(folderIds.map((id) => driveFileMeta(env, id)));
+  const missing = metas.findIndex((meta) => !meta);
+  if (missing >= 0) return { error: `folder ${folderIds[missing]} was not found in Drive` };
+  const wrong = metas.findIndex((meta) => meta.mimeType !== FOLDER);
+  if (wrong >= 0) return { error: `${metas[wrong].name || folderIds[wrong]} is not a folder` };
+  const albumIds = folderIds.filter((_, i) => isAlbum(metas[i]));
+  if (albumIds.length && mode === "redirect") return { error: "an album can only be shared as a gallery" }; // Drive would show the shortcuts, not the photos
+  return { names: metas.map((meta, i) => meta.name || folderIds[i]), albumIds };
+}
+
+// ---- Making one: the folder, then the photos in small groups, then the share ----
+
+export async function createAlbum(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const name = cleanText(body.name || "", 80);
+  if (!name) return json({ error: "give the album a name" }, 400);
+  const home = await driveEnsureFolder(env, ALBUMS_FOLDER, env.DRIVE_PARENT_ID || undefined);
+  const made = await driveCreateFolder(env, name, home.id, { arukuraAlbum: "1" });
+  return json({ folder: made.id });
+}
+
+async function addShortcut(env, tok, folder, { id, name }) {
+  const r = await fetch("https://www.googleapis.com/drive/v3/files?fields=id&supportsAllDrives=true", {
+    method: "POST",
+    headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
+    body: JSON.stringify({ name: cleanText(name || "", 200) || "Photo", mimeType: SHORTCUT, parents: [folder], shortcutDetails: { targetId: id } }),
+  });
+  if (!r.ok) console.warn("album shortcut", r.status, (await r.text()).slice(0, 200));
+  return r.ok;
+}
+
+export async function addToAlbum(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const files = (Array.isArray(body.files) ? body.files : []).filter((f) => validId(f?.id));
+  if (!files.length || files.length > ADD_AT_ONCE) return json({ error: `name 1 to ${ADD_AT_ONCE} files` }, 400);
+  if (!validId(body.folder) || !isAlbum(await driveFileMeta(env, body.folder))) return json({ error: "this is not an album" }, 400);
+  const tok = await accessToken(env);
+  const added = await Promise.all(files.map((f) => addShortcut(env, tok, body.folder, f).catch(() => false)));
+  return json({ failed: files.filter((_, i) => !added[i]).map((f) => f.id) });
+}

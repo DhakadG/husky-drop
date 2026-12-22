@@ -157,7 +157,9 @@ The server side is `src/library.js` (live folders), `src/library-index.js` (the 
 Search and the timeline run in the page over that index: `library-index-v3.js` (loads it, has it read),
 `library-search-data-v3.js` (search, filters, months; no DOM), `library-search-v3.js` (box, suggestions, filters)
 and `library-found-v3.js` (results). Selecting, trash, ZIP and "collect here" are `library-select-v3.js`
-with `src/library-files.js` (`scripts/library-files-test.mjs`). `library-viewer-v3.js` shows one photo or video
+with `src/library-files.js` (`scripts/library-files-test.mjs`). "Share as album" is `library-album-v3.js` with
+`src/share-album.js` (`scripts/share-album-test.mjs`): an album is a Drive folder of shortcuts that carries our
+mark. **Only such a folder has its shortcuts followed; list shared folders through `listShareFolder`.** `library-viewer-v3.js` shows one photo or video
 (`?item=` in the address); it shares the look of the guest viewer, not its engine. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
 the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 

@@ -95,6 +95,7 @@
     <button class="c-icon-button" id="pick-more" type="button" popovertarget="pick-menu" aria-label="More actions"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg></button>
     <button class="c-button is-primary" id="pick-get" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button>
     <div class="c-menu b3-menu" id="pick-menu" popover>
+      <button class="c-menu__item" id="pick-album" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share as album</button>
       <button class="c-menu__item" id="pick-collect" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Collect more into this folder</button>
       <button class="c-menu__item is-destructive" id="pick-trash" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg>Move to Drive trash</button>
     </div>
@@ -126,6 +127,25 @@
   <h2 class="c-dialog__title t-heading" id="trash-title"></h2>
   <p class="c-dialog__body t-body-small" id="trash-body"></p>
   <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Move to trash</button></form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-collect" id="album-box" aria-labelledby="album-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="album-title">Share as an album</h2><button class="c-icon-button" type="button" id="album-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form id="album-form">
+    <div class="d3-field"><label class="t-label" for="album-name">Album name</label><div class="d3-input"><input type="text" id="album-name" required maxlength="80" autocomplete="off" /></div></div>
+    <fieldset class="b3-access t-body-small"><legend class="t-label">Access</legend>
+      <label><input type="radio" name="access" value="pin" checked /><span id="album-pin">PIN</span></label>
+      <label><input type="radio" name="access" value="google" />Google sign-in</label>
+      <label><input type="radio" name="access" value="anyone" />Anyone with the link</label>
+    </fieldset>
+    <label class="b3-switch t-body-small">Hide photo location<span class="c-switch"><input type="checkbox" role="switch" id="album-hide" checked /><span class="c-switch-track"></span></span></label>
+    <p class="d3-field-err t-caption" id="album-err" role="alert"></p>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-cancel">Cancel</button><button class="c-button is-primary" type="submit" id="album-go"><span id="album-go-text">Create share link</span></button></div>
+  </form>
+  <div id="album-done" hidden>
+    <div class="d3-field"><label class="t-label" for="album-link">Share link</label><div class="d3-input"><input type="text" id="album-link" readonly /></div></div>
+    <p class="t-body-small" id="album-note"></p>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-end">Done</button><button class="c-button is-primary" type="button" id="album-copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy link</button></div>
+  </div>
 </dialog>
 <dialog class="c-dialog b3-sheet b3-collect" id="collect-box" aria-labelledby="collect-title">
   <div class="b3-sheet-head"><h2 class="t-label" id="collect-title"></h2><button class="c-icon-button" type="button" id="collect-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>

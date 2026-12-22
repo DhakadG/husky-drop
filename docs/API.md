@@ -288,6 +288,10 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   in the page; every other type stays a download.
 - `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
   download link that works for 10 minutes and only with the admin session.
+- `POST /api/library/album` `{name}` makes an empty album in the Drive folder "Arukura albums" and returns
+  `{folder}`. `POST /api/library/album/add` `{folder, files: [{id, name}]}` (up to 20) adds photos to it as
+  shortcuts and returns `{failed: [id]}`. Then share the folder with `POST /api/admin/shares`; an album can
+  only be shared as a gallery.
 - `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.

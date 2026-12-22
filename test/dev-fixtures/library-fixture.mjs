@@ -63,6 +63,9 @@ export function libraryFixture(url, request, body) {
   if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
   // p1 stays, as when Drive refuses one file.
   if (/\/(trash|restore)$/.test(url.pathname)) return { done: body.ids.filter((id) => id !== "p1"), failed: body.ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) };
+  if (url.pathname.endsWith("/album")) return { folder: "album1" };
+  // One photo named p3 is refused, as when it was just deleted.
+  if (url.pathname.endsWith("/album/add")) return { failed: body.files.filter((f) => f.id === "p3").map((f) => f.id) };
   if (url.pathname.endsWith("/zip")) return { url: "/api/library/zip/fixture" };
   if (url.pathname.endsWith("/home")) return { name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] };
   const id = url.searchParams.get("folder") || "root";

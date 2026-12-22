@@ -3,6 +3,7 @@
 import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
+import { addToAlbum, createAlbum } from "./share-album.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
 import { ownerForGuests } from "./settings.js";
@@ -121,6 +122,8 @@ function libraryPost(request, env, p) {
   if (p === "index") return readOn(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
   if (p === "zip") return libraryZip(request, env);
+  if (p === "album") return createAlbum(request, env).catch(refusal);
+  if (p === "album/add") return addToAlbum(request, env).catch(refusal);
   return json({ error: "not found" }, 404);
 }
 
