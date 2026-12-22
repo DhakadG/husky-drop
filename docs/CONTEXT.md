@@ -188,6 +188,7 @@ socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` 
 `admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`),
 `admin-jobs-v3.js` and `admin-log-v3.js` (System: Jobs at `/admin/pipelines`, Log at `/admin/logs`; the wording and
 the button of every job row are in `admin-jobs-data-v3.js`, no DOM, `scripts/admin-system-test.mjs`),
+`admin-previews-v3.js` (video previews at `/admin/previews`, below System; its wording is in `admin-previews-data-v3.js`, the same test),
 `admin-forms-v3.js` (the form engine behind `admin-form-v3.js` for drops and
 `admin-share-form-v3.js` for shares),
 `admin-form-v3.js` (the drop form, used by New drop and by a drop's Settings tab; its

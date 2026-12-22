@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — v3 admin: video previews
+
+`/admin/previews` is a v3 page now, one step below System, Jobs. It says how many videos have a small copy for guests, shows a run while it goes (every file, over the same live socket as uploads), and lists the folders of each album with what is ready, waiting and failed.
+
+- Choose folders, or a whole album, and start them. The server takes 50 folders in one request and dropped the rest without a word; the page stops at 50.
+- "Try again" on a failed video clears its tries and starts a run for it. The old page only cleared them and waited for the night.
+- Numbers that need a look in Drive show a dash until Drive was read, not 0.
+- Errors from the run and cancel calls came back as `reason`, which v3 did not show. It does now.
+
 ## 2026-12-23 — v3 admin: join two profiles of one person
 
 People has a fourth tab, Matches: guests without a sign-in who look like someone with an account, how sure the nightly guess is, and why. "Same person" joins them and can be undone from the message; "Not the same" drops the guess. A guest's own page can join them with an account by hand, and an account's page lists what was joined, each with a button to separate it. The old page asked nobody before it threw a guess away when the join had failed; now the guess stays until the join is saved.
