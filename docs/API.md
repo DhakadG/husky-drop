@@ -296,7 +296,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
   `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person
   without photos is not kept.
-- `POST /api/library/duplicates/trash` with `{keep, ids: [up to 6]}` moves copies of the file `keep` to the
+- `POST /api/library/duplicates/trash` with `{keep, ids: [up to 4]}` moves copies of the file `keep` to the
   Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
   size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
   a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.

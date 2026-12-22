@@ -57,15 +57,23 @@ const r = await trash({ keep: "keep", ids: ["copy", "edited", "theirs", "lost", 
 assert.deepEqual([r.done, r.failed], [["copy"], [{ id: "edited", why: "changed" }, { id: "theirs", why: "owner" }, { id: "lost", why: "access" }]]);
 assert.deepEqual(steps, ["album gets keep as Beach.jpg", "trash s1", "trash copy"], "the album switches first; a shortcut elsewhere is left alone");
 assert.deepEqual([(await trash({ keep: "keep", ids: ["broken"] })).failed, steps.includes("trash broken")], [[{ id: "broken", why: "drive" }], false], "an album that cannot switch keeps its photo");
-for (const change of [{ trashed: true }, { md5Checksum: undefined }, { ownedByMe: false }]) {
+reset();
+Object.assign(drive, { twin: { ...good }, s3: { target: "twin", parents: ["album"], name: "Beach 2.jpg" }, s4: { target: "copy", parents: ["album"], name: "Again.jpg" } });
+assert.deepEqual((await trash({ keep: "keep", ids: ["copy", "twin"] })).done, ["copy", "twin"]);
+assert.deepEqual(steps.filter((s) => s.startsWith("album gets")), ["album gets keep as Beach.jpg"], "an album with several copies gets the kept one once");
+
+async function refusedWhen(change) {
   reset();
   Object.assign(drive.keep, change);
   assert.equal((await trash({ keep: "keep", ids: ["copy"] })).status, 409);
   assert.deepEqual(steps, [], "nothing goes without a good copy that stays");
 }
+await refusedWhen({ trashed: true });
+await refusedWhen({ md5Checksum: undefined });
+await refusedWhen({ ownedByMe: false });
 assert.equal((await trash({ keep: "nowhere", ids: ["copy"] })).status, 404);
 assert.deepEqual([steps.length, (await trash({ keep: "keep", ids: ["keep"] })).status, (await trash({ ids: ["copy"] })).status], [0, 400, 400]);
 
-const html = await fs.readFile("public/library-v3.html", "utf8");
-for (const [, id] of (await fs.readFile("public/library-duplicates-v3.js", "utf8")).matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), `#${id} is missing`);
+const [html, script] = await Promise.all(["public/library-v3.html", "public/library-duplicates-v3.js"].map((f) => fs.readFile(f, "utf8")));
+for (const [, id] of script.matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), `#${id} is missing`);
 console.log("library-duplicates-test: ok");

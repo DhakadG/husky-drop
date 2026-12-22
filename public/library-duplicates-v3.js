@@ -9,7 +9,7 @@ import { putBack } from "./library-select-v3.js";
 import { bones, thumb } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
-const AT_ONCE = 6; // as in src/library-duplicates.js
+const AT_ONCE = 4; // as in src/library-duplicates.js
 const GROUPS_AT_ONCE = 40;
 const chosen = { sort: "size", type: "" };
 const keepers = new Map(); // group -> the copy the owner chose to keep
