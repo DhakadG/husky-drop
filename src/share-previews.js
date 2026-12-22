@@ -16,6 +16,7 @@ import { getAllShares } from "./share-admin.js";
 import { loadFiles } from "./share-index.js";
 import { appLog } from "./applog.js";
 import { liveStub } from "./store.js";
+import { startWorkflow } from "./runners.js";
 
 const INDEX_KEY = "share-previews:index";
 // KV has no compare-and-set, and a run reports from eight shards at once. A
@@ -250,12 +251,7 @@ export async function reportSharePreviews(request, env, ctx) {
 export async function dispatchSharePreviews(env, { limit = 5000, shards = 8 } = {}) {
   await compactPreviewIndex(env).catch(() => {});
   if (!env.GITHUB_TOKEN) return { dispatched: false, reason: "GITHUB_TOKEN not set - the nightly run will pick it up" };
-  const repo = env.GITHUB_REPO || "DhakadG/husky-drop";
-  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW}/dispatches`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "user-agent": "husky-drop-worker", "content-type": "application/json" },
-    body: JSON.stringify({ ref: "main", inputs: { limit: String(limit), shards: String(shards) } }),
-  });
+  const r = await startWorkflow(env, WORKFLOW, { limit: String(limit), shards: String(shards) });
   return r.status === 204 ? { dispatched: true } : { dispatched: false, reason: `GitHub refused: ${r.status}` };
 }
 
