@@ -11,6 +11,7 @@ import { applySettings, keepSaved, openSettings, renderSettings } from "./admin-
 import { paintAvatar } from "./owner-photo-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
 import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
+import { openPreviews, previewsMessage, renderPreviews } from "./admin-previews-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
@@ -45,6 +46,7 @@ const VIEWS = {
   people: { nav: "/admin/people", title: "People", render: renderPeople },
   person: { nav: "/admin/people", title: "Person", render: renderPerson },
   jobs: { nav: "/admin/pipelines", title: "System", render: renderJobs },
+  previews: { nav: "/admin/pipelines", title: "Video previews", render: renderPreviews },
   log: { nav: "/admin/pipelines", title: "Log", render: renderLog },
   settings: { nav: "/admin/pipelines", title: "Settings", render: renderSettings },
 };
@@ -56,6 +58,7 @@ function match(path) {
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
   if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
+  if (/^\/admin\/previews\/?$/.test(path)) return { view: "previews" };
   if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
   if (/^\/admin\/settings\/?$/.test(path)) return { view: "settings" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
@@ -81,6 +84,7 @@ function show(focus) {
   if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
   if (route.view === "people") openPeople(state, go);
   if (route.view === "jobs") openJobs(state, redraw, go);
+  if (route.view === "previews") openPreviews();
   if (route.view === "log") loadLog();
   if (route.view === "settings") openSettings(state, redraw);
   render();
@@ -233,6 +237,8 @@ function connect() {
     } catch {
       return;
     }
+    previewsMessage(msg);
+    if (msg.type === "previews:live") return;
     state.live = mergeLive(state.live, msg);
     if (!state.overview || route.view !== "home" || $("home-body").hidden) return render();
     renderShell();

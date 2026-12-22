@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/admin-shares-v3.css" />
 <link rel="stylesheet" href="/admin-people-v3.css" />
 <link rel="stylesheet" href="/admin-system-v3.css" />
+<link rel="stylesheet" href="/admin-media-v3.css" />
 <link rel="stylesheet" href="/admin-form-v3.css" />
 </head>
 <!-- The v3 admin, served for /admin?ui=3 while it is built. drop-v3.css is here
@@ -289,6 +290,39 @@
           <section aria-labelledby="jobs-past"><h2 class="t-heading" id="jobs-past">Last runs</h2><p class="t-caption">Previews are made by runs on GitHub.</p><ul class="j3-list" id="jobs-runs"></ul></section>
         </div>
         <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
+      </div>
+    </div>
+
+    <div class="a3-page" data-view="previews" id="previews-view" hidden>
+      <header class="a3-head a3-drop-head">
+        <a class="c-icon-button" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <div><h1 class="t-title" tabindex="-1">Video previews</h1></div>
+        <div class="a3-drop-acts" id="previews-acts"></div>
+      </header>
+      <div class="s3-page">
+        <p class="m3-lead t-body-small">Guests watch a small copy of each video, so it starts at once. <span id="previews-next"></span></p>
+        <div class="a3-table a3-wait" id="previews-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
+        <div class="a3-first" id="previews-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t load the previews</h2><p class="t-body-small">A run that is going carries on.</p><button type="button" class="c-button is-secondary" id="previews-retry">Try again</button></div>
+        <div class="m3-body" id="previews-body" hidden>
+          <div class="a3-stats m3-totals" id="previews-totals"></div>
+          <section class="a3-panel m3-live" id="previews-live" aria-label="Running now" hidden></section>
+          <section class="m3-main" aria-labelledby="previews-where">
+            <div class="m3-head"><h2 class="t-heading" id="previews-where">Folders</h2><button type="button" class="c-button is-ghost is-s" id="previews-fresh"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg><span>Read Drive again</span></button></div>
+            <div class="m3-tools"><div class="p3-chips" id="previews-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-chip="all" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-chip="waiting" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>Waiting</button><button type="button" class="c-filter-chip" data-chip="failed" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Failed</button><button type="button" class="c-filter-chip" data-chip="done" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Ready</button></div>
+            <div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="previews-q" placeholder="Search folders" aria-label="Search folders" autocomplete="off" /></div></div></div>
+            <ul class="j3-list m3-folders" id="previews-folders"></ul>
+            <p class="t-caption" id="previews-notes"></p>
+          </section>
+          <div class="m3-side">
+            <section id="previews-bad" aria-labelledby="previews-bad-title" hidden><div class="m3-head"><h2 class="t-heading" id="previews-bad-title">Failed</h2><button type="button" class="c-button is-ghost is-s" id="previews-all"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg><span>Try all again</span></button></div><ul class="j3-list" id="previews-failed"></ul></section>
+            <section aria-labelledby="previews-past"><h2 class="t-heading" id="previews-past">Last runs</h2><ul class="j3-list" id="previews-runs"></ul></section>
+          </div>
+        </div>
+      </div>
+      <div class="a3-bulk" id="previews-bulk" role="toolbar" aria-label="Chosen folders" hidden>
+        <span id="previews-picked" role="status"></span>
+        <button type="button" id="previews-go"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg>Make previews</button>
+        <button type="button" id="previews-stop" aria-label="Stop choosing"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
       </div>
     </div>
 
