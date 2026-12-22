@@ -35,7 +35,7 @@ async function readPages(folder, token) {
   const page = await askServer("/api/share/list", { pageToken: folder.nextPageToken, ...(token ? { folderToken: token } : { folderIndex: folder.index }) });
   const [more] = page.folders;
   folder.files.push(...more.files);
-  folder.nextPageToken = more.nextPageToken === folder.nextPageToken ? "" : more.nextPageToken || "";
+  folder.nextPageToken = more.nextPageToken || "";
   return readPages(folder, token);
 }
 
