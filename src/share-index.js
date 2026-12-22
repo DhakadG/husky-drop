@@ -172,7 +172,10 @@ export async function runShareIndexChunk(env, ctx, jobId, request) {
   const finish = async (status, error) => {
     job.status = status;
     job.finishedAt = Date.now();
-    if (error) job.error = cleanText(error, 200);
+    if (error) {
+      job.error = cleanText(error, 200);
+      appLog(env, ctx, { level: "error", area: "share-index", message: `share ${job.slug}: index failed`, detail: error });
+    }
     const { id, finishedAt, progress, chunks } = job;
     await jobOp(env, { patch: { id, status, finishedAt, ...(error ? { error: job.error } : {}), ...(progress ? { progress } : {}), ...(chunks ? { chunks } : {}) } });
     return job;
@@ -230,7 +233,6 @@ export async function runShareIndexChunk(env, ctx, jobId, request) {
     if (job.full && env.GITHUB_TOKEN) ctx?.waitUntil?.(dispatchSharePreviews(env).catch(() => {}));
   } catch (error) {
     await finish("failed", error.message);
-    appLog(env, ctx, { level: "error", area: "share-index", message: `share ${job.slug}: chunk failed`, detail: error.message });
   }
   return job;
 }

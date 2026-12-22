@@ -157,6 +157,8 @@ socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` 
 `admin-people-v3.js` (People, Activity, Blocked), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
 (the block dialog; what a block covers is worked out in `admin-people-data-v3.js`, no DOM,
 `scripts/admin-people-test.mjs`),
+`admin-jobs-v3.js` and `admin-log-v3.js` (System: Jobs at `/admin/pipelines`, Log at `/admin/logs`; the wording and
+the button of every job row are in `admin-jobs-data-v3.js`, no DOM, `scripts/admin-system-test.mjs`),
 `admin-forms-v3.js` (the form engine behind `admin-form-v3.js` for drops and
 `admin-share-form-v3.js` for shares),
 `admin-form-v3.js` (the drop form, used by New drop and by a drop's Settings tab; its

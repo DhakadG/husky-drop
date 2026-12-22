@@ -4,6 +4,27 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: jobs and log (PR 7d-1)
+
+`/admin/pipelines?ui=3` (Jobs) and `/admin/logs?ui=3` (Log).
+
+- **One list of jobs in words**, built in one place. The red dot, the Home tile and
+  the page read the same list, so they cannot disagree. Home now also counts a failed
+  thumbnail or video run; before, it only knew the share index.
+- **A button only where the server can do it.** Figma draws "Pause" for thumbnails.
+  They are made by a GitHub run, which can only be cancelled, so the button says
+  Cancel. A new image-archive job can replace originals and is planned first, so its
+  row links to the v2 page instead of "Run now".
+- **"Nothing was started" is said out loud.** Several endpoints answer 200 with
+  `dispatched: false` and a reason. The page shows the reason.
+- A thumbnail run that crashed never reports its end. After 15 minutes without a
+  report it no longer counts as running.
+- A new GitHub run shows up only after some seconds. The row says "Starting…"
+  meanwhile, so it is not started twice.
+- **Every failed share index is in the log now**, also one that failed before its
+  first step. "View in log" opens the log filtered on it.
+- The log keeps the loaded lines when older ones cannot be loaded.
+
 ## 2026-12-22 — Arukura v3 admin: people, activity and blocking (PR 7c-3)
 
 `/admin/people?ui=3` (People, Activity, Blocked) and `/admin/people/<key>?ui=3`.

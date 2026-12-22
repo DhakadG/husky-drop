@@ -1,9 +1,10 @@
 import { activity, ago, daily, liveRow, monthToDate } from "./admin-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
+import { jobName } from "./admin-jobs-data-v3.js";
 
 // Home: what is arriving now, how the month is going, and what needs a look.
 const DAYS = 30;
-const JOBS = "/admin/pipelines"; // v2 page until the System screens are built
+const JOBS = "/admin/pipelines?ui=3";
 
 export function initials(name) {
   const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
@@ -35,7 +36,7 @@ function spark(points) {
 const RETRY = "Couldn’t load. Trying again soon.";
 
 function tiles({ series, failed, driveDown }) {
-  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `Share index failed: ${x.label || x.slug}`)].filter(Boolean);
+  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `${jobName(x)} failed`)].filter(Boolean);
   const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
   attention.classList.add("a3-wide");
   attention.classList.toggle("is-alert", problems.length > 0);

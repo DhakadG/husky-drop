@@ -2,6 +2,7 @@
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 import { peopleFixture } from "./people-fixture.mjs";
+import { logs, pipelines } from "./system-fixture.mjs";
 
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
@@ -74,9 +75,10 @@ const bodies = {
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
   "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
-  "/api/admin/pipelines": (fx) => ({ shareIndex: { shares: ["first", "quiet"].includes(fx) ? [] : [{ slug: "wedding-album", label: "Wedding album", active: null, last: { status: "failed", error: "job cursor missing" } }] } }),
+  "/api/admin/pipelines": pipelines,
 };
 
+const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run|images\/jobs)/;
 const BROKEN = { error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
 
 export function serveAdminFixture(request, response, path, sendJson) {
@@ -90,6 +92,14 @@ export function serveAdminFixture(request, response, path, sendJson) {
   const run = rest ? KINDS[rest[1]] : WRITES[path];
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
+  if (path === "/api/admin/logs") {
+    const answer = logs(new URL(request.url, "http://x"), fx);
+    return sendJson(response, answer ? 200 : 503, answer || { error: "log store unavailable" });
+  }
+  if (JOBS.test(path)) {
+    if (fx === "refuse") return sendJson(response, 502, { error: "GitHub refused: 502" });
+    return sendJson(response, 202, path.endsWith("check-changes") ? { changes: 3, shares: 1 } : fx === "many" ? { ok: true, dispatched: false, reason: "a run is already in progress" } : { ok: true, dispatched: true, started: true });
+  }
   if (!bodies[path]) return guests(request, response, fx, sendJson);
   return sendJson(response, 200, bodies[path](fx));
 }

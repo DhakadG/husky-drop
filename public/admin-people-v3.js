@@ -1,4 +1,4 @@
-import { ask, fillMenu, moreButton } from "./admin-actions-v3.js";
+import { ask, fillMenu, moreButton, saveCsv } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { ago, blockedPeople, csv, feed, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
@@ -222,12 +222,7 @@ const sheets = {
 };
 const COLUMNS = { people: ["Who", "Email", "Names", "What", "Where", "When", "Files sent", "Views", "Places"], activity: ["Who", "What", "Where", "When", "Device"], blocked: ["Who", "Blocked by", "Reason", "Since"] };
 
-$("people-csv").addEventListener("click", () => {
-  const file = new Blob([csv(COLUMNS[on], rowsOf(on).map(sheets[on]))], { type: "text/csv" });
-  const a = Object.assign(h("a"), { href: URL.createObjectURL(file), download: `arukura-${on}-${new Date().toISOString().slice(0, 10)}.csv` });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-});
+$("people-csv").addEventListener("click", () => saveCsv(on, csv(COLUMNS[on], rowsOf(on).map(sheets[on]))));
 
 tabs($("people-tabs"), (name) => {
   on = name;

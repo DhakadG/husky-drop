@@ -1,0 +1,47 @@
+// The v3 System pages: what a job row says, which button it gets, and how log pages join.
+import assert from "node:assert/strict";
+import { failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pretty } from "../public/admin-jobs-data-v3.js";
+
+const now = Date.now();
+const base = (over = {}) => ({ now, github: { configured: true, runs: [] }, shareIndex: { shares: [] }, sharePreviews: {}, shareThumbs: { runs: [], files: 5 }, videoPreviews: {}, images: {}, ...over });
+const row = (p, id) => jobRows(p).find((x) => x.id === id);
+const labels = (x) => x.actions.map((a) => a[1]);
+const run = (over) => ({ id: 7, kind: "share-previews", status: "in_progress", updatedAt: now, ...over });
+const report = (over) => ({ made: 400, had: 10, failed: 2, startedAt: now - 412_000, updatedAt: now, shards: { 0: { total: 600 } }, ...over });
+
+assert.deepEqual(jobRows(null), []);
+assert.deepEqual(jobRows(base()).map((x) => x.id), ["thumbs", "videos", "index", "archive"]);
+assert.equal(failedJobs(base()).length, 0);
+
+const live = row(base({ github: { configured: true, runs: [run()] }, shareThumbs: { runs: [report()] } }), "thumbs");
+assert.deepEqual([live.state, live.status, live.detail, labels(live)], ["running", "Running · 412 of 600", "About 4 min left", ["Cancel"]]);
+assert.deepEqual(live.actions[0][3], { runId: 7 });
+const crashed = base({ github: { configured: true, runs: [run({ status: "completed", conclusion: "failure" })] }, shareThumbs: { runs: [report({ updatedAt: now - 3_600_000 })] } });
+assert.equal(row(crashed, "thumbs").state, "failed", "a runner that stopped reporting is not running");
+assert.equal(row(base({ github: { configured: true, runs: [run({ status: "completed", conclusion: "success" }), run({ status: "completed", conclusion: "failure" })] } }), "thumbs").state, "idle", "a later good run clears the failure");
+assert.deepEqual(labels(row(base({ github: { configured: false, runs: [] } }), "thumbs")), [], "no button that cannot work");
+assert.deepEqual(row(base({ videoPreviews: { indexed: 9, failed: 2 } }), "videos").actions[0].slice(1), ["Retry failed", "/api/admin/previews/run", { retryFailed: true }]);
+
+const shares = [{ slug: "a", label: "A", last: { status: "failed", finishedAt: now, error: "quota" } }, { slug: "b", label: "B", last: { status: "failed" }, active: { startedAt: now, phase: "walk" } }, { slug: "c", label: "C", last: { status: "failed" } }];
+const failed = failedJobs(base({ shareIndex: { shares } }));
+assert.deepEqual(failed.map(jobName), ["Share index: A", "Share index: C"], "each failed share has its own row; one that runs again is not failed");
+assert.deepEqual(failed[0].actions[0][3], { slug: "a" });
+assert.equal(isBusy(jobRows(base({ shareIndex: { shares } }))), true);
+
+const archive = (status) => row(base({ images: { active: { id: "x/1", status, fileCount: 10, progress: { done: 4 } } } }), "archive");
+assert.deepEqual(["running", "paused", "pausing", "queued"].map((s) => labels(archive(s))[0]), ["Pause", "Resume", "Resume", "Cancel"]);
+assert.equal(archive("running").actions[0][2], "/api/admin/images/jobs/x%2F1/pause");
+assert.deepEqual(labels(row(base(), "archive")), [], "a new archive job can replace originals, so it is planned on its own page");
+
+assert.deepEqual(outcome({ ok: true, dispatched: false, reason: "a run is already in progress" }), { ok: false, text: "a run is already in progress" });
+assert.equal(outcome({ ok: true, dispatched: true }).ok, true);
+assert.equal(outcome({ changes: 1, shares: 2 }).text, "1 change in Drive, 2 shares affected");
+
+const ids = (list) => list.map((r) => r.id);
+const lines = (...n) => n.map((id) => ({ id }));
+assert.deepEqual(ids(joinLog(lines(5, 4, 3, 2, 1), lines(7, 6, 5))), [7, 6, 5, 4, 3, 2, 1]);
+assert.deepEqual(ids(joinLog(lines(3, 2), lines(9, 8))), [9, 8], "lines are missing in between, so nothing pretends to be complete");
+assert.deepEqual(joinLog(lines(3), []), []);
+assert.equal(pretty('{"a":1}'), '{\n  "a": 1\n}');
+assert.equal(pretty("plain"), "plain");
+console.log("admin-system-test: ok");

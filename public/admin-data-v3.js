@@ -36,8 +36,6 @@ export function mergeLive(active, msg) {
   return [...byId.values()].sort((a, b) => b.lastSeen - a.lastSeen);
 }
 
-export const failedJobs = (pipelines) => (pipelines?.shareIndex?.shares || []).filter((x) => !x.active && x.last?.status === "failed");
-
 export function liveRow(x, now = Date.now(), driveDown = false) {
   const files = `${x.done || 0} of ${x.count || 0}`;
   const live = x.state === "uploading" && !driveDown;
