@@ -199,7 +199,7 @@ export async function openViewer(index, sourceEl) {
     vs.syncRotationUi();
     trackEvent("view", current?.name || "");
   });
-  const editableTarget = (target) => target instanceof Element && target.closest("input, button, select, textarea, [contenteditable]");
+  const editableTarget = (target) => target instanceof Element && target.closest(vs.v3 ? "input:not([type=checkbox]), select, textarea, [contenteditable]" : "input, button, select, textarea, [contenteditable]");
   const goRelative = (amount) => vs.pswp?.goTo(Math.max(0, Math.min(lightboxItems.length - 1, vs.pswp.currIndex + amount)));
   const onViewerKeydown = (event) => {
     const key = event.key;
