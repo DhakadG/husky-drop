@@ -90,6 +90,7 @@ body.admin3 { display: block; }
   .a3-new { width: 44px; min-height: 44px; padding: 0; }
   .a3-new span { display: none; }
   .a3-body { gap: var(--space-16); }
+  .a3-panel:has(#home-chart) h2 { font: 500 14px/20px var(--font-sans); }
   .a3-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .a3-tiles .c-kpi-tile { width: auto; padding: var(--space-12); gap: var(--space-4); }
   .a3-tiles .c-kpi-tile-value { font-size: 18px; line-height: 24px; }

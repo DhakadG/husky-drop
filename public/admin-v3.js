@@ -5,7 +5,8 @@ import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 // The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
 // the polling. Each screen has its own module; only Home exists so far, and
 // the other sections open their v2 pages.
-const state = { overview: null, series: [], live: [], failed: [], driveDown: false };
+// series and failed stay null until loaded, so "could not check" never reads as "nothing".
+const state = { overview: null, series: null, live: [], failed: null, driveDown: false };
 const POLL_MS = 60_000; // the overview walks every link in KV; live rows come over the socket
 const SLOW_EVERY = 5; // charts and jobs, in polls
 let on = false;
@@ -77,7 +78,7 @@ function renderShell() {
   $("drive-banner").hidden = !driveDown || bannerClosed;
   if (!driveDown) bannerClosed = false;
   const live = state.live.some((x) => x.state === "uploading");
-  for (const dot of document.querySelectorAll("[data-dot]")) dot.hidden = !(dot.dataset.dot === "home" ? live && !driveDown : failed.length || driveDown);
+  for (const dot of document.querySelectorAll("[data-dot]")) dot.hidden = !(dot.dataset.dot === "home" ? live && !driveDown : failed?.length || driveDown);
 }
 
 function render() {
@@ -88,7 +89,11 @@ function render() {
 
 async function refresh() {
   const slow = polls++ % SLOW_EVERY === 0;
-  const [overview, series, pipelines] = await Promise.allSettled([get("/api/admin/overview"), slow && get("/api/admin/timeseries?days=62"), slow && get("/api/admin/pipelines")]);
+  const [overview, series, pipelines] = await Promise.allSettled([
+    get("/api/admin/overview"),
+    (slow || !state.series) && get("/api/admin/timeseries?days=62"),
+    (slow || !state.failed) && get("/api/admin/pipelines"),
+  ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
     state.overview = overview.value;

@@ -1,5 +1,5 @@
 // Fake admin API for the fixture server. The page's ?fx= picks the state:
-// signedout, expired, first, drive, quiet, error, slow. The shapes copy
+// signedout, expired, first, drive, quiet, error, partial, slow. The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
@@ -39,6 +39,7 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (fx === "signedout" || (fx === "expired" && path !== "/api/admin/me")) return sendJson(response, 401, { error: "unauthorized" });
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (path !== "/api/admin/me" && fx === "error") return sendJson(response, 500, { error: "internal error" });
+  if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
   if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
   return sendJson(response, 200, bodies[path](fx));
 }
