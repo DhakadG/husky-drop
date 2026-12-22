@@ -69,7 +69,8 @@ function side(group, f, act) {
   keep.disabled = act.busy;
   const open = Object.assign(h("a", "", picture(f, "max")), { href: f.link || `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`, target: "_blank", rel: "noopener" });
   open.setAttribute("aria-label", `Open ${f.name} from ${f.place} in Google Drive`);
-  const marks = [...(advice.get(group.key)?.keep === f.id ? [label("keep", "wand", "Helium would keep this")] : []), ...(group.spare.includes(f) ? [label("trash", "trash", "Trash")] : [])];
+  const said = advice.get(group.key);
+  const marks = [...(said?.keep === f.id && said.same !== "different" ? [label("keep", "wand", "Helium would keep this")] : []), ...(group.spare.includes(f) ? [label("trash", "trash", "Trash")] : [])];
   return h("li", "b3-dupe", open, h("span", "t-label", f.name), h("span", "t-caption", f.place), h("span", "t-caption", facts(f)), h("span", "t-caption", added(f)), h("span", "b3-marks", ...marks), keep);
 }
 

@@ -74,7 +74,7 @@ export async function trashCopies(request, env) {
   try {
     const { md5Checksum, name } = await driveMeta(env, body.keep, FIELDS);
     // Versions have different checksums, but one name: two tabs that keep different ones meet at the same lock.
-    const lock = body.version === true ? `v-${encodeURIComponent(coreName(name || ""))}` : md5Checksum;
+    const lock = body.version === true ? `v-${encodeURIComponent(coreName(name || "")).slice(0, 300)}` : md5Checksum;
     return await alone(env, lock, () => cleanUp(env, body.keep, ids, body.version === true ? versionOf(body.picked === true) : sameBytes));
   } catch (error) {
     return refusal(error);
