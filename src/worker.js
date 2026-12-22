@@ -41,7 +41,7 @@ import {
 import { createShare, deleteShare, listShares, patchShare, retryPendingRevokes } from "./share-admin.js";
 import { dedupeShareFolder, listShareIndexJobs, runShareIndexChunk, shareIndexGaps, shareIndexStatus } from "./share-index.js";
 import { maybeCheckChanges, runDueShareIndex, sweepOrphans } from "./share-changes.js";
-import { cancelPipelineRun, pipelinesOverview, reportShareThumbs } from "./pipelines.js";
+import { cancelPipelineRun, pipelinesOverview, reportShareThumbs, wakeRunners } from "./pipelines.js";
 import { shareStats, startShareIndex } from "./share-stats.js";
 import { searchShare } from "./share-search.js";
 import { listPendingSharePreviews, listPendingShareThumbs, migratePreviewsToDrive, putSharePreview, putShareThumb, reportSharePreviews, shareThumbSource, startSharePreviews, sweepStaleTiers } from "./share-previews.js";
@@ -129,6 +129,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
+    ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
     ctx.waitUntil(readNightly(env, ctx));
     ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));
