@@ -95,7 +95,7 @@ async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range,
   const r2Key = `media/${fileId}/${variant}-${rev}`;
   const edgeKey = new Request(`${EDGE_KEY}/${fileId}/${variant}/${rev}`);
   const cache = caches.default;
-  const bucket = env.MEDIA_BUCKET || null;
+  const bucket = env.MEDIA_BUCKET;
 
   if (!range) {
     const hit = await cache.match(edgeKey);
