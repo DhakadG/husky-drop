@@ -62,14 +62,15 @@ Object.assign(drive, { twin: { ...good }, s3: { target: "twin", parents: ["album
 assert.deepEqual((await trash({ keep: "keep", ids: ["copy", "twin"] })).done, ["copy", "twin"]);
 assert.deepEqual(steps.filter((s) => s.startsWith("album gets")), ["album gets keep as Beach.jpg"], "an album with several copies gets the kept one once");
 
-let lock = JSON.stringify({ until: Date.now() + 9e4 });
-const bucket = { get: async (k) => (k === "library/cleaning.json" && lock ? { etag: "1", json: async () => JSON.parse(lock) } : null), put: async (k, text) => (k === "library/cleaning.json" ? (lock = text) : true) };
+const locks = new Map([[`library/cleaning/${drive.keep.md5Checksum}.json`, JSON.stringify({ until: Date.now() + 9e4 })]]);
+const bucket = { get: async (k) => (locks.has(k) ? { etag: "1", json: async () => JSON.parse(locks.get(k)) } : null), put: async (k, text) => !!(k.startsWith("library/cleaning/") ? locks.set(k, text) : true), delete: async (k) => void locks.delete(k) };
 reset();
 steps.length = 0;
 const both = () => trashCopies(new Request("https://x/", { method: "POST", body: JSON.stringify({ keep: "keep", ids: ["copy"] }) }), { ...env, MEDIA_BUCKET: bucket });
-assert.deepEqual([(await both()).status, steps], [409, []], "two tabs never clean up at the same time");
-lock = "";
-assert.deepEqual([(await both()).status, JSON.parse(lock)], [200, { until: 0 }], "the lock is given back");
+assert.deepEqual([(await both()).status, steps], [409, []], "two tabs never clean up the same file at the same time");
+locks.clear();
+locks.set("library/cleaning/other.json", JSON.stringify({ until: Date.now() + 9e4 }));
+assert.deepEqual([(await both()).status, [...locks.keys()]], [200, ["library/cleaning/other.json"]], "another file does not wait, and the lock is given back");
 
 async function refusedWhen(change) {
   reset();
