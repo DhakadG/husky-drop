@@ -26,7 +26,7 @@ const FOLDERS = {
   family: () => ({ folder: head("family", "Family", []), folders: [dir("a", "Mum’s phone backup", { shortcut: true }), dir("b", "Diwali 2026", { shortcut: true }), dir("gone", "Old laptop", { shortcut: true })] }),
   shared: () => ({ folders: [dir("office", "Office offsite", { owner: "Rahul" }), dir("a", "Goa 2025", { owner: "Priya" }), dir("camera", "College reunion", { owner: "Ananya" })] }),
   long: () => ({ folder: head("long", "Himachal trip 2026 – final selects for the printed album (do not delete)", []), folders: [dir("a", "2026-12-02 Manali morning walk with everyone before the snow <b>started</b>"), dir("b", "Untitled folder (3)")], files: photos(4) }),
-  pairs: () => ({ folder: head("pairs", "Day 2 · Solang"), files: photos(9).flatMap((f, i) => (i % 3 ? [f] : [f, { ...f, id: `r${i}`, name: f.name.replace("jpg", "NEF"), mime: "image/x-nikon-nef" }])) }),
+  pairs: () => ({ folder: head("pairs", "Day 2 · Solang"), files: photos(9).map((f, i) => ({ ...f, name: i === 3 ? f.name.replace("jpg", "heic") : i === 4 ? f.name.replace("jpg", "dng") : f.name })).flatMap((f, i) => (i % 3 ? [f] : [f, { ...f, id: `r${i}`, name: f.name.replace(/jpg|heic/, "NEF"), mime: "image/x-nikon-nef" }])) }),
   videos: () => ({ files: Array.from({ length: 10 }, (_, i) => video(i, i % 4 === 1 ? { thumb: false, dur: 0, added: Date.now() } : {})) }),
   // Drive made no picture of the first four: one has our copy, one waits for it, one failed, one has nothing.
   clips: () => ({ folder: head("clips", "Day 4 · Clips"), files: [401, 402, 403, 404].map((n) => video(n, { id: `v${n}`, thumb: false, dur: 0, w: 0, h: 0 })).concat(video(5), photos(6)) }),
