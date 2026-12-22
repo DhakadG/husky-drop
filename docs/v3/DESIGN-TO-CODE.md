@@ -108,7 +108,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | 22 | Storage and daily cap (done) | QTA-01–03, CAP-01 | `driveQuota()` exists; add the 750 GB/day counter |
 | 23 | Motion (done) | Behaviour v2 | View Transitions first, GSAP where listed, three.js for the landing hero, receipt and admin first run |
 | 24 | Landing and legal (done) | Public rows + PUB-terms | SEO spec card on the landing row |
-| 25 | Cutover | none | v3 becomes the default and `?ui=2` goes back to v2. One line in `src/worker.js` decides. First check production with `?ui=3` on a real phone and with real data. Links from v3 to v2 pages, such as Merge profiles, then need `?ui=2`. Delete the v2 pages later, in their own PR |
+| 25 | Cutover (done) | none | v3 is the default and `?ui=2` goes back to v2. One line in `src/worker.js` decides. Links from v3 to v2 pages, such as Merge profiles, carry `?ui=2`. Delete the v2 pages later, in their own PR |
 
 ## 6. New endpoints to design (add each to `docs/API.md` in its PR)
 
