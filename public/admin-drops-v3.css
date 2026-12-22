@@ -128,7 +128,7 @@ a.a3-file-name:hover { text-decoration: underline; }
   .a3-bulk button { min-height: 44px; padding: 0 var(--space-12); }
   .a3-bulk [data-bulk] .ico3 { display: none; }
   body.admin3 .c-toast-region { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  body:has(#drops-bulk:not([hidden])) .c-toast-region { bottom: calc(144px + env(safe-area-inset-bottom)); }
+  body:has(#drops-bulk:not([hidden]), .a3-form:not([hidden] *)) .c-toast-region { bottom: calc(144px + env(safe-area-inset-bottom)); }
   .a3-drop { gap: var(--space-16); }
   .a3-drop-head { flex-wrap: nowrap; }
   .a3-drop-head h1 { font: 600 15px/20px var(--font-sans); text-align: center; }

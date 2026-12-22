@@ -3,7 +3,7 @@
 const GB = 1024 ** 3;
 const NO_LIMIT = 5 * 1024 ** 4; // the server's cap; a drop set to it has no limit of its own
 const DAY = 86400_000;
-export const MAX_DAYS = 30; // the server closes nothing later than this
+export const MAX_DAYS = 29; // the server stops 30 days from now to the minute, so day 30 would close early
 
 // parallel files, chunk size in MB, adapts to the connection
 const SPEEDS = { auto: [4, 32, true], steady: [2, 16, false], balanced: [4, 32, false], fast: [6, 32, false], maximum: [8, 64, false] };
