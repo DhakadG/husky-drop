@@ -1,9 +1,12 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
+import { openCreate } from "./admin-create-v3.js";
 import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { hasDraft, repaint } from "./admin-form-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { toast } from "./v3-feedback.js";
 
 // The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
 // the polling. Each screen has its own module; sections without one yet open
@@ -26,10 +29,12 @@ whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to 
 const VIEWS = {
   home: { nav: "/admin", title: "Home", render: renderHome },
   drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
+  create: { nav: "/admin/links", title: "New drop", render: repaint },
   drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
 };
 function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
+  if (/^\/admin\/create\/?$/.test(path)) return { view: "create" };
   const [, slug] = path.match(/^\/admin\/links(?:\/([^/]+))?\/?$/) || [null, null];
   if (slug) return { view: "drop", slug: decodeURIComponent(slug) };
   return slug === undefined ? { view: "drops" } : null;
@@ -49,6 +54,7 @@ function show(focus) {
     else a.removeAttribute("aria-current");
   }
   document.title = `${VIEWS[route.view].title} · Arukura`;
+  if (route.view === "create") openCreate(() => state.overview?.ownerName || "", () => refresh().catch(() => {}));
   if (route.slug) openDrop(state, route.slug, redraw, go);
   render();
   if (!focus) return;
@@ -192,6 +198,7 @@ function start() {
   document.body.dataset.screen = "app";
   notice();
   show();
+  if (hasDraft() && route.view === "home") toast("You have an unfinished drop.", { action: "Open", onAction: () => go("/admin/create"), ms: 12_000 });
   connect();
   return refresh();
 }

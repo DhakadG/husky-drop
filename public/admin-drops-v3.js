@@ -82,7 +82,7 @@ function none() {
   const first = !state.overview.links.length;
   const { title, body } = first ? { title: "Create your first drop", body: "A drop is a link guests use to send you files." } : noRows(view.filter, view.q);
   const button = h(first ? "a" : "button", `c-button ${first ? "is-primary" : "is-secondary"}`, first ? "New drop" : "Show all drops");
-  if (first) button.href = "/admin/create";
+  if (first) button.href = "/admin/create?ui=3";
   else {
     button.type = "button";
     button.addEventListener("click", () => {

@@ -144,7 +144,10 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
 `/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
-`admin-drop-v3.js` for one drop), `admin-actions-v3.js` (pause, archive, delete, QR and
+`admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one),
+`admin-form-v3.js` (the drop form, used by New drop and by a drop's Settings tab; its
+values and API body are in `admin-form-data-v3.js`, no DOM), `admin-folders-v3.js` (Drive
+folder picker), `admin-actions-v3.js` (pause, archive, delete, QR and
 the row menu), `admin-api-v3.js` (calls, and the 401 that signs out), `admin-data-v3.js`
 (numbers and sentences, no DOM; `scripts/admin-v3-test.mjs` runs it) and
 `admin-dom-v3.js` (element builders). It shares no code with `admin.js`. The

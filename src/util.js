@@ -325,6 +325,20 @@ export function normalizeEvent(event, request) {
   };
 }
 
+// When a link closes. `expiresAt` is a moment (ms, null = never); `expiresDays`
+// counts from now, so a form that sends it back on every save pushes the date
+// out. Both are capped at MAX_EXPIRY_DAYS. NaN = a moment that has passed.
+export function expiryFrom(b, now = Date.now()) {
+  const latest = now + MAX_EXPIRY_DAYS * 86400_000;
+  if ("expiresAt" in b) {
+    if (!b.expiresAt) return null;
+    const at = Number(b.expiresAt);
+    return at > now ? Math.min(at, latest) : NaN;
+  }
+  const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
+  return days > 0 ? now + days * 86400_000 : null;
+}
+
 export function normalizeSettings(input = {}) {
   // Fast defaults (4 parallel files, 32 MB chunks) apply whenever a link has no
   // explicit tuning. Admins can still pick any supported value in the editor.

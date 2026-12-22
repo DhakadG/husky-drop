@@ -4,8 +4,8 @@
 
 import {
   APP_NAME,
-  MAX_EXPIRY_DAYS,
   clamp,
+  expiryFrom,
   cleanText,
   dayKey,
   json,
@@ -110,12 +110,13 @@ export async function listLinks(env) {
 
 export async function createLink(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
-  let { slug, label, pin, expiresDays, folderId, folderName } = b;
+  let { slug, label, pin, folderId, folderName } = b;
   if (!label) return json({ error: "label is required" }, 400);
   slug = slugify(slug) || randomSlug();
   if (await env.KV.get(`link:${slug}`)) return json({ error: `slug "${slug}" already exists` }, 409);
 
-  const days = clamp(Number(expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
+  const expiresAt = expiryFrom(b);
+  if (Number.isNaN(expiresAt)) return json({ error: "the closing date has passed" }, 400);
   const link = {
     slug,
     label: cleanText(label, 80),
@@ -127,7 +128,7 @@ export async function createLink(request, env, ctx) {
     requireAuth: b.requireAuth === true,
     ...(pin ? await makePinFields(pin) : { pinSalt: null, pinHash: null, pinAlgo: null }),
     createdAt: Date.now(),
-    expiresAt: days > 0 ? Date.now() + days * 86400_000 : null,
+    expiresAt,
     settings: normalizeSettings(b.settings),
     theme: normalizeTheme(b.theme),
     notify: normalizeNotify(b.notify),
@@ -155,7 +156,7 @@ export async function createLink(request, env, ctx) {
     try {
       link.folderId = await ensureLinkFolder(env, link);
       link.folderPending = false;
-      const made = await createShareRecord(env, ctx, request, { label: link.label, slug, folderIds: [link.folderId], mode: "gallery", pin: pin || "", requireAuth: link.requireAuth, expiresDays: days });
+      const made = await createShareRecord(env, ctx, request, { label: link.label, slug, folderIds: [link.folderId], mode: "gallery", pin: pin || "", requireAuth: link.requireAuth, expiresAt });
       if (made.error) shareError = made.error;
       else share = { slug: made.share.slug, url: `/s/${made.share.slug}` };
     } catch (error) {
@@ -189,9 +190,9 @@ export async function patchLink(request, env, slug) {
   // Archived = closed to visitors and tucked away in the admin, but nothing
   // is deleted: stats, folder and history stay.
   if ("archived" in b) link.archived = !!b.archived;
-  if ("expiresDays" in b) {
-    const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
-    link.expiresAt = days > 0 ? Date.now() + days * 86400_000 : null;
+  if ("expiresDays" in b || "expiresAt" in b) {
+    link.expiresAt = expiryFrom(b);
+    if (Number.isNaN(link.expiresAt)) return json({ error: "the closing date has passed" }, 400);
   }
   if ("requireAuth" in b) link.requireAuth = !!b.requireAuth;
   if ("folderId" in b) {

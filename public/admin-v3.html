@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/admin-v3.css" />
 <link rel="stylesheet" href="/admin-drops-v3.css" />
+<link rel="stylesheet" href="/admin-form-v3.css" />
 </head>
 <!-- The v3 admin, served for /admin?ui=3 while it is built. drop-v3.css is here
      for the shared top bar and footer. data-screen picks what shows. -->
@@ -80,7 +81,7 @@
         <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
         <button class="c-button is-primary is-s a3-new" type="button" popovertarget="new-menu"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New</span></button>
         <div class="c-menu a3-menu" id="new-menu" popover>
-          <a class="c-menu__item" href="/admin/create"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>New drop</a>
+          <a class="c-menu__item" href="/admin/create?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>New drop</a>
           <a class="c-menu__item" href="/admin/create-share"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>New share</a>
         </div>
       </header>
@@ -89,7 +90,7 @@
         <span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg></span>
         <h2 class="t-heading">Create your first drop</h2>
         <p class="t-body-small">A drop is a link guests use to send you files.</p>
-        <a class="c-button is-primary" href="/admin/create">New drop</a>
+        <a class="c-button is-primary" href="/admin/create?ui=3">New drop</a>
       </section>
       <div class="a3-body" id="home-body" hidden>
         <div class="a3-pills" id="home-pills"></div>
@@ -107,7 +108,7 @@
         <div><h1 class="t-title" tabindex="-1">Drops</h1></div>
         <div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="drops-q" placeholder="Search drops" aria-label="Search drops" autocomplete="off" /></div></div>
         <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
-        <a class="c-button is-primary is-s a3-new" href="/admin/create"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New drop</span></a>
+        <a class="c-button is-primary is-s a3-new" href="/admin/create?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New drop</span></a>
       </header>
       <fieldset class="a3-seg" id="drops-filter">
         <legend class="a3-sr">Show</legend>
@@ -133,6 +134,16 @@
       </div>
     </div>
 
+    <div class="a3-page" data-view="create" hidden>
+      <header class="a3-head a3-drop-head">
+        <a class="c-icon-button" href="/admin/links?ui=3" aria-label="Back to drops"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <div><h1 class="t-title" id="create-title" tabindex="-1">New drop</h1></div>
+        <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
+        <div class="a3-drop-acts" id="create-acts"><a class="c-button is-secondary is-s a3-wide" id="create-cancel" href="/admin/links?ui=3">Cancel</a><button class="c-button is-primary is-s" type="submit" form="drop-form"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><span>Create drop</span></button></div>
+      </header>
+      <div id="create-slot"></div>
+      <section class="a3-panel a3-made" id="made" hidden></section>
+    </div>
     <div class="a3-page" data-view="drop" hidden>
       <header class="a3-head a3-drop-head">
         <a class="c-icon-button" href="/admin/links?ui=3" aria-label="Back to drops"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
@@ -149,6 +160,7 @@
         <div class="c-tabs" role="tablist" aria-label="Drop details" id="drop-tabs">
           <button type="button" role="tab" id="tab-uploads" aria-controls="panel-uploads" aria-selected="true">Uploads <span class="c-tabs__count t-micro" id="drop-files"></span></button>
           <button type="button" role="tab" id="tab-sessions" aria-controls="panel-sessions" aria-selected="false" tabindex="-1">Sessions</button>
+          <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
         </div>
         <section id="panel-uploads" role="tabpanel" aria-labelledby="tab-uploads">
           <div class="a3-tools" id="up-tools" hidden><div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="up-q" placeholder="Search files or people" aria-label="Search files or people" autocomplete="off" /></div></div>
@@ -163,6 +175,7 @@
           </div>
           <div class="a3-people" id="ses-list"></div>
         </section>
+        <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden></section>
       </div>
     </div>
   </main>
@@ -185,6 +198,14 @@
   <h2 class="c-dialog__title t-heading" id="qr-title"></h2>
   <div id="qr-code"></div>
   <form method="dialog" class="c-dialog__actions"><button type="submit" class="c-dialog__btn">Close</button><a class="c-dialog__btn is-primary" id="qr-save">Download</a></form>
+</dialog>
+<dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
+  <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
+  <nav aria-label="Folder path"><ol id="folders-path"></ol></nav>
+  <ul id="folders-list" tabindex="-1" aria-live="polite"></ul>
+  <form id="folders-new"><div class="d3-input"><input id="folders-name" type="text" maxlength="120" placeholder="New folder in here" aria-label="New folder in here" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Make</button></form>
+  <p class="a3-err t-caption" id="folders-err" role="alert"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="auto" class="c-button is-ghost is-s" id="folders-auto">Make one for me</button><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary" id="folders-ok" disabled>Choose</button></form>
 </dialog>
 <script src="/public.js"></script>
 <script src="/vendor/qrcode.min.js" defer></script>
