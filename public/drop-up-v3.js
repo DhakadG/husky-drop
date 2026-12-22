@@ -5,7 +5,7 @@ import { h, icon, fileFamily } from "./drop-utils.js";
 import { enter } from "./motion-v3.js";
 import { paintReceipt, receiptKind } from "./drop-receipt-v3.js";
 
-// The Arukura v3 uploading view (drop-v3.html): a progress card with a ring,
+// The Arukura v3 uploading view (drop-v3.html): a progress card with a train line,
 // one notice for whatever stopped files, and a Files list with tabs. It reads
 // the same queue and totals as the v2 court; drop-render.js calls
 // renderUploadV3() in place of the bench and log on the v3 page.

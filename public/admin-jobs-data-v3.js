@@ -4,6 +4,7 @@ import { ago } from "./admin-people-data-v3.js";
 // A row: { id, icon, name, of?, state, status, detail, done?, actions: [[icon, label, path, body, isMain?]], url?, log? }
 
 const plural = (n, word) => `${Number(n).toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+const GITHUB = "DhakadG/husky-drop";
 const FAILED = ["failure", "timed_out", "startup_failure"];
 const QUIET_MS = 15 * 60_000; // a runner that has not reported for this long has stopped
 
@@ -31,6 +32,8 @@ function runnerRow(p, base, { kind, path, body = {}, progress, idle }) {
     return { ...base, state: "running", status, detail: total ? left(startedAt, done, total, p.now) : idle, ...(total && { done: done / total }), actions: live ? [stop(live)] : [] };
   }
   if (live) return { ...base, state: "queued", status: "Queued", detail: "Waiting for a runner on GitHub", actions: [stop(live)] };
+  // GitHub stops the schedule of a quiet repository. The Worker wakes it at night (wakeRunners in src/pipelines.js).
+  if (p.github?.off?.includes(kind)) return { ...base, state: "failed", status: "Switched off by GitHub", detail: "The repository was quiet for 60 days. Arukura switches this on again tonight.", url: `https://github.com/${GITHUB}/actions`, actions: [] };
   if (!p.github?.configured) return { ...base, state: "idle", status: "Runs at night", detail: `${idle} · “Run now” needs a GitHub token`, actions: [] };
   if (FAILED.includes(last?.conclusion)) return { ...base, state: "failed", status: `Failed ${ago(last.updatedAt)}`, detail: "The runner on GitHub stopped with an error.", url: last.url, actions: [["refresh", "Retry now", path, body, true]] };
   return { ...base, state: "idle", status: `Idle${last ? ` · last run ${ago(last.updatedAt)}` : ""}`, detail: idle, actions: [["play", "Run now", path, body]] };
@@ -64,18 +67,79 @@ function videos(p) {
   return row;
 }
 
-const PHASES = { walk: "Reading folders", warm: "Warming thumbnails" };
-function index(p) {
-  const base = { id: "index", icon: "list", name: "Share index" };
-  const shares = p.shareIndex?.shares || [];
-  const at = (x) => ({ ...base, id: `index-${x.slug}`, of: x.label || x.slug });
-  const running = shares.filter((x) => x.active).map((x) => ({ ...at(x), state: "running", status: `Running · started ${ago(x.active.startedAt)}`, detail: PHASES[x.active.phase] || "", actions: [] }));
-  const failed = shares.filter((x) => !x.active && x.last?.status === "failed").map((x) => ({ ...at(x), state: "failed", status: `Failed ${ago(x.last.finishedAt)}`, detail: x.last.error || "It stopped without a reason.", log: "share-index", actions: [["refresh", "Retry now", "/api/admin/share-index/run", { slug: x.slug }, true]] }));
-  if (running.length || failed.length) return [...failed, ...running];
-  const last = Math.max(0, ...shares.map((x) => x.indexedAt || 0));
-  const files = shares.reduce((t, x) => t + (x.files || 0), 0);
-  return [{ ...base, state: "idle", status: last ? `Idle · last run ${ago(last)}` : "Idle", detail: `${plural(files, "file")} in ${plural(shares.length, "gallery").replace("gallerys", "galleries")}`, actions: shares.length ? [["refresh", "Check Drive", "/api/admin/share-index/check-changes", {}]] : [] }];
+const PHASES = { walk: "Reading folders", warm: "Making thumbnails" };
+const STALLED_MS = 5 * 60_000;
+const albums = (n) => plural(n, "album");
+const RUN = "/api/admin/share-index/run";
+
+// One album: what its file list is doing. A job that has not moved for five minutes has stopped.
+function album(p, x) {
+  const row = { id: `index-${x.slug}`, icon: "list", name: "Album list", of: x.label || x.slug, slug: x.slug, files: x.files || 0, detail: "", actions: [] };
+  if (x.active) {
+    const moved = x.active.updatedAt || x.active.startedAt || 0;
+    if (p.now - moved > STALLED_MS) return { ...row, state: "failed", status: `Stopped ${ago(moved)}`, detail: "It stopped halfway. The album still opens.", actions: [["refresh", "Continue", `/api/admin/share-index/jobs/${encodeURIComponent(x.active.id)}/continue`, {}]] };
+    return { ...row, state: "running", status: `Running · started ${ago(x.active.startedAt)}`, detail: PHASES[x.active.phase] || "" };
+  }
+  if (x.last?.status === "failed") return { ...row, state: "failed", status: `Failed ${ago(x.last.finishedAt)}`, detail: x.last.error || "It stopped without a reason.", log: "share-index", actions: [["refresh", "Retry now", RUN, { slug: x.slug }]] };
+  return { ...row, state: "idle", status: x.indexedAt ? `Read ${ago(x.indexedAt)}` : "Not read yet", actions: [["refresh", "Read now", RUN, { slug: x.slug }]] };
 }
+
+const ORDER = { failed: 0, running: 1, idle: 2 };
+// Ended albums are not read any more, so they are only counted.
+export function albumRows(p) {
+  const all = p?.shareIndex?.shares || [];
+  const open = all.filter((x) => (x.state || "active") === "active" || x.active);
+  return { ended: all.length - open.length, rows: open.map((x) => album(p, x)).sort((a, b) => ORDER[a.state] - ORDER[b.state] || b.files - a.files) };
+}
+
+function index(p) {
+  const { rows } = albumRows(p);
+  const busy = rows.filter((x) => x.state !== "idle");
+  if (busy.length) return busy;
+  const last = Math.max(0, ...(p.shareIndex?.shares || []).map((x) => x.indexedAt || 0));
+  return [{ id: "index", icon: "list", name: "Album lists", state: "idle", status: last ? `Idle · last run ${ago(last)}` : "Idle", detail: `${plural(rows.reduce((t, x) => t + x.files, 0), "file")} in ${albums(rows.length)}`, actions: [] }];
+}
+
+// The Jobs page lists the albums beside this, so here they are one row.
+function albumsAsOne(rows) {
+  const some = rows.filter((x) => x.of);
+  if (!some.length) return rows;
+  const failed = some.filter((x) => x.state === "failed").length;
+  const one = { id: "index", icon: "list", name: "Album lists", state: failed ? "failed" : "running", status: failed ? `${albums(failed)} stopped` : `Reading ${albums(some.length)}`, detail: "", actions: [] };
+  return [...rows.filter((x) => x.id === "thumbs" || x.id === "videos"), one, ...rows.filter((x) => x.id === "archive")];
+}
+
+function changes({ changes: c }) {
+  return { id: "changes", icon: "drive", name: "Changes in Drive", state: "idle", status: c?.checkedAt ? `Checked ${ago(c.checkedAt)}` : "Not checked yet", detail: "Checked each night and when somebody opens an album", actions: [["refresh", "Check now", "/api/admin/share-index/check-changes", {}]] };
+}
+
+function cleanup({ orphans: o }) {
+  return { id: "cleanup", icon: "trash", name: "Old previews", state: "idle", status: o?.at ? `Cleaned ${ago(o.at)}` : "Never cleaned", detail: o?.at ? `${plural(o.removed || 0, "old preview")} removed, ${Number(o.referenced || 0).toLocaleString()} kept` : "Previews that no album uses any more", actions: [["trash", "Clean up", "/api/admin/media/orphans", {}]] };
+}
+export const pageRows = (p) => (p ? [...albumsAsOne(jobRows(p)), changes(p), cleanup(p)] : []);
+
+// ---- The runs on GitHub ----
+
+const RUNS = { "share-previews": "Thumbnails", "video-previews": "Video previews", "image-archive": "Image archive" };
+const ENDS = { success: ["ok", "Done"], cancelled: ["idle", "Cancelled"] };
+function took(ms) {
+  const min = Math.round(ms / 60_000);
+  return ms <= 0 || min > 24 * 60 ? "" : min < 1 ? "under a minute" : min < 90 ? `${min} min` : `${Math.round(min / 60)} h`; // GitHub changes updatedAt of old runs later
+}
+export function runRows(p) {
+  return (p?.github?.runs || []).slice(0, 8).map((r) => {
+    const [state, word] = r.status !== "completed" ? ["running", r.status === "in_progress" ? "Running" : "Queued"] : ENDS[r.conclusion] || ["failed", "Failed"];
+    const time = r.status === "completed" ? took(r.updatedAt - r.startedAt) : "";
+    return { id: r.id, name: RUNS[r.kind] || r.kind, state, status: time ? `${word} · took ${time}` : word, how: r.event === "schedule" ? "Nightly" : "Started by you or an upload", at: r.startedAt, url: r.url };
+  });
+}
+
+export const totals = (p) => [
+  ["Photo previews", p.sharePreviews?.indexed || 0],
+  ["Video previews", p.videoPreviews?.indexed || 0],
+  ["Files in open albums", p.shareThumbs?.files || 0],
+  ["Waiting for a preview", p.sharePreviews?.pending || 0],
+];
 
 const IMAGES = "/admin/images"; // v2 page: a new job is planned there, because it can replace originals
 function archive(p) {

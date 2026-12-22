@@ -56,7 +56,7 @@ export function slideAfter({ at, by, length, unread, loop }) {
 export function takenText(time) {
   // EXIF writes 2026:12:12 18:04:00, in the camera's own time.
   const at = new Date(String(time || "").replace(/^(\d{4}):(\d\d):(\d\d) /, "$1-$2-$3T"));
-  return Number.isNaN(at.getTime()) ? "" : at.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return Number.isNaN(at.getTime()) ? "" : at.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 // Browsers report a refused download and an unknown format the same way. A file

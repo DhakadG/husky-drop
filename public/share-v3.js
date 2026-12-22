@@ -23,7 +23,7 @@ export { pairLive } from "./share-viewer-parts-v3.js";
 const $ = (id) => document.getElementById(id);
 $("play-all").addEventListener("click", () => startSlideshow());
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
-export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
+export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
 
 const report = installReport();

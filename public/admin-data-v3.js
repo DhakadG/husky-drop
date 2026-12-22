@@ -181,11 +181,12 @@ export function activity(events, names = new Map(), limit = 6) {
   for (const e of events) {
     const say = SENTENCES[e.t];
     if (!say) continue;
-    const [icon, text] = say(e.u || e.e || "A guest", e.l || names.get(`${e.t.startsWith("share") ? "share" : "drop"}:${e.s}`) || names.get(`share:${e.s}`) || e.s || "a link", e);
+    const key = [`${e.t.startsWith("share") ? "share" : "drop"}:${e.s}`, `share:${e.s}`].find((k) => names.has(k));
+    const [icon, text] = say(e.u || e.e || "A guest", e.l || names.get(key) || e.s || "a link", e);
     const last = out.at(-1);
     if (last?.text === text) last.times += 1;
     else if (out.length === limit) break;
-    else out.push({ icon, text, at: e.at, times: 1 });
+    else out.push({ icon, text, at: e.at, times: 1, ...(key && { path: `/admin/${key.startsWith("share:") ? "shares" : "links"}/${encodeURIComponent(e.s)}` }) });
   }
   return out;
 }

@@ -27,6 +27,7 @@ assert.equal(liveRow({ ...row, paused: true }).pill, "Paused");
 
 const said = activity([{ t: "share-clicks" }, { t: "share-open", s: "w", u: "Rahul", at: 3 }, { t: "share-open", s: "w", u: "Rahul", at: 2 }, { t: "sessionclose", l: "Trip", n: 1, at: 1 }], new Map([["drop:w", "Wedding uploads"], ["share:w", "Wedding"]]));
 assert.deepEqual(said.map((e) => [e.text, e.times]), [["Rahul viewed Wedding", 2], ["A guest sent 1 file to Trip", 1]]);
+assert.deepEqual(said.map((e) => e.path), ["/admin/shares/w", undefined], "a line opens its share; a link that is gone has nowhere to go");
 const twins = new Map([["drop:w", "Uploads"], ["share:w", "Gallery"]]);
 assert.deepEqual(activity([{ t: "sessionclose", s: "w", n: 1, at: 2 }, { t: "share-open", s: "w", at: 1 }], twins).map((e) => e.text), ["A guest sent 1 file to Uploads", "A guest viewed Gallery"], "a drop and a share can have the same slug");
 assert.deepEqual(activity([{ t: "livedismiss", s: "w", at: 1 }], twins), [], "tidying the live list is not something a guest did");
@@ -131,6 +132,17 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   assert.deepEqual([share.pin, share.until], ["Password sea and sand", ""]);
   assert.match(share.how, /sign in with your Google account/);
   assert.equal(posterText({}, "drop", "Owner").pin, "");
+}
+
+// The chart is drawn from the rows of the server, and says which day had the most.
+{
+  const el = () => ({ kids: [], setAttribute() {}, append(...kids) { this.kids.push(...kids); } });
+  globalThis.document ??= { createElement: el, createElementNS: el };
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {} });
+  const { chart } = await import("../public/admin-home-v3.js");
+  const [svg, days] = chart([{ day: new Date().toISOString().slice(0, 10), bytes: 2048 }]);
+  assert.equal(svg.kids.length, 30);
+  assert.match(days.kids[1].kids[0], /^Most: 2.* on \d+ \w+$/);
 }
 
 console.log("admin-v3-test: ok");

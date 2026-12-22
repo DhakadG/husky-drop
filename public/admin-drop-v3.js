@@ -103,7 +103,8 @@ async function sync() {
 function topButtons(l) {
   const preview = h("a", "c-button is-secondary is-s a3-wide", i3("external"), "Preview");
   Object.assign(preview, { href: `/d/${encodeURIComponent(slug)}?ui=3`, target: "_blank", rel: "noopener" });
-  const pause = l.disabled ? button("is-secondary a3-wide", "play", "Resume", () => act.resume([link()])) : button("is-secondary a3-wide", "pause", "Pause", () => act.pause([link()]));
+  // An ended drop takes no files, so there is nothing to pause.
+  const pause = l.state === "expired" ? "" : l.disabled ? button("is-secondary a3-wide", "play", "Resume", () => act.resume([link()])) : button("is-secondary a3-wide", "pause", "Pause", () => act.pause([link()]));
   const more = moreButton("More actions", () => linkItems(link(), act, {
     first: [["external", "Preview", `${linkUrl(slug)}?ui=3`]],
     middle: [["refresh", "Sync from Drive", () => sync().catch(() => {})], ["settings", "Settings", () => tab("settings", true)]],

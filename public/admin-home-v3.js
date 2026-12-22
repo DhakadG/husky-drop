@@ -57,7 +57,7 @@ function notices(list) {
 function tiles({ overview, series, failed, driveDown }) {
   const space = storageTile(overview.quota);
   const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `${jobName(x)} failed`)].filter(Boolean);
-  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
+  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), Object.assign(h("a", "", problems[0]), { href: JOBS })] : [failed ? "All clear" : "Couldn’t check the jobs"])));
   attention.classList.add("a3-wide");
   attention.classList.toggle("is-alert", problems.length > 0);
   if (!series) {
@@ -68,7 +68,7 @@ function tiles({ overview, series, failed, driveDown }) {
   const week = daily(series, "files", 7);
   const files = week.reduce((n, p) => n + p.v, 0);
   const today = week.at(-1).v;
-  const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${month.change > 0 ? "+" : ""}${month.change}% vs ${month.name}`;
+  const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${Math.abs(month.change)}% ${month.change > 0 ? "more" : "less"} than ${month.name}`;
   const delta = h("span", "c-kpi-tile-delta a3-wide", change);
   delta.classList.toggle("is-quiet", !(month.change > 0));
   return [
@@ -111,23 +111,27 @@ function liveList({ live, driveDown }) {
   });
 }
 
-function chart(series) {
+const label = (p) => new Date(`${p.day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+export function chart(series) {
   if (!series) return [h("p", "a3-empty t-body-small", RETRY)];
   const points = daily(series, "bytes", DAYS);
   const max = Math.max(1, ...points.map((p) => p.v));
   const bars = points.map((p, i) => {
     const height = p.v ? Math.max(3, (108 * p.v) / max) : 2;
-    const at = new Date(`${p.day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-    return s("rect", { x: (i * 11.3).toFixed(1), y: (108 - height).toFixed(1), width: 8, height: height.toFixed(1), rx: 1.5, class: i === DAYS - 1 ? "is-today" : "" }, s("title", {}, `${at}: ${fmtBytes(p.v)}`));
+    return s("rect", { x: (i * 11.3).toFixed(1), y: (108 - height).toFixed(1), width: 8, height: height.toFixed(1), rx: 1.5, class: i === DAYS - 1 ? "is-today" : "" }, s("title", {}, `${label(p)}: ${fmtBytes(p.v)}`));
   });
+  const most = points.reduce((a, b) => (b.v > a.v ? b : a));
   const text = `${fmtBytes(points.at(-1).v)} today · ${fmtBytes(monthToDate(series).bytes)} this month`;
-  return [s("svg", { viewBox: "0 0 336 108", role: "img", "aria-label": `Received per day, last ${DAYS} days. ${text}` }, ...bars), h("p", "a3-chart-note", text)];
+  return [s("svg", { viewBox: "0 0 336 108", role: "img", "aria-label": `Received per day, last ${DAYS} days. ${text}` }, ...bars), h("p", "a3-chart-days t-caption", h("span", "", label(points[0])), h("span", "", most.v ? `Most: ${fmtBytes(most.v)} on ${label(most)}` : ""), h("span", "", "Today")), h("p", "a3-chart-note", text)];
 }
 
 function activityList({ overview }) {
   const names = new Map([...(overview.links || []).map((x) => [`drop:${x.slug}`, x.label]), ...(overview.shares || []).map((x) => [`share:${x.slug}`, x.label])]);
   return activity(overview.events || [], names).map((e) => {
-    const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text), h("time", "t-caption", ago(e.at)));
+    const text = h(e.path ? "a" : "span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text);
+    if (e.path) text.href = `${e.path}?ui=3`;
+    const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), text, h("time", "t-caption", ago(e.at)));
     row.lastChild.dateTime = new Date(e.at).toISOString();
     return row;
   });
