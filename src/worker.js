@@ -71,6 +71,7 @@ import {
   createLink,
   patchLink,
   deleteLink,
+  deleteLinks,
   listUploads,
   uploadSessions,
   trashUpload,
@@ -334,6 +335,7 @@ async function api(request, env, url, ctx) {
     if (m === "PATCH" && p.startsWith("/api/admin/links/")) {
       return patchLink(request, env, p.slice("/api/admin/links/".length));
     }
+    if (m === "DELETE" && p === "/api/admin/links") return deleteLinks(request, env);
     if (m === "DELETE" && p.startsWith("/api/admin/links/")) {
       return deleteLink(request, env, p.slice("/api/admin/links/".length));
     }

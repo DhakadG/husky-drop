@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, failedJobs, lastActive, liveRow, mergeLive, monthToDate, noRows, people } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, failedJobs, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -38,6 +38,9 @@ const feed = [{ t: "linkedit", s: "a", at: now }, { t: "share-open", s: "a", at:
 assert.equal(lastActive({ slug: "a", lastDay: "2026-12-22" }, { events: feed }, now).text, "2 h ago");
 assert.equal(lastActive({ slug: "a" }, { events: feed, share: true }, now).text, "just now");
 assert.deepEqual(["2026-12-22", "2026-12-21", "2026-11-12", "2025-11-12", null].map((lastDay) => lastActive({ slug: "b", lastDay }, {}, now).text), ["Today", "Yesterday", "12 Nov", "12 Nov 2025", "Not used yet"]);
+assert.equal(lastActive({ slug: "b", stats: { files: 3 } }, {}, now).text, "–", "used, but no record of when");
+const tick = (ms) => JSON.stringify(dropRows({ overview: { links: [{ slug: "a", label: "A", stats: {} }] }, live: [{ slug: "a", state: "uploading", lastSeen: now - ms }] }, {}, now));
+assert.equal(tick(5000), tick(2000), "a live tick inside the same minute leaves the row alone");
 
 const drop = (slug, state, files, lastDay) => ({ slug, label: `Drop ${slug}`, state, stats: { files, bytes: files }, lastDay, createdAt: 1 });
 const board = { overview: { events: [], links: [drop("a2", "active", 3, "2026-12-01"), drop("a10", "expired", 9, "2026-12-20"), drop("p", "paused", 1, null), drop("z", "archived", 2, "2026-12-02")] } };
@@ -55,6 +58,13 @@ const wrong = failedFiles(tries, files);
 assert.deepEqual(wrong.map((f) => f.name), ["lost"]);
 assert.deepEqual(people(files, [{ uploader: "Priya" }], wrong).map((p) => [p.name, p.files.length, p.failed.length, !!p.live]), [["priya", 1, 0, true], ["Rahul", 1, 1, false], ["Ana", 1, 0, false]], "sending first, then trouble, one row per person whatever the case");
 assert.deepEqual(people(files, [], wrong, { q: "ana" }).map((p) => p.name), ["Ana"], "a search leaves out people without a match");
+
+// Real telemetry has no name, only the upload session id; two guests may send the same file name.
+const up = (t, name, id) => ({ sessionId: `visit-${id}`, viewer: "", events: [{ t, name, at: 1, data: { uploadSessionId: id } }] });
+const same = [up("upload_error", "IMG_1", "s1"), up("upload_complete", "IMG_1", "s2"), up("upload_error", "IMG_2", "s3")];
+const got = [{ n: "IMG_1", u: "Ana", si: "s2" }, { n: "IMG_9", u: "Rahul", si: "s1" }];
+assert.deepEqual(failedFiles(same, got, [{ id: "s3", uploader: "Kabir" }]).map((f) => [f.who, f.name]), [["Rahul", "IMG_1"], ["Kabir", "IMG_2"]]);
+assert.deepEqual(named(same, got).map((x) => x.viewer), ["Rahul", "Ana", ""]);
 
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));

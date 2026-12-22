@@ -33,12 +33,12 @@ const links = (fx) => [
   link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19),
   ...(fx === "many" ? Array.from({ length: 12 }, (_, i) => link(`extra-${i}`, i ? `Extra ${i}` : "A very long drop title that goes on and on <b>and</b> never seems to want to stop anywhere", i * 7, i, i ? 40 + i : null, i === 3 ? { archived: true, state: "archived" } : {})) : []),
 ];
-const sent = (who, files, gb, minutes) => Array.from({ length: files }, (_, i) => ({ n: `${who.split(" ")[0].toUpperCase()}_${String(1000 + i)}.${i % 9 === 8 ? "MOV" : "JPG"}`, s: (gb * GB) / files, m: i % 9 === 8 ? "video/quicktime" : "image/jpeg", u: who, f: `${who.split(" ")[0].toLowerCase()}-${i}`, at: back(minutes + i) }));
+const sent = (who, files, gb, minutes) => Array.from({ length: files }, (_, i) => ({ n: `${who.split(" ")[0].toUpperCase()}_${String(1000 + i)}.${i % 9 === 8 ? "MOV" : "JPG"}`, s: (gb * GB) / files, m: i % 9 === 8 ? "video/quicktime" : "image/jpeg", u: who, si: `up-${who.split(" ")[0].toLowerCase()}`, f: `${who.split(" ")[0].toLowerCase()}-${i}`, at: back(minutes + i) }));
 const uploads = () => [...sent("Priya Sharma", 40, 2.9, 2), ...sent("Rahul Mehta", 86, 1.8, 60), ...sent("Ananya", 52, 0.9, 300), ...sent("Kabir", 24, 0.4, 700), ...sent("Sana", 12, 0.1, 1500)];
 const sessions = () => [
-  { sessionId: "s-rahul-1", slug: "himachal", viewer: "Rahul Mehta", startedAt: back(90), lastAt: back(60), files: 2, errors: 2, events: [
-    { t: "session_start", name: "", at: back(90), data: {} }, { t: "upload_retry", name: "IMG_4412.CR3", at: back(70), data: { retry: 2, status: 503 } }, { t: "upload_error", name: "IMG_4412.CR3", at: back(65), data: { message: "network lost" } }, { t: "upload_complete", name: "RAHUL_1000.JPG", at: back(60), data: {} }] },
-  { sessionId: "s-ananya-1", slug: "himachal", viewer: "Ananya", startedAt: back(320), lastAt: back(300), files: 52, errors: 0, events: [{ t: "session_start", name: "", at: back(320), data: {} }, { t: "upload_complete", name: "ANANYA_1000.JPG", at: back(300), data: {} }] },
+  { sessionId: "s-rahul-1", slug: "himachal", viewer: "", startedAt: back(90), lastAt: back(60), files: 2, errors: 2, events: [
+    { t: "session_start", name: "", at: back(90), data: {} }, { t: "upload_retry", name: "IMG_4412.CR3", at: back(70), data: { retry: 2, status: 503 } }, { t: "upload_error", name: "IMG_4412.CR3", at: back(65), data: { message: "network lost", uploadSessionId: "up-rahul" } }, { t: "upload_complete", name: "RAHUL_1000.JPG", at: back(60), data: {} }] },
+  { sessionId: "s-ananya-1", slug: "himachal", viewer: "", startedAt: back(320), lastAt: back(300), files: 52, errors: 0, events: [{ t: "session_start", name: "", at: back(320), data: {} }, { t: "upload_complete", name: "ANANYA_1000.JPG", at: back(300), data: { uploadSessionId: "up-ananya" } }] },
 ];
 
 const bodies = {
@@ -66,8 +66,16 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
   if (rest) return serveLink(request, response, fx, rest[1], decodeURIComponent(rest[2]), sendJson);
+  if (path === "/api/admin/links" && request.method === "DELETE") return removeLinks(request, response, fx, sendJson);
   if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
   return sendJson(response, 200, bodies[path](fx));
+}
+
+async function removeLinks(request, response, fx, sendJson) {
+  if (fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
+  let body = "";
+  for await (const chunk of request) body += chunk;
+  return sendJson(response, 200, { ok: true, deleted: JSON.parse(body).slugs });
 }
 
 // Changes are answered as if they were saved but not kept: the next poll brings the old rows back.

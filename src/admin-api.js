@@ -209,9 +209,22 @@ export async function patchLink(request, env, slug) {
 
 export async function deleteLink(request, env, slug) {
   await env.KV.delete(`link:${slug}`);
-  await removeLinkFromIndex(env, slug);
+  await removeLinksFromIndex(env, [slug]);
   await logEvent(env, { type: "linkdel", slug }, request);
   return json({ ok: true });
+}
+
+// Several at once. KV takes one write a second per key, so deleting one by
+// one would have the shared index refused after the link itself is gone.
+export async function deleteLinks(request, env) {
+  const { slugs: wanted } = (await request.json().catch(() => null)) || {};
+  const slugs = Array.isArray(wanted) ? [...new Set(wanted.map(slugify).filter(Boolean))] : [];
+  if (!slugs.length || slugs.length > 100) return json({ error: "send 1 to 100 slugs" }, 400);
+  const results = await Promise.allSettled(slugs.map((slug) => env.KV.delete(`link:${slug}`)));
+  const deleted = slugs.filter((_, i) => results[i].status === "fulfilled");
+  if (deleted.length) await removeLinksFromIndex(env, deleted);
+  await Promise.all(deleted.map((slug) => logEvent(env, { type: "linkdel", slug }, request)));
+  return json({ ok: deleted.length === slugs.length, deleted });
 }
 
 // Upload sessions for one drop (upload spec §1.5): every telemetry batch
@@ -384,9 +397,11 @@ async function addLinkToIndex(env, slug) {
   await env.KV.put("links:index", JSON.stringify(slugs));
 }
 
-async function removeLinkFromIndex(env, slug) {
-  const slugs = (await getLinkIndex(env)).filter((s) => s !== slug);
-  await env.KV.put("links:index", JSON.stringify(slugs));
+async function removeLinksFromIndex(env, gone) {
+  const slugs = (await getLinkIndex(env)).filter((s) => !gone.includes(s));
+  // The links are already gone. A leftover slug in the index is skipped when
+  // read and compacted later, so it must not turn the delete into an error.
+  await env.KV.put("links:index", JSON.stringify(slugs)).catch((error) => console.error("link index not updated", String(error?.message || error)));
 }
 
 export async function cleanupInactiveRecords(request, env) {

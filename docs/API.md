@@ -284,6 +284,12 @@ Accepts any subset of `label`, `pin` (`""` clears), `expiresDays`,
 
 Deletes the link record. Drive files remain.
 
+### `DELETE /api/admin/links`
+
+Deletes several. Body: `{slugs}`, 1 to 100. Returns `{ok, deleted}`, where
+`deleted` lists the slugs that are gone. Use this rather than one call per link:
+KV takes one write a second to the shared index.
+
 ### `GET /api/admin/uploads/:slug`
 
 Returns `{uploads, count, totalBytes}`.

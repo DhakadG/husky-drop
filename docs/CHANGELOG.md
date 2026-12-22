@@ -16,9 +16,14 @@ reload; an address with no v3 screen yet opens the v2 page.
   not counted.
 - **Failed counts files, not problems.** The session API's `errors` also counts
   retries and lost connections. A file is failed when its last event is an
-  error and it is not in the drop.
-- **Bulk changes run one at a time**, because every delete rewrites the shared
-  list of links. Paused drops are skipped, so the reason they were paused stays.
+  error and it is not in the drop. Telemetry has no names, so a failure is tied
+  to its uploader through the upload session id, and two guests' `IMG_0001.JPG`
+  stay apart.
+- **Deleting several is one call** (`DELETE /api/admin/links`). KV takes one write
+  a second per key, so one call per link would have the shared index refused.
+- **A stuck upload can be closed by hand** again, on the Sessions tab. PR 7a had
+  left that out.
+- When bulk pausing, drops that are already paused are skipped, so the reason they were paused stays.
 - **Polls do not disturb the page.** `draw()` rebuilds a part only when its data
   changed and returns the focus.
 - **Thumbnails** cost one Drive call each, so only rows on screen ask, at most
