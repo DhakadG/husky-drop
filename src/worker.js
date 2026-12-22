@@ -330,7 +330,7 @@ async function api(request, env, url, ctx) {
     if (p.startsWith("/api/admin/share-index/")) {
       const seg = p.slice("/api/admin/share-index/".length).split("/");
       if (m === "GET" && seg[0] === "jobs" && !seg[1]) return listShareIndexJobs(env);
-      if (m === "POST" && seg[0] === "jobs" && seg[1] && seg[2] === "continue") return json({ ok: true, job: await runShareIndexChunk(env, ctx, cleanText(seg[1], 60), request) });
+      if (m === "POST" && seg[0] === "jobs" && seg[1] && seg[2] === "continue") return json({ ok: true, job: await runShareIndexChunk(env, ctx, cleanText(seg[1], 60), request, (await request.json().catch(() => null))?.job) });
       if (m === "POST" && seg[0] === "run") return startShareIndex(request, env, ctx);
       if (m === "GET" && seg[0] === "status" && seg[1]) return json(await shareIndexStatus(env, cleanText(seg[1], 60)));
       if (m === "GET" && seg[0] === "gaps" && seg[1]) return json(await shareIndexGaps(env, cleanText(seg[1], 60)));

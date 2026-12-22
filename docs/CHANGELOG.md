@@ -7,6 +7,9 @@ the way they are. Goal-by-goal status for the September round lives in
 ## 2026-12-22 — The nightly preview runs stopped and nobody noticed
 
 GitHub stops the schedule of a public repository after 60 days without activity. On 7 December it did that to `transcode-previews` and `transcode-share-previews`: no new video, HEIC or RAW file got a preview after that, and "Run now" could not start them either. The Worker's nightly cron now looks at the workflows and switches on the ones GitHub put to sleep. A workflow that was switched off by hand stays off. `GET /api/admin/pipelines` lists what is off in `github.off`.
+## 2026-12-22 — Share index: a job no longer stops before its first step
+
+On 22 December the nightly index of all four open shares started at 04:15 and did nothing for 17 hours. A new job is written to KV, and its first step read the list from KV again. That read may be a minute old; when it did not show the job, the step quit without an error and the share stayed "Running" until the next night. The starter now hands the job to the step, and each step hands it to the next.
 
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
