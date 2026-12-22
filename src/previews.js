@@ -25,11 +25,11 @@ const FOLDER_NAME = "_previews";
 const MAX_PREVIEW_BYTES = 90 * 1024 * 1024; // Workers request-body ceiling with margin
 const MAX_TRIES = 3;
 const RUNS_KEPT = 20;
-// Which recipe (scripts/lib/video-plan.mjs) made a copy. The first one squeezed every video over
-// 720p into 2.4 Mbps, portrait ones at three times the pixels: those are made again, the new
-// ones first. The old copy plays until the new one is there.
+// Which recipe (scripts/lib/video-plan.mjs) made a copy. The first one squeezed every video into
+// 2.4 Mbps, portrait ones at three times the pixels: those are made again, the videos without a
+// copy first. The old copy plays until the new one is there.
 const COPY_VERSION = 2;
-export const isRough = (entry) => !!entry && (entry.v || 1) < COPY_VERSION && Math.min(entry.w || Infinity, entry.h || Infinity) > 720;
+export const isRough = (entry) => !!entry && (entry.v || 1) < COPY_VERSION; // its w and h can be the copy's own, so they say nothing
 // GitHub-hosted Linux runners: 4 vCPU each, 20 concurrent jobs on a public repo.
 const MAX_SHARDS = 20;
 const MAX_RUN_LIMIT = 5000;
