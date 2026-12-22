@@ -5,7 +5,7 @@ import { trackEvent } from "./share-beacon.js";
 import { ensureFreshDownload } from "./share-download.js";
 import { createMusic } from "./share-music-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
-import { total } from "./share-viewer-parts-v3.js";
+import { slideAfter, total, unseen } from "./share-viewer-parts-v3.js";
 import { inlineUrl, loadNextPage, previewUrl, thumbUrl } from "./share.js";
 
 const KEY = "lhdb_show";
@@ -49,16 +49,20 @@ function shuffled(list) {
 
 // Files of pages that arrived after the start go to the end.
 function refill() {
-  const known = new Set(show.queue);
-  const fresh = lightboxItems.filter((file) => !known.has(file));
+  const fresh = unseen(show.queue, lightboxItems);
   show.queue.push(...(show.set.shuffle ? shuffled(fresh) : fresh));
 }
 
+const unread = () => (show.album === current ? current?.folders.find((f) => f.nextPageToken) : null);
+
+// False when a page was asked for and did not come.
 async function more() {
-  const folder = current?.folders.find((f) => f.nextPageToken);
-  if (!folder || show.album !== current) return;
-  await loadNextPage(folder);
+  const folder = unread();
+  const going = folder && loadNextPage(folder);
+  if (!going) return true;
+  const came = await going;
   if (show) refill();
+  return Boolean(came);
 }
 
 // ---- One slide ----
@@ -94,14 +98,22 @@ function later(ms) {
 }
 
 // A browser may refuse sound without a tap on this page.
-const start = (el) => el.play().catch(() => {
+const start = (el) => el.play().catch((err) => {
+  if (err.name === "AbortError") return; // paused before it began
+  if (err.name !== "NotAllowedError") throw err;
   el.muted = true;
-  return el.play();
+  return show?.playing && show.video === el ? el.play() : undefined;
 });
+
+function run(el) {
+  const mine = show.turn;
+  start(el).catch(() => show?.turn === mine && later(show.set.seconds * 1000));
+}
 
 function follow(el, file) {
   const mine = show.turn;
   const now = () => show && show.turn === mine;
+  clearTimeout(show.timer); // set by a change while the clip was on its way
   el.addEventListener("ended", () => now() && step(1));
   el.addEventListener("error", () => now() && later(show.set.seconds * 1000)); // the poster stands in for a clip this browser cannot play
   el.addEventListener("timeupdate", () => {
@@ -111,7 +123,7 @@ function follow(el, file) {
   });
   show.video = el;
   show.music?.pause();
-  if (show.playing) start(el).catch(() => now() && later(show.set.seconds * 1000));
+  if (show.playing) run(el);
 }
 
 async function display() {
@@ -137,23 +149,36 @@ async function display() {
 function missed() {
   show.misses += 1;
   if (show.misses < 3) return later(1000);
+  stall();
+}
+function stall() {
   toggle(false);
   say("wifi-off", "The photos don’t load. Check your connection, then press play.", true);
 }
 
 function step(by) {
   if (!show) return;
-  const to = show.at + by;
-  if (to >= show.queue.length && by > 0) return finish();
-  show.at = Math.max(0, to);
+  const to = slideAfter({ at: show.at, by, length: show.queue.length, unread: Boolean(unread()), loop: show.set.loop });
+  if (to === "end") return finish();
+  if (to === "more") return void readOn();
+  show.at = to;
+  void display();
+}
+
+// The last loaded slide of an album with more pages: read one, then go on.
+async function readOn() {
+  const mine = ++show.turn;
+  clearTimeout(show.timer);
+  const before = unread().nextPageToken;
+  const came = await more().catch(() => false);
+  if (!show || show.turn !== mine) return;
+  if (!came) return stall();
+  if (show.at + 1 >= show.queue.length && unread()?.nextPageToken === before && !show.set.loop) return finish(); // no way to read on
+  show.at = (show.at + 1) % show.queue.length;
   void display();
 }
 
 function finish() {
-  if (show.set.loop) {
-    show.at = 0;
-    return void display();
-  }
   show.turn += 1;
   clearTimeout(show.timer);
   show.music?.pause();
@@ -201,7 +226,6 @@ function paint() {
   show.play.setAttribute("aria-label", show.playing ? "Pause" : "Play");
   if (still.matches) say("info", "Reduced motion: no fade or pan");
   else say("play", `Slideshow · ${show.set.seconds} s · music ${show.set.music ? "on" : "off"}`);
-  awake();
 }
 
 // The controls go away while it plays and nobody moves.
@@ -215,7 +239,7 @@ function toggle(on = !show.playing) {
   show.playing = on;
   if (on) {
     show.misses = 0;
-    if (show.video) start(show.video).catch(() => {});
+    if (show.video) run(show.video);
     else if (show.stage.querySelector(".w3-media.is-on")) later(show.set.seconds * 1000);
     else void display();
   } else {
@@ -224,6 +248,7 @@ function toggle(on = !show.playing) {
   }
   show.music?.[on && !show.video ? "play" : "pause"]();
   paint();
+  awake();
 }
 
 function setMusic(on) {
@@ -279,9 +304,10 @@ function openSheet(on) {
 
 function keydown(event) {
   event.stopPropagation(); // the photo viewer may be open below
+  awake();
   if (show.root.classList.contains("is-over") || event.target.closest(".w3-sheet")) return;
   const run = { ArrowRight: () => step(1), ArrowLeft: () => step(-1), " ": () => event.target.closest("button") || toggle() }[event.key];
-  if (!run) return awake();
+  if (!run) return;
   if (event.key !== " " || !event.target.closest("button")) event.preventDefault();
   run();
 }
@@ -369,5 +395,6 @@ export function startSlideshow(from, done = () => {}) {
   void lock();
   document.addEventListener("visibilitychange", visible);
   void display();
+  awake();
   trackEvent("slideshow_start", String(lightboxItems.length));
 }
