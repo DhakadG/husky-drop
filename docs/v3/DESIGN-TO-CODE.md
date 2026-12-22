@@ -119,7 +119,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | `POST /api/library/trash` | Move owned files to Drive trash | admin + same origin |
 | `GET /api/library/duplicates`, `POST /api/library/duplicates/:id/dismiss` | Duplicate review | admin |
 | `PUT /api/shares/:id/order`, `PUT /api/shares/:id/cover` | Album order and cover | admin |
-| `POST /api/s/:slug/fav`, `GET /api/s/:slug/favs` | Guest favourites; owner sees picks | share gate |
+| `POST /api/share/favs`, `GET /api/admin/shares/:slug/picks` | Guest favourites; owner sees picks | share gate |
 | `GET/POST /api/s/:slug/comments`, `POST /api/s/:slug/like` | Comments and likes | share gate, rate-limited |
 | `POST /api/admin/comments/:id/hide`, `DELETE /api/admin/comments/:id` | Moderation | admin |
 | `GET /api/s/:slug/since?t=` | New since last visit | share gate |

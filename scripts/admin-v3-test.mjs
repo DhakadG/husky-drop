@@ -108,7 +108,7 @@ assert.deepEqual([shareNew.requireAuth, shareNew.expiresAt, shareNew.folders, sh
 
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-people-v3.js", "admin-jobs-v3.js", "admin-log-v3.js", "admin-settings-v3.js", "admin-person-v3.js", "admin-block-v3.js", "admin-shares-v3.js", "admin-share-v3.js", "admin-form-v3.js", "admin-forms-v3.js", "admin-share-form-v3.js"].map(async (f) => {
+await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js", "admin-people-v3.js", "admin-jobs-v3.js", "admin-log-v3.js", "admin-settings-v3.js", "admin-person-v3.js", "admin-block-v3.js", "admin-shares-v3.js", "admin-share-v3.js", "admin-picks-v3.js", "admin-form-v3.js", "admin-forms-v3.js", "admin-share-form-v3.js"].map(async (f) => {
   const js = await read(f);
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);

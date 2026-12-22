@@ -45,10 +45,11 @@ const sessions = () => [
 ];
 
 const share = (slug, label, files, opens, over = {}) => ({
-  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, emailOnFirst: false, theme: { welcome: "" }, covers: {}, order: [], sort: "", indexSchedule: null,
+  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, likes: true, emailOnFirst: false, theme: { welcome: "" }, covers: {}, order: [], sort: "", indexSchedule: null,
   index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
   stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
 });
+const picksOf = () => [["Sana", 42], ["Kabir’s mother", 18], ["Priya", 9]].map(([name, n]) => ({ name, covers: [1, 2, 3, 4].map((i) => still(i)), files: Array.from({ length: n }, (_, i) => ({ id: `pick-${i}`, name: `IMG_${2000 + i}.JPG` })) }));
 const shares = (fx) => [
   share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderIds: ["trip"] }),
   share("wedding-album", "Wedding · Sana & Kabir", 1402, 5890, { requireAuth: true, hasPin: true }),
@@ -169,6 +170,7 @@ const known = (run) => (c) => {
 const shareRoute = (c) => {
   const found = shares(c.fx).find((x) => x.slug === c.slug);
   if (!found) return c.send(404, { error: "share not found" });
+  if (c.path.endsWith("/picks")) return c.send(200, { indexed: true, guests: c.slug === "wedding-album" ? picksOf() : [] });
   if (c.path.endsWith("/cover")) return c.send(200, { cover: found.index ? still(c.slug.length) : "" });
   if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);
   return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });

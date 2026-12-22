@@ -10,6 +10,7 @@ import { mountStrip } from "./share-viewer-strip.js";
 import { formatVideoTime, openViewer } from "./share-viewer.js";
 import { loadNextPage } from "./share.js";
 import { drive, h, i3 } from "./share-tools-v3.js";
+import { enabled, heart, showHeart } from "./share-favs-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
 import { until } from "./share-v3.js";
 
@@ -114,7 +115,7 @@ export async function openLinked(missing) {
 
 // ---- Bars ----
 
-function topBar(linked) {
+function topBar(linked, file) {
   const name = h("span", "c-viewer-top-name t-body-small");
   const count = h("span", "c-viewer-top-count t-body-small");
   const by = linked && meta.ownerName && matchMedia("(max-width: 640px)").matches ? "Shared by " : "";
@@ -122,15 +123,17 @@ function topBar(linked) {
   const copy = button("vw3-icon", "Copy link", () => void copyLink(copy), i3("link"));
   const info = button("vw3-icon", "Info", () => toggleInfo(), i3("info"));
   info.setAttribute("aria-expanded", "false");
+  const like = enabled() ? heart("vw3-icon", file) : null;
   const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}`,
     button("vw3-icon", "Back to the album", () => vs.pswp?.close(), i3("arrow-left")),
     h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
     h("div", "c-viewer-top-file", name, count),
+    ...(like ? [like] : []),
     copy,
     info,
     button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
   );
-  return { bar, name, count, info };
+  return { bar, name, count, info, like };
 }
 
 async function copyLink(el) {
@@ -162,7 +165,7 @@ export function mount(instance, file) {
   cold = false;
   const root = instance.element;
   root.dataset.theme = "dark";
-  const top = topBar(linked);
+  const top = topBar(linked, file);
   const bottom = h("div", "pswp-bottom-bar vw3-bottom");
   const say = h("p", "vw3-say t-label");
   say.setAttribute("role", "status");
@@ -204,6 +207,7 @@ export function changed(file) {
   if (!ui) return;
   clearFailure();
   paint(file);
+  if (ui.like) showHeart(ui.like, file);
   followItem(file);
   if (ui.linked) {
     ui.linked.remove();

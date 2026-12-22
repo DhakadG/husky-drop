@@ -33,6 +33,12 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   it records the viewer and adds no second open.
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists
 >   files with 15-min signed download URLs + short-lived thumbnail URLs.
+> - `POST /api/share/favs` `{slug, pin, on?, off?, from?}` - the guest's favourites.
+>   `on` and `off` are file IDs to add and take out (200 of each at most, 2,000
+>   favourites in all) and the answer is `{on: true}`. Without them the answer is
+>   `{on, ids, indexed}`, and with `from` also `files`, signed like a listing, 200
+>   from that place on. `on: false` means that the share takes no favourites or
+>   that the browser sends no cookies. IDs that are not in the share are left out.
 > - `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
 >   (re-grants the anyone-reader permission if needed).
 > - `GET /api/share/dl/:token` - streams one file from Drive through the
@@ -486,6 +492,9 @@ pixel work with sharp + libraw + libheif + exiftool.
   `covers` (`{folderId: fileId}`, the entry of the shared folder is the album cover), `order` (folder IDs, first
   to last) and `sort` (`taken`, `taken-old`, `added`, `name`, `custom` or `""`). Each one replaces what was stored.
   A cover that is not in the share's index any more falls back to the automatic one.
+- `GET /api/admin/shares/:slug/picks` — `{indexed, guests: [{name, covers, files: [{id, name}]}]}`, most picks
+  first, from the 200 guests who picked last. `likes` in `POST` and `PATCH` turns favourites on or off
+  (missing = on).
 - `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
   shares list, or `""`.
 - `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest
