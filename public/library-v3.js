@@ -377,7 +377,7 @@ $("view").addEventListener("click", () => {
 });
 let wide = 0;
 new ResizeObserver(([entry]) => {
-  const width = Math.round(entry.contentRect.width);
+  const width = Math.floor(entry.contentRect.width);
   if (width === wide) return;
   wide = width;
   layout(size);

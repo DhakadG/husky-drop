@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { computeJustifiedRows, hoverZoomOrigin, positionPreview } from "../public/share-gallery-layout.js";
 
 const items = [
@@ -34,6 +35,13 @@ assert.deepEqual(
   desktop.flatMap((row) => row.items.map((item) => item.id)),
   ["a", "b", "c", "d"],
 );
+// Every row but the last ends exactly at the edge, never past it: one pixel too many wraps its last tile.
+for (const containerWidth of [1152, 1329, 1019]) {
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: i, aspect: [1.5, 0.67, 1.78, 0.75][i % 4] }));
+  const rows = computeJustifiedRows(many, { containerWidth, gap: 4, targetHeight: 200 });
+  for (const row of rows.slice(0, -1)) assert.equal(row.items.reduce((sum, item) => sum + item.width + 4, -4), containerWidth);
+}
+assert.ok(!/const width = grid\.clientWidth/.test(await readFile(new URL("../public/library-view-v3.js", import.meta.url), "utf8")), "clientWidth rounds up");
 assert.ok(desktop.at(-1).height <= 250, "the final row never stretches above its target");
 
 // Hover zoom: an edge tile grows inward instead of past the viewport.
