@@ -16,7 +16,7 @@ import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
 import { mountLive, showLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
-import { closeTools, mountTools, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
+import { closeTools, keyRow, mountTools, playKey, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
 import { until } from "./share-v3.js";
 import { fly, onScreen } from "./motion-v3.js";
 
@@ -138,7 +138,6 @@ function topBar(linked, file) {
   for (const opener of [info, talk, more]) opener?.setAttribute("aria-expanded", "false");
   const like = enabled() ? heart("vw3-icon", file) : null;
   const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}${talk ? " has-talk" : ""}`,
-    button("vw3-icon", "Back to the album", () => vs.pswp?.close(), i3("arrow-left")),
     h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
     h("div", "c-viewer-top-file", name, count, qualityMark(file)),
     ...(like ? [like] : []),
@@ -150,6 +149,7 @@ function topBar(linked, file) {
     more,
     info,
     button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
+    button("vw3-icon vw3-close", "Close", () => vs.pswp?.close(), i3("close")),
   );
   return { bar, name, count, info, comments: talk, like, copy, more };
 }
@@ -206,10 +206,9 @@ export function mount(instance, file) {
   const bottom = h("div", "pswp-bottom-bar vw3-bottom");
   const say = h("p", "vw3-say t-label");
   say.setAttribute("role", "status");
-  const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "F", "?", "Esc"].map((key) => h("kbd", "", key)));
-  keys.setAttribute("aria-hidden", "true");
-  root.append(top.bar, bottom, keys, say);
+  root.append(top.bar, bottom, say);
   if (lightboxItems.length > 1) mountStrip(instance, bottom);
+  bottom.append(keyRow());
   ui = { ...top, bottom, say, root, instance, panel: null, linked: null };
   mountLive(instance);
   mountTools(instance, top.more, [["link", "Copy link", () => void copyLink(top.copy)], ...(lightboxItems.length > 1 ? [["play", "Slideshow", play]] : [])]);
@@ -442,6 +441,7 @@ export const keys = {
 
 // True when the key was used here.
 export function keydown(event) {
+  if (playKey(event)) return true;
   if (event.key !== "Escape" || !(closeTools() || closePanel())) return false;
   event.preventDefault();
   event.stopImmediatePropagation();

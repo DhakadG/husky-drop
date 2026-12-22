@@ -1,13 +1,14 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, thumb, tileState } from "./library-data-v3.js";
+import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, kindOf, pairUp, thumb, tileState } from "./library-data-v3.js";
 import { follow } from "./library-index-v3.js";
 import { playOnHover } from "./library-player-v3.js";
 import { makeCopies } from "./library-copies-v3.js";
+import { glide, onScreen, play } from "./motion-v3.js";
 import { toast } from "./v3-feedback.js";
 import { computeJustifiedRows } from "./share-gallery-layout.js";
 
-const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
+const ROWS = { XS: [96, 52], S: [150, 76], M: [215, 100], L: [320, 190], XL: [470, 300] }; // row height: desktop, phone
 const GAP = 4;
 const phone = matchMedia("(max-width: 767px)");
 const set = (el, attrs) => Object.assign(el, attrs);
@@ -112,7 +113,7 @@ function tileName(f) {
 const AGAIN_MS = 4000;
 function tile(f) {
   const state = tileState(f);
-  const el = drive(f.link, `c-photo-tile ${f.raw ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
+  const el = drive(f.link, `c-photo-tile ${kindOf(f) ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
   el.title = f.name;
   el.setAttribute("aria-label", tileName(f));
   if (state === "ready") {
@@ -137,8 +138,12 @@ function tile(f) {
     });
     el.append(img);
   } else blind(el, f, state);
-  if (f.raw) el.append(h("span", "c-photo-tile-badge", "RAW + JPG"));
-  else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
+  const kind = kindOf(f);
+  if (kind) {
+    const badge = h("span", "c-photo-tile-badge is-kind", i3(kind[0]));
+    badge.title = kind[1]; // the name of the tile says both formats already
+    el.append(badge);
+  } else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
   playOnHover(el, f);
   return el;
 }
@@ -164,8 +169,37 @@ function fit({ grid, files }, size) {
   const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
   let at = 0;
   for (const row of rows) {
-    for (const box of row.items) set(grid.children[at++].style, { width: `${box.width}px`, height: `${box.height}px` });
+    for (const box of row.items) {
+      const el = grid.children[at];
+      set(el.style, { width: `${box.width}px`, height: `${box.height}px` });
+      sharpen(el, files[at++], Math.max(box.width, box.height));
+    }
   }
+}
+
+// The normal picture is 512 px. A tile that shows more pixels than that gets the large one.
+function sharpen(el, f, side) {
+  if (!f.thumb || side * devicePixelRatio <= 660) return;
+  const img = el.querySelector("img");
+  const large = `${thumb(f)}/max`;
+  if (img && !img.src.endsWith(large)) img.src = large;
+}
+
+// A new size: the photo in the middle of the window stays there, and the ones around it glide to their places.
+export function resize(size) {
+  const near = shown.filter(({ grid }) => onScreen(grid.getBoundingClientRect())).flatMap(({ grid }) => [...grid.children]);
+  const middle = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2 - innerHeight / 2;
+  };
+  const before = new Set(near.filter((el) => onScreen(el.getBoundingClientRect())));
+  const still = [...before].sort((a, b) => Math.abs(middle(a)) - Math.abs(middle(b)))[0];
+  const was = still && middle(still);
+  const land = glide(before, 320);
+  layout(size);
+  if (still && scrollY > 0) scrollBy({ top: middle(still) - was, behavior: "instant" });
+  land();
+  for (const el of near) if (!before.has(el) && onScreen(el.getBoundingClientRect())) play(el, [{ opacity: 0, transform: "scale(.95)" }, {}], { duration: 240, delay: 80, fill: "backwards" });
 }
 
 // Adds at the end where it can, so the page does not jump while it grows.
