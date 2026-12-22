@@ -25,10 +25,12 @@ const env = {
   },
 };
 let prompt = "";
+let asked = "";
+let answer = JSON.stringify({ suggestions: [{ visit: "U1", account: "A1", confidence: 0.8, reason: "same name and place" }] });
 globalThis.fetch = async (url, init) => {
+  asked = String(url);
   prompt = JSON.parse(init.body).contents[0].parts[0].text;
-  const text = JSON.stringify({ suggestions: [{ visit: "U1", account: "A1", confidence: 0.8, reason: "same name and place" }] });
-  return Response.json({ candidates: [{ content: { parts: [{ text }] } }], usageMetadata: {} });
+  return Response.json({ candidates: [{ content: { parts: [{ text: answer }] } }], usageMetadata: {} });
 };
 console.log = () => {};
 
@@ -37,4 +39,16 @@ assert.ok(!prompt.includes("jane@example.com"), "no e-mail address reaches the m
 assert.ok(!prompt.includes("did-secret-123"), "nor a device id");
 assert.ok(prompt.includes("Pune") && prompt.includes('"U1"') && prompt.includes('"A1"'), "matching details and opaque ids do");
 assert.deepEqual(posted.rows.map((r) => [r.key, r.email]), [["device:did-secret-123", "jane@example.com"]], "the answer maps back to real keys");
+assert.ok(asked.includes("/models/gemini-helium:generateContent"), "Helium is the default model");
+
+// Saving replaces the whole list: a cut-off answer must leave the old one alone.
+for (const bad of ['{"suggestions":[{"visit":"U1","acc', "", '{"other":1}']) {
+  posted = null;
+  answer = bad;
+  assert.ok((await runIdentityStitch(env, null, { force: true })).error, "an unreadable answer is an error");
+  assert.equal(posted, null, "and nothing is saved");
+}
+answer = '{"suggestions":[]}';
+await runIdentityStitch(env, null, { force: true });
+assert.deepEqual(posted, { rows: [] }, "a real empty answer is saved");
 process.stdout.write("stitch-test: ok\n");

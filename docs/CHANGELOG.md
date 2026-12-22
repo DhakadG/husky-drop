@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — People matching uses Gemini Helium
+
+- The nightly search for guests who look like a known account, and "Look for matches", ask `gemini-helium` in place of `gemini-3.6-flash`. The key is the same, and `GEMINI_MODEL` still overrides the model.
+- Helium thinks before it answers, and thinking can use up the output limit. It is told to think little, and the limit went from 4,000 to 16,000 tokens.
+- An answer that was cut off or was not JSON counted as "no matches" and **emptied the saved list** without an error. Now it is an error in the log and the list stays.
+- The log line names the model that answered.
+
 ## 2026-12-23 — v3 admin: last pieces of the old pages
 
 - The chart on Home can show files, people uploading, drop page opens, album opens and downloads again, not only what was received.
