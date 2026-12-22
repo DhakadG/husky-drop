@@ -130,7 +130,7 @@ async function guests(request, response, fx, sendJson) {
 async function readBody(request) {
   let body = "";
   for await (const chunk of request) body += chunk;
-  return JSON.parse(body);
+  return JSON.parse(body || "null");
 }
 
 // Changes are answered as if they were saved but not kept: the next poll brings the old rows back.

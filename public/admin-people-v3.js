@@ -4,6 +4,7 @@ import { blockPerson } from "./admin-block-v3.js";
 import { ago, blockedPeople, csv, feed, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
+import { loadMatches, matchState, matches, matchesPanel } from "./admin-matches-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // People (/admin/people?ui=3): everyone who used a link, what happened, and who is blocked.
@@ -166,8 +167,7 @@ function foot(tab, rows) {
   if (tab === "activity") return [h("span", "", `Since ${guests.oldest ? short(Date.parse(guests.oldest)) : "today"}`), button("Load earlier", older)];
   if (tab === "blocked" || !guests.people.length) return [];
   const once = guests.people.filter(oneVisit).length;
-  const old = Object.assign(h("a", "c-button is-ghost is-s", "Merge profiles"), { href: "/admin/people?ui=2" }); // v2 page
-  return [h("span", "", `${plural(rows.length, "person")} in the last 90 days`), ...(once ? [button(visits ? "Hide one-time visits" : `Show ${plural(once, "one-time visit")}`, () => { visits = !visits; paint(); })] : []), old];
+  return [h("span", "", `${plural(rows.length, "person")} in the last 90 days`), ...(once ? [button(visits ? "Hide one-time visits" : `Show ${plural(once, "one-time visit")}`, () => { visits = !visits; paint(); })] : [])];
 }
 
 const HEADS = { people: ["Who", "What", "Where", "When"], activity: ["Who", "What", "Where", "When"], blocked: ["Who", "Blocked by", "Reason", "Since"] };
@@ -179,7 +179,10 @@ function table(tab, rows) {
   return h("table", `a3-table p3-table is-${tab}`, title, h("thead", "", h("tr", "", ...heads, h("th", "a3-act", h("span", "a3-sr", "Actions")))), h("tbody", "", ...rows.map(ROW[tab])));
 }
 
+const again = () => loadGuests(true).then(paint);
+
 function panel(tab) {
+  if (tab === "matches") return matchesPanel(guests.people, again, paint);
   const rows = rowsOf(tab);
   const missing = (tab === "blocked" && !guests.bans) || (tab === "activity" && !guests.oldest);
   const note = tab === "blocked" ? [h("p", "p3-note t-body-small", i3("info"), h("span", "", "Blocked people can’t open any drop or gallery with the accounts and devices below. Changes can take up to 30 seconds."))] : [];
@@ -194,11 +197,12 @@ function paint() {
   $("people-none").hidden = ready || !guests.failed;
   $("people-body").hidden = !ready;
   $("people-csv").disabled = !ready;
+  $("people-csv").hidden = on === "matches";
   if (!ready) return;
   $("people-count").textContent = guests.people.filter((p) => !oneVisit(p)).length.toLocaleString();
-  $("people-chips").hidden = on === "blocked";
-  $("people-q").closest(".c-search-field").hidden = on === "blocked";
-  draw($(`panel-${on}`), [guests.at, guests.oldest, guests.bans, view, q, visits, Math.floor(Date.now() / 60_000), [...placeNames(state)]], () => panel(on));
+  $("people-matches").textContent = matches()?.length || "";
+  $("people-chips").hidden = $("people-q").closest(".c-search-field").hidden = ["blocked", "matches"].includes(on);
+  draw($(`panel-${on}`), [guests.at, guests.oldest, guests.bans, view, q, visits, on === "matches" && matchState(), Math.floor(Date.now() / 60_000), [...placeNames(state)]], () => panel(on));
 }
 
 export function renderPeople(next) {
@@ -210,6 +214,7 @@ export function openPeople(next, nextGo) {
   state = next;
   go = nextGo;
   loadGuests().then(paint);
+  loadMatches().then(paint); // on its own, so a failure does not hide the guests
 }
 
 // ---- Export ----
