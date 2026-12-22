@@ -74,7 +74,10 @@ body.admin3 { display: block; }
 .a3-activity { padding-bottom: var(--space-8); }
 .a3-activity ul { padding: 0; list-style: none; }
 .a3-activity li { display: flex; align-items: center; gap: var(--space-8); min-height: 38px; font: 400 14px/20px var(--font-sans); }
-.a3-activity li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.a3-activity li > :is(a, span) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.a3-body :is(.a3-activity li, .c-kpi-tile-delta) > a { color: inherit; text-decoration: none; }
+.a3-body :is(.a3-activity li, .c-kpi-tile-delta) > a:hover { text-decoration: underline; }
+.a3-body :is(.a3-activity li, .c-kpi-tile-delta) > a:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 .a3-activity .ico3 { width: 16px; height: 16px; color: var(--color-accent); }
 .a3-activity .is-warn .ico3 { color: var(--color-warn); }
 .a3-activity time { color: var(--color-text-2); white-space: nowrap; }

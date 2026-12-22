@@ -89,7 +89,7 @@ function links(row) {
   }
   if (row.url) {
     const away = row.url.startsWith("https://github.com/");
-    if (away || row.url.startsWith("/")) out.push(Object.assign(h("a", "j3-link t-caption", away ? "Open on GitHub" : "Open"), { href: row.url, ...(away && { target: "_blank", rel: "noopener" }) }));
+    if (away || row.url.startsWith("/")) out.push(Object.assign(h("a", "j3-link t-caption", away ? "Open on GitHub" : `Open ${row.name.toLowerCase()}`), { href: row.url, ...(away && { target: "_blank", rel: "noopener" }) }));
   }
   return out;
 }

@@ -57,7 +57,7 @@ function notices(list) {
 function tiles({ overview, series, failed, driveDown }) {
   const space = storageTile(overview.quota);
   const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `${jobName(x)} failed`)].filter(Boolean);
-  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
+  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), Object.assign(h("a", "", problems[0]), { href: JOBS })] : [failed ? "All clear" : "Couldn’t check the jobs"])));
   attention.classList.add("a3-wide");
   attention.classList.toggle("is-alert", problems.length > 0);
   if (!series) {
@@ -129,7 +129,9 @@ export function chart(series) {
 function activityList({ overview }) {
   const names = new Map([...(overview.links || []).map((x) => [`drop:${x.slug}`, x.label]), ...(overview.shares || []).map((x) => [`share:${x.slug}`, x.label])]);
   return activity(overview.events || [], names).map((e) => {
-    const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text), h("time", "t-caption", ago(e.at)));
+    const text = h(e.path ? "a" : "span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text);
+    if (e.path) text.href = `${e.path}?ui=3`;
+    const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), text, h("time", "t-caption", ago(e.at)));
     row.lastChild.dateTime = new Date(e.at).toISOString();
     return row;
   });

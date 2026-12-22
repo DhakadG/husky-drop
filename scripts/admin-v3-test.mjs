@@ -27,6 +27,7 @@ assert.equal(liveRow({ ...row, paused: true }).pill, "Paused");
 
 const said = activity([{ t: "share-clicks" }, { t: "share-open", s: "w", u: "Rahul", at: 3 }, { t: "share-open", s: "w", u: "Rahul", at: 2 }, { t: "sessionclose", l: "Trip", n: 1, at: 1 }], new Map([["drop:w", "Wedding uploads"], ["share:w", "Wedding"]]));
 assert.deepEqual(said.map((e) => [e.text, e.times]), [["Rahul viewed Wedding", 2], ["A guest sent 1 file to Trip", 1]]);
+assert.deepEqual(said.map((e) => e.path), ["/admin/shares/w", undefined], "a line opens its share; a link that is gone has nowhere to go");
 const twins = new Map([["drop:w", "Uploads"], ["share:w", "Gallery"]]);
 assert.deepEqual(activity([{ t: "sessionclose", s: "w", n: 1, at: 2 }, { t: "share-open", s: "w", at: 1 }], twins).map((e) => e.text), ["A guest sent 1 file to Uploads", "A guest viewed Gallery"], "a drop and a share can have the same slug");
 assert.deepEqual(activity([{ t: "livedismiss", s: "w", at: 1 }], twins), [], "tidying the live list is not something a guest did");
