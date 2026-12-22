@@ -101,6 +101,8 @@ function tile(f) {
   return el;
 }
 
+const fileOf = new WeakMap();
+export const fileOfTile = (el) => fileOf.get(el);
 const tiles = new Map(); // kept between draws, so a new page never reloads the pictures above it
 export function forgetTiles() {
   tiles.clear();
@@ -134,6 +136,7 @@ function fill(grid, files) {
   const els = files.map((f) => {
     const key = `${f.id} ${f.raw?.id || ""}`;
     if (!tiles.has(key)) tiles.set(key, tile(f));
+    fileOf.set(tiles.get(key), f);
     return tiles.get(key);
   });
   sync(grid, els);

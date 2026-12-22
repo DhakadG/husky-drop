@@ -16,11 +16,17 @@ async function driveGet(env, path, params) {
   const tok = await accessToken(env);
   const r = await fetch(`https://www.googleapis.com/drive/v3/files${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}` } });
   if (r.ok) return r.json();
-  const body = (await r.text()).slice(0, 600);
-  throw Object.assign(new Error(`Drive said ${r.status}: ${body.slice(0, 200)}`), { drive: r.status, slow: r.status === 429 || /rateLimitExceeded/i.test(body) });
+  throw driveError(r.status, await r.text());
 }
+const driveError = (status, body) => Object.assign(new Error(`Drive said ${status}: ${body.slice(0, 200)}`), { drive: status, slow: status === 429 || /rateLimitExceeded/i.test(body.slice(0, 600)) });
 export const driveList = (env, params) => driveGet(env, "", { includeItemsFromAllDrives: "true", ...params });
 export const driveMeta = (env, id, fields) => driveGet(env, `/${id}`, { fields });
+
+export async function driveTrash(env, id, trashed) {
+  const tok = await accessToken(env);
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?supportsAllDrives=true`, { method: "PATCH", headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" }, body: JSON.stringify({ trashed }) });
+  if (!r.ok) throw driveError(r.status, await r.text());
+}
 
 // Drive answers 404 both for a deleted item and for one it will not show us.
 export function refusal(error) {
@@ -61,5 +67,7 @@ export function fileRow(f) {
     h,
     dur: Number(vid.durationMillis) || 0,
     link: f.webViewLink || "",
+    mine: f.ownedByMe === false ? 0 : 1,
+    ...(f.shortcutDetails && { self: f.id }), // `id` is the file it points to; the trash must take the shortcut
   };
 }

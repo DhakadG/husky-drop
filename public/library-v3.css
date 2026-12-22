@@ -94,6 +94,24 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-more { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-16) 0; color: var(--color-text-2); }
 .b3-more p { margin: 0; }
 
+/* Selecting: the bar floats over the photos. */
+#banner:empty { display: none; }
+#banner .c-notice__text { flex: 1; }
+.b3-on { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+.b3-tick { position: absolute; top: var(--space-8); left: var(--space-8); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-text); pointer-events: none; }
+.b3-tick .ico3 { width: 14px; height: 14px; }
+.b3-pick { position: fixed; bottom: var(--space-24); left: calc(50% + 120px); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: var(--space-8); min-height: 60px; padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
+.b3-pick #pick-text { min-width: 150px; font-variant-numeric: tabular-nums; }
+.b3-main:has(~ .b3-pick:not([hidden])) { padding-bottom: 110px; }
+.b3-pick .b3-menu { width: 270px; inset: auto; position-area: top span-right; margin: 0 0 var(--space-12); }
+.b3-menu .is-destructive { color: var(--color-err); }
+.library3:has(.b3-pick:not([hidden])) .c-toast-region { bottom: 100px; }
+.library3 .b3-collect { width: 440px; }
+.b3-collect form, #collect-done { display: flex; flex-direction: column; gap: var(--space-12); }
+.b3-collect p { margin: 0; color: var(--color-text-2); }
+.b3-collect #collect-err { color: var(--color-err); }
+.b3-collect #collect-err:empty { display: none; }
+
 @media (max-width: 767px) {
   .b3-app { display: block; }
   .b3-app .c-library-rail { display: none; }
@@ -118,7 +136,16 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-sort option { color: var(--color-text); background: var(--color-surface); }
   .b3-sort .ico3 { left: 12px; width: 20px; height: 20px; }
   #view { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  :is(#view, #filters) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#view, #filters, #select) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #select { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+  #select-off { min-height: 44px; border-color: transparent; background: none; color: var(--color-accent); }
+  .b3-pick { inset: auto var(--space-16) calc(72px + env(safe-area-inset-bottom)); translate: none; }
+  .b3-pick #pick-text { flex: 1; min-width: 0; padding-left: var(--space-4); white-space: nowrap; }
+  .b3-pick #pick-off { display: none; } /* Cancel is in the bar above */
+  .b3-pick .b3-menu { position-area: none; inset: auto var(--space-16) calc(144px + env(safe-area-inset-bottom)) auto; margin: 0; }
+  .b3-main:has(~ .b3-pick:not([hidden])) { padding-bottom: 160px; }
+  .library3 .c-toast-region { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .library3:has(.b3-pick:not([hidden])) .c-toast-region { bottom: calc(148px + env(safe-area-inset-bottom)); }
   .b3-bone-row { height: 88px; }
   .b3-cards { grid-template-columns: minmax(0, 1fr); }
   .c-breadcrumb a { min-height: 44px; }

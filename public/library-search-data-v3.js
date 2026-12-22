@@ -1,5 +1,5 @@
 // Search, filters and months of the owner's library, over the index. No DOM.
-import { count, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
+import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
 
 const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
 const DAY_MS = 86400_000;
@@ -31,11 +31,11 @@ const whenTaken = (f) => f.taken || (f.at ? f.at - new Date(f.at).getTimezoneOff
 
 // ponytail: everything is held and searched in the page. Tens of thousands of
 // photos are fine; a much larger Drive needs a search on the server.
-export function buildIndex(pages, skip = []) {
+export function buildIndex(pages, skip = [], gone = new Set()) {
   const skipped = new Set(skip);
   const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped);
   const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice
-  const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in));
+  const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in) && !gone.has(idForTrash(f)));
   const files = pairUp(seen).map((f) => {
     const when = whenTaken(f);
     return { ...f, when, words: plain(`${f.name} ${place(f.in).path} ${when ? day(when, { day: "numeric", month: "long", year: "numeric" }) : ""} ${f.cam || ""}`), link: `https://drive.google.com/file/d/${f.id}/view` };

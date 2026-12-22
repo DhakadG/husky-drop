@@ -268,14 +268,20 @@ export async function shareDownload(request, env, token, ctx) {
   if (!meta?.id) return json({ error: "file not found" }, 404);
   // ?inline=1 serves the file for in-page viewing (lightbox images, <video>).
   const inline = new URL(request.url).searchParams.get("inline") === "1" && inlineAllowed(meta.mimeType);
-  const method = request.method.toUpperCase();
-  const bytes = Number(meta.size) || 0;
   const safety = publicDownloadSafety(meta);
   // Inline too: a blocked name with an image/video MIME type would otherwise
   // reach the browser, which downloads what it cannot render.
   if (safety.blocked) {
     return json({ error: safety.reason }, 451, { "x-robots-tag": "noindex, nofollow, noarchive" });
   }
+  return streamDriveFile(request, env, ctx, meta, { inline, onSend: (bytes) => bumpDownloadStats(env, share, request, meta.name, bytes, viewer) });
+}
+
+// A Drive file with Range, validators and the edge cache. The caller has
+// checked who asks, and that `inline` is only set for safe types.
+export async function streamDriveFile(request, env, ctx, meta, { inline, onSend }) {
+  const method = request.method.toUpperCase();
+  const bytes = Number(meta.size) || 0;
   const etag = `"${(await sha256(`${meta.id}:${meta.modifiedTime || ""}:${bytes}:${meta.mimeType || ""}`)).slice(0, 32)}"`;
   const modifiedAt = Date.parse(meta.modifiedTime || "");
   const lastModified = Number.isFinite(modifiedAt) ? new Date(modifiedAt).toUTCString() : "";
@@ -307,14 +313,14 @@ export async function shareDownload(request, env, token, ctx) {
   // a versioned edge entry in the background.
   const cache = inline && !range && bytes && bytes <= EDGE_CACHEABLE_BYTES ? caches.default : null;
   const revision = encodeURIComponent(meta.modifiedTime || etag);
-  const cacheKey = cache ? new Request(`https://media.internal.share/f-v3/${parsed.fileId}/${revision}`) : null;
+  const cacheKey = cache ? new Request(`https://media.internal.share/f-v3/${meta.id}/${revision}`) : null;
   const hit = cache ? await cache.match(cacheKey) : null;
   if (hit?.body) return new Response(hit.body, { status: 200, headers });
 
   const tok = await accessToken(env);
   const driveHeaders = new Headers({ authorization: `Bearer ${tok}` });
   if (range) driveHeaders.set("range", `bytes=${range.start}-${range.end}`);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(parsed.fileId)}?alt=media&supportsAllDrives=true`, {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?alt=media&supportsAllDrives=true`, {
     headers: driveHeaders,
     signal: request.signal,
   });
@@ -328,7 +334,7 @@ export async function shareDownload(request, env, token, ctx) {
   // Count the transfer once: skip stat bumps for mid-file seeks so scrubbing
   // a video does not inflate the download counters.
   const firstChunk = !range || range.start === 0;
-  if (!inline && firstChunk) await bumpDownloadStats(env, share, request, meta.name, bytes, viewer);
+  if (!inline && firstChunk) await onSend?.(bytes);
 
   if (cache) {
     const [clientBody, cacheBody] = r.body.tee();

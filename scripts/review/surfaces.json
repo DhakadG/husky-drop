@@ -96,8 +96,9 @@
       "public/library-search-data-v3.js",
       "public/library-found-v3.js",
       "public/library-index-v3.js",
+      "public/library-select-v3.js",
       "public/library-v3.css",
-      "src/library.js", "src/library-drive.js", "src/library-index.js"
+      "src/library.js", "src/library-drive.js", "src/library-index.js", "src/library-files.js"
     ],
     "html": [
       "public/library-v3.html"
