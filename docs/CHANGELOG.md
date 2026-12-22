@@ -15,7 +15,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - A PIN album asks for its PIN offline too.
 - A save can pause and continue, and it skips what is already there. A full device keeps what it has and offers to save only the photos.
 - "About 1.2 GB" is an estimate from the number of photos and the length of the videos. The server does not know the size of a preview.
-- **"Only on Wi-Fi"** shows only on devices that tell the browser about their connection. Safari and Firefox do not.
+- **"Videos only on Wi-Fi"** shows only on devices that tell the browser about their connection. Safari and Firefox do not. Without Wi-Fi the photos are saved and the videos wait for "Save videos".
 - When the album changes, the page says so and offers an update. It does not say how many photos are new, because the totals do not tell.
 
 ## 2026-12-22 — Arukura v3: "Preparing a preview"

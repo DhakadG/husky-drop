@@ -22,8 +22,9 @@ export async function readStatus() {
 }
 export const forget = () => caches.delete(K.cacheName(slug));
 
+// "reload" goes past sw.js: a save must never read the old copy as if it were new.
 async function askServer(path, body = {}) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, pin, ...body }) });
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, pin, ...body }), cache: "reload" });
   if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
   return r.json();
 }
@@ -72,25 +73,35 @@ export async function planSave() {
     photos: all.filter((file) => /^image\//.test(file.mime)).length,
     pictures: all, // a video has a still too
     photoBytes: all.length * PHOTO_BYTES,
-    videoBytes: videos.reduce((n, file) => n + (file.dur / 1000) * VIDEO_BYTES_PER_S, 0),
+    videoBytes: videos.reduce((n, file) => n + ((file.dur || 0) / 1000) * VIDEO_BYTES_PER_S, 0),
   };
 }
 
 // ---- Saving ----
 
+// The size stands in a header, so the total needs no file to be read again.
+function sized(blob, from = { "content-type": blob.type }) {
+  const headers = new Headers(from);
+  for (const gone of ["content-encoding", "content-length"]) headers.delete(gone);
+  headers.set("x-saved-bytes", String(blob.size));
+  return new Response(blob, { headers });
+}
+
 async function savePage(cache) {
   await Promise.all([loadPswp(), import("./share-viewer-v3.js")]); // the viewer loads late
   const own = performance.getEntriesByType("resource").map((entry) => new URL(entry.name)).filter((url) => url.origin === location.origin && !url.pathname.startsWith("/api/"));
   const paths = new Set([...own.map((url) => url.pathname), "/icons-v3.svg", "/icons.svg"]);
-  await Promise.all([[location.pathname + location.search, K.PAGE], ...[...paths].map((path) => [path, K.urlKey(path)])].map(async ([url, key]) => {
-    const r = await fetch(url);
-    if (r.ok) await cache.put(key, r);
+  const got = await Promise.all([[location.pathname + location.search, K.PAGE], ...[...paths].map((path) => [path, K.urlKey(path)])].map(async ([url, key]) => {
+    const r = await fetch(url, { cache: "reload" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`); // all files or none: old and new scripts do not mix
+    return [key, r.headers, await r.blob()];
   }));
+  await Promise.all(got.map(([key, headers, blob]) => cache.put(key, sized(blob, headers))));
 }
 
 async function saveListings(cache, { listings }) {
   const [about, summary, stats] = await Promise.all([
-    fetch(`/api/share/meta/${encodeURIComponent(slug)}`).then((r) => r.json()),
+    fetch(`/api/share/meta/${encodeURIComponent(slug)}`, { cache: "reload" }).then((r) => r.json()),
     askServer("/api/share/summary"),
     askServer("/api/share/stats").catch(() => ({})), // a small album has none
   ]);
@@ -110,7 +121,7 @@ async function saveOne(cache, url, job) {
   const r = await fetch(url, { signal: job.signal });
   if (!r.ok) return false;
   const blob = await r.blob();
-  await cache.put(key, new Response(blob, { headers: { "content-type": blob.type } }));
+  await cache.put(key, sized(blob));
   job.bytes += blob.size;
   return true;
 }
@@ -126,6 +137,9 @@ async function worker(cache, queue, job) {
   await worker(cache, queue, job);
 }
 
+const videoUrl = (file) => `${file.preview}?inline=1`;
+const dropVideos = (cache, videos) => Promise.all(videos.map((file) => cache.delete(K.urlKey(videoUrl(file)))));
+
 // Files of an older copy that the album no longer has.
 async function tidy(cache, planned) {
   const wanted = new Set([...planned.pictures, ...planned.videos].flatMap(addresses).map(K.urlKey));
@@ -134,7 +148,7 @@ async function tidy(cache, planned) {
   const old = (await cache.keys()).map((request) => request.url).filter((url) => (url.includes("/media/") && !wanted.has(url)) || (url.startsWith(list) && !folders.has(url)));
   await Promise.all(old.map((url) => cache.delete(url)));
 }
-const addresses = (file) => [file.thumbs?.mid || file.thumb, file.thumbs?.max || file.thumb, ...(file.preview ? [`${file.preview}?inline=1`] : [])];
+const addresses = (file) => [file.thumbs?.mid || file.thumb, file.thumbs?.max || file.thumb, ...(file.preview ? [videoUrl(file)] : [])];
 
 // `job` is { signal, onStep }. Rejects with AbortError, a network error, or QuotaExceededError.
 export async function save(planned, withVideos, job) {
@@ -142,6 +156,7 @@ export async function save(planned, withVideos, job) {
   navigator.storage?.persist?.().catch(() => {});
   const cache = await open();
   const videos = withVideos ? planned.videos : [];
+  if (!withVideos) await dropVideos(cache, planned.videos); // first, so that a full device has space
   const status = {
     at: Date.now(), complete: false, withVideos, photos: planned.photos, videos: 0, left: planned.videos.length, items: planned.pictures.length + videos.length, bytes: 0, missed: 0,
     expiresAt: meta.expiresAt ? new Date(meta.expiresAt).getTime() : 0, viewer: meta.viewer?.email || "", lock: meta.requiresPin ? await K.digest(slug, pin) : "",
@@ -157,15 +172,14 @@ export async function save(planned, withVideos, job) {
   return status;
 }
 
-// Sizes from the headers would miss the files of an earlier try.
 async function used(cache) {
-  const sizes = await Promise.all((await cache.keys()).map(async (key) => (await (await cache.match(key)).blob()).size));
+  const sizes = await Promise.all((await cache.keys()).map(async (key) => Number((await cache.match(key)).headers.get("x-saved-bytes"))));
   return sizes.reduce((n, size) => n + size, 0);
 }
 
-// After a deploy the saved page gets the new scripts, all at once.
+// After a deploy the saved page gets the new scripts.
 export const refreshPage = async () => savePage(await open());
 export async function savedVideos() {
   const keys = (await (await open()).keys()).map((request) => request.url);
-  return (file) => !!file.preview && keys.includes(K.urlKey(`${file.preview}?inline=1`));
+  return (file) => !!file.preview && keys.includes(K.urlKey(videoUrl(file)));
 }

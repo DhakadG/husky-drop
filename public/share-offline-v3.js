@@ -15,11 +15,13 @@ const link = navigator.connection; // only phones say if this is Wi-Fi
 const knowsWifi = !!link?.type && link.type !== "unknown";
 const onWifi = () => ["wifi", "ethernet"].includes(link?.type);
 const REFRESH_MS = 6000;
+performance.setResourceTimingBufferSize(10_000); // the saver reads its scripts there, and 250 thumbnails fill the default
 
 let status = null; // of the copy on this device
 let job = null; // the save that runs now
 let line = null; // { kind, icon, text, action } under the album head
 let keptVideo = null;
+let noWifi = false; // the reason why the last save left the videos out
 
 export const away = () => !!meta?.offline || !navigator.onLine;
 
@@ -38,6 +40,22 @@ function word() {
   return ["smartphone", "Save offline"];
 }
 
+// Changes only text and numbers: a new Pause button for each file could not be pressed.
+function progress() {
+  const box = $("offline-box");
+  const said = `${count(job.done)} of ${count(job.total)} items, ${about(job.bytes)}`;
+  if (job.total && !box.querySelector(".o3-now")) {
+    const now = h("span", "o3-now");
+    now.setAttribute("aria-live", "off"); // not read out for each file
+    box.querySelector(".c-notice__text").replaceChildren("Saving for offline: ", now, ". Keep this tab open.");
+  }
+  if (job.total) box.querySelector(".o3-now").textContent = said;
+  Object.assign(box.querySelector("progress"), { max: Math.max(1, job.total), value: job.done });
+  const [icon, text] = word();
+  $("offline-btn").replaceChildren(i3(icon), h("span", "", text));
+  $("offline-btn").setAttribute("aria-label", text);
+}
+
 function paint() {
   const button = $("offline-btn");
   button.hidden = !allowZip && !status; // no downloads: no copy either
@@ -54,11 +72,11 @@ function paint() {
   if (line.action) parts.push(press("is-ghost is-s", line.action[0], line.action[1]));
   if (job) {
     const bar = h("progress", "o3-bar");
-    Object.assign(bar, { max: Math.max(1, job.total), value: job.done });
     bar.setAttribute("aria-label", "Saved so far");
     parts.push(bar);
   }
   box.replaceChildren(...parts);
+  if (job) progress();
 }
 function tell(kind, icon, text, action = null, more = {}) {
   line = { kind, icon, text, action, ...more };
@@ -68,13 +86,13 @@ function tell(kind, icon, text, action = null, more = {}) {
 const NO_PLACE = "This browser can’t keep files here, for example in a private window, so saving offline is off.";
 
 function savedLine() {
-  const left = status.left ? ` ${some(status.left, "video preview")} not saved.` : "";
+  const left = status.left ? ` ${some(status.left, "video preview")} ${noWifi ? "skipped because this device is not on Wi-Fi" : "not saved"}.` : "";
   const missed = status.missed ? ` ${some(status.missed, "file")} could not be saved.` : "";
   if (!left && !missed) {
     line = null;
     return paint();
   }
-  tell("ok", "check-circle", `${some(status.photos, "photo")} saved.${left}${missed}`, status.missed ? ["Try again", () => void run(null, status.withVideos)] : ["Save videos", () => void run(null, true)]);
+  tell("ok", "check-circle", `${some(status.photos, "photo")} saved.${left}${missed}`, status.left ? ["Save videos", () => void run(null, true)] : ["Try again", () => void run(null, status.withVideos)]);
 }
 
 // ---- One save ----
@@ -94,9 +112,9 @@ function failed(error, videos) {
 async function run(planned, videos) {
   if (job) return;
   const stop = new AbortController();
-  const mine = { signal: stop.signal, done: 0, total: 0, bytes: 0, onStep: () => step(mine, stop) };
+  const mine = { signal: stop.signal, done: 0, total: 0, bytes: 0, onStep: () => job === mine && progress() }; // a download can end after the save did
   job = mine;
-  step(mine, stop);
+  tell("accent", "download", "Saving for offline: reading the album.", ["Pause", () => stop.abort()]);
   try {
     status = await save(planned || await planSave(), videos, mine);
     job = null;
@@ -109,11 +127,6 @@ async function run(planned, videos) {
     status = await readStatus().catch(() => null);
     paint();
   }
-}
-function step(mine, stop) {
-  if (job !== mine) return; // a download that ended after the save did
-  const text = mine.total ? `Saving for offline: ${count(mine.done)} of ${count(mine.total)} items, ${about(mine.bytes)}. Keep this tab open.` : "Saving for offline: reading the album.";
-  tell("accent", "download", text, ["Pause", () => stop.abort()]);
 }
 
 // ---- The dialog ----
@@ -146,12 +159,12 @@ async function offer() {
   if (!dialog.open) return;
   if (!planned) return body.replaceChildren("The album didn’t load. Check your connection and try again.");
   const videos = toggle("video", "Include video previews (720p)", planned.videos.length > 0);
-  const wifi = toggle("wifi", "Only on Wi-Fi", true);
+  const wifi = toggle("wifi", "Videos only on Wi-Fi", true);
   const bytes = () => planned.photoBytes + (videos.input.checked ? planned.videoBytes : 0);
   const go = press("is-primary", "", () => {
     dialog.close();
-    if (knowsWifi && wifi.input.checked && !onWifi()) return tell("neutral", "wifi-off", "Waiting: this device is not on Wi-Fi.", ["Save now", () => void run(planned, videos.input.checked)]);
-    void run(planned, videos.input.checked);
+    noWifi = videos.input.checked && knowsWifi && wifi.input.checked && !onWifi();
+    void run(planned, videos.input.checked && !noWifi);
   });
   const size = () => {
     body.replaceChildren(`Keeps ${some(planned.photos, "photo")}${planned.videos.length ? ` and ${some(planned.videos.length, "video preview")}` : ""} on this device for when you have no signal. About ${about(bytes())}.`);
@@ -184,7 +197,11 @@ function manage() {
 
 // Tiles whose video is not on the device say so while there is no network.
 export function sync() {
-  paint();
+  if (status && !allowZip && !away() && !job) { // the owner turned downloads off
+    void forget();
+    status = line = keptVideo = null;
+  }
+  if (!job) paint();
   for (const card of document.querySelectorAll(".video-card")) {
     const missing = away() && !!status && !keptVideo?.(card._file);
     const label = card.querySelector(".o3-missing");
