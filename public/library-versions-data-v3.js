@@ -22,13 +22,13 @@ function clusters([top, ...rest]) {
   return [...(like.length ? [[top, ...like]] : []), ...clusters(rest.filter((f) => !like.includes(f)))];
 }
 
-// `spare` is only a proposal. With equal pixels there is none until the owner picks one to keep.
+// `spare` is only a proposal, and never the one in the timeline when the larger is kept out of it. With equal pixels there is none until the owner picks one to keep.
 function group(copies, keepers) {
   const [top] = copies;
   const key = `v:${coreName(top.name)}|${moment(top)}|${shape(top).toFixed(2)}`;
   const picked = copies.find((f) => f.id === keepers.get(key));
   const keep = picked || top;
-  return { key, name: top.name, video: isVideo(top), copies, keep, picked: !!picked, spare: copies.filter((f) => f !== keep && (picked || smaller(f, keep))), extra: [], free: 0 };
+  return { key, name: top.name, video: isVideo(top), copies, keep, picked: !!picked, spare: copies.filter((f) => f !== keep && (picked || (smaller(f, keep) && !(keep.hid && !f.hid)))), extra: [], free: 0 };
 }
 
 // `apart` also holds folders ("in:<id>") that keep small versions on purpose.
@@ -40,7 +40,7 @@ export function versions({ all, folders }, apart = new Set(), keepers = new Map(
   const places = new Map(folders.map((f) => [f.id, f.names.join(" / ")]));
   return [...named.values()].filter((list) => list.length > 1)
     .flatMap((list) => clusters(list.sort((a, b) => pixels(b) - pixels(a) || b.size - a.size)))
-    .map((copies) => group(copies.map((f) => ({ ...f, place: places.get(f.in) || "My Drive" })), keepers)).filter((g) => !apart.has(g.key));
+    .map((copies) => group(copies.map((f) => ({ ...f, place: `${places.get(f.in) || "My Drive"}${f.hid ? " · not in the timeline" : ""}` })), keepers)).filter((g) => !apart.has(g.key));
 }
 
 export const spareBytes = (g) => g.spare.reduce((n, f) => n + f.size, 0);

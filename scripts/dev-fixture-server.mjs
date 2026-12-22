@@ -1056,7 +1056,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return serveMediaRequest(request, response, mediaRoot, MEDIA_PATH_PREFIX + name, logger);
   }
   if (decodedPath.startsWith("/api/library/")) {
-    const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`), request, request.method === "POST" ? JSON.parse((await Array.fromAsync(request)).join("") || "{}") : null);
+    const { status = 200, wait = 0, ...body } = await libraryFixture(new URL(request.url, `http://${HOST}`), request, request.method === "POST" ? JSON.parse((await Array.fromAsync(request)).join("") || "{}") : null);
     setTimeout(() => sendJson(response, status, body), wait);
     return;
   }

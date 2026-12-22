@@ -6,6 +6,7 @@ import { count, filesOf, idForTrash } from "./library-data-v3.js";
 import { openAlbum, startAlbum } from "./library-album-v3.js";
 import { coverItems } from "./library-arrange-v3.js";
 import { areFavs, favourite } from "./library-favourites-v3.js";
+import { areHidden, hidePhotos } from "./library-hidden-v3.js";
 import { gone, hide } from "./library-index-v3.js";
 import { openTags, startTags, untag } from "./library-people-v3.js";
 import { whileChoosing } from "./library-player-v3.js";
@@ -56,7 +57,8 @@ export function paintSelection() {
   $("pick-trash").disabled = !files.length;
   $("pick-album").disabled = !files.length;
   $("pick-collect").hidden = !page.folder();
-  $("pick-tag").disabled = $("pick-untag").disabled = $("pick-fav").disabled = !files.length;
+  $("pick-tag").disabled = $("pick-untag").disabled = $("pick-fav").disabled = $("pick-hide").disabled = !files.length;
+  $("pick-hide-text").textContent = areHidden([...picked.values()]) ? "Show in timeline" : "Keep out of timeline";
   $("pick-fav-text").textContent = areFavs([...picked.values()]) ? "Remove from favourites" : "Add to favourites";
   coverItems(onlyPicked());
   $("pick-untag").hidden = !page.person();
@@ -240,6 +242,11 @@ export function startSelection(options) {
   $("pick-tag").addEventListener("click", () => {
     $("pick-menu").hidePopover();
     openTags([...picked.values()], () => select(false));
+  });
+  $("pick-hide").addEventListener("click", () => {
+    $("pick-menu").hidePopover();
+    const files = [...picked.values()];
+    hidePhotos(files, !areHidden(files), () => select(false));
   });
   $("pick-fav").addEventListener("click", () => {
     $("pick-menu").hidePopover();

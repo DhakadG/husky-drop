@@ -1,5 +1,6 @@
 // Search, filters and months of the owner's library, over the index. No DOM.
 import { whenTaken } from "./share-order-v3.js";
+import { hider } from "./library-hidden-data-v3.js";
 import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
 
 const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
@@ -31,13 +32,15 @@ function placeFolders(rows, skip, gone) {
 
 // ponytail: everything is held and searched in the page. Tens of thousands of
 // photos are fine; a much larger Drive needs a search on the server.
-export function buildIndex(pages, skip = [], gone = new Set()) {
+export function buildIndex(pages, skip = [], gone = new Set(), hidden = undefined) {
   const skipped = new Set(skip);
   const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped, gone);
   const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice, and of a changed one the last row is right
   const shortcuts = new Map(pages.flatMap((p) => p.links || []).map((link) => [link[2] || link.join(), link]));
   const albums = Map.groupBy([...shortcuts.values()].filter((link) => !gone.has(link[2])), ([id]) => id); // also in these folders
   const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in) && !gone.has(idForTrash(f)));
+  const rule = hider(byId, hidden);
+  for (const f of seen) f.hid = rule.file(f); // whose rule keeps it out of the timeline, or ""
   const files = pairUp(seen).map((f) => {
     const when = whenTaken(f);
     return { ...f, when, albums: (albums.get(f.id) || []).map(([, folder]) => folder), words: plain(`${f.name} ${place(f.in).path} ${when ? day(when, { day: "numeric", month: "long", year: "numeric" }) : ""} ${f.cam || ""}`), link: `https://drive.google.com/file/d/${f.id}/view` };
@@ -53,7 +56,7 @@ export function buildIndex(pages, skip = [], gone = new Set()) {
 export function withPeople(data, people) {
   const known = people.map(({ id, name, files }) => {
     const ids = new Set(files);
-    const theirs = data.files.filter((f) => ids.has(f.id));
+    const theirs = data.files.filter((f) => ids.has(f.id) && !f.hid);
     return { id, name, ids, count: theirs.length, cover: theirs.find((f) => f.thumb) };
   });
   return { ...data, people: known.sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1)) };
@@ -139,7 +142,10 @@ function findFolders(index, ask) {
 
 export function find(index, ask) {
   const all = tests(index, ask);
-  return { folders: findFolders(index, ask), files: all.length ? index.files.filter((f) => all.every((test) => test(f))) : index.files };
+  const files = all.length ? index.files.filter((f) => all.every((test) => test(f))) : index.files;
+  // Who types a word or names a folder is looking for something; the rest is browsing.
+  const shown = ask.q || ask.in || ask.hid ? files : files.filter((f) => !f.hid);
+  return { folders: findFolders(index, ask), files: shown, out: ask.hid ? files.filter((f) => f.hid).length : files.length - shown.length };
 }
 
 export function suggest(index, q) {

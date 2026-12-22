@@ -342,6 +342,9 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   503 `busy`, 502 `unclear`, 422 `picture` when Drive has no picture of a file.
 - `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates, and `in:<folder id>` for folders whose small versions are left out; `POST` with
   `{key, apart: true or false}` adds or removes one. The groups themselves are found in the page, from the index.
+- `POST /api/library/hidden` with `{folders: [id], as: "all" | "only" | "show" | ""}` or
+  `{files: [id], as: "hide" | "show" | ""}` (up to 2,000) sets what stays out of the timeline; `""` takes the rule
+  away. Returns all rules, `{folders: {id: as}, files: {id: as}}`, which `GET /api/library/index` also has as `hidden`.
 - `GET /api/library/videos` returns `{copies: {fileId: [copyId, ms, w, h]}, failed: [id], asked: [id]}`, our own
   720p copies of videos. `POST` with `{files: [{id, name, size, mime}]}` (1 to 500 videos) asks for copies of
   videos that may be in no share, and starts a run where GitHub is connected; 202 `{ok, queued, dispatched, reason?}`.

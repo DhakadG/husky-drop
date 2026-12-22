@@ -17,6 +17,7 @@
 
 import { appLog } from "./applog.js";
 import { driveChanges, driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal, SHORTCUT } from "./library-drive.js";
+import { hiddenRules } from "./library-hidden.js";
 
 export { takenAt } from "./library-drive.js";
 import { unchanged } from "./r2-json.js";
@@ -178,8 +179,8 @@ const publicRead = (read, before) => read && { run: read.run, pages: read.pages,
 // `skip` names the folders the app itself fills with previews.
 export async function indexStatus(env) {
   if (!env.MEDIA_BUCKET) return json({ error: "search needs the media bucket", code: "off" }, 503);
-  const [{ state }, ...skip] = await Promise.all([loadState(env), env.KV.get("previews:folder"), env.KV.get("share-previews:folder")]);
-  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, old: publicRead(state.old) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}) });
+  const [{ state }, hidden, ...skip] = await Promise.all([loadState(env), hiddenRules(env), env.KV.get("previews:folder"), env.KV.get("share-previews:folder")]);
+  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, old: publicRead(state.old) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}), hidden });
 }
 
 // Reads on for up to 20 seconds. The page repeats this until `next` is gone.
