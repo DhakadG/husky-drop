@@ -3,6 +3,7 @@ import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
 import { withCopies } from "./library-copies-v3.js";
+import { drawChanges } from "./library-changes-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
@@ -25,8 +26,9 @@ const LISTS = {
   people: { name: "People" },
   favourites: { name: "Favourites" },
   duplicates: { name: "Duplicates" },
+  changes: { name: "Changes in Drive" },
 };
-const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates"].includes(id); // answered from the index
+const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -107,6 +109,7 @@ function drawFolder(view) {
 const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
+  if (view.id === "changes") return drawChanges(view, () => draw(view));
   if (view.id === "duplicates") {
     drawDuplicates(view, () => draw(view));
     return countDuplicates();

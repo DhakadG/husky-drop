@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The library notices what changes in Drive
+
+Files deleted in Drive stayed in the timeline and in search until the next nightly read, as tiles that said "no preview".
+
+- The library now follows Drive's list of changes: when it opens, each minute while it is open, and when a picture fails. Deleted files and everything in a deleted folder go, moved and renamed ones are right, new ones show, and files taken out of an album leave it. Tags and favourites hang on the file's id, so they follow a move and come back with a file from the trash.
+- What changed is one more page of the stored index, not a second index. The whole read each night stays, for folders of other people that Drive's list leaves out.
+- **Changes in Drive** is a new page. It compares the whole list from before the last nightly read with the list of now: deleted, moved (from where to where), renamed, copied (of what) and added. A deleted folder is one line with its number of files.
+- The place in the list of changes is taken before a whole read starts, so nothing that happens during the read is lost. The library has its own place: the one of the albums moves on without it.
+- "No picture" (404) and "Drive is busy" (503) are different answers now, for albums too. A tile asks a second time before it says "no preview". A failed picture alone never removes a file from the list.
+
 ## 2026-12-23 — Videos play in the library as they do in albums
 
 The first v3 library had a bare `<video>` with the browser's own controls, and tiles did nothing under the mouse.

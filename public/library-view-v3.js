@@ -1,6 +1,7 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, pairUp, thumb, tileState } from "./library-data-v3.js";
+import { follow } from "./library-index-v3.js";
 import { playOnHover } from "./library-player-v3.js";
 import { makeCopies } from "./library-copies-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -108,6 +109,7 @@ function tileName(f) {
   return [name, f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
 }
 
+const AGAIN_MS = 4000;
 function tile(f) {
   const state = tileState(f);
   const el = drive(f.link, `c-photo-tile ${f.raw ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
@@ -115,6 +117,7 @@ function tile(f) {
   el.setAttribute("aria-label", tileName(f));
   if (state === "ready") {
     const img = set(document.createElement("img"), { alt: "", loading: "lazy", decoding: "async", src: thumb(f) });
+    let tried = false;
     img.addEventListener("error", () => {
       img.remove();
       if (!navigator.onLine) return unsaved(el, img, f);
@@ -123,7 +126,14 @@ function tile(f) {
         img.src = thumb(f);
         return el.prepend(img);
       }
-      blind(el, f, "none");
+      if (tried) return blind(el, f, "none");
+      // Deleted in Drive just now, or Drive was busy. Ask what changed, then for the picture once more.
+      tried = true;
+      follow();
+      setTimeout(() => {
+        img.src = thumb(f);
+        el.prepend(img);
+      }, AGAIN_MS + Math.random() * AGAIN_MS);
     });
     el.append(img);
   } else blind(el, f, state);

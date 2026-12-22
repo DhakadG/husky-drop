@@ -1,20 +1,22 @@
 // The index behind search, filters and the timeline of the owner's library:
 // one row for every photo, video and folder that Drive shows the owner.
 //
-//   R2  library/state.json       { live, next, old }
-//         live  the finished read that search uses   { run, pages, files, at }
-//         next  the read in progress                 { run, pages, files, startedAt, phase, token, queue, asking, seen, batch }
+//   R2  library/state.json       { live, next, old, gone, askedAt }
+//         live  the finished read that search uses   { run, pages, files, at, base, since }
+//         next  the read in progress                 { run, pages, files, startedAt, movedAt, since, phase, token, queue, asking, seen, batch }
 //         old   the read before `live`; a page may still be loading it
-//         gone  files moved to the trash since the last read began { id: time }
-//   R2  library/<run>/<n>.json   { folders, files, links: [[file, folder]] }: one answer of Drive
+//         gone  files, folders and shortcuts that left since the last read began { id: time }
+//   R2  library/<run>/<n>.json   { folders, files, links: [[file, folder, shortcut]] }: one answer of Drive
 //
 // Drive lists the whole Drive flat, 1,000 rows a call, so every read starts
-// from zero and nothing is merged. Files inside a folder that somebody else
+// from zero and nothing is merged. What changes after it is followed by
+// library-changes.js, which adds pages after the first `base` ones: of two rows
+// with one id the later is right. Files inside a folder that somebody else
 // shared may be missing from that list, so those folders are walked after it.
 // The browser searches: the Worker only stores the pages and hands them out.
 
 import { appLog } from "./applog.js";
-import { driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal } from "./library-drive.js";
+import { driveChanges, driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal, SHORTCUT } from "./library-drive.js";
 
 export { takenAt } from "./library-drive.js";
 import { unchanged } from "./r2-json.js";
@@ -22,20 +24,19 @@ import { chunkBudget } from "./share-index.js";
 import { cleanText, json } from "./util.js";
 
 const STATE = "library/state.json";
-const pageKey = (run, n) => `library/${run}/${n}.json`;
-const SHORTCUT = "application/vnd.google-apps.shortcut";
-const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
+export const pageKey = (run, n) => `library/${run}/${n}.json`;
+export const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
 const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
 const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
 const CHUNK_MS = 20_000;
 
-async function loadState(env) {
+export async function loadState(env) {
   const obj = await env.MEDIA_BUCKET.get(STATE);
   return { etag: obj?.etag, state: (obj && (await obj.json().catch(() => null))) || {} };
 }
 // The nightly read and an open page may both work on one read. Only the one
 // that saw the latest state may write; the other gets null and stops.
-const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringify(state), unchanged(etag));
+export const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringify(state), unchanged(etag));
 
 // ---- Rows ----
 
@@ -45,17 +46,19 @@ export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
   return model.toLowerCase().startsWith(make.toLowerCase().split(" ")[0]) ? model : cleanText(`${make} ${model}`, 80);
 }
 
-function mediaRow(f) {
+export function mediaRow(f) {
   const img = f.imageMediaMetadata || {};
   const row = { ...fileRow(f), cam: cameraName(img), gps: img.location ? 1 : 0 };
   delete row.link; // the page makes it from the id
   return Object.fromEntries(Object.entries(row).filter(([k, v]) => v || k === "mine")); // thousands of rows: leave out what is empty
 }
 
-function treeRow(f) {
+export function treeRow(f) {
   const { id, name, owner, locked } = folderRow(f);
   return { id, name, in: f.parents?.[0] || "", ...(owner && { owner }), ...(locked && { locked }) };
 }
+
+export const linkRow = (f) => f.shortcutDetails?.targetId && f.parents?.[0] && [f.shortcutDetails.targetId, f.parents[0], f.id];
 
 // ---- Reading Drive ----
 
@@ -89,7 +92,7 @@ async function readPage(env, next) {
   const rows = answer.files || [];
   const folders = rows.filter((f) => f.mimeType === FOLDER).map(treeRow);
   const files = rows.filter((f) => f.mimeType !== FOLDER && f.mimeType !== SHORTCUT).map(mediaRow);
-  const links = rows.filter((f) => f.mimeType === SHORTCUT && f.shortcutDetails?.targetId && f.parents?.[0]).map((f) => [f.shortcutDetails.targetId, f.parents[0]]);
+  const links = rows.filter((f) => f.mimeType === SHORTCUT).map(linkRow).filter(Boolean);
   await env.MEDIA_BUCKET.put(pageKey(next.run, next.pages), JSON.stringify({ folders, files, links }), { httpMetadata: { contentType: "application/json" } });
   noteShared(next, folders);
   next.pages += 1;
@@ -97,12 +100,13 @@ async function readPage(env, next) {
   advance(next, answer.nextPageToken);
 }
 
-const begin = () => ({ run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], asking: [], seen: [], batch: FOLDERS_AT_ONCE });
+// The place in the list of changes comes first, so nothing that happens during the read is missed.
+const begin = async (env) => ({ since: (await driveChanges(env, "/startPageToken")).startPageToken, run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], asking: [], seen: [], batch: FOLDERS_AT_ONCE });
 
 function finish(state) {
-  const { run, pages, files, startedAt } = state.next;
+  const { run, pages, files, startedAt, since } = state.next;
   const gone = Object.fromEntries(Object.entries(state.gone || {}).filter(([, at]) => at >= startedAt)); // this read may have seen those
-  return { live: { run, pages, files, at: Date.now() }, next: null, old: state.live || null, gone };
+  return { live: { run, pages, files, at: Date.now(), base: pages, since }, next: null, old: state.live || null, gone };
 }
 
 // The index lists a trashed file until the next read, so search has to be told.
@@ -134,7 +138,7 @@ async function recover(env, state, error) {
   }
   if (error.drive !== 400 || !next.token) return false;
   // Drive forgets where a list stopped after some hours. Start over then.
-  state.next = begin();
+  state.next = await begin(env);
   return true;
 }
 
@@ -142,13 +146,14 @@ async function recover(env, state, error) {
 // when somebody else moved on meanwhile.
 async function step(env) {
   const { state, etag } = await loadState(env);
-  state.next ||= begin();
+  state.next ||= await begin(env);
   const reading = state.next;
   try {
     await readPage(env, state.next);
   } catch (error) {
     if (!(await recover(env, state, error))) throw error;
   }
+  state.next.movedAt = Date.now();
   if (state.next.phase) {
     if (!(await saveState(env, state, etag))) return null;
     if (state.next !== reading) await dropPages(env, reading); // only now: somebody else may have finished it
@@ -168,13 +173,13 @@ async function steps(env, left, until) {
 
 // ---- Routes and the nightly read ----
 
-const publicRead = (read, before) => read && { run: read.run, pages: read.pages, files: read.files, ...(read.at && { at: read.at }), ...(read.phase && { phase: read.phase }), ...(before && { of: before }) };
+const publicRead = (read, before) => read && { run: read.run, pages: read.pages, files: read.files, ...(read.at && { at: read.at }), ...(read.base && { base: read.base }), ...(read.phase && { phase: read.phase }), ...(before && { of: before }) };
 
 // `skip` names the folders the app itself fills with previews.
 export async function indexStatus(env) {
   if (!env.MEDIA_BUCKET) return json({ error: "search needs the media bucket", code: "off" }, 503);
   const [{ state }, ...skip] = await Promise.all([loadState(env), env.KV.get("previews:folder"), env.KV.get("share-previews:folder")]);
-  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}) });
+  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, old: publicRead(state.old) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}) });
 }
 
 // Reads on for up to 20 seconds. The page repeats this until `next` is gone.

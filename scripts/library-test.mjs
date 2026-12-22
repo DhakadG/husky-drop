@@ -93,6 +93,10 @@ const picture = await libraryApi(new Request(pictureUrl), { ...env, MEDIA_BUCKET
 assert.equal(picture.status, 200);
 assert.deepEqual(puts, []);
 assert.match(picture.headers.get("cache-control"), /private/);
+// "No picture" and "not now" are told apart: the page asks again only after the second.
+globalThis.fetch = async (input) => (new URL(input).pathname.includes("/files/busy") ? new Response("no", { status: 429 }) : new URL(input).pathname.includes("/files/deleted") ? new Response("no", { status: 404 }) : drive(input));
+const without = await Promise.all(["busy", "deleted"].map((id) => libraryApi(new Request("https://x/"), env, {}, new URL(`https://x/api/library/thumb/${id}/abc`))));
+assert.deepEqual(without.map((r) => r.status), [503, 404]);
 
 // ---- The page's own rules ----
 const f = (name, over = {}) => ({ id: name, name, mime: "image/jpeg", in: "d", thumb: true, added: 0, ...over });
@@ -123,7 +127,7 @@ assert.equal(cardLine({ owner: "Rahul" }, { count: 1000, more: true }), "From Ra
 assert.equal(cardLine({ shortcut: true }, { closed: true }), "Target deleted or not shared with you");
 assert.equal(cardLine({}, null), "", "no count is not zero");
 assert.deepEqual([clock(42_400), clock(3_725_000)], ["0:42", "1:02:05"]);
-for (const id of ["root", "shared", "videos", "abc_-1"]) assert.equal(route(address(id)), id);
+for (const id of ["root", "shared", "videos", "changes", "abc_-1"]) assert.equal(route(address(id)), id);
 assert.equal(route("/library/nope"), "");
 assert.deepEqual(crumbs({ id: "x", name: "X", top: "shared", above: [] }).map((c) => c.name), ["Shared with me", "X"]);
 
