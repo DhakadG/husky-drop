@@ -4,7 +4,7 @@
 // Object now applies them through serialBatches; checked here with a KV
 // whose reads and writes take time, as they do in production.
 import assert from "node:assert/strict";
-import { applyPreviewReports, previewIndex, serialBatches } from "../src/previews.js";
+import { applyPreviewReports, isRough, listPendingPreviews, previewIndex, serialBatches } from "../src/previews.js";
 
 const kv = new Map();
 let writes = 0;
@@ -37,4 +37,15 @@ const after = await previewIndex(env);
 assert.equal(after.files["orig-0"].ms, 4200, "a backfilled duration lands");
 assert.equal(after.files["orig-1"].ms, 0, "but not on an entry whose preview was replaced");
 assert.ok(after.files["orig-12"], "and a report sent at the same time is kept");
+
+// Copies of the first recipe are made again: after the videos that have none, portrait 4K first,
+// and not for ever when one keeps failing. The old copy stays in the index until then.
+const old = (w, h, more) => ({ id: `copy-${h}`, w, h, ...more });
+kv.set("previews:index", JSON.stringify({ files: { land: old(3840, 2160), tall: old(2160, 3840), small: old(1280, 720), fresh: old(2160, 3841, { v: 2 }), stuck: old(2160, 3842) }, failed: { stuck: { tries: 3 } }, asked: [{ id: "none", name: "n.mov" }] }));
+kv.set("previews:tree_cache2", JSON.stringify([{ folderId: "f", videos: [{ id: "land", name: "land.mov", size: 7 }, { id: "small", name: "s.mp4" }] }]));
+const { pending } = await (await listPendingPreviews(new Request("https://x/?cached=1&limit=20"), env)).json();
+assert.deepEqual(pending.map((f) => f.id), ["none", "tall", "land"]);
+assert.equal(pending[2].name, "land.mov");
+await applyPreviewReports(env, null, [{ runId: "again", done: [{ id: "tall", previewId: "better", w: 2160, h: 3840 }] }]);
+assert.equal(isRough((await previewIndex(env)).files.tall), false, "the new copy counts as good");
 process.stdout.write("preview-report-test: ok\n");

@@ -33,7 +33,7 @@ function group(copies, keepers) {
 
 // `apart` also holds folders ("in:<id>") that keep small versions on purpose.
 export function versions({ all, folders }, apart = new Set(), keepers = new Map()) {
-  // A video without a picture from Drive has the size of our 720p copy in its row.
+  // A video without a picture from Drive has the size of our own copy in its row.
   const own = all.filter((f) => f.mine && f.thumb && f.size && !f.rev.startsWith("m") && fits(f) && !apart.has(`in:${f.in}`));
   const once = new Map([...own].sort((a, b) => b.added - a.added).map((f) => [`${f.rev}-${f.size}`, f])); // of exact copies, the oldest
   const named = Map.groupBy([...once.values()], (f) => `${coreName(f.name)}|${isVideo(f) ? "" : f.taken}`);

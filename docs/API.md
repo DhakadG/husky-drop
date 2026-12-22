@@ -346,7 +346,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   `{files: [id], as: "hide" | "show" | ""}` (up to 2,000) sets what stays out of the timeline; `""` takes the rule
   away. Returns all rules, `{folders: {id: as}, files: {id: as}}`, which `GET /api/library/index` also has as `hidden`.
 - `GET /api/library/videos` returns `{copies: {fileId: [copyId, ms, w, h]}, failed: [id], asked: [id]}`, our own
-  720p copies of videos. `POST` with `{files: [{id, name, size, mime}]}` (1 to 500 videos) asks for copies of
+  Our own copies of videos, 1080p at most (a fifth value of 1 marks an old, rough copy that will be made again). `POST` with `{files: [{id, name, size, mime}]}` (1 to 500 videos) asks for copies of
   videos that may be in no share, and starts a run where GitHub is connected; 202 `{ok, queued, dispatched, reason?}`.
 - `GET /api/library/video/:id/:rev` streams the copy of a video, with Range. `:id` is the original; `:rev` is the
   first 16 letters and digits of the copy's id.
