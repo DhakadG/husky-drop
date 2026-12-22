@@ -53,6 +53,7 @@
 .vw3 .pswp-video-controls :is(output, span) { flex: none; min-width: 32px; font: 400 13px/18px var(--font-sans); font-variant-numeric: tabular-nums; }
 .vw3 .pswp-video-controls span { color: var(--color-text-3); }
 .vw3 .pswp-video-controls .pswp-video-note { display: none; }
+.vw3 .pswp-video-wrap:fullscreen .pswp-video-controls { top: auto; bottom: max(var(--space-12), env(safe-area-inset-bottom)); }
 .vw3 .pswp-video-controls input { flex: 1; height: 24px; accent-color: var(--color-accent); }
 .vw3 .pswp-video-wrap[data-video-state="error"] :is(.pswp-video-media, .pswp-video-controls) { visibility: hidden; }
 .vw3 .pswp-video-error { width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; background: none; box-shadow: none; }
@@ -67,6 +68,14 @@
 .vw3-fail-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); pointer-events: auto; }
 .vw3-soft { position: absolute; left: 50%; bottom: calc(var(--viewer-bottom-space, 88px) + var(--space-8)); z-index: 2; translate: -50% 0; display: flex; align-items: center; gap: var(--space-8); padding: 0 var(--space-4) 0 var(--space-16); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text); white-space: nowrap; }
 
+@media (min-width: 641px) {
+  .vw3.has-info > .vw3-fail { right: 340px; }
+  .vw3.has-info > .vw3-soft { left: calc(50% - 170px); }
+}
+@media (max-width: 359px) { /* leave the position slider room to be dragged */
+  .vw3 .pswp-video-controls { gap: 2px; }
+  .vw3 .pswp-video-controls > span { display: none; }
+}
 @media (max-width: 640px), (hover: none) {
   .vw3-keys { display: none; }
 }

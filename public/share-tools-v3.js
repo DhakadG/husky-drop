@@ -62,7 +62,7 @@ export function syncShow(other) {
   $("v3-show-other").hidden = !(other > 0) && $("filter").value !== "other";
 }
 
-function drive(id, value, type = "change") {
+export function drive(id, value, type = "change") {
   $(id).value = value;
   $(id).dispatchEvent(new Event(type));
 }
@@ -137,8 +137,8 @@ function restore() {
   if (!base) return;
   api.setCurrent(base);
   // A new server sort order during the search: the loaded pages are in the old one.
+  api.render(); // first, so a reload that fails leaves the folder and not the results
   if (order !== api.listOrder() && base.folders.some((f) => f.nextPageToken)) api.reload();
-  else api.render();
 }
 
 function clear() {
@@ -159,6 +159,12 @@ export function reset() {
 }
 
 export const stop = () => api && cancel();
+
+// Select mode hides the field: a search still on its way must not change the tiles under it.
+export function settle() {
+  cancel();
+  $("search-input").value = api.current()?.search || "";
+}
 
 // A folder on a page of its parent that is not loaded: the search result knows it.
 export const pathStep = (fid) => trail.find((c) => c.fid === fid);

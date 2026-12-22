@@ -149,7 +149,12 @@ async function init() {
   const returnHash = sessionStorage.getItem(`lhdb_sreturn_${slug}`);
   if (returnHash) {
     sessionStorage.removeItem(`lhdb_sreturn_${slug}`);
-    if (!V3 && returnHash.startsWith("?")) return location.replace(location.pathname + returnHash); // sign-in came back without ?ui=3
+    if (!V3 && returnHash.startsWith("?")) { // sign-in came back without ?ui=3
+      const place = new URL(returnHash, location.href);
+      const failed = new URLSearchParams(location.search).get("signinError");
+      if (failed) place.searchParams.set("signinError", failed);
+      return location.replace(place);
+    }
     if (location.hash.length <= 1) history.replaceState(null, "", returnHash);
   }
   if (meta.state === "expired") return showShareGone("expired", "This share has closed.", "Ask whoever sent it for a fresh link.");
@@ -361,11 +366,15 @@ async function showGallery() {
   const fids = location.hash.slice(1).split("/").filter(Boolean);
   loadFolderStats();
   await openAlbum(fids);
-  if (V3 && new URLSearchParams(location.search).has("item")) {
-    const gone = () => toast("That photo is not here any more", "It may have been moved or removed. Here is the rest of the album.", "info");
-    await import("./share-viewer-v3.js").then((m) => m.openLinked(gone)).catch(() => toast("That photo could not be opened", "Check your connection, then tap it in the album.", "error"));
-  }
+  await openItem();
   installSmartGalleryHeader();
+}
+
+// The photo a link names, once its folder is on the page.
+async function openItem() {
+  if (!V3 || !new URLSearchParams(location.search).has("item")) return;
+  const gone = () => toast("That photo is not here any more", "It may have been moved or removed. Here is the rest of the album.", "info");
+  await import("./share-viewer-v3.js").then((m) => m.openLinked(gone)).catch(() => toast("That photo could not be opened", "Check your connection, then tap it in the album.", "error"));
 }
 
 function installV3Tools() {
@@ -380,7 +389,7 @@ function installV3Tools() {
     render: () => render(),
     listOrder,
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
-    openHash: onPopState,
+    openHash: () => onPopState(),
   });
   v3.zip.install({
     slug,
@@ -416,10 +425,21 @@ async function openAlbum(fids) {
   await restorePath(fids);
 }
 
+// Folders come first in a listing, so one that is not on the page is on the next few.
+async function findFolder(fid, pages = 10) {
+  const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
+  const folder = (current?.folders || []).find((f) => f.nextPageToken && f.subfolders?.length);
+  if (sub || !V3 || !folder || !pages) return sub;
+  const page = await prefetchMore(folder).catch(() => null);
+  if (!page) return null;
+  addPage(folder, page);
+  return findFolder(fid, pages - 1);
+}
+
 async function restorePath(fids) {
   if (V3 && !current) return; // the root never loaded: an error is showing, not an empty album
   for (const [i, fid] of fids.entries()) {
-    const sub = (current?.folders || []).flatMap((f) => f.subfolders || []).find((s) => s.fid === fid) || (V3 && v3.tools.pathStep(fid));
+    const sub = await findFolder(fid);
     if (!sub) {
       // Stale or foreign path: stay where we got to and fix the URL.
       history.replaceState(null, "", crumbs.length > 1 ? `#${crumbs.slice(1).map((c) => c.fid).join("/")}` : location.pathname + (V3 ? location.search : ""));
@@ -589,10 +609,10 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       const fids = location.hash.slice(1).split("/").filter(Boolean);
       done();
       v3.showLoadError(host, () => {
-        if (current && !quiet) return navigate(entry, { push, fromHistory }); // the folder that failed
+        if (current && !quiet) return navigate(entry, { push, fromHistory }).then(openItem); // the folder that failed
         crumbs.splice(1); // or navigate() skips the folder already last in the trail
         setCurrent(null); // or a second failure restores the path from an old listing
-        return openAlbum(fids);
+        return openAlbum(fids).then(openItem);
       });
     } else {
       toast("Could not open folder", String(err.message || err).slice(0, 80), "err");
@@ -609,8 +629,8 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
   }
 }
 
-async function onPopState() {
-  if (V3 && vs.v3?.popItem()) return;
+async function onPopState(event) {
+  if (V3 && event && vs.v3?.popItem()) return; // a search result is a new folder, not a step back
   const fids = (location.hash.slice(1) || "").split("/").filter(Boolean);
   const targetFid = fids.at(-1) || "";
   const idx = crumbs.findIndex((c) => c.fid === targetFid);
@@ -841,7 +861,22 @@ function updateLoadMoreCopy(button, folder, state = "") {
   button.querySelector(".load-more-sub").textContent = total ? `${loaded} of ${total} shown` : `${loaded} shown - counting total`;
 }
 
-async function loadMore(folder, button) {
+function addPage(folder, page) {
+  folder._prefetch = null;
+  folder._prefetchPromise = null;
+  folder.files.push(...page.files);
+  for (const sub of page.subfolders || []) {
+    if (!folder.subfolders.some((s) => s.fid === sub.fid)) folder.subfolders.push(sub);
+  }
+  folder.nextPageToken = page.nextPageToken;
+}
+
+function loadMore(folder, button) {
+  folder._more = nextPage(folder, button);
+  return folder._more;
+}
+
+async function nextPage(folder, button) {
   button.disabled = true;
   updateLoadMoreCopy(button, folder, "loading");
   // Tiles in the space the next page will fill, so the page does not sit
@@ -852,15 +887,9 @@ async function loadMore(folder, button) {
   button.insertAdjacentElement("beforebegin", pending);
   try {
     const page = await prefetchMore(folder);
-    folder._prefetch = null;
-    folder._prefetchPromise = null;
     if (!page) throw new Error("No page returned");
     const newIds = new Set((page.files || []).map((file) => file.id));
-    folder.files.push(...page.files);
-    for (const sub of page.subfolders || []) {
-      if (!folder.subfolders.some((s) => s.fid === sub.fid)) folder.subfolders.push(sub);
-    }
-    folder.nextPageToken = page.nextPageToken;
+    addPage(folder, page);
     if (!appendPage(folder, button, page)) render(newIds);
   } catch {
     button.disabled = false;
@@ -912,7 +941,8 @@ function appendPage(folder, button, page) {
 // the "Load next" button (appends when it can), so the grid stays in step.
 export function loadNextPage(folder) {
   const button = [...document.querySelectorAll(".load-more-card")].find((b) => b._folder === folder);
-  return button && !button.disabled ? loadMore(folder, button) : null;
+  if (!button) return null;
+  return button.disabled ? folder._more : loadMore(folder, button);
 }
 
 export async function prefetchMore(folder) {

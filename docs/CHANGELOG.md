@@ -34,6 +34,20 @@ the way they are. Goal-by-goal status for the September round lives in
 - **Known limit:** a linked item past the first 2,000 files of a folder reads
   as "not here any more".
 
+Review round (CodeRabbit), the parts that explain themselves badly in code:
+
+- A photo opened from search has its own folder in the address, so a reload or a
+  copied link finds it. The history entry keeps the folder it was opened over
+  (`at`), which is what Back and Forward compare.
+- A linked item is looked up in the folder's files, not in the filtered tiles; a
+  saved filter that hides it is set back to All. A page that fails to load is
+  an error, not "that photo is not here any more".
+- A folder link past the first listing page is found by reading on (folders
+  come first in a listing), at most ten pages.
+- "Download original" ignores the smaller-file preference; plain Download does not.
+- Not changed: the ZIP tracker stops hearing about Cancel after 60 reports. The
+  cap keeps subrequests bounded, and our page aborts the download itself.
+
 ## 2026-12-22 — Arukura v3 gallery: select mode and ZIP progress (PR 5c)
 
 - **"All" is a scope, not a list.** The gallery is paged, so a list of what is

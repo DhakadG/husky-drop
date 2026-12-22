@@ -9,7 +9,7 @@ import { viewerChrome, vs } from "./share-viewer-state.js";
 import { mountStrip } from "./share-viewer-strip.js";
 import { formatVideoTime, openViewer } from "./share-viewer.js";
 import { loadNextPage } from "./share.js";
-import { h, i3 } from "./share-tools-v3.js";
+import { drive, h, i3 } from "./share-tools-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
 import { until } from "./share-v3.js";
 
@@ -19,6 +19,7 @@ const phone = matchMedia("(max-width: 640px)");
 
 let ui = null; // the open viewer's elements
 let infoSeq = 0;
+let opened = 0; // viewers opened so far
 let cold = false; // the next viewer was opened by a link, not a tile
 
 const fileNow = () => vs.pswp?.currSlide?.data?.file;
@@ -34,13 +35,18 @@ function button(cls, label, action, ...kids) {
   return el;
 }
 
-const downloadButton = (file, kind = "is-primary") => button(`c-button ${kind}`, "", () => void downloadFile(file), i3("download"), "Download original");
+const downloadButton = (file, kind = "is-primary") => button(`c-button ${kind}`, "", () => void downloadFile(file, { original: true }), i3("download"), "Download original");
 
 // ---- The address ----
 
+// A search result can sit in another folder: the address names that folder, and
+// the history entry (`at`) the one the viewer was opened over.
+const here = () => crumbs.slice(1).map((c) => c.fid);
+const itemAddress = (file) => itemUrl(location.href, file.id, file.path || here());
+
 // The item gets its own history entry, so Back closes the viewer.
 function pushItem(file) {
-  if (!history.state?.viewer) history.pushState({ ...history.state, viewer: true }, "", itemUrl(location.href, file.id));
+  if (!history.state?.viewer) history.pushState({ ...history.state, viewer: true, at: here().join("/") }, "", itemAddress(file));
 }
 
 let addressTimer = 0;
@@ -48,13 +54,13 @@ function followItem(file) {
   clearTimeout(addressTimer);
   // Safari throws after 100 history calls in 30 s, and holding an arrow key gets there.
   addressTimer = setTimeout(() => {
-    if (vs.pswp && history.state?.viewer) history.replaceState(history.state, "", itemUrl(location.href, file.id));
+    if (vs.pswp && history.state?.viewer) history.replaceState(history.state, "", itemAddress(file));
   }, 300);
 }
 
 // True when a history step only opened or closed the viewer.
 export function popItem() {
-  if (location.hash.slice(1) !== crumbs.slice(1).map((c) => c.fid).join("/")) {
+  if ((history.state?.viewer ? history.state.at : location.hash.slice(1)) !== here().join("/")) {
     vs.pswp?.close();
     return false;
   }
@@ -70,19 +76,34 @@ export function popItem() {
 
 const indexOf = (id) => lightboxItems.findIndex((file) => file.id === id);
 
+async function pageUntil(album, found, pages = MAX_PAGES - 1) {
+  const folder = album.folders.find((f) => f.nextPageToken);
+  if (found() || !folder || !pages) return;
+  const token = folder.nextPageToken;
+  await loadNextPage(folder);
+  if (folder.nextPageToken === token && !found()) throw new Error("the next page did not load");
+  await pageUntil(album, found, pages - 1);
+}
+
 // A page opened on ?item=: show that item over its folder.
 export async function openLinked(missing) {
   const id = new URLSearchParams(location.search).get("item");
-  if (!current) return; // the folder did not load; Retry keeps the address
+  if (!current || location.hash.slice(1) !== here().join("/")) return; // the folder did not load; Retry keeps the address
+  const album = current;
+  const was = opened;
+  const left = () => current !== album || opened !== was; // the visitor went on without it
   const reloaded = history.state?.viewer;
   if (!reloaded) history.replaceState(history.state, "", itemUrl(location.href)); // closing lands on the album
-  const folder = current.folders[0];
-  for (let n = 1; indexOf(id) < 0 && folder?.nextPageToken && n < MAX_PAGES; n++) await loadNextPage(folder);
+  const loaded = () => album.folders.some((folder) => folder.files.some((file) => file.id === id));
+  await pageUntil(album, () => loaded() || left());
+  if (left()) return;
+  if (loaded() && indexOf(id) < 0) drive("filter", "all"); // hidden by the saved filter
   const index = indexOf(id);
   if (index < 0) {
     history.replaceState({ ...history.state, viewer: false }, "", itemUrl(location.href));
     return missing();
   }
+  if (reloaded) history.replaceState({ ...history.state, at: here().join("/") }, "", location.href);
   cold = !reloaded;
   await openViewer(index);
 }
@@ -110,7 +131,7 @@ function topBar(linked) {
 
 async function copyLink(el) {
   const file = fileNow();
-  const ok = await navigator.clipboard.writeText(itemUrl(location.href, file.id, file.path)).then(() => true, () => false);
+  const ok = await navigator.clipboard.writeText(itemAddress(file)).then(() => true, () => false);
   if (!ui) return;
   ui.say.textContent = ok ? "Link copied" : "Could not copy the link";
   el.replaceChildren(i3(ok ? "check" : "alert"));
@@ -132,6 +153,7 @@ export const options = {
 };
 
 export function mount(instance, file) {
+  opened += 1;
   const linked = cold;
   cold = false;
   const root = instance.element;
