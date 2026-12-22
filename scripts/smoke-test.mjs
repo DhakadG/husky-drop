@@ -1237,6 +1237,15 @@ async function main() {
     assert.equal(foldersBlob.folders["drive-folder"].files, 4, "root direct files");
     assert.equal(foldersBlob.folders["nested-folder"].files, 2, "nested direct files");
     assert.equal(foldersBlob.folders["drive-folder"].cover?.id, "file-img", "cover is the newest photo with a thumbnail");
+    const adminGet = async (path) => (await worker.fetch(request(path, { headers: { authorization: "Bearer test-admin" } }), driveEnv)).json();
+    const shareView = await adminGet("/api/admin/shares/drive-share");
+    assert.equal(shareView.folders.reduce((n, f) => n + f.files, 0), 6, "folder cards count every indexed file once");
+    assert.deepEqual(shareView.folders.map((f) => [f.id, f.files]).sort(), [["drive-folder", 4], ["nested-folder", 2]], "one shared folder shows its subfolders and its loose files");
+    assert.ok(shareView.folders.find((f) => f.id === "drive-folder").covers.some((src) => src.includes("file-img")));
+    assert.equal(shareView.share.index.files, 6);
+    assert.ok((await adminGet("/api/admin/shares/drive-share/cover")).cover.includes("drive-share"));
+    assert.equal((await adminGet("/api/admin/shares/nope")).error, "share not found");
+    assert.equal((await worker.fetch(request("/api/admin/shares/drive-share"), driveEnv)).status, 401);
     const kvWritesBefore = driveEnv.KV.values.size;
     res = await worker.fetch(publicJsonRequest("/api/share/summary", { slug: "drive-share", pin: "2468" }), driveEnv);
     const listCallsBefore = calls.listPageSizes.length;

@@ -41,6 +41,24 @@ const sessions = () => [
   { sessionId: "s-ananya-1", slug: "himachal", viewer: "", startedAt: back(320), lastAt: back(300), files: 52, errors: 0, events: [{ t: "session_start", name: "", at: back(320), data: {} }, { t: "upload_complete", name: "ANANYA_1000.JPG", at: back(300), data: { uploadSessionId: "up-ananya" } }] },
 ];
 
+const share = (slug, label, files, opens, over = {}) => ({
+  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, theme: { welcome: "" }, indexSchedule: null,
+  index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
+  stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
+});
+const shares = (fx) => [
+  share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7) }),
+  share("wedding-album", "Wedding · Sana & Kabir", 1402, 5890, { requireAuth: true, hasPin: true }),
+  share("office-offsite", "Office offsite", 86, 320, { disabled: true, state: "paused" }),
+  share("old-drive", "Raw files", null, 1, { mode: "redirect" }),
+  share("new-one", "Just made", null, 0),
+  ...(fx === "long" ? Array.from({ length: 12 }, (_, i) => share(`many-${i}`, `A very long share title that goes on and on <b>and</b> never stops ${i}`, i * 9, i)) : []),
+];
+const still = (n) => `/api/fixtures/media/${n % 2 ? "landscape" : "portrait"}-image`;
+const card = (name, files, over = {}) => ({ id: `f-${name}`, name, files, videos: 0, bytes: files * 9e6, waiting: 0, covers: [still(1), still(2), still(3)], ...over });
+const CARDS = { "himachal-trip": [card("Day 1 · Manali", 86), card("Day 2 · Solang", 64), card("Videos", 18, { videos: 18, waiting: 3 }), card("Loose files with a very long folder name that cannot fit", 46, { covers: [] })], "office-offsite": [] };
+const WATCHED = [{ email: "priya@example.com", name: "Priya Sharma", at: back(12) }, { email: "rahul@example.com", name: "", at: back(300) }, { email: "ananya@example.com", name: "Ananya", at: back(60 * 24 * 9) }];
+
 const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/overview": (fx) => ({
@@ -48,7 +66,7 @@ const bodies = {
     driveDown: fx === "drive",
     totals: {},
     links: fx === "first" ? [] : links(fx),
-    shares: fx === "first" ? [] : [{ slug: "wedding-album", label: "Wedding album" }],
+    shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
@@ -64,10 +82,10 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (path !== "/api/admin/me" && fx === "error") return sendJson(response, 500, { error: "internal error" });
   if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
-  const rest = path.match(/^\/api\/admin\/(links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
+  const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
   const run = rest ? KINDS[rest[1]] : WRITES[path];
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
-  if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), send: (status, body) => sendJson(response, status, body) });
+  if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
   if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
   return sendJson(response, 200, bodies[path](fx));
 }
@@ -121,7 +139,15 @@ const known = (run) => (c) => {
   const found = links(c.fx).find((l) => l.slug === c.slug);
   return found ? run(found, c) : c.send(404, { error: "link not found" });
 };
+const shareRoute = (c) => {
+  const found = shares(c.fx).find((x) => x.slug === c.slug);
+  if (!found) return c.send(404, { error: "share not found" });
+  if (c.path.endsWith("/cover")) return c.send(200, { cover: found.index ? still(c.slug.length) : "" });
+  if (c.request.method !== "GET") return changeLink({ ...found, settings: {}, notify: {}, index: null }, c);
+  return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });
+};
 const KINDS = {
+  shares: shareRoute,
   links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };

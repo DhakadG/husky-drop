@@ -391,6 +391,13 @@ pixel work with sharp + libraw + libheif + exiftool.
   chunked outcome switch for finished copy/archive jobs.
 - `GET /api/admin/logs?limit&area&level&before` — app log rows from the
   Durable Object (`{id, at, level, area, message, detail}`).
+- `GET /api/admin/shares/:slug` — one share for the v3 admin: `{share, folders,
+  viewers}`. `folders` is one card per folder (`{id, name, files, videos, bytes,
+  waiting, covers}`), read from the stored index; `null` means not indexed yet.
+  `waiting` counts files whose preview is still to be made. A share of a single
+  folder shows its subfolders, and its loose files as a card of their own.
+- `GET /api/admin/shares/:slug/cover` — `{cover}`, a signed picture address for
+  the shares list, or `""`.
 - `GET /api/admin/people?days` — visitor profiles from the last N days
   (default 90). Key is `email:<addr>`, `device:<hd_did>`, or `name:<typed>`.
 - `GET /api/admin/people/:key` — that person's events, newest first.

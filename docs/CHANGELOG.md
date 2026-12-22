@@ -4,6 +4,25 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: shares list and detail (PR 7c-1)
+
+`/admin/shares?ui=3` and `/admin/shares/<slug>?ui=3`.
+
+- **What is in a share comes from the stored index**, never from Drive, so the
+  page is quick and shows what the last index run saw. It loads again by itself
+  when a newer run has finished.
+- **Views are visits.** The column counts how often the link was opened, not how
+  many photos were looked at.
+- Only guests who sign in with Google can be listed as viewers. The page says so
+  when a share does not ask for a sign-in.
+- Drops and shares use one set of actions (`admin-actions-v3.js`). Deleting is
+  one share at a time, so the shared index is written once.
+- Differences from Figma: "Password" instead of "PIN", as on the drop form; facts
+  next to the link, as on a drop; a search field from nine shares up; on a phone
+  a row has a menu instead of an arrow, and the whole row opens the share.
+- New share and Settings open the v2 page until PR 7c-2. The Comments tab and the
+  "12 new" badge belong to the PRs that build comments and new-since-last-visit.
+
 ## 2026-12-22 — Arukura v3 admin: new drop and drop settings (PR 7b-2)
 
 `/admin/create?ui=3` and the Settings tab of a drop share one form.

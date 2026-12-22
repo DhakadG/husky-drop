@@ -4,6 +4,8 @@ import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { leaveShare, openShare, renderShare } from "./admin-share-v3.js";
+import { renderShares } from "./admin-shares-v3.js";
 import { hasDraft, repaint } from "./admin-form-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -31,13 +33,16 @@ const VIEWS = {
   drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
   create: { nav: "/admin/links", title: "New drop", render: repaint },
   drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
+  shares: { nav: "/admin/shares", title: "Shares", render: renderShares },
+  share: { nav: "/admin/shares", title: "Share", render: renderShare },
 };
+const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"] };
 function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create" };
-  const [, slug] = path.match(/^\/admin\/links(?:\/([^/]+))?\/?$/) || [null, null];
-  if (slug) return { view: "drop", slug: decodeURIComponent(slug) };
-  return slug === undefined ? { view: "drops" } : null;
+  const [, list, slug] = path.match(/^\/admin\/(links|shares)(?:\/([^/]+))?\/?$/) || [];
+  if (!list) return null;
+  return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
 }
 let route = { view: "home" };
 
@@ -45,7 +50,7 @@ function show(focus) {
   const next = match(location.pathname);
   // No v3 screen yet: the same address without ui=3 is the v2 page.
   if (!next) return location.replace(location.pathname);
-  if (route.view === "drop" && next.slug !== route.slug) leaveDrop();
+  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) (route.view === "drop" ? leaveDrop : leaveShare)();
   if (next.view !== "drops") resetDrops();
   route = next;
   for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
@@ -55,7 +60,7 @@ function show(focus) {
   }
   document.title = `${VIEWS[route.view].title} · Arukura`;
   if (route.view === "create") openCreate(() => state.overview?.ownerName || "", () => refresh().catch(() => {}));
-  if (route.slug) openDrop(state, route.slug, redraw, go);
+  if (route.slug) (route.view === "drop" ? openDrop : openShare)(state, route.slug, redraw, go);
   render();
   if (!focus) return;
   scrollTo(0, 0);

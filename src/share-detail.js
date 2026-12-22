@@ -1,0 +1,75 @@
+// One share for the v3 admin: what is in it and who looked. Read from the
+// stored index, never from Drive, so it shows what the last index run saw.
+
+import { json } from "./util.js";
+import { liveShareStats } from "./store.js";
+import { mediaThumbs } from "./media-cache.js";
+import { previewIndex } from "./previews.js";
+import { adminShare, shareIndexStates } from "./share-admin.js";
+import { loadFiles, loadStats } from "./share-index.js";
+import { sharePreviewIndex, wantsPreview } from "./share-previews.js";
+
+const COVERS = 3;
+const thumb = async (env, share, f) => (await mediaThumbs(env, share, { id: f.id, rev: f.r })).thumbs.base;
+
+// Every folder id mapped to the card it counts towards. A share of one folder
+// shows that folder's subfolders, and its loose files as a card of their own.
+function cardOf(folders, roots) {
+  const only = roots.length === 1 && folders[roots[0]].subfolders?.some((id) => folders[id]) ? roots[0] : "";
+  const cards = new Map(only ? [[only, only]] : []);
+  const tops = only ? folders[only].subfolders.filter((id) => folders[id]) : roots;
+  for (const top of tops) {
+    const stack = [top];
+    while (stack.length) {
+      const id = stack.pop();
+      if (cards.has(id)) continue; // a folder shared twice, or a shortcut loop
+      cards.set(id, top);
+      stack.push(...(folders[id].subfolders || []).filter((sub) => folders[sub]));
+    }
+  }
+  return cards;
+}
+
+async function folderCards(env, share) {
+  const { folders } = await loadStats(env, share.slug);
+  if (!folders) return null;
+  const [files, images, videos] = await Promise.all([loadFiles(env, share.slug), sharePreviewIndex(env), previewIndex(env)]);
+  const roots = (share.folderIds || []).filter((id) => folders[id]);
+  if (!roots.length) return [];
+  // A preview that failed is not on its way.
+  const waits = (f) => (/^video\//.test(f.m) ? !videos.files[f.id] && !videos.failed[f.id] : wantsPreview({ name: f.n, mime: f.m, size: f.s }) && images.files[f.id]?.r !== f.r);
+  const cards = cardOf(folders, roots);
+  const groups = new Map([...new Set(cards.values())].map((id) => [id, { id, name: folders[id].name, files: 0, videos: 0, bytes: 0, waiting: 0, best: [] }]));
+  for (const f of files) {
+    const g = groups.get(cards.get(f.f));
+    if (!g) continue;
+    g.files += 1;
+    g.bytes += f.s || 0;
+    if (/^video\//.test(f.m)) g.videos += 1;
+    if (waits(f)) g.waiting += 1;
+    if (f.th) g.best = [...g.best, f].sort((a, b) => b.t - a.t).slice(0, COVERS);
+  }
+  const shown = [...groups.values()].filter((g) => g.files || groups.size === 1).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return Promise.all(shown.map(async ({ best, ...g }) => ({ ...g, covers: await Promise.all(best.map((f) => thumb(env, share, f))) })));
+}
+
+const load = (env, slug) => env.KV.get(`share:${slug}`, "json");
+
+export async function shareDetail(env, slug) {
+  const share = await load(env, slug);
+  if (!share) return json({ error: "share not found" }, 404);
+  const [folders, base, deltas, [index]] = await Promise.all([folderCards(env, share), env.KV.get(`sstats:${slug}`, "json"), liveShareStats(env), shareIndexStates(env, [share])]);
+  const viewers = Object.entries({ ...base?.viewers, ...deltas.get(slug)?.viewers })
+    .map(([email, v]) => ({ email, name: v.n || "", at: v.at || 0 }))
+    .sort((a, b) => b.at - a.at);
+  return json({ share: adminShare(share, base || {}, index), folders, viewers });
+}
+
+// The picture on a row of the shares list: the newest folder cover.
+export async function shareCover(env, slug) {
+  const share = await load(env, slug);
+  if (!share) return json({ error: "share not found" }, 404);
+  const { folders } = await loadStats(env, slug);
+  const [newest] = Object.values(folders || {}).map((f) => f.cover).filter(Boolean).sort((a, b) => b.t - a.t);
+  return json({ cover: newest ? await thumb(env, share, newest) : "" });
+}

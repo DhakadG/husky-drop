@@ -24,7 +24,7 @@ export async function shareIndexStates(env, shares) {
     const pointer = pointers[i];
     const active = jobs.find((j) => j.slug === share.slug && j.status === "running") || null;
     const last = jobs.find((j) => j.slug === share.slug && j.status !== "running") || null;
-    return pointer || active || last ? { indexedAt: pointer?.generatedAt || 0, complete: pointer?.complete === true, lastFullAt: pointer?.lastFullAt || 0, needsReindex: !!pointer?.needsReindex, active: active && { id: active.id, startedAt: active.startedAt, trigger: active.trigger, full: active.full }, last: last && { status: last.status, finishedAt: last.finishedAt, error: last.error || "", trigger: last.trigger } } : null;
+    return pointer || active || last ? { indexedAt: pointer?.generatedAt || 0, files: pointer?.files ?? null, complete: pointer?.complete === true, lastFullAt: pointer?.lastFullAt || 0, needsReindex: !!pointer?.needsReindex, active: active && { id: active.id, startedAt: active.startedAt, trigger: active.trigger, full: active.full }, last: last && { status: last.status, finishedAt: last.finishedAt, error: last.error || "", trigger: last.trigger } } : null;
   });
 }
 
