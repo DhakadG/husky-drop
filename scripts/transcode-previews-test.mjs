@@ -199,88 +199,28 @@ class MockWebSocket {
   console.log("✓ LiveTracker WebSocket telemetry tests passed");
 }
 
-// ---- Test 2: Dynamic Bitrate Budgeting Formula ----
+// ---- Test 2: What a copy looks like ----
 {
-  const BUDGET_PREVIEW_BYTES = 78 * 1024 * 1024; // 78 MB
-
-  function calcBitrate(durationSec) {
-    let maxVideoBps = 2_400_000;
-    let audioBps = 96_000;
-    if (durationSec > 0) {
-      const totalTargetBps = Math.floor((BUDGET_PREVIEW_BYTES * 8) / durationSec);
-      if (totalTargetBps < 2_500_000) {
-        if (totalTargetBps < 120_000) {
-          audioBps = 32_000;
-          maxVideoBps = Math.max(40_000, totalTargetBps - audioBps);
-        } else if (totalTargetBps < 300_000) {
-          audioBps = 48_000;
-          maxVideoBps = Math.max(70_000, totalTargetBps - audioBps);
-        } else {
-          audioBps = 64_000;
-          maxVideoBps = Math.max(120_000, totalTargetBps - audioBps);
-        }
-      }
-    }
-    const estimatedMaxBytes = Math.ceil(((maxVideoBps + audioBps) * durationSec) / 8);
-    return { maxVideoBps, audioBps, estimatedMaxBytes };
+  const { BUDGET_PREVIEW_BYTES, colourTags, filters, fitsAsIs, planCopy } = await import("./lib/video-plan.mjs");
+  assert.deepEqual([planCopy(30).side, planCopy(30).video], [1080, 8_000_000]);
+  assert.deepEqual([planCopy(0).side, planCopy(NaN).side], [1080, 1080], "an unknown length gets the normal copy");
+  let last = Infinity;
+  for (let seconds = 1; seconds <= 2 * 3600; seconds += 7) {
+    const plan = planCopy(seconds);
+    assert.ok(((plan.video + plan.audio) * seconds) / 8 <= BUDGET_PREVIEW_BYTES * 1.02, `${seconds} s fits the upload`);
+    assert.ok(plan.side <= last, "longer never means more pixels");
+    last = plan.side;
   }
+  assert.ok(filters(1080, "arib-std-b67").includes("tonemap") && filters(1080, "smpte2084").includes("tonemap"));
+  assert.ok(!filters(1080, "bt709").includes("tonemap") && !filters(1080, "").includes("tonemap") && !colourTags("bt709").length);
 
-  // Short video: 30 seconds
-  const shortVid = calcBitrate(30);
-  assert.equal(shortVid.maxVideoBps, 2_400_000, "short videos use standard 2400k ceiling");
-
-  // Medium video: 10 minutes (600s)
-  const medVid = calcBitrate(600);
-  assert.ok(medVid.estimatedMaxBytes <= 85 * 1024 * 1024, "10 min video stays under 85 MB");
-
-  // Long video: 30 minutes (1800s)
-  const longVid = calcBitrate(1800);
-  assert.ok(longVid.estimatedMaxBytes <= 85 * 1024 * 1024, "30 min video stays under 85 MB");
-
-  // Feature length: 2 hours (7200s)
-  const movieVid = calcBitrate(7200);
-  assert.ok(movieVid.estimatedMaxBytes <= 85 * 1024 * 1024, "2-hour video stays under 85 MB limit");
-
-  console.log("✓ Dynamic bitrate budgeting formulas verified (files guaranteed < 85MB)");
-}
-
-// ---- Test 3: Fast Remux Compliance Detection ----
-{
-  function isCompliant(probe) {
-    return (
-      probe.videoCodec === "h264" &&
-      ["aac", "mp3"].includes(probe.audioCodec) &&
-      probe.width > 0 &&
-      probe.width <= 1280 &&
-      probe.height > 0 &&
-      probe.height <= 720 &&
-      probe.bitrate > 0 &&
-      probe.bitrate <= 2_600_000
-    );
+  const phone = { videoCodec: "h264", pixels: "yuv420p", transfer: "bt709", hasAudio: true, audioCodec: "aac", width: 1080, height: 1920, duration: 20, bitrate: 6_000_000 };
+  assert.equal(fitsAsIs(phone), true);
+  assert.equal(fitsAsIs({ ...phone, width: 1920, height: 1080, hasAudio: false }), true);
+  for (const change of [{ videoCodec: "hevc" }, { pixels: "yuv420p10le" }, { transfer: "arib-std-b67" }, { audioCodec: "pcm_s16le" }, { width: 2160, height: 3840 }, { bitrate: 20_000_000 }, { bitrate: 0 }, { width: 0 }, { duration: 600 }]) {
+    assert.equal(fitsAsIs({ ...phone, ...change }), false, JSON.stringify(change));
   }
-
-  // Already 720p H.264
-  assert.equal(
-    isCompliant({ videoCodec: "h264", audioCodec: "aac", width: 1280, height: 720, bitrate: 1_800_000 }),
-    true,
-    "720p h264/aac should fast remux"
-  );
-
-  // 1080p requires transcoding
-  assert.equal(
-    isCompliant({ videoCodec: "h264", audioCodec: "aac", width: 1920, height: 1080, bitrate: 5_000_000 }),
-    false,
-    "1080p must transcode to 720p"
-  );
-
-  // HEVC/H.265 requires transcoding
-  assert.equal(
-    isCompliant({ videoCodec: "hevc", audioCodec: "aac", width: 1280, height: 720, bitrate: 1_000_000 }),
-    false,
-    "HEVC must transcode to H.264"
-  );
-
-  console.log("✓ Fast remux compliance detection verified");
+  console.log("✓ Copy sizes, bitrates and HDR verified");
 }
 
 // ---- Test 4: Progressive Preview UI & Skeletons Contract ----
@@ -446,7 +386,8 @@ console.log("\nAll video transcoder tests passed successfully!");
   // A 45-minute 720p recording at 2.4 Mb/s is ~800 MB: compliant codecs, but a
   // remux can never fit, so it must take the budgeted path (and a remux that
   // still comes out too big is transcoded once instead of failing for good).
-  assert.ok(script.includes("(duration * bitrate) / 8 <= BUDGET_PREVIEW_BYTES"), "remux only when the copy fits the budget");
+  const { fitsAsIs } = await import("./lib/video-plan.mjs");
+  assert.equal(fitsAsIs({ videoCodec: "h264", pixels: "yuv420p", hasAudio: false, width: 1280, height: 720, bitrate: 2_400_000, duration: 45 * 60 }), false, "remux only when the copy fits the budget");
   assert.ok(script.includes("{ ...probe, isCompliant: false }"), "an oversized remux falls back to a budgeted transcode");
   assert.ok(script.includes('"-threads", "2"'), "x264 is capped so six workers do not fight over four cores");
 

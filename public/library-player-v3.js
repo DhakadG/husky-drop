@@ -5,6 +5,9 @@ import { isVideo, thumb } from "./library-data-v3.js";
 import { installHoverPreview, stopHoverPreview, videoWarmLease } from "./share-preview.js";
 import { page } from "./share-urls.js";
 
+// Drive sends about 30 to 50 Mbps. An original of phone 4K needs more than that and would stop all the time.
+const EASY_BPS = 20_000_000;
+const easy = (f) => f.dur > 0 && (f.size * 8000) / f.dur <= EASY_BPS && !navigator.connection?.saveData;
 const HEAVY_BYTES = 50 * 1024 * 1024; // as in src/share-previews.js: from here on the original loads when asked
 window.shareTrekker = { track() {} }; // the owner's own visits are not counted
 
@@ -16,6 +19,7 @@ export function playable(f, tile = null) {
     thumb: pic, thumbs: pic ? { base: pic, mid: pic, max: `${pic}/max` } : null,
     dl: `/api/library/file/${id}`, dlExpiresAt: Infinity,
     preview: f.copy ? `/api/library/video/${id}/${f.copy}` : "", previewExpiresAt: Infinity,
+    startHd: !!f.rough && easy(f), // the copy is still the old, rough one
   };
 }
 

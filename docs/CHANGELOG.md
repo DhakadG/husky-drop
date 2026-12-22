@@ -4,6 +4,18 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Video copies without the blocks and smears
+
+MOV files showed artifacts. The originals are fine; the copy that the page plays was not.
+
+- The size limit looked at the width only. A portrait 4K clip became 1280 × 2276 where a landscape one became 1280 × 720, with the same 2.4 Mbps for three times the pixels. Originals of 50 to 100 Mbps ended at about 2.5.
+- A copy now has a short side of 1080 at most, up to 8 Mbps, and a slower encoder. On a hard sample that scored VMAF 90 where the old recipe scored 80. A 720p copy at 4 Mbps only reached 81.
+- HDR video is converted to normal colours. Before, it was only cut to 8 bits, which looks grey and leaves bands in skies.
+- H.264 originals of 1080p that fit are copied as they are, without a second encoding.
+- The nightly runs make the old copies again, portrait 4K first, after the videos that have none. An old copy plays until its replacement is there.
+- Until then the library starts with the original where it is 20 Mbps or less. Drive gave 27 to 54 Mbps in a test, so an original of phone 4K would stop all the time.
+- An import to Google Photos must use the original, never these copies.
+
 ## 2026-12-23 — Folders and photos can stay out of the timeline
 
 A shoot for somebody else belongs in Drive, but not between the owner's own photos.

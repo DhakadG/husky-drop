@@ -1,16 +1,16 @@
-// Our own 720p copies of videos (previews.js), for the owner's library.
+// Our own copies of videos (previews.js), for the owner's library.
 import { validId } from "./library-drive.js";
 import { parseMediaRange, serveMedia } from "./media-cache.js";
-import { askForPreviews, fileState, previewIndex } from "./previews.js";
+import { askForPreviews, fileState, isRough, previewIndex } from "./previews.js";
 import { cleanText, json } from "./util.js";
 
 const AT_ONCE = 500;
 
 // All of them in one answer: a folder, the timeline and search need the same list.
-// `copies` is {original: [copy, length in ms, width, height]}.
+// `copies` is {original: [copy, length in ms, width, height, 1 while the copy is of the old, rough kind]}.
 export async function listCopies(env) {
   const index = await previewIndex(env);
-  const copies = Object.fromEntries(Object.entries(index.files).map(([id, c]) => [id, [c.id, c.ms || 0, c.w || 0, c.h || 0]]));
+  const copies = Object.fromEntries(Object.entries(index.files).map(([id, c]) => [id, [c.id, c.ms || 0, c.w || 0, c.h || 0, ...(isRough(c) ? [1] : [])]]));
   const failed = Object.keys(index.failed).filter((id) => fileState(index, id) === "failed");
   return json({ copies, failed, asked: index.asked.map((f) => f.id) });
 }
