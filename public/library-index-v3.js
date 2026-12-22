@@ -1,11 +1,13 @@
 // Loads the index of the whole Drive into the page, and has it read again.
 import { api } from "./admin-api-v3.js";
-import { buildIndex } from "./library-search-data-v3.js";
+import { buildIndex, withPeople } from "./library-search-data-v3.js";
 
 // state: "off" (not asked for yet), "loading", "reading" (Drive is being read) or "ready".
 export const index = { state: "off", status: { live: null, next: null }, data: null, error: null };
 let run = "";
 let pages = [];
+let people = null; // null until the tags were read
+const build = (skip) => (index.data = withPeople(buildIndex(pages, skip, gone), people || []));
 const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
@@ -14,8 +16,15 @@ export function hide(ids, yes) {
     if (yes) gone.set(id, Date.now());
     else gone.delete(id);
   }
-  if (index.data) index.data = buildIndex(pages, index.status.skip, gone);
+  if (index.data) build(index.status.skip);
 }
+export function setPeople(list) {
+  people = list;
+  if (index.data) index.data = withPeople(index.data, people);
+  changed();
+}
+// Search works without the tags, so their trouble stays out of its way.
+const readPeople = () => api("/api/library/people").then((r) => setPeople(r.people), (error) => console.warn("The people did not load.", error.message));
 let changed = () => {};
 export const whenIndexed = (fn) => (changed = fn);
 
@@ -34,7 +43,7 @@ async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
   const more = await Promise.all(missing);
   [run, pages] = [read.run, [...kept, ...more]];
-  index.data = buildIndex(pages, skip, gone);
+  build(skip);
 }
 
 async function take(ask) {
@@ -68,6 +77,7 @@ export const readDrive = () => (index.state === "reading" ? null : guard("readin
 
 // The first visit to search or the timeline starts the first read.
 export async function openIndex() {
+  if (!people) readPeople().catch(console.error);
   if (index.state !== "off" && !(index.error && !index.data)) return;
   await guard("loading", async () => {
     await take(api("/api/library/index")).catch((error) => {

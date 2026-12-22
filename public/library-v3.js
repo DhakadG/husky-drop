@@ -5,6 +5,7 @@ import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-d
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, whenIndexed } from "./library-index-v3.js";
 import { openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { faces } from "./library-people-v3.js";
 import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
@@ -16,8 +17,9 @@ const LISTS = {
   videos: { name: "Videos", line: "" },
   timeline: { name: "Timeline" },
   search: { name: "Search" },
+  people: { name: "People" },
 };
-const isFound = (id) => id === "timeline" || id === "search"; // answered from the index
+const isFound = (id) => id === "timeline" || id === "search" || id === "people"; // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -88,6 +90,8 @@ const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
   drawFound(view, size, () => draw(view));
+  $("faces").hidden = view.id !== "people" || !index.data;
+  $("faces").replaceChildren(...($("faces").hidden ? [] : faces(view.ask, () => select(true))));
   $("view").hidden = $("months").hidden;
 }
 
@@ -180,7 +184,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -264,7 +268,7 @@ function mark(id) {
 // The view of an address, made once and kept for Back.
 function viewOf(id) {
   const order = $("sort").value;
-  const ask = isFound(id) ? readAsk(id === "search" ? location.search : "") : null;
+  const ask = isFound(id) ? readAsk(id === "timeline" ? "" : location.search) : null;
   const list = isList(id);
   const key = `${id} ${ask ? writeAsk(ask) : list ? "" : order}`;
   if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, limit: PHOTOS_AT_ONCE, loaded: true }) });
@@ -375,7 +379,7 @@ function rail(d) {
 
 $("more-open").addEventListener("click", () => $("more-box").showModal());
 $("more-box").addEventListener("click", (event) => event.target === $("more-box") && $("more-box").close());
-startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent });
+startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent, person: () => (now?.ask?.who.length === 1 && index.data?.people.find((p) => p.id === now.ask.who[0])) || null });
 startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 whenIndexed(() => {

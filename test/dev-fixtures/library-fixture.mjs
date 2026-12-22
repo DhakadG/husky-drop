@@ -2,6 +2,7 @@
 // root (LIB-01), day3 (02), empty (16), bookings (17), camera (18), deep (19),
 // office (20), family (21), shared (22), long (23), pairs (24), videos (25),
 // edits (26), wait (30), and gone, slow, broken for the errors.
+import { tagged } from "../../src/library-people.js";
 const DAY = 86400_000;
 const ASPECTS = [1.67, 1.5, 1.33, 1, 0.75, 2]; // as thumbSvg in the fixture server
 const file = (n, over = {}) => ({ id: `p${n}`, name: `DSC_${1000 + n}.jpg`, mime: "image/jpeg", size: 4.2e6, at: Date.now() - n * DAY, added: Date.now() - n * DAY, rev: "r1", thumb: true, in: "f", w: 600 * ASPECTS[n % 6], h: 600, dur: 0, link: "https://drive.google.com/", mine: 1, ...over });
@@ -59,7 +60,16 @@ function indexFixture(url, request) {
   return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live, next: null, skip: [] };
 }
 
+let people = [["sana", "Sana", 3], ["kabir", "Kabir", 4], ["lena", "Lena", 9]].map(([id, name, n]) => ({ id, name, files: PAGES[1].files.filter((_, i) => i % n === 0).map((f) => f.id) }));
+function peopleFixture(body) {
+  if (!body) return { people };
+  const next = tagged(people, { id: "", name: "", add: [], remove: [], ...body });
+  if (next) people = next.people;
+  return next || { status: 404, error: "this person has no photos any more" };
+}
+
 export function libraryFixture(url, request, body) {
+  if (url.pathname.endsWith("/people")) return peopleFixture(body);
   if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
   // p1 stays, as when Drive refuses one file.
   if (/\/(trash|restore)$/.test(url.pathname)) return { done: body.ids.filter((id) => id !== "p1"), failed: body.ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) };

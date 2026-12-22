@@ -92,11 +92,11 @@ export const clock = (ms) => {
 // Addresses: /library, /library/shared, /library/videos, /library/timeline, /library/search,
 // /library/folder/<id>.
 export function route(path) {
-  const [, list] = path.match(/^\/library\/(shared|videos|timeline|search)\/?$/) || [];
+  const [, list] = path.match(/^\/library\/(shared|videos|timeline|search|people)\/?$/) || [];
   if (list) return list;
   return path.match(/^\/library\/folder\/([\w-]{1,120})\/?$/)?.[1] || (/^\/library\/?$/.test(path) ? "root" : "");
 }
-export const address = (id) => (id === "root" ? "/library" : ["shared", "videos", "timeline", "search"].includes(id) ? `/library/${id}` : `/library/folder/${id}`);
+export const address = (id) => (id === "root" ? "/library" : ["shared", "videos", "timeline", "search", "people"].includes(id) ? `/library/${id}` : `/library/folder/${id}`);
 
 // Long trails keep the first folder and the last one above the current.
 export const crumbs = (head) => {

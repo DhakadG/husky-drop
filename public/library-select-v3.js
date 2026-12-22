@@ -5,6 +5,7 @@ import { MAX_DAYS } from "./admin-form-data-v3.js";
 import { count, filesOf, idForTrash } from "./library-data-v3.js";
 import { openAlbum, startAlbum } from "./library-album-v3.js";
 import { hide } from "./library-index-v3.js";
+import { openTags, startTags, untag } from "./library-people-v3.js";
 import { fileOfTile } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
@@ -14,7 +15,7 @@ const DAYS_OPEN = 14;
 const picked = new Map(); // id -> file, as the tile shows it
 let on = false;
 let last = null; // the tile clicked last, for shift-click
-let page = { redraw() {}, folder: () => null, name: () => "" };
+let page = { redraw() {}, folder: () => null, name: () => "", person: () => null };
 
 export const selecting = () => on;
 const tiles = () => [...document.querySelectorAll("#grid:not([hidden]) .c-photo-tile, #months:not([hidden]) .c-photo-tile")];
@@ -50,6 +51,9 @@ export function paintSelection() {
   $("pick-trash").disabled = !files.length;
   $("pick-album").disabled = !files.length;
   $("pick-collect").hidden = !page.folder();
+  $("pick-tag").disabled = $("pick-untag").disabled = !files.length;
+  $("pick-untag").hidden = !page.person();
+  $("pick-untag-text").textContent = `Not ${page.person()?.name}`;
 }
 
 export function select(yes) {
@@ -220,6 +224,15 @@ export function startSelection(options) {
     openAlbum([...picked.values()], () => select(false));
   });
   startAlbum();
+  $("pick-tag").addEventListener("click", () => {
+    $("pick-menu").hidePopover();
+    openTags([...picked.values()], () => select(false));
+  });
+  $("pick-untag").addEventListener("click", () => {
+    $("pick-menu").hidePopover();
+    untag([...picked.values()], page.person(), () => select(false)).catch(console.error);
+  });
+  startTags();
   $("pick-collect").addEventListener("click", () => {
     $("pick-menu").hidePopover();
     openCollect();
