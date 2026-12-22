@@ -1,11 +1,10 @@
-import { actions, ask, linkItems, linkUrl, moreButton } from "./admin-actions-v3.js";
+import { actions, ask, copyBox, linkItems, linkUrl, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
-import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { mountForm } from "./admin-form-v3.js";
 import { initials } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
-import { copyLink } from "./v3-inputs.js";
 
 // One drop (/admin/links/<slug>?ui=3): facts, totals, who sent what, and the
 // upload sessions.
@@ -112,10 +111,6 @@ function topButtons(l) {
 
 function facts(l) {
   const status = linkStatus(l);
-  const copyButton = h("button", "c-copy-link__btn", i3("copy", "c-copy-link__ico-copy"), i3("check", "c-copy-link__ico-check"), h("span", "c-copy-link__label t-control", "Copy"));
-  copyButton.type = "button";
-  copyButton.dataset.k = "copy";
-  copyLink(copyButton, linkUrl(slug));
   const fact = (icon, text) => h("span", "a3-fact t-caption", i3(icon), h("span", "", text));
   const closes = !l.expiresAt ? "No closing date" : `${l.expiresAt < Date.now() ? "Closed" : "Closes"} ${date(l.expiresAt)}`;
   const access = [l.requireAuth && "Google sign-in", l.hasPin && "Password"].filter(Boolean).join(" and ") || "Anyone with the link";
@@ -127,7 +122,7 @@ function facts(l) {
   }
   return [
     h("span", `c-status is-${status.group} t-caption`, status.text),
-    h("div", "c-copy-link", i3("link"), h("span", "c-copy-link__url t-body-small", linkUrl(slug).replace(/^https?:\/\//, "")), copyButton),
+    copyBox(linkUrl(slug)),
     h("div", "a3-fact-list", fact("clock", closes), fact(l.hasPin || l.requireAuth ? "lock" : "globe", access), folder),
   ];
 }
@@ -347,27 +342,8 @@ function settings() {
   } });
 }
 
-function tab(name, focus) {
-  if (name === "settings" && $("panel-settings").hidden) settings();
-  for (const t of $("drop-tabs").children) {
-    const on = t.id === `tab-${name}`;
-    t.setAttribute("aria-selected", on);
-    t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute("aria-controls")).hidden = !on;
-    if (on && focus) t.focus();
-  }
-}
+const tab = tabs($("drop-tabs"), (name) => name === "settings" && settings());
 
-$("drop-tabs").addEventListener("click", (event) => {
-  const t = event.target.closest("[role=tab]");
-  if (t) tab(t.id.slice(4));
-});
-$("drop-tabs").addEventListener("keydown", (event) => {
-  if (!/^Arrow(Left|Right)$/.test(event.key)) return;
-  const all = [...$("drop-tabs").children];
-  const next = all.indexOf(event.target) + (event.key === "ArrowRight" ? 1 : -1);
-  tab(all.at(next % all.length).id.slice(4), true);
-});
 $("up-q").addEventListener("input", (event) => {
   view.q = event.target.value;
   redraw?.();

@@ -1,12 +1,22 @@
 import { api } from "./admin-api-v3.js";
 import { $, h, i3, s } from "./admin-dom-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
+import { copyLink } from "./v3-inputs.js";
 
-// What the owner can do to a link, shared by the list, its bulk bar and the detail page.
+// What the owner can do to a drop or a share, for the lists, the bulk bar and the detail pages.
 
-const base = "/api/admin/links";
-const count = (n) => (n === 1 ? "drop" : `${n} drops`);
-export const linkUrl = (slug) => `${location.origin}/d/${encodeURIComponent(slug)}`;
+const DROP = { word: "drop", base: "/api/admin/links", rows: "links", path: "/d/" };
+export const SHARE = { word: "share", base: "/api/admin/shares", rows: "shares", path: "/s/" };
+const count = (n, kind) => (n === 1 ? kind.word : `${n} ${kind.word}s`);
+export const linkUrl = (slug, kind = DROP) => `${location.origin}${kind.path}${encodeURIComponent(slug)}`;
+
+export function copyBox(url) {
+  const button = h("button", "c-copy-link__btn", i3("copy", "c-copy-link__ico-copy"), i3("check", "c-copy-link__ico-check"), h("span", "c-copy-link__label t-control", "Copy"));
+  button.type = "button";
+  button.dataset.k = "copy";
+  copyLink(button, url);
+  return h("div", "c-copy-link", i3("link"), h("span", "c-copy-link__url t-body-small", url.replace(/^https?:\/\//, "")), button);
+}
 
 export function ask({ title, body, ok }) {
   const dialog = $("ask");
@@ -16,18 +26,18 @@ export function ask({ title, body, ok }) {
   return confirmDialog(dialog);
 }
 
-export async function copy(slug) {
+export async function copy(slug, kind = DROP) {
   try {
-    await navigator.clipboard.writeText(linkUrl(slug));
+    await navigator.clipboard.writeText(linkUrl(slug, kind));
     toast("Link copied");
   } catch {
-    toast("Couldn’t copy the link. Open the drop and copy it there.", { kind: "error" });
+    toast("Couldn’t copy the link. Open the page and copy it there.", { kind: "error" });
   }
 }
 
-export function showQr(slug, label) {
+export function showQr(slug, label, kind = DROP) {
   const q = qrcode(0, "M");
-  q.addData(linkUrl(slug));
+  q.addData(linkUrl(slug, kind));
   q.make();
   const n = q.getModuleCount();
   let d = "";
@@ -41,12 +51,15 @@ export function showQr(slug, label) {
   $("qr").showModal();
 }
 
-async function patch(state, links, body) {
+// The answer to a change to a share leaves its index state and the visits of the last minutes out.
+const merge = (old, saved) => (saved.index === null ? { ...saved, index: old.index, stats: old.stats } : saved);
+
+async function patch(state, links, body, kind) {
   const ok = [];
   for (const link of links) {
     try {
-      const saved = await api(`${base}/${encodeURIComponent(link.slug)}`, "PATCH", body);
-      Object.assign(state.overview.links.find((l) => l.slug === link.slug) || link, saved); // a poll may have replaced the row
+      const saved = await api(`${kind.base}/${encodeURIComponent(link.slug)}`, "PATCH", body);
+      Object.assign(state.overview[kind.rows].find((l) => l.slug === link.slug) || link, merge(link, saved)); // a poll may have replaced the row
       ok.push(link);
     } catch (error) {
       console.warn("link change failed", link.slug, error.message);
@@ -55,33 +68,36 @@ async function patch(state, links, body) {
   return ok;
 }
 
-// One call for all of them: see deleteLinks on the server.
-async function drop(state, links) {
-  const { deleted = [] } = await api(base, "DELETE", { slugs: links.map((l) => l.slug) }).catch((error) => {
+// Drops go in one call: see deleteLinks on the server. Shares go one at a time.
+async function drop(state, links, kind) {
+  const slugs = links.map((l) => l.slug);
+  const call = kind === SHARE ? api(`${kind.base}/${encodeURIComponent(slugs[0])}`, "DELETE").then(() => ({ deleted: slugs })) : api(kind.base, "DELETE", { slugs });
+  const { deleted = [] } = await call.catch((error) => {
     console.warn("delete failed", error.message);
     return {};
   });
-  state.overview.links = state.overview.links.filter((l) => !deleted.includes(l.slug));
+  state.overview[kind.rows] = state.overview[kind.rows].filter((l) => !deleted.includes(l.slug));
   return links.filter((l) => deleted.includes(l.slug));
 }
 
-function report(ok, all, verb, undo) {
-  if (ok.length < all.length) toast(`Couldn’t change ${all.length === 1 ? all[0].label : `${all.length - ok.length} of ${count(all.length)}`}. Try again.`, { kind: "error" });
+function report(ok, all, verb, undo, kind) {
+  if (ok.length < all.length) toast(`Couldn’t change ${all.length === 1 ? all[0].label : `${all.length - ok.length} of ${count(all.length, kind)}`}. Try again.`, { kind: "error" });
   if (!ok.length) return;
-  toast(`${ok.length === 1 ? ok[0].label : count(ok.length)} ${verb}`, undo ? { kind: "undo", onAction: undo } : {});
+  toast(`${ok.length === 1 ? ok[0].label : count(ok.length, kind)} ${verb}`, undo ? { kind: "undo", onAction: undo } : {});
 }
 
 // `redraw` runs after every change, so the list and the detail page both follow.
-export function actions(state, redraw) {
+export function actions(state, redraw, kind = DROP) {
   const change = async (links, body, verb, back) => {
-    const ok = await patch(state, links, body);
+    const ok = await patch(state, links, body, kind);
     redraw();
     report(ok, links, verb, back && (() => {
-      const left = ok.filter((l) => state.overview.links.some((x) => x.slug === l.slug)); // deleted since
+      const left = ok.filter((l) => state.overview[kind.rows].some((x) => x.slug === l.slug)); // deleted since
       if (left.length) change(left, back, "changed back").catch(() => {});
-    }));
+    }), kind);
   };
   return {
+    kind,
     // Pausing an already paused drop would overwrite why it was paused.
     pause: (links) => {
       const open = links.filter((l) => !l.disabled);
@@ -98,14 +114,14 @@ export function actions(state, redraw) {
     remove: async (links) => {
       const one = links.length === 1;
       const sure = await ask({
-        title: one ? `Delete “${links[0].label}”?` : `Delete ${count(links.length)}?`,
-        body: `${one ? "The link stops" : "The links stop"} working right away. Files already in Drive are not touched. This can’t be undone.`,
-        ok: one ? "Delete drop" : `Delete ${count(links.length)}`,
+        title: one ? `Delete “${links[0].label}”?` : `Delete ${count(links.length, kind)}?`,
+        body: `${one ? "The link stops" : "The links stop"} working right away. Files in Drive are not touched. This can’t be undone.`,
+        ok: `Delete ${count(links.length, kind)}`,
       });
       if (!sure) return false;
-      const ok = await drop(state, links);
+      const ok = await drop(state, links, kind);
       redraw();
-      report(ok, links, "deleted");
+      report(ok, links, "deleted", null, kind);
       return ok.length > 0;
     },
   };
@@ -148,8 +164,8 @@ export function moreButton(label, items) {
 
 export const linkItems = (link, act, extra = {}) => [
   ...(extra.first || []),
-  ["copy", "Copy link", () => copy(link.slug)],
-  ["qr", "Show QR code", () => showQr(link.slug, link.label)],
+  ["copy", "Copy link", () => copy(link.slug, act.kind)],
+  ["qr", "Show QR code", () => showQr(link.slug, link.label, act.kind)],
   link.folderId && ["drive", "Open in Drive", `https://drive.google.com/drive/folders/${encodeURIComponent(link.folderId)}`],
   ...(extra.middle || []),
   !link.archived && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),
