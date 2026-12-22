@@ -335,7 +335,12 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
   size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
   a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
-- `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates; `POST` with
+  With `version: true` the files are other sizes or formats of `keep`: one name, shape and moment, and clearly
+  fewer pixels. `picked: true` says that the owner chose `keep` by hand, and then the number of pixels does not matter.
+- `POST /api/library/duplicates/ask` with `{ids: [2 to 6]}` shows Helium small pictures of these files and returns
+  `{same: "same" | "edited" | "different", keep: id, why}`. Nothing is changed. 503 `off` without `GEMINI_API_KEY`,
+  503 `busy`, 502 `unclear`, 422 `picture` when Drive has no picture of a file.
+- `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates, and `in:<folder id>` for folders whose small versions are left out; `POST` with
   `{key, apart: true or false}` adds or removes one. The groups themselves are found in the page, from the index.
 - `GET /api/library/videos` returns `{copies: {fileId: [copyId, ms, w, h]}, failed: [id], asked: [id]}`, our own
   720p copies of videos. `POST` with `{files: [{id, name, size, mime}]}` (1 to 500 videos) asks for copies of
