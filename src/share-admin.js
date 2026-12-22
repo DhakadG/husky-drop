@@ -1,6 +1,7 @@
 // Share links: admin CRUD (create, patch, delete, list) and Drive permission
 // revocation for redirect-mode shares.
 
+import { arrangement, arrangementFrom } from "./share-arrange.js";
 import {
   expiryFrom,
   cleanText,
@@ -57,6 +58,7 @@ export function adminShare(share, stats = {}, index = null) {
     emailOnFirst: share.emailOnFirst === true,
     requireAuth: share.requireAuth !== false,
     theme: normalizeTheme(share.theme),
+    ...arrangement(share),
     indexSchedule: share.indexSchedule || null,
     index,
     createdAt: share.createdAt,
@@ -212,6 +214,7 @@ export async function patchShare(request, env, slug, ctx) {
   for (const flag of ["allowZip", "showLocation", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
+  Object.assign(share, arrangementFrom(b));
   share.expiresAt = expiresAt;
   if ("archived" in b) share.archived = !!b.archived;
   if ("indexSchedule" in b) share.indexSchedule = scheduleFrom(b);

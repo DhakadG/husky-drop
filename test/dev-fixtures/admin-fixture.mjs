@@ -45,12 +45,12 @@ const sessions = () => [
 ];
 
 const share = (slug, label, files, opens, over = {}) => ({
-  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, emailOnFirst: false, theme: { welcome: "" }, indexSchedule: null,
+  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, emailOnFirst: false, theme: { welcome: "" }, covers: {}, order: [], sort: "", indexSchedule: null,
   index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
   stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
 });
 const shares = (fx) => [
-  share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7) }),
+  share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderIds: ["trip"] }),
   share("wedding-album", "Wedding · Sana & Kabir", 1402, 5890, { requireAuth: true, hasPin: true }),
   share("office-offsite", "Office offsite", 86, 320, { disabled: true, state: "paused" }),
   share("old-drive", "Raw files", null, 1, { mode: "redirect" }),
@@ -66,6 +66,7 @@ const WATCHED = [{ email: "priya@example.com", name: "Priya Sharma", at: back(12
 const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/settings": ownerSettings,
+  "/api/admin/shares": (fx) => ({ shares: shares(fx) }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
     settings: ownerSettings(fx),

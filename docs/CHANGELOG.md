@@ -4,6 +4,19 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: album covers and order (PR 13)
+
+- **A shared folder in the library shows how guests see it.** The owner can choose the cover of the album or of a
+  folder, sort by date taken, date added or name, and drag the folders into an order (or move them with the arrow keys).
+- All of it is stored in the share, so two shares of one folder can differ. In the library a change goes to every
+  share that contains the folder.
+- **The owner's order comes first for guests.** A guest's own choice counts in that album only. Before, one choice
+  counted everywhere, and it would have hidden the owner's order.
+- Google Drive cannot sort by the time a photo was taken. The page loads the folder in the nearest order that Drive
+  has, then the rest of the folder, and puts each photo in its place. A very large folder takes a while to settle.
+- A chosen cover must be in the index of the share, so a deleted photo, or one from another folder, is never shown.
+- Drive folder IDs stay private: guests get a place number for each folder, not the list.
+
 ## 2026-12-22 — Arukura v3 library: duplicates (PR 12)
 
 - **A Duplicates page lists files that are in Drive more than once**, by Drive's own checksum and the size. The

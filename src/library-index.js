@@ -15,12 +15,14 @@
 
 import { appLog } from "./applog.js";
 import { driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal } from "./library-drive.js";
+
+export { takenAt } from "./library-drive.js";
 import { chunkBudget } from "./share-index.js";
 import { cleanText, json } from "./util.js";
 
 const STATE = "library/state.json";
 const pageKey = (run, n) => `library/${run}/${n}.json`;
-const FIELDS = FILE_FIELDS.replace("rotation)", "rotation,time,cameraMake,cameraModel,location)");
+const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
 const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
 const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
 const CHUNK_MS = 20_000;
@@ -35,13 +37,6 @@ const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringi
 
 // ---- Rows ----
 
-// The camera's clock has no time zone, so this is the time on that clock, as if in UTC.
-export function takenAt(time) {
-  const m = /^(\d{4})[:-](\d\d)[:-](\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/.exec(time || "");
-  const at = m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6] || 0) : 0;
-  return at > 0 ? at : 0; // a camera with an empty clock writes 0000:00:00
-}
-
 // "SONY" + "ILCE-7M4", but not "Canon Canon EOS R5".
 export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
   const [make, model] = [cleanText(cameraMake, 40), cleanText(cameraModel, 60)];
@@ -50,7 +45,7 @@ export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
 
 function mediaRow(f) {
   const img = f.imageMediaMetadata || {};
-  const row = { ...fileRow(f), taken: takenAt(img.time), cam: cameraName(img), gps: img.location ? 1 : 0 };
+  const row = { ...fileRow(f), cam: cameraName(img), gps: img.location ? 1 : 0 };
   delete row.link; // the page makes it from the id
   return Object.fromEntries(Object.entries(row).filter(([k, v]) => v || k === "mine")); // thousands of rows: leave out what is empty
 }

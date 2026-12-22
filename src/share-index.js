@@ -18,6 +18,7 @@
 // real numbers, saves its cursor and re-invokes itself. Paid raises the
 // chunk size; the code never asks which plan it is on.
 
+import { chosenCovers, hasCovers } from "./share-arrange.js";
 import { driveFileMeta, driveFileMetaCached, driveTrashFile } from "./drive.js";
 import { ALBUM_PAGE, listShareFolder } from "./share-album.js";
 import { patchPreviewDurations, previewIndex } from "./previews.js";
@@ -452,11 +453,13 @@ export function subtreeTotals(folders, id, memo = new Map()) {
 export async function shareStatsPayload(env, share) {
   const { pointer, folders, generatedAt } = await loadStats(env, share.slug);
   if (!pointer?.r2Key || !folders) return { indexed: false, folders: {} };
+  const chosen = hasCovers(share) ? chosenCovers(share, await loadFiles(env, share.slug)) : new Map();
   const memo = new Map();
   const out = {};
   for (const [id, folder] of Object.entries(folders)) {
     const totals = subtreeTotals(folders, id, memo);
-    const cover = folder.cover?.id ? (await mediaThumbs(env, share, { id: folder.cover.id, rev: folder.cover.r })).thumbs.base : "";
+    const pic = chosen.get(id) || folder.cover;
+    const cover = pic?.id ? (await mediaThumbs(env, share, { id: pic.id, rev: pic.r })).thumbs.base : "";
     out[await folderFid(env, id)] = { ...totals, cover };
   }
   return { indexed: true, generatedAt, complete: pointer.complete !== false, folders: out };

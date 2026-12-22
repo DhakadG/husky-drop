@@ -370,7 +370,7 @@ export async function driveListFolder(env, folderId, pageToken, options = {}) {
     q: `'${driveQueryEscape(folderId)}' in parents and trashed=false`,
     fields:
       "nextPageToken,files(id,name,size,mimeType,modifiedTime,createdTime,thumbnailLink,md5Checksum,shortcutDetails(targetId,targetMimeType)," +
-      "imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis))",
+      "imageMediaMetadata(width,height,rotation,time),videoMediaMetadata(width,height,durationMillis))",
     orderBy: options.orderBy || "folder,name",
     pageSize: String(pageSize),
     supportsAllDrives: "true",

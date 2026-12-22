@@ -29,6 +29,7 @@ import {
   viewer,
   visibleFiles,
 } from "./share-state.js";
+import { byPlace, driveOrder, FILE_ORDER, folderSort, needsAll } from "./share-order-v3.js";
 import { toast, fmtDur } from "./share-utils.js";
 import { identify } from "./identity.js";
 import { trackEvent, installTracking } from "./share-beacon.js";
@@ -332,6 +333,15 @@ async function doRedirect() {
   if (d.urls.length === 1) location.href = d.urls[0];
 }
 
+// The owner's order comes first. A choice made in this album replaces it, one made
+// in another album does not.
+function useOwnerSort(sortEl) {
+  if (!V3 || !meta.sort) return;
+  if (meta.sort === "custom") sortEl.prepend(new Option("Album order", "custom"));
+  const own = localStorage.getItem(`lhdb_sort:${slug}`);
+  setSortMode([...sortEl.options].some((o) => o.value === own) ? own : meta.sort);
+}
+
 async function showGallery() {
   $("main").classList.remove("hidden");
   $("label").textContent = meta.label;
@@ -341,15 +351,19 @@ async function showGallery() {
   $("mobile-clear")?.addEventListener("click", () => selectAll(false));
   $("mobile-zip")?.addEventListener("click", downloadZip);
   const sortEl = $("sort");
+  useOwnerSort(sortEl);
   sortEl.value = sortMode;
   sortEl.addEventListener("change", () => {
     const before = listOrder();
     setSortMode(sortEl.value);
-    localStorage.setItem("lhdb_sort", sortMode);
+    localStorage.setItem(V3 && meta.sort ? `lhdb_sort:${slug}` : "lhdb_sort", sortMode);
     // A paged folder is reloaded in the new order; a fully loaded one is
     // simply re-sorted in place.
     if (before !== listOrder() && (current?.folders || []).some((f) => f.nextPageToken) && crumbs.length) navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true });
-    else render();
+    else {
+      render();
+      loadWhole().catch(console.error);
+    }
   });
   installTileSizeControl();
   installDownloadFormatControl();
@@ -469,7 +483,7 @@ async function restorePath(fids) {
 // ---- Navigation core (stable fid, dedupe, browser history) ----
 
 // Sorts Drive can apply to the whole folder (see LIST_ORDER on the Worker).
-const listOrder = () => (["new", "old", "size"].includes(sortMode) ? sortMode : "");
+const listOrder = () => driveOrder(sortMode);
 
 async function fetchListing(token) {
   const body = { slug, pin, ...(listOrder() ? { order: listOrder() } : {}) };
@@ -607,6 +621,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
     }
     if (quiet) return;
     render();
+    loadWhole().catch(console.error);
     loadSummary();
     trackEvent("nav", entry.name || meta.label);
   } catch (err) {
@@ -702,6 +717,7 @@ function sortFiles(files) {
   if (sortMode === "new") arr.sort((a, b) => b.at - a.at || byName(a, b));
   else if (sortMode === "old") arr.sort((a, b) => a.at - b.at || byName(a, b));
   else if (sortMode === "size") arr.sort((a, b) => b.size - a.size || byName(a, b));
+  else if (FILE_ORDER[sortMode]) arr.sort(FILE_ORDER[sortMode]);
   else if (sortMode === "type") arr.sort((a, b) => a.mime.localeCompare(b.mime) || byName(a, b));
   else if (kindRank[sortMode]) arr.sort((a, b) => kindRank[sortMode][fileKind(a)] - kindRank[sortMode][fileKind(b)] || b.at - a.at || byName(a, b));
   else arr.sort(byName);
@@ -715,8 +731,10 @@ function sortFolders(subs) {
   const st = (sub) => folderStats?.[sub.fid] || null;
   const num = (sub, key) => st(sub)?.[key] || 0;
   const arr = [...subs].filter(folderPassesFilter);
-  if (sortMode === "new") arr.sort((a, b) => num(b, "newest") - num(a, "newest") || byName(a, b));
-  else if (sortMode === "old") arr.sort((a, b) => (num(a, "oldest") || Infinity) - (num(b, "oldest") || Infinity) || byName(a, b));
+  const by = folderSort(sortMode);
+  if (by === "custom") arr.sort(byPlace);
+  else if (by === "new") arr.sort((a, b) => num(b, "newest") - num(a, "newest") || byName(a, b));
+  else if (by === "old") arr.sort((a, b) => (num(a, "oldest") || Infinity) - (num(b, "oldest") || Infinity) || byName(a, b));
   else if (sortMode === "size") arr.sort((a, b) => num(b, "bytes") - num(a, "bytes") || byName(a, b));
   else if (sortMode === "photos") arr.sort((a, b) => num(b, "photos") - num(a, "photos") || byName(a, b));
   else if (sortMode === "videos") arr.sort((a, b) => num(b, "videos") - num(a, "videos") || byName(a, b));
@@ -951,6 +969,17 @@ export function loadNextPage(folder) {
   const button = [...document.querySelectorAll(".load-more-card")].find((b) => b._folder === folder);
   if (!button) return null;
   return button.disabled ? folder._more : loadMore(folder, button);
+}
+
+// Sorting by the time taken needs every file: the pages come one after the other
+// and each photo goes to its place.
+async function loadWhole() {
+  const folder = needsAll(sortMode) && (current?.folders || []).find((f) => f.nextPageToken);
+  const token = folder && folder.nextPageToken;
+  const going = folder && loadNextPage(folder); // null once the visitor went to another folder
+  if (!going) return;
+  await going;
+  if (folder.nextPageToken !== token) await loadWhole();
 }
 
 export async function prefetchMore(folder) {

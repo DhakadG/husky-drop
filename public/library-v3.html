@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/v3-viewer.css" />
 <link rel="stylesheet" href="/share-viewer-v3.css" />
 <link rel="stylesheet" href="/library-duplicates-v3.css" />
+<link rel="stylesheet" href="/library-arrange-v3.css" />
 <link rel="stylesheet" href="/library-v3.css" />
 </head>
 <!-- The owner's library, served for /library and /library/*. It holds no data:
@@ -80,11 +81,13 @@
       <div><h1 class="t-title" id="title" tabindex="-1"></h1><p class="t-caption" id="sum" role="status"></p></div>
       <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
         <select id="sort"><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option><option value="size">Largest</option></select></label>
+      <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
       <a class="c-button is-ghost is-s" id="clear-all" href="/library/search" data-go hidden>Clear all</a>
     </header>
     <div class="b3-chips" id="chips" role="group" aria-label="Filters" hidden></div>
     <nav class="b3-faces" id="faces" aria-label="People" hidden></nav>
     <div class="b3-dupes" id="dupes" hidden></div>
+    <section class="b3-order" id="order" hidden><ol id="order-list"></ol><p class="b3-sr" id="order-say" role="status"></p><button class="c-button is-primary" id="order-done" type="button">Done</button></section>
     <h2 class="t-label b3-part" id="cards-title" hidden>Folders</h2>
     <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
     <div id="notes" class="b3-notes"></div>
@@ -103,6 +106,8 @@
     <button class="c-button is-primary" id="pick-get" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button>
     <div class="c-menu b3-menu" id="pick-menu" popover>
       <button class="c-menu__item" id="pick-album" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share as album</button>
+      <button class="c-menu__item" id="pick-cover" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg><span></span></button>
+      <button class="c-menu__item" id="pick-folder-cover" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span></span></button>
       <button class="c-menu__item" id="pick-collect" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Collect more into this folder</button>
       <button class="c-menu__item" id="pick-tag" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Tag people</button>
       <button class="c-menu__item" id="pick-untag" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span id="pick-untag-text"></span></button>
@@ -133,6 +138,17 @@
     <fieldset><legend class="t-caption">People</legend><div class="b3-picks t-body-small" id="f-who"></div></fieldset>
     <fieldset><legend class="t-caption">Type</legend><div class="b3-picks" id="f-types"></div></fieldset>
     <div class="b3-filter-acts"><button class="c-button is-ghost is-s" type="button" id="f-clear">Clear</button><button class="c-button is-primary is-s" type="submit" value="show" id="f-show">Show photos</button></div>
+  </form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-arrange" id="arrange-box" aria-labelledby="arrange-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="arrange-title">Sort photos</h2><button class="c-icon-button" type="button" id="arrange-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form class="t-body-small">
+    <label><input type="radio" name="arrange-by" value="taken-old" />Date taken, oldest first</label>
+    <label><input type="radio" name="arrange-by" value="taken" />Date taken, newest first</label>
+    <label><input type="radio" name="arrange-by" value="added" />Date added</label>
+    <label><input type="radio" name="arrange-by" value="name" />Name</label>
+    <label><input type="radio" name="arrange-by" value="custom" />Custom order (drag folders)</label>
+    <p class="t-caption">Guests see this order.</p>
   </form>
 </dialog>
 <dialog class="c-dialog is-destructive" id="trash-box" aria-labelledby="trash-title" aria-describedby="trash-body">

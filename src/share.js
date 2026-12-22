@@ -8,6 +8,7 @@
 // Split by concern: share-admin.js (CRUD), share-token.js (signed tokens),
 // share-media.js (thumbnails/downloads/EXIF), share-zip.js (zip streaming).
 
+import { takenAt } from "./library-drive.js";
 import {
   APP_NAME,
   clamp,
@@ -76,6 +77,7 @@ export async function getShareMeta(request, env, slug) {
     state: shareState(raw),
     expiresAt: raw.expiresAt || null,
     theme: normalizeTheme(raw.theme),
+    sort: raw.sort || "",
     ...(await ownerForGuests(env, shareState(raw) !== "active")),
     appName: APP_NAME,
   });
@@ -284,7 +286,7 @@ async function folderFid(env, folderId) {
 // "Newest first" / "Largest first" must mean the whole folder, not the loaded
 // 200: the page itself comes from Drive in that order. A page token only
 // continues the order it was made with, so the client sends it every time.
-const LIST_ORDER = { new: "folder,modifiedTime desc", old: "folder,modifiedTime", size: "folder,quotaBytesUsed desc" };
+const LIST_ORDER = { new: "folder,modifiedTime desc", old: "folder,modifiedTime", added: "folder,createdTime desc", size: "folder,quotaBytesUsed desc" };
 
 export async function listShareFiles(request, env, ctx) {
   const b = await request.json().catch(() => ({}));
@@ -317,6 +319,7 @@ export async function listShareFiles(request, env, ctx) {
           fid: await folderFid(env, f.id),
           name: cleanText(f.name || "folder", 200),
           ls: await signShareToken(env, "ls", share.slug, f.id, 4 * 3600),
+          ...(share.order?.includes(f.id) && { pos: share.order.indexOf(f.id) }),
         });
         continue;
       }
@@ -384,6 +387,8 @@ export async function publicShareFile(env, share, f, previews = {}, imagePreview
     size: Number(f.size) || 0,
     mime: cleanText(f.mimeType || "", 100),
     at: Date.parse(f.modifiedTime || f.createdTime) || 0,
+    added: Date.parse(f.createdTime) || 0,
+    taken: takenAt(img.time),
     thumb: thumbs.base || "",
     thumbs,
     thumbsExpireAt,

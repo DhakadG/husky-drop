@@ -5,12 +5,14 @@ import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-d
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, whenIndexed } from "./library-index-v3.js";
-import { openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
 import { faces } from "./library-people-v3.js";
 import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
+import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 
 const LISTS = {
@@ -78,12 +80,16 @@ function draw(view) {
 function drawFolder(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
+  $("order").hidden = !ordering(view.head);
+  if (!$("order").hidden) return drawOrder(view.head, view.cards);
   const files = view.files.filter(here);
+  if (view.sort) files.sort(FILE_ORDER[view.sort]);
   const more = !!view.next;
-  contents({ ...view, files }, view.cards, size);
-  $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : summary({ ...view, files, more });
+  contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size);
+  $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
   $("more").hidden = !more;
-  $("sort-box").hidden = view.list || (!more && view.folders.length + files.length < 2);
+  sortButton(view.head, view.list ? "" : view.sort);
+  $("sort-box").hidden = view.list || !!view.sort || (!more && view.folders.length + files.length < 2);
   $("view").hidden = $("grid").hidden;
   if (!more && !view.folders.length && !files.length) empty(view);
   else drawRecent(view);
@@ -190,7 +196,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "arrange"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -200,12 +206,22 @@ function clear(view) {
   $("bones").hidden = false;
 }
 
+// A shared folder has the order its guests see. Whether it is shared shows only with
+// the answer, so a long folder is asked for again when the order differs.
+async function firstPage(view) {
+  const page = await api(listUrl(view));
+  view.sort = view.list ? "" : await guestSort(page.folder);
+  if (!view.sort || !page.next || orderFor(view.sort) === view.order) return page;
+  view.order = orderFor(view.sort);
+  return api(listUrl(view));
+}
+
 async function load(view) {
   clear(view);
   try {
     // The week's photos are an extra: without them the folders still show.
     const recent = view.id === "root" ? api("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
-    const page = await api(listUrl(view));
+    const page = await firstPage(view);
     Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, next: page.next, cards: page.folders.map(folderCard), loaded: true });
     if (view === now) {
       trail(view.head);
@@ -254,6 +270,7 @@ async function loadMore() {
 
 const edge = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !now?.stuck && loadMore(), { rootMargin: "600px" });
 function watch() {
+  if (now?.next && needsAll(now.sort) && !now.stuck) return loadMore(); // the time taken: every file, then the order is right
   edge.unobserve($("more"));
   edge.observe($("more"));
 }
@@ -392,6 +409,18 @@ for (const head of document.querySelectorAll(".b3-sheet-head")) {
   head.addEventListener("touchend", (event) => event.changedTouches[0].clientY - from > 40 && head.querySelector("button").click());
 }
 startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent, person: () => (now?.ask?.who.length === 1 && index.data?.people.find((p) => p.id === now.ask.who[0])) || null });
+startArrange({
+  head: () => (now && !now.list ? now.head : null),
+  folders: () => now.folders,
+  picked: onlyPicked,
+  go: goTo,
+  again(all, href) {
+    if (!all) return draw(now);
+    seen.clear();
+    if (href) history.replaceState(null, "", href);
+    return show();
+  },
+});
 startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 whenIndexed(() => {
