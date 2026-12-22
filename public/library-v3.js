@@ -209,21 +209,30 @@ function mark(id) {
   }
 }
 
+// The view of an address, made once and kept for Back.
+function viewOf(id) {
+  const order = $("sort").value;
+  const ask = isFound(id) ? readAsk(id === "search" ? location.search : "") : null;
+  const list = isList(id);
+  const key = `${id} ${ask ? writeAsk(ask) : list ? "" : order}`;
+  if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, limit: PHOTOS_AT_ONCE, loaded: true }) });
+  return seen.get(key);
+}
+
+function tellSearch({ id, ask }) {
+  document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
+  showAsk(ask || readAsk(""));
+  if (!ask) return;
+  remember(ask);
+  openIndex();
+}
+
 async function show({ focus = false } = {}) {
   const id = route(location.pathname);
   if (!id) return location.replace("/library");
   if (now) now.scroll = now.top || 0;
-  const order = $("sort").value;
-  const ask = isFound(id) ? readAsk(id === "search" ? location.search : "") : null;
-  const key = `${id} ${ask ? writeAsk(ask) : isList(id) ? "" : order}`;
-  if (!seen.has(key)) seen.set(key, { id, order, list: isList(id), head: isList(id) ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, limit: PHOTOS_AT_ONCE, loaded: true }) });
-  now = seen.get(key);
-  document.body.dataset.at = id === "search" ? (writeAsk(ask) ? "found" : "search") : "";
-  showAsk(ask || readAsk(""));
-  if (ask) {
-    remember(ask);
-    openIndex();
-  }
+  now = viewOf(id);
+  tellSearch(now);
   forgetTiles();
   $("more-go").textContent = "Load more";
   $("more-go").disabled = false;

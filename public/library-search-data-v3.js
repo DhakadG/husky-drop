@@ -175,13 +175,14 @@ export function folderLine(files, index) {
 
 const STALE_MS = 2 * DAY_MS;
 const number = (n) => n.toLocaleString("en");
+function readingNote(live, next) {
+  const { files, of = 0, phase } = next || { files: 0, phase: "folders" };
+  const done = phase === "folders" ? "getting the folders first" : `${number(files)}${of > files ? ` of ${number(of)}` : ""} files`;
+  return { tone: "accent", icon: "hourglass", text: `Reading camera and date details: ${done}. ${live ? "Until then these are the results from before." : "Results grow as it goes."}`, part: of ? Math.min(1, files / of) : null };
+}
+
 export function indexNote({ live, next }, state, now = Date.now()) {
-  if (state === "reading") {
-    const files = next ? next.files : 0;
-    const known = next?.of > files ? ` of ${number(next.of)}` : "";
-    const done = next && next.phase !== "folders" ? `${number(files)}${known} files` : "getting the folders first";
-    return { tone: "accent", icon: "hourglass", text: `Reading camera and date details: ${done}. ${live ? "Until then these are the results from before." : "Results grow as it goes."}`, part: next?.of ? Math.min(1, files / next.of) : null };
-  }
+  if (state === "reading") return readingNote(live, next);
   if (next && !live) {
     const text = next.phase === "shared" ? "Shared with me isn’t read yet, so its photos are missing from these results." : `Reading stopped after ${number(next.files)} files, so photos are missing from these results.`;
     return { tone: "warn", icon: "users", text, act: "Read now" };
