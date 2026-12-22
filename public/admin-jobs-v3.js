@@ -1,6 +1,8 @@
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
-import { isBusy, jobName, jobRows, outcome } from "./admin-jobs-data-v3.js";
+import { albumRows, isBusy, jobName, jobRows, outcome, pageRows, runRows, totals } from "./admin-jobs-data-v3.js";
+import { ago } from "./admin-people-data-v3.js";
+import { ask } from "./admin-actions-v3.js";
 import { showLog } from "./admin-log-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -42,11 +44,20 @@ export function openJobs(next, nextRedraw, nextGo) {
   loadJobs().catch(() => {});
 }
 
+// The bucket is swept a page at a time; each answer says where the next one starts.
+async function sweep(path, sum = { cursor: null, scannedSoFar: 0, removedSoFar: 0 }) {
+  const r = await api(path, "POST", sum);
+  const next = { cursor: r.cursor, scannedSoFar: sum.scannedSoFar + r.scanned, removedSoFar: sum.removedSoFar + r.removed };
+  return r.cursor ? sweep(path, next) : { ok: true, text: `Old previews: ${next.removedSoFar.toLocaleString()} removed` };
+}
+
 async function run(row, [, label, path, body], button) {
+  const sweeping = row.id === "cleanup";
+  if (sweeping && !(await ask({ title: "Remove old previews?", body: "This removes small preview copies that no open album uses. Your files in Google Drive stay as they are, and a preview is made again when it is needed.", ok: "Remove previews" }))) return;
   button.disabled = true;
   try {
-    const { ok, text } = outcome(await api(path, "POST", body));
-    if (ok && ["Run now", "Retry now", "Retry failed"].includes(label)) starting.set(row.id, Date.now());
+    const { ok, text } = sweeping ? await sweep(path) : outcome(await api(path, "POST", body));
+    if (ok && ["Run now", "Retry now", "Retry failed", "Read now", "Continue"].includes(label)) starting.set(row.id, Date.now());
     if (text || ok) toast(text || `${jobName(row)}: ${DONE[label] || "started"}`, ok ? {} : { kind: "error" });
   } catch (error) {
     toast(`${jobName(row)}: ${error.message || "that didn’t work"}`, { kind: "error" });
@@ -98,26 +109,47 @@ function jobRow(row) {
   return h("li", `j3-row is-${row.state}`, h("span", "j3-tile", i3(row.icon)), name, more, h("div", "j3-acts", ...(wait ? [] : row.actions.map((a) => actionButton(row, a)))));
 }
 
-function foot(p) {
-  const feed = p.changes?.checkedAt ? `Drive was last checked for changes at ${new Date(p.changes.checkedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` : "Drive has not been checked for changes yet.";
-  return [h("span", "", feed), Object.assign(h("a", "j3-link", "Runs, clean-up and details"), { href: "/admin/pipelines" })]; // v2 page
+function albumRow(row) {
+  const wait = starting.has(row.id) && row.state !== "running";
+  const name = Object.assign(h("a", "a3-name t-label", row.of), { href: `/admin/shares/${row.slug}?ui=3` });
+  const status = h("span", `j3-status t-caption is-${wait ? "queued" : row.state}`, wait ? "Starting…" : row.status);
+  const more = row.state === "idle" ? [] : [h("p", "t-caption", row.detail, ...links(row).flatMap((a) => [" ", a]))];
+  return h("li", "j3-line", h("div", "", name, status, ...more), h("span", "j3-num t-caption", `${row.files.toLocaleString()} files`), h("div", "j3-acts", ...(wait ? [] : row.actions.map((a) => actionButton(row, a)))));
+}
+
+function runRow(row) {
+  const away = Object.assign(h("a", "j3-link t-caption", "Open"), { href: row.url, target: "_blank", rel: "noopener" });
+  away.setAttribute("aria-label", `Open this ${row.name} run on GitHub`);
+  return h("li", "j3-line", h("div", "", h("span", "t-label", row.name), h("span", `j3-status t-caption is-${row.state}`, row.status)), h("span", "j3-num t-caption", `${row.how} · ${ago(row.at)}`), away);
+}
+
+const totalTile = ([label, n]) => h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", label), h("span", "c-kpi-tile-value", n.toLocaleString()));
+
+function fillLists(p) {
+  const albums = albumRows(p);
+  const runs = runRows(p);
+  draw($("jobs-totals"), totals(p), () => totals(p).map(totalTile));
+  draw($("jobs-albums"), [albums, [...starting.keys()]], () => (albums.rows.length ? albums.rows.map(albumRow) : [h("li", "j3-line t-body-small", "No open albums.")]));
+  $("jobs-ended").textContent = albums.ended ? `${albums.ended} ended ${albums.ended === 1 ? "album is" : "albums are"} not read any more.` : "";
+  draw($("jobs-runs"), runs, () => (runs.length ? runs.map(runRow) : [h("li", "j3-line t-body-small", p.github?.configured ? "No runs yet." : "Shown once a GitHub token is set.")]));
 }
 
 export function renderJobs(next) {
   state = next;
   for (const [id, at] of starting) if (Date.now() - at > STARTING_MS) starting.delete(id);
-  const down = state.failedLoad || state.jobsFailed;
+  const p = state.jobs;
+  // An answer from this page is newer than a failed load of the overview.
+  const down = state.jobsFailed || (state.failedLoad && !p);
   const word = down ? "Can’t reach the Worker" : `Worker online · Drive ${state.driveDown ? "disconnected" : "connected"}`;
   $("jobs-online").textContent = word;
   $("jobs-online").className = `c-status t-caption ${down || state.driveDown ? "is-failed" : "is-open"}`;
-  const p = state.jobs;
   $("jobs-loading").hidden = !!p || state.jobsFailed;
   $("jobs-none").hidden = !!p || !state.jobsFailed;
-  $("jobs-list").hidden = $("jobs-foot").hidden = !p;
+  $("jobs-totals").hidden = $("jobs-body").hidden = !p;
   if (!p) return;
-  const rows = jobRows(p);
+  const rows = pageRows(p);
   draw($("jobs-list"), [rows, [...starting.keys()]], () => rows.map(jobRow));
-  draw($("jobs-foot"), p.changes?.checkedAt, () => foot(p));
+  fillLists(p);
 }
 
 for (const id of ["jobs-refresh", "jobs-retry"]) $(id).addEventListener("click", () => loadJobs().catch(() => {}));

@@ -47,6 +47,6 @@ export const dropForm = makeForm({
   },
   guest(v, name) {
     const [title, action] = GUEST[v.access];
-    return guestCard({ name: name || v.label || "?", label: v.label, title, action, locked: v.access === "pin", caption: name ? `${name} is collecting photos` : "Collecting photos" });
+    return guestCard({ look: "is-station", name: name || v.label || "?", label: v.label, title, action, locked: v.access === "pin", caption: name ? `${name} is collecting photos` : "Collecting photos" });
   },
 });

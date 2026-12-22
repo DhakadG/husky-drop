@@ -1,6 +1,6 @@
 // The v3 System pages: what a job row says, which button it gets, and how log pages join.
 import assert from "node:assert/strict";
-import { failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pretty } from "../public/admin-jobs-data-v3.js";
+import { albumRows, failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pageRows, pretty, runRows } from "../public/admin-jobs-data-v3.js";
 
 const now = Date.now();
 const base = (over = {}) => ({ now, github: { configured: true, runs: [] }, shareIndex: { shares: [] }, sharePreviews: {}, shareThumbs: { runs: [], files: 5 }, videoPreviews: {}, images: {}, ...over });
@@ -29,7 +29,7 @@ assert.deepEqual(row(base({ videoPreviews: { indexed: 9, failed: 2 } }), "videos
 
 const shares = [{ slug: "a", label: "A", last: { status: "failed", finishedAt: now, error: "quota" } }, { slug: "b", label: "B", last: { status: "failed" }, active: { startedAt: now, phase: "walk" } }, { slug: "c", label: "C", last: { status: "failed" } }];
 const failed = failedJobs(base({ shareIndex: { shares } }));
-assert.deepEqual(failed.map(jobName), ["Share index: A", "Share index: C"], "each failed share has its own row; one that runs again is not failed");
+assert.deepEqual(failed.map(jobName), ["Album list: A", "Album list: C"], "each failed share has its own row; one that runs again is not failed");
 assert.deepEqual(failed[0].actions[0][3], { slug: "a" });
 assert.equal(isBusy(jobRows(base({ shareIndex: { shares } }))), true);
 
@@ -49,4 +49,13 @@ assert.deepEqual(ids(joinLog(lines(3, 2), lines(9, 8))), [9, 8], "lines are miss
 assert.deepEqual(joinLog(lines(3), []), []);
 assert.equal(pretty('{"a":1}'), '{\n  "a": 1\n}');
 assert.equal(pretty("plain"), "plain");
+// A job that has not moved is shown as stopped, with a button that carries on where it was.
+const stuck = base({ shareIndex: { shares: [{ slug: "a", label: "A", state: "active", active: { id: "si-1", startedAt: now - 17 * 3_600_000 } }, { slug: "b", label: "B", state: "expired" }, { slug: "c", label: "C", state: "active", files: 4, indexedAt: now }] } });
+assert.deepEqual([albumRows(stuck).ended, ...albumRows(stuck).rows.map((x) => `${x.of} ${x.state}`)], [1, "A failed", "C idle"]);
+assert.deepEqual(albumRows(stuck).rows[0].actions[0].slice(1, 3), ["Continue", "/api/admin/share-index/jobs/si-1/continue"]);
+assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "changes", "cleanup"]);
+const off = row(base({ github: { configured: true, runs: [], off: ["video-previews"] } }), "videos");
+assert.deepEqual([off.state, off.actions.length], ["failed", 0], "a workflow GitHub switched off is not idle");
+const ended = (over) => runRows(base({ github: { runs: [run({ status: "completed", conclusion: "success", startedAt: now - 180_000, event: "schedule", ...over })] } }))[0];
+assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · 3 min", "Nightly", "Done", "failed"]);
 console.log("admin-system-test: ok");
