@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — v3 admin: image archive
+
+`/admin/images` is a v3 page now, one step below System, Jobs. Choose folders, see at once how much smaller their photos get, and start. Jobs and rules are on the same page.
+
+- Five ready-made choices are in front, and the other settings are under "More settings".
+- **Overwriting originals is gone from this page.** Putting originals away saves the same space in an album and can be undone; overwriting could not be. A job or rule of the old page that overwrites is still listed, and it can be cancelled, turned off or deleted here, not started.
+- The page stops before the server would drop something without a word: more than 20 folders, more than 200 left-out folders, or a name pattern that is not valid (it was saved as "leave out nothing").
+- A job whose photos are half moved offers "Finish moving" only. Undo looks at the job's old mode, so an undo half-way left originals in `_archive`.
+- Undo and moving stop when a round gets no further, and say how many photos are left.
+- "Try one photo" compares the original with the smaller one in the browser. Nothing is stored.
+
 ## 2026-12-23 — v3 admin: video previews
 
 `/admin/previews` is a v3 page now, one step below System, Jobs. It says how many videos have a small copy for guests, shows a run while it goes (every file, over the same live socket as uploads), and lists the folders of each album with what is ready, waiting and failed.

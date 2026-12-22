@@ -326,6 +326,67 @@
       </div>
     </div>
 
+    <div class="a3-page" data-view="images" id="images-view" hidden>
+      <header class="a3-head a3-drop-head">
+        <a class="c-icon-button" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <div><h1 class="t-title" tabindex="-1">Image archive</h1></div>
+      </header>
+      <div class="s3-page">
+        <p class="m3-lead t-body-small">Make big photos smaller, a whole folder at a time. A new job never overwrites an original, and you can undo it.</p>
+        <div class="m3-body m3-plan">
+          <form class="m3-form" id="images-form" novalidate>
+            <section class="a3-panel m3-part" aria-labelledby="images-where">
+              <h2 class="t-heading" id="images-where">Folders</h2>
+              <button type="button" class="c-button is-secondary m3-another" id="images-another"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><span>Add another folder</span></button>
+              <div class="m3-add" data-aside>
+                <button type="button" class="c-button is-secondary" id="images-pick"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg><span>Choose in Drive</span></button>
+                <select class="a3-select c-pick" id="images-album" aria-label="Add the folder of a share or a drop" hidden><option value="">From a share or a drop</option></select>
+                <span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><input type="url" id="images-link" placeholder="Or paste a folder link" aria-label="Paste a Drive folder link" autocomplete="off" /></span>
+              </div>
+              <ul class="m3-roots" id="images-roots" aria-label="Chosen folders"></ul>
+              <ul class="m3-tree" id="images-tree" aria-label="What is in them" aria-live="polite" hidden></ul>
+            </section>
+            <section class="a3-panel m3-part" aria-labelledby="images-how">
+              <div class="m3-head"><h2 class="t-heading" id="images-how">How small</h2><span class="t-caption" id="images-own"></span></div>
+              <div class="m3-cards" role="radiogroup" aria-labelledby="images-how"><label class="m3-card"><input type="radio" name="preset" value="web" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span><b class="t-label">For the web</b><span class="t-caption">8 megapixels, sharp on any screen</span><em class="t-caption"></em></span></label><label class="m3-card"><input type="radio" name="preset" value="sized" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#gauge"/></svg><span><b class="t-label">Same size each</b><span class="t-caption">8 megapixels, about 2.5 MB each</span><em class="t-caption"></em></span></label><label class="m3-card"><input type="radio" name="preset" value="keep" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#maximize"/></svg><span><b class="t-label">Keep every pixel</b><span class="t-caption">Only packed better</span><em class="t-caption"></em></span></label><label class="m3-card"><input type="radio" name="preset" value="print" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#printer"/></svg><span><b class="t-label">For print</b><span class="t-caption">12 megapixels, sharp on A3</span><em class="t-caption"></em></span></label><label class="m3-card"><input type="radio" name="preset" value="tiny" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg><span><b class="t-label">As small as can be</b><span class="t-caption">6 megapixels, AVIF, no location</span><em class="t-caption"></em></span></label></div>
+              <details class="m3-more"><summary class="t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><span>More settings</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
+                <div class="m3-fields">
+                  <label class="d3-field"><span class="t-label">Largest size</span><select class="a3-select c-pick" name="maxMp"><option value="0">Keep every pixel</option><option value="2">2 MP, phone screens</option><option value="4">4 MP, 4K screens</option><option value="6">6 MP, small prints</option><option value="8" selected>8 MP, A4 prints</option><option value="12">12 MP, A3 prints</option><option value="16">16 MP, large prints</option><option value="24">24 MP, full frame</option></select></label>
+                  <label class="d3-field"><span class="t-label">File type</span><select class="a3-select c-pick" name="format"><option value="same" selected>Same as now</option><option value="jpeg">JPEG, opens anywhere</option><option value="webp">WebP, a quarter smaller</option><option value="avif">AVIF, half the size, slow</option></select></label>
+                  <label class="d3-field"><span class="t-label">Details in the photo</span><select class="a3-select c-pick" name="metadata"><option value="keep" selected>Keep all</option><option value="strip-gps">Take out the location</option><option value="strip">Take out all</option></select></label>
+                  <label class="d3-field"><span class="t-label">Quality <output id="images-quality"></output></span><input type="range" class="m3-range" name="quality" min="50" max="95" value="82" /></label>
+                  <label class="d3-field"><span class="t-label">Aim for this size</span><span class="d3-input"><input type="number" name="targetMb" value="0" min="0" max="20" step="0.1" inputmode="decimal" /><span class="t-caption">MB each, 0 is off</span></span></label>
+                  <label class="d3-field"><span class="t-label">Leave alone below</span><span class="d3-input"><input type="number" name="minMb" value="1.5" min="0" max="100" step="0.1" inputmode="decimal" /><span class="t-caption">MB</span></span></label>
+                  <label class="d3-field"><span class="t-label">Leave alone if changed in the last</span><span class="d3-input"><input type="number" name="skipRecentDays" value="0" min="0" max="3650" step="1" inputmode="decimal" /><span class="t-caption">days, 0 is off</span></span></label>
+                  <label class="d3-field"><span class="t-label">Leave out names</span><span class="d3-input"><input type="text" name="exclude" maxlength="200" placeholder="_edit|final" autocomplete="off" aria-describedby="images-exclude-err" /></span><span class="a3-err t-caption" id="images-exclude-err" role="alert"></span></label>
+                  <label class="d3-field"><span class="t-label">Speed <output id="images-speed"></output></span><input type="range" class="m3-range" name="parallel" min="1" max="8" value="4" /></label>
+                </div>
+                <fieldset class="m3-kinds"><legend class="t-label">Kinds of files</legend><label class="m3-kind"><input type="checkbox" name="types" value="jpeg" checked /><span>JPEG</span></label><label class="m3-kind"><input type="checkbox" name="types" value="png" checked /><span>PNG</span></label><label class="m3-kind"><input type="checkbox" name="types" value="heic" checked /><span>HEIC</span></label><label class="m3-kind"><input type="checkbox" name="types" value="tiff" checked /><span>TIFF</span></label><label class="m3-kind"><input type="checkbox" name="types" value="webp" checked /><span>WebP</span></label><label class="m3-kind"><input type="checkbox" name="types" value="raw" checked /><span>RAW</span></label></fieldset>
+                <div class="m3-switches"><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg><span>Only when it saves at least a tenth</span><span class="c-switch"><input type="checkbox" role="switch" name="onlyIfSmaller" checked /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#edit"/></svg><span>Leave RAW files with edits alone</span><span class="c-switch"><input type="checkbox" role="switch" name="skipSidecar" checked /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span>Largest first</span><span class="c-switch"><input type="checkbox" role="switch" name="largestFirst" /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg><span>E-mail me when it is done</span><span class="c-switch"><input type="checkbox" role="switch" name="notify" checked /><span class="c-switch-track"></span></span></label></div>
+              </details>
+            </section>
+            <section class="a3-panel m3-part" aria-labelledby="images-originals">
+              <h2 class="t-heading" id="images-originals">Originals</h2>
+              <div class="m3-cards is-two" role="radiogroup" aria-labelledby="images-originals"><label class="m3-card"><input type="radio" name="mode" value="copy" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span><b class="t-label">Leave them there</b><span class="t-caption">Small copies go to a folder of their own</span></span></label><label class="m3-card"><input type="radio" name="mode" value="archive" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg><span><b class="t-label">Put them away</b><span class="t-caption">The small ones take their place</span></span></label></div>
+            </section>
+            <details class="a3-panel m3-more" id="images-rule" data-aside><summary class="t-label"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><span>Do this again on its own</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
+              <div class="m3-fields">
+                <label class="d3-field"><span class="t-label">Name</span><span class="d3-input"><input type="text" id="rule-name" maxlength="80" placeholder="Names of the folders" autocomplete="off" /></span></label>
+                <label class="d3-field"><span class="t-label">When</span><select class="a3-select c-pick" id="rule-every"><option value="daily">Every night</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label>
+              </div>
+              <div class="m3-acts"><button type="button" class="c-button is-secondary" id="rule-save"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg><span id="rule-save-text"></span></button><button type="button" class="c-button is-ghost" id="rule-stop" hidden>Stop changing it</button></div>
+            </details>
+            <div class="m3-next" id="images-next" hidden><span class="t-body-small"></span><button type="button" class="c-button is-primary is-s"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-right"/></svg><span>Go on</span></button></div>
+          </form>
+          <section class="a3-panel m3-impact" id="images-impact" aria-label="What will happen" aria-live="polite"></section>
+        </div>
+        <div class="m3-body m3-two">
+          <section class="m3-main" aria-labelledby="images-jobs-title"><h2 class="t-heading" id="images-jobs-title">Jobs</h2><p class="t-body-small" id="images-github" hidden>GitHub is not connected, so a job waits until the script is run by hand.</p><ul class="j3-list" id="images-jobs"></ul></section>
+          <section class="m3-main" aria-labelledby="images-rules-title"><h2 class="t-heading" id="images-rules-title">Rules</h2><ul class="j3-list" id="images-rules"></ul></section>
+        </div>
+      </div>
+    </div>
+
     <div class="a3-page" data-view="log" id="log-view" hidden>
       <header class="a3-head">
         <a class="c-icon-button a3-phone" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
@@ -405,6 +466,16 @@
   <form method="dialog" class="a3-qr-acts"><a class="c-button is-secondary" id="qr-save"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download PNG</a><button type="button" class="c-button is-primary" id="qr-print" autofocus><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#printer"/></svg>Print poster</button><button type="submit" class="c-dialog__btn a3-qr-x" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
 </dialog>
 <section id="poster" class="a3-poster"></section>
+<dialog class="c-dialog m3-trial" id="trial" aria-labelledby="trial-title">
+  <h2 class="c-dialog__title t-heading" id="trial-title">Try one photo</h2>
+  <p class="t-caption" id="trial-name"></p>
+  <div id="trial-view" hidden>
+    <div class="m3-split"><img id="trial-after" alt="The smaller photo" /><img id="trial-before" alt="The original photo" /><span class="t-caption" id="trial-was"></span><span class="t-caption" id="trial-is"></span></div>
+    <input type="range" class="m3-range" id="trial-split" min="0" max="100" value="50" aria-label="Move between the original and the smaller photo" />
+  </div>
+  <p class="t-body-small" id="trial-note" role="status"></p>
+  <form method="dialog" class="c-dialog__actions"><label class="c-checkbox m3-real t-body-small"><input type="checkbox" id="trial-real" /> Real pixels</label><button type="button" class="c-dialog__btn" id="trial-next">Another photo</button><button type="submit" class="c-dialog__btn is-primary">Close</button></form>
+</dialog>
 <dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
   <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
   <nav aria-label="Folder path"><ol id="folders-path"></ol></nav>
