@@ -37,23 +37,23 @@ Tried at 1440 px with a mouse.
 
 | | Old album | v3 album | v3 library |
 | --- | --- | --- | --- |
-| Hover a video and it plays | yes | yes | **no** |
-| Shift and move to scrub, with time and buffer bar | yes | yes | **no** |
-| Player with seek, mute, fullscreen | yes | yes | browser's own player |
-| Plays the 720p copy first, HD button for the original | yes | yes | **no**, always the original |
-| MOV and HEVC play | through the 720p copy | through the 720p copy | **often not** |
-| Picture and length from the 720p copy when Drive has none | yes | yes | **no**: "Google Drive has no preview" |
-| Filmstrip, turn, fullscreen, ±10, shortcuts | yes | keys only, restored now | **no** |
+| Hover a video and it plays | yes | yes | yes, restored |
+| Shift and move to scrub, with time and buffer bar | yes | yes | yes, restored |
+| Player with seek, mute, fullscreen | yes | yes | yes, restored |
+| Plays the 720p copy first, HD button for the original | yes | yes | yes, restored |
+| MOV and HEVC play | through the 720p copy | through the 720p copy | yes, restored |
+| Picture and length from the 720p copy when Drive has none | yes | yes | yes, restored |
+| Filmstrip, turn, fullscreen, ±10, shortcuts | yes | keys only, restored now | yes, restored |
 | Zoom, info | yes | yes | zoom yes, info short |
-| Quality status, load the original | yes | restored now | **no** |
+| Quality status, load the original | yes | restored now | yes, restored |
 
 The library is new in v3. It has no old page to compare with, and it got its own
-small viewer instead of the album's. That is the largest gap of all.
+small viewer instead of the album's. That was the largest gap of all; the last column shows what came back since.
 
 **"Google Drive has no preview for some MP4, MOV files."** Albums solved this long
 ago: `src/previews.js` borrows picture, length and size from our own 720p copy when
 Drive made none, and `share-preview.js` takes a frame in the browser as a last step.
-The library never asks for those copies. The fix is to give it the same list.
+The library did not ask for those copies. It gets the same list now.
 
 ## Everything that is missing or smaller than before
 

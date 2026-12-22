@@ -133,7 +133,7 @@ function buttonsPart() {
 const keysHere = [...SHORTCUTS.filter(([key]) => key !== "P"), ["D", "Download the original"]];
 
 function guidePart() {
-  const keys = h("dl", "vw3-guide-keys", ...keysHere.map(([key, does]) => h("div", "", h("dt", "", h("kbd", "", key)), h("dd", "t-body-small", does))));
+  const keys = h("dl", "vw3-guide-keys", ...keysHere.filter(([key]) => !tools.lacks.includes(key)).map(([key, does]) => h("div", "", h("dt", "", h("kbd", "", key)), h("dd", "t-body-small", does))));
   const words = GUIDE_SECTIONS.map(([title, lines]) => h("section", "", h("h3", "t-label", title), ...lines.filter((line) => !line.startsWith("Pin ")).map((line) => h("p", "t-caption", line))));
   return h("div", "vw3-guide", keys, ...words);
 }
@@ -186,8 +186,9 @@ export function toggleTools(guide = false) {
 }
 
 // `extras` are shown on a phone only, where the bar has no room for them.
-export function mountTools(instance, opener, extras) {
-  tools = { root: instance.element, opener, extras, panel: null, sync: null, guide: false };
+// `lacks` names the shortcuts of the list that this page does not have.
+export function mountTools(instance, opener, extras, lacks = []) {
+  tools = { root: instance.element, opener, extras, lacks, panel: null, sync: null, guide: false };
   showStripSize();
   vs.syncRotationUi = sync;
   document.addEventListener("fullscreenchange", sync);

@@ -322,6 +322,7 @@ function tellSearch({ id, ask }) {
   openIndex();
 }
 
+let linked = false; // the address may name a photo that is not on the page yet
 async function show({ focus = false } = {}) {
   const id = route(location.pathname);
   if (!id) return location.replace("/library");
@@ -347,7 +348,8 @@ async function show({ focus = false } = {}) {
     mark(id);
   }
   if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
-  viewerPage();
+  linked = now.ask && !index.data; // its photos come with the index
+  if (!linked) viewerPage();
   watch();
 }
 
@@ -442,6 +444,9 @@ whenIndexed(() => {
   indexChanged();
   countDuplicates();
   if (now?.ask && index.state !== "off") draw(now);
+  if (!linked || !index.data) return;
+  linked = false;
+  viewerPage();
 });
 
 whenSignedOut(() => {

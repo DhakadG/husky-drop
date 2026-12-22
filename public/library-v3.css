@@ -1,4 +1,7 @@
 /* The owner's library. Parts come from v3-nav.css and v3-media.css. */
+@import url("/vendor/swiper-bundle.min.css") layer(v2);
+@import url("/viewer.css") layer(v2); /* under share-viewer-v3.css, as in the albums */
+
 .library3 { min-height: 100dvh; }
 .library3 [hidden] { display: none !important; }
 .library3[data-screen="app"] .b3-out, .library3[data-screen="out"] .b3-app { display: none; }
