@@ -4,6 +4,9 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — The new privacy and terms pages open
+
+- `/privacy?ui=3` and `/terms?ui=3` showed the old pages in production. Both paths are also files in `public/`, so Cloudflare served the file and the Worker never saw the request. `run_worker_first` now lists them, which also gives both pages the security headers of every other page.
 ## 2026-12-22 — Photo rows end at the edge
 
 - **Rows in the library stopped short of the right edge on scaled displays.** At 125% the grid is often a fraction of a pixel wide, and `clientWidth` rounds that up. Each row was then too wide by less than a pixel, so its last photo wrapped onto the next line. The width is now rounded down.
