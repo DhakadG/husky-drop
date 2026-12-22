@@ -275,5 +275,6 @@ document.addEventListener("visibilitychange", () => on && !document.hidden && re
 
 signinError();
 const signedIn = await fetch("/api/admin/me").then((r) => r.ok, () => false);
-if (signedIn) await start();
+if (!match(location.pathname)) location.replace(`${location.pathname}?ui=2`); // before the sign-in, so the old page asks for it
+else if (signedIn) await start();
 else document.body.dataset.screen = "auth";
