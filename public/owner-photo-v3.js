@@ -6,6 +6,9 @@ export function paintAvatar(el, initial, photo) {
   el.textContent = initial;
   if (!photo) return;
   const img = Object.assign(document.createElement("img"), { alt: "", src: photo, className: "o3-photo" });
-  img.addEventListener("error", () => img.remove());
+  img.addEventListener("error", () => {
+    img.remove();
+    if (el.dataset.now === now) delete el.dataset.now; // the next paint tries again
+  });
   el.append(img);
 }

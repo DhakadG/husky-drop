@@ -31,11 +31,16 @@ assert.equal(picture.headers.get("content-type"), "image/jpeg");
 assert.deepEqual(Buffer.from(await picture.arrayBuffer()).toString("base64"), jpeg);
 
 assert.equal((await put({ name: "X", contact: "javascript:alert(1)" })).status, 400);
-const refused = ["data:image/svg+xml;base64,PHN2Zz4=", "data:image/jpeg;base64,PHN2Zz4=", `data:image/jpeg;base64,/9j/${"A".repeat(200_000)}`];
-assert.deepEqual((await Promise.all(refused.map((photo) => put({ name: "X", photo })))).map((r) => r.status), [400, 400, 400]);
+const refused = ["data:image/svg+xml;base64,PHN2Zz4=", "data:image/jpeg;base64,PHN2Zz4=", "data:image/jpeg;base64,/9j/A", `data:image/jpeg;base64,/9j/${"A".repeat(200_000)}`];
+assert.deepEqual((await Promise.all(refused.map((photo) => put({ name: "X", photo })))).map((r) => r.status), [400, 400, 400, 400]);
 assert.equal((await ownerSettings(env)).name, "Lena", "a refused save changes nothing");
 
 assert.equal((await put({ name: "Lena", photoAt: first.photoAt })).photoAt, first.photoAt, "saving the name keeps the photo");
+const second = await put({ name: "Lena", photo: `data:image/jpeg;base64,${jpeg}` });
+assert.equal((await put({ name: "Lena K", photoAt: first.photoAt })).photoAt, second.photoAt, "a tab that still names the replaced photo keeps the new one");
+const stuck = { ...env, KV: { ...env.KV, delete: async () => { throw new Error("KV is down"); } } };
+assert.equal((await saveSettings(new Request("https://x/", { method: "PUT", body: JSON.stringify({ name: "Lena", photoAt: 0 }) }), stuck)).status, 200, "the save counts when the clean-up fails");
+assert.equal((await put({ name: "", photo: `data:image/jpeg;base64,${jpeg}` })).status, 200);
 assert.equal((await put({ name: "", photoAt: 0 })).name, "From the deploy");
 assert.equal((await show(first.photoAt)).status, 404, "a removed photo is gone");
 assert.equal((await show("../x")).status, 404);

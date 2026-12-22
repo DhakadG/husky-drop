@@ -155,7 +155,7 @@ internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 The server side is `src/library.js`, behind `isAdmin()` but outside `/api/admin/`.
 `scripts/library-test.mjs` covers both; the folder ID picks the fixture state.
 
-`/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
+`/admin?ui=3` serves `admin-v3.html` (every `/admin/...` address below needs `?ui=3` too, else v2 opens): `admin-v3.js` (sign-in, shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
 (the shares list and one share; the server side is `src/share-detail.js`),
