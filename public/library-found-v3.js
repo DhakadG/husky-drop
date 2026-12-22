@@ -67,9 +67,14 @@ function nothing({ id, ask }) {
   stage("search", ask.q ? `No matches for “${ask.q}”` : "No matches", body, ...acts);
 }
 
+// Pages that are a filter themselves, so they show no chips.
+const OWN = {
+  people: () => ["People", "Tags are yours only. Guests never see them."],
+  favourites: (files) => ["Favourites", files.length ? tally(files) : ""],
+};
+
 function heading({ id, ask }, { folders, files }) {
-  if (id === "people") return ["People", "Tags are yours only. Guests never see them."];
-  if (id === "favourites") return ["Favourites", files.length ? tally(files) : ""];
+  if (OWN[id]) return OWN[id](files);
   if (!folders.length && !files.length) return [ask.q ? `Results for “${ask.q}”` : id === "timeline" ? "Timeline" : "Filters", ""];
   const all = join([folders.length ? count(folders.length, "folder") : "", tally(files)]);
   if (ask.q) return [`Results for “${ask.q}”`, all];
@@ -95,7 +100,7 @@ export function drawFound(view, size, redraw) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
   drawNotes();
-  const own = ["people", "favourites"].includes(view.id); // the page is the filter
+  const own = !!OWN[view.id];
   drawChips(own ? readAsk("") : ask);
   $("clear-all").hidden = own || !filterCount(ask);
   $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
