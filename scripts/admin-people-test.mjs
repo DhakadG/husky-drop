@@ -1,7 +1,7 @@
 // The v3 People pages: who did what, what a block covers, and the rows behind it.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { blockTargets, blockedPeople, csv, feed, lastThing, nameOf, peopleRows, tomorrow } from "../public/admin-people-data-v3.js";
+import { blockTargets, blockedPeople, csv, feed, joinDays, lastThing, nameOf, peopleRows, tomorrow } from "../public/admin-people-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans } from "../src/identity.js";
 import { IDENTITY_SCHEMA, buildPeople, personEvents } from "../src/people.js";
 
@@ -82,4 +82,8 @@ assert.equal(feed(events, { names, view: "problems" }).length, 1);
 assert.equal(tomorrow(Date.parse("2026-12-31T23:00:00Z")), "2027-01-01");
 
 assert.equal(csv(["Who"], [['=HYPERLINK("x")'], ["-1"], ["Ana, B"]]), '\uFEFF"Who"\r\n"\'=HYPERLINK(""x"")"\r\n"\'-1"\r\n"Ana, B"\r\n');
+const loaded = { days: [{ day: "2026-12-22" }, { day: "2026-12-21" }, { day: "2026-12-20" }, { day: "2026-12-14" }], oldest: "2026-12-13" };
+const again = joinDays(loaded, { days: [{ day: "2026-12-22", events: [1] }], oldest: "2026-12-20" });
+assert.deepEqual([again.days.map((d) => d.day), again.oldest], [["2026-12-22", "2026-12-14"], "2026-12-13"], "a refresh keeps the earlier days");
+assert.deepEqual(joinDays({ days: [], oldest: "" }, { days: [], oldest: "2026-12-20" }), { days: [], oldest: "2026-12-20" });
 console.log("admin-people-test: ok");
