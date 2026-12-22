@@ -49,7 +49,6 @@ async function outsideAppFolders(env) {
 // createdTime, so these sort by modifiedTime.
 const VIEWS = {
   shared: async () => ({ q: `sharedWithMe=true and mimeType='${FOLDER}'`, orderBy: "sharedWithMeTime desc" }),
-  videos: async (env) => ({ q: `mimeType contains 'video/' and 'me' in owners${await outsideAppFolders(env)}`, orderBy: "modifiedTime desc" }),
   recent: async (env) => ({ q: `${MEDIA} and 'me' in owners and createdTime > '${new Date(Date.now() - WEEK_MS).toISOString()}'${await outsideAppFolders(env)}`, orderBy: "modifiedTime desc", pageSize: "24" }),
 };
 
