@@ -49,7 +49,7 @@ export function summary({ folders, files, more }) {
   const others = files.filter((f) => !isMedia(f)).length;
   if (!media.length && !folders.length) return `No photos or videos · ${count(others, "file")} shown as a list`;
   const n = (v, one, many) => (v ? count(v, one, many) : "");
-  return join([n(folders.length, "folder"), n(media.length - videos, "photo"), n(videos, "video"), n(others, "other file")]);
+  return join([n(folders.length, folders.every((f) => f.shortcut) ? "shortcut" : "folder"), n(media.length - videos, "photo"), n(videos, "video"), n(others, "other file")]);
 }
 
 // One line above the photos when something needs explaining.

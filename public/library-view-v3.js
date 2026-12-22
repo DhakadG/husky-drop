@@ -155,6 +155,8 @@ export function contents({ head, folders, files }, cards, size) {
 
 export function bones(withCards) {
   const card = () => h("span", "c-folder-card is-loading", h("span", "c-folder-card-thumb"), h("span", "c-folder-card-lines", h("span", "c-folder-card-line"), h("span", "c-folder-card-line")));
-  const row = h("span", "b3-bone-row", ...[70, 45, 62, 56, 60, 62, 85, 92].map((w) => set(h("i", "d3-bone"), { style: `flex-grow: ${w}` })));
-  $("bones").replaceChildren(h("span", "b3-sr", "Loading…"), ...(withCards ? [h("i", "d3-bone is-title"), h("i", "d3-bone is-line"), h("span", "b3-cards", card(), card(), card())] : []), row);
+  const wide = matchMedia("(min-width: 768px)").matches;
+  const rows = wide ? [[70, 45, 62, 56, 60], [62, 85, 40, 92], [52, 70, 88, 45]] : [[60, 40], [50, 45], [48, 52], [70, 30]];
+  const row = (widths) => h("span", "b3-bone-row", ...widths.map((w) => set(h("i", "d3-bone"), { style: `flex-grow: ${w}` })));
+  $("bones").replaceChildren(h("span", "b3-sr", "Loading…"), ...(withCards ? [h("i", "d3-bone is-title"), h("i", "d3-bone is-line"), h("span", "b3-cards", card(), card(), card())] : []), h("span", "b3-bone-rows", ...rows.map(row)));
 }

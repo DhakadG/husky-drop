@@ -34,6 +34,7 @@
 .b3-cards .c-folder-card { width: auto; }
 .b3-cards .is-no-access :is(.c-folder-card-shared, .c-folder-card-icon-badge) { display: none; }
 .b3-part { margin: var(--space-8) 0 calc(-1 * var(--space-4)); }
+.b3-part .t-caption { display: block; margin-top: var(--space-2); color: var(--color-text-2); }
 
 .b3-grid { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
 .b3-grid .c-photo-tile { flex: none; width: auto; height: 160px; overflow: hidden; }
@@ -50,7 +51,8 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-file-text .t-caption { color: var(--color-text-2); }
 
 .b3-bones { display: flex; flex-direction: column; gap: var(--space-16); }
-.b3-bone-row { display: flex; gap: 4px; height: 120px; }
+.b3-bone-rows { display: flex; flex-direction: column; gap: 4px; }
+.b3-bone-row { display: flex; gap: 4px; height: 160px; }
 .b3-bone-row .d3-bone { flex: 1 1 0; border-radius: var(--radius-thumb); }
 
 .library3 .c-empty-block { margin: var(--space-32) auto; }
@@ -66,10 +68,14 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-app .c-library-tab-bar { display: flex; position: fixed; inset: auto 0 0; z-index: 2; width: auto; }
   .b3-top { display: flex; align-items: center; min-height: 44px; }
   .b3-main { padding: var(--space-8) var(--space-16) calc(88px + env(safe-area-inset-bottom)); gap: var(--space-12); }
-  .b3-head { flex-wrap: wrap; gap: var(--space-8); }
-  .b3-head > div { flex-basis: 100%; }
-  .b3-sort select { min-height: 44px; font-size: 16px; }
-  #view { min-height: 44px; margin-left: auto; }
+  .b3-head { gap: var(--space-4); }
+  /* Icons only: the picker of the phone shows the choices. */
+  .b3-sort select { width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: none; color: transparent; font-size: 16px; }
+  .b3-sort option { color: var(--color-text); background: var(--color-surface); }
+  .b3-sort .ico3 { left: 12px; width: 20px; height: 20px; }
+  #view { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  #view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .b3-bone-row { height: 88px; }
   .b3-cards { grid-template-columns: minmax(0, 1fr); }
   .c-breadcrumb a { min-height: 44px; }
 }

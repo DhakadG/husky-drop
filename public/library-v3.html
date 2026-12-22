@@ -57,9 +57,10 @@
         <select id="sort"><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option><option value="size">Largest</option></select></label>
       <button class="c-button is-ghost is-s" id="view" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
     </header>
-    <div id="notes" class="b3-notes"></div>
+    <h2 class="t-label b3-part" id="cards-title" hidden>Folders</h2>
     <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
-    <h2 class="t-label b3-part" id="recent-title" hidden>Added this week</h2>
+    <div id="notes" class="b3-notes"></div>
+    <h2 class="t-label b3-part" id="recent-title" hidden>Recent <span class="t-caption">Added this week</span></h2>
     <section class="b3-grid" id="grid" aria-label="Photos and videos" hidden></section>
     <ul class="b3-files" id="files" aria-label="Files" hidden></ul>
     <div class="b3-bones" id="bones" role="status"><span class="b3-sr">Loading…</span></div>
