@@ -52,7 +52,7 @@ assert.equal((await call("videos", { body: { files: [{ id: "x", mime: "image/png
 assert.equal((await call("videos", { body: { files: [{ id: "far", name: "far.mov", size: 5, mime: "video/quicktime" }, { id: "bad", name: "b", size: 1, mime: "video/mp4" }] } })).status, 202);
 await call("videos", { body: { files: [{ id: "far", name: "far.mov", size: 5, mime: "video/quicktime" }] } });
 const { pending } = await (await listPendingPreviews(new Request("https://x/?cached=1"), env)).json();
-assert.deepEqual(pending.map((f) => f.id).sort(), ["bad", "far"], "once each, and a failed one gets another chance");
+assert.deepEqual(pending.map((f) => f.id), ["bad", "far", "a"], "once each; a failed one gets another chance; an old copy comes last");
 assert.equal(pending.find((f) => f.id === "far").size, 5);
 const later = join([video("far")], await (await call("videos")).json())[0];
 assert.equal(tileState(later), "preparing");
