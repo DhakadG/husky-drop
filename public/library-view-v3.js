@@ -1,0 +1,154 @@
+// Draws one library folder: trail, cards, photo rows and file list.
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { address, cardLine, clock, crumbs, explain, extension, fileIcon, fileLine, isMedia, isVideo, pairUp, tileState } from "./library-data-v3.js";
+import { computeJustifiedRows } from "./share-gallery-layout.js";
+
+const ROWS = { S: [150, 76], M: [215, 100], L: [320, 190] }; // row height: desktop, phone
+const GAP = 4;
+const phone = matchMedia("(max-width: 767px)");
+const thumb = (f) => `/api/library/thumb/${encodeURIComponent(f.id)}/${f.rev}`;
+const set = (el, attrs) => Object.assign(el, attrs);
+const go = (id, cls, ...kids) => {
+  const a = set(h("a", cls, ...kids), { href: address(id) });
+  a.dataset.go = "";
+  return a;
+};
+// Drive opens in its own tab. A file without a link is only named.
+const drive = (link, cls, ...kids) => (link ? set(h("a", cls, ...kids), { href: link, target: "_blank", rel: "noopener noreferrer" }) : h("div", cls, ...kids));
+
+export function notice({ tone, icon, text, link, label }) {
+  const el = h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text));
+  if (link) el.append(drive(link, "b3-ask t-label", label));
+  return el;
+}
+
+export function trail(head) {
+  const nav = $("crumbs");
+  const all = head ? crumbs(head) : [];
+  nav.hidden = all.length < 2;
+  if (nav.hidden) return;
+  nav.classList.toggle("is-mobile", phone.matches);
+  const list = h("ol", "");
+  nav.replaceChildren(list);
+  if (phone.matches) return list.append(h("li", "", go(all.at(-2).id, "", i3("arrow-left"), h("span", "", all.at(-2).name))));
+  const li = (kid, first) => h("li", "", ...(first ? [] : [i3("chevron-right", "c-breadcrumb-sep")]), kid);
+  const items = all.map((c, i) => li(i === all.length - 1 ? h("span", "", c.name) : go(c.id, "", c.name), !i));
+  items.at(-1).lastChild.setAttribute("aria-current", "page");
+  if (items.length <= 4) return list.append(...items);
+  const dots = set(h("button", "", "…"), { type: "button" });
+  dots.setAttribute("aria-label", "Show the folders between");
+  dots.addEventListener("click", () => {
+    list.replaceChildren(...items);
+    items[1].querySelector("a").focus();
+  });
+  list.append(items[0], li(dots), ...items.slice(-2));
+}
+
+function paintCard(el, folder, card) {
+  const closed = folder.locked || card?.closed;
+  el.classList.toggle("is-no-access", !!closed);
+  el.querySelector(".c-folder-card-meta").textContent = cardLine(folder, card);
+  const pic = el.querySelector(".c-folder-card-thumb");
+  if (closed) {
+    pic.replaceChildren(i3("lock"));
+    el.removeAttribute("href");
+    delete el.dataset.go;
+  } else if (card?.cover) {
+    const img = set(document.createElement("img"), { alt: "", src: thumb(card.cover) });
+    img.addEventListener("error", () => pic.replaceChildren(i3("folder")));
+    pic.replaceChildren(img);
+  }
+}
+
+export function folderCard(folder) {
+  const text = h("span", "c-folder-card-text", h("span", "c-folder-card-title t-label", folder.name), h("span", "c-folder-card-meta t-caption"));
+  const el = go(folder.id, `c-folder-card ${folder.shortcut ? "is-shortcut" : ""}`, h("span", "c-folder-card-thumb", i3("folder")), text);
+  el.title = folder.name;
+  if (folder.shortcut) el.append(h("span", "c-folder-card-icon-badge", i3("external")));
+  else if (folder.owner) el.append(i3("users", "c-folder-card-shared"));
+  el.append(i3("chevron-right", "c-folder-card-chevron"));
+  paintCard(el, folder, null);
+  return { el, folder, paint: (card) => paintCard(el, folder, card) };
+}
+
+function tile(f) {
+  const state = tileState(f);
+  const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
+  const el = drive(f.link, `c-photo-tile ${f.raw ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
+  el.title = name;
+  el.setAttribute("aria-label", `${name}${f.dur ? `, ${clock(f.dur)}` : ""}${f.link ? ", opens in Google Drive" : ""}`);
+  const blind = (kind) => {
+    el.classList.add(kind === "preparing" ? "is-preparing-preview" : "is-unsupported");
+    const text = kind === "preparing" ? "Preparing preview" : `.${extension(f.name) || "FILE"} · no preview`;
+    el.append(h("span", "c-photo-tile-message", i3(kind === "preparing" ? "hourglass" : "file"), h("span", "", text)));
+  };
+  if (state === "ready") {
+    const img = set(document.createElement("img"), { alt: "", loading: "lazy", decoding: "async", src: thumb(f) });
+    img.addEventListener("error", () => {
+      img.remove();
+      blind("none");
+    });
+    el.append(img);
+  } else blind(state);
+  if (f.raw) el.append(h("span", "c-photo-tile-badge", "RAW + JPG"));
+  else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
+  return el;
+}
+
+const tiles = new Map(); // kept between draws, so a new page never reloads the pictures above it
+export function forgetTiles() {
+  tiles.clear();
+}
+
+let shown = [];
+export function layout(size) {
+  const grid = $("grid");
+  const width = grid.clientWidth;
+  if (!width || !shown.length) return;
+  const items = shown.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
+  const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
+  let at = 0;
+  for (const row of rows) {
+    for (const box of row.items) set(grid.children[at++].style, { width: `${box.width}px`, height: `${box.height}px` });
+  }
+}
+
+export function photos(files, size) {
+  shown = files;
+  const els = files.map((f) => {
+    const key = `${f.id} ${f.raw?.id || ""}`;
+    if (!tiles.has(key)) tiles.set(key, tile(f));
+    return tiles.get(key);
+  });
+  const grid = $("grid");
+  grid.hidden = !els.length;
+  const same = grid.children.length <= els.length && [...grid.children].every((el, i) => el === els[i]);
+  if (same) grid.append(...els.slice(grid.children.length));
+  else grid.replaceChildren(...els);
+  layout(size);
+}
+
+export function fileRows(files) {
+  $("files").hidden = !files.length;
+  $("files").replaceChildren(...files.map((f) => h("li", "", drive(f.link, "b3-file", h("span", "b3-file-icon", i3(fileIcon(f))), h("span", "b3-file-text", h("span", "t-label", f.name), h("span", "t-caption", fileLine(f, fmtBytes))), ...(f.link ? [i3("external")] : [])))));
+}
+
+// Everything under the title, from what is loaded so far.
+export function contents({ head, folders, files }, cards, size) {
+  const list = pairUp(files);
+  $("cards").hidden = !folders.length;
+  $("cards").replaceChildren(...cards.map((c) => c.el));
+  photos(list.filter(isMedia), size);
+  fileRows(list.filter((f) => !isMedia(f)));
+  const locked = folders.find((f) => f.locked);
+  const text = locked && `You can’t open ${locked.name}. ${locked.owner ? `Drive says it belongs to ${locked.owner} and isn’t shared with you.` : "Drive says it isn’t shared with you."}`;
+  const notes = [explain(list), locked && { tone: "warn", icon: "lock", text, link: locked.link, label: "Ask in Drive" }];
+  $("notes").replaceChildren(...notes.filter(Boolean).map(notice));
+  $("title").textContent = head.name;
+}
+
+export function bones(withCards) {
+  const card = () => h("span", "c-folder-card is-loading", h("span", "c-folder-card-thumb"), h("span", "c-folder-card-lines", h("span", "c-folder-card-line"), h("span", "c-folder-card-line")));
+  const row = h("span", "b3-bone-row", ...[70, 45, 62, 56, 60, 62, 85, 92].map((w) => set(h("i", "d3-bone"), { style: `flex-grow: ${w}` })));
+  $("bones").replaceChildren(h("span", "b3-sr", "Loading…"), ...(withCards ? [h("i", "d3-bone is-title"), h("i", "d3-bone is-line"), h("span", "b3-cards", card(), card(), card())] : []), row);
+}

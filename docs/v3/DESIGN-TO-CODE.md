@@ -91,7 +91,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | 5 | Guest gallery (5a done) | Gallery rows + GAL-* | 5a: gate, album, loading, empty, load error, offline, share state pages. 5b: folders, View sheet, search. 5c: selection, ZIP states |
 | 6 | Viewer | Viewer row + VWR-* | Photo, video, can't play, failed, info, deep link |
 | 7 | Admin shell and pages | Admin rows + ADM-* | Rail gains a Library link |
-| 8 | `/library` browse | LIB-01, 02, 16–26, 30 | New owner-only route, guarded by `isAdmin()` |
+| 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals wait for the index (PR 10) |
 | 9 | `/library` search and filters | LIB-03–13 | Needs the index fields in PR 10 |
 | 10 | Share-index fields | none | Add date taken, camera, dimensions and GPS flag to the index row. Fill them in from Drive `imageMediaMetadata` in the background job |
 | 11 | Library actions and errors | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns |

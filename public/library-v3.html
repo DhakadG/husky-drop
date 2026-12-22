@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-ui="3">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Library · Arukura</title>
+<link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png" />
+<script src="/public.js"></script>
+<script src="/admin-theme-v3.js"></script>
+<link rel="stylesheet" href="/tokens-v3.css" />
+<link rel="stylesheet" href="/v3-controls.css" />
+<link rel="stylesheet" href="/v3-display.css" />
+<link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-nav.css" />
+<link rel="stylesheet" href="/v3-media.css" />
+<link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/library-v3.css" />
+</head>
+<!-- The owner's library, served for /library and /library/*. It holds no data:
+     everything comes from /api/library/, which asks for the admin session. -->
+<body class="v3-paper drop3 library3" data-screen="app">
+<main class="b3-out">
+  <section class="c-empty-block" aria-labelledby="out-title">
+    <span class="b3-art" aria-hidden="true"><svg class="ico3"><use href="/icons-v3.svg#lock"/></svg></span>
+    <h1 class="c-empty-block-title t-heading" id="out-title" tabindex="-1">Sign in to see your library</h1>
+    <p class="c-empty-block-body t-body-small">Only the owner can open it.</p>
+    <a class="c-button is-primary" href="/admin?ui=3">Go to sign-in</a>
+  </section>
+</main>
+<div class="b3-app">
+  <nav class="c-library-rail" aria-label="Library">
+    <div class="c-rail-brand"><a class="d3-brand" href="/library" data-go><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></div>
+    <ul class="c-rail-list">
+      <li><a class="c-rail-link" href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+      <li><a class="c-rail-link" href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+      <li><a class="c-rail-link" href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+    </ul>
+    <div class="c-rail-section" id="rail-recent" hidden>
+      <h2 class="c-rail-section-label">MY DRIVE</h2>
+      <ul class="c-rail-list" id="rail-folders"></ul>
+    </div>
+    <div class="c-rail-spacer"></div>
+    <div class="c-rail-storage" id="rail-storage" hidden></div>
+    <div class="c-rail-footer">
+      <span class="c-rail-avatar" id="rail-avatar" aria-hidden="true"></span>
+      <div class="c-rail-user"><span class="c-rail-user-name" id="rail-name"></span><a class="c-rail-user-link" href="/admin?ui=3">Admin ›</a></div>
+    </div>
+  </nav>
+  <main class="b3-main">
+    <header class="b3-top"><a class="d3-brand" href="/library" data-go><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></header>
+    <nav class="c-breadcrumb" id="crumbs" aria-label="Breadcrumb" hidden></nav>
+    <header class="b3-head">
+      <div><h1 class="t-title" id="title" tabindex="-1"></h1><p class="t-caption" id="sum" role="status"></p></div>
+      <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
+        <select id="sort"><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option><option value="size">Largest</option></select></label>
+      <button class="c-button is-ghost is-s" id="view" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
+    </header>
+    <div id="notes" class="b3-notes"></div>
+    <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
+    <h2 class="t-label b3-part" id="recent-title" hidden>Added this week</h2>
+    <section class="b3-grid" id="grid" aria-label="Photos and videos" hidden></section>
+    <ul class="b3-files" id="files" aria-label="Files" hidden></ul>
+    <div class="b3-bones" id="bones" role="status"><span class="b3-sr">Loading…</span></div>
+    <div id="stage"></div>
+    <div class="b3-more" id="more" hidden><button class="c-button is-secondary" id="more-go" type="button">Load more</button><p class="t-caption">Scrolling loads the next page on its own</p></div>
+  </main>
+  <nav class="c-library-tab-bar" aria-label="Library">
+    <a href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+    <a href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a>
+    <a href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared</span></a>
+    <a href="/admin?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg><span>Admin</span></a>
+  </nav>
+</div>
+<script type="module" src="/library-v3.js"></script>
+</body>
+</html>

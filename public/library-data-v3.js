@@ -1,0 +1,99 @@
+// What the owner's library shows, worked out from Drive's listing. No DOM.
+const RAW = /\.(cr2|cr3|crw|nef|nrw|arw|dng|raf|orf|rw2|pef|srw)$/i;
+const JPG = /\.jpe?g$/i;
+const DESIGN = /\.(psd|psb|ai|eps|xcf|afphoto|indd)$/i;
+const DAY_MS = 86400_000;
+
+export const isVideo = (f) => /^video\//.test(f.mime);
+export const isMedia = (f) => /^(image|video)\//.test(f.mime) || RAW.test(f.name) || DESIGN.test(f.name);
+export const extension = (name) => (name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || "").toUpperCase();
+
+// A RAW and a JPG with one name in one folder are one photo. More than one of
+// either kind is left alone: which two belong together would be a guess.
+export function pairUp(files) {
+  const groups = new Map();
+  for (const f of files) {
+    const kind = RAW.test(f.name) ? "raw" : JPG.test(f.name) ? "jpg" : "";
+    if (!kind) continue;
+    const key = `${f.in}/${f.name.replace(/\.[^.]+$/, "").toLowerCase()}`;
+    const g = groups.get(key) || { raw: [], jpg: [] };
+    g[kind].push(f);
+    groups.set(key, g);
+  }
+  const pairs = new Map();
+  const hidden = new Set();
+  for (const { raw, jpg } of groups.values()) {
+    if (raw.length !== 1 || jpg.length !== 1) continue;
+    pairs.set(jpg[0].id, raw[0]);
+    hidden.add(raw[0].id);
+  }
+  return files.filter((f) => !hidden.has(f.id)).map((f) => (pairs.has(f.id) ? { ...f, raw: pairs.get(f.id) } : f));
+}
+
+// How a tile looks. Drive makes a video's picture itself, some time after the
+// upload; an old video without one will not get it any more.
+export function tileState(f, now = Date.now()) {
+  if (f.thumb) return "ready";
+  return isVideo(f) && now - f.added < DAY_MS ? "preparing" : "none";
+}
+
+const count = (n, one, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+const join = (parts) => parts.filter(Boolean).join(" · ");
+
+export function summary({ folders, files, more }) {
+  const all = folders.length + files.length;
+  if (more) return `Showing the first ${count(all, "item")}`;
+  if (!all) return "Empty folder";
+  const media = pairUp(files).filter(isMedia);
+  const videos = media.filter(isVideo).length;
+  const others = files.filter((f) => !isMedia(f)).length;
+  if (!media.length && !folders.length) return `No photos or videos · ${count(others, "file")} shown as a list`;
+  const n = (v, one, many) => (v ? count(v, one, many) : "");
+  return join([n(folders.length, "folder"), n(media.length - videos, "photo"), n(videos, "video"), n(others, "other file")]);
+}
+
+// One line above the photos when something needs explaining.
+export function explain(files) {
+  const media = files.filter(isMedia);
+  if (files.length && !media.length) return { tone: "neutral", icon: "info", text: "These are not photos or videos, so they are listed. They open in Google Drive." };
+  const blind = [...new Set(media.filter((f) => tileState(f) === "none").map((f) => extension(f.name)).filter(Boolean))];
+  if (blind.length) return { tone: "neutral", icon: "file", text: `Google Drive has no preview for some ${blind.slice(0, 3).join(", ")} files. They open in Drive as they are.` };
+  if (media.some((f) => f.raw)) return { tone: "accent", icon: "images", text: "A RAW and a JPG with the same name show as one photo. It opens the JPG." };
+  return null;
+}
+
+const GOOGLE = { document: "Google Doc", spreadsheet: "Google Sheet", presentation: "Google Slides", form: "Google Form" };
+export function fileLine(f, size, now = Date.now()) {
+  const own = f.mime.match(/^application\/vnd\.google-apps\.(\w+)/)?.[1];
+  const day = new Date(f.at);
+  const date = f.at ? day.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: "numeric" }) }) : "";
+  return join([own ? GOOGLE[own] || "Google file" : extension(f.name) || "File", f.size ? size(f.size) : "", date]);
+}
+export const fileIcon = (f) => (/zip|compressed|x-tar|x-7z/.test(f.mime) ? "archive" : /pdf|document|text/.test(f.mime) ? "file-text" : "file");
+
+export function cardLine(folder, card) {
+  if (folder.locked) return "You need access";
+  if (card?.closed) return folder.shortcut ? "Target deleted or not shared with you" : "You need access";
+  const items = card?.count == null ? "" : card.more ? "1,000+ items" : count(card.count, "item");
+  return join([folder.owner ? `From ${folder.owner}` : folder.shortcut ? "Shortcut" : "", items]);
+}
+
+export const clock = (ms) => {
+  const s = Math.round(ms / 1000);
+  const two = (n) => String(n).padStart(2, "0");
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+};
+
+// Addresses: /library, /library/shared, /library/videos, /library/folder/<id>.
+export function route(path) {
+  const [, list] = path.match(/^\/library\/(shared|videos)\/?$/) || [];
+  if (list) return list;
+  return path.match(/^\/library\/folder\/([\w-]{1,120})\/?$/)?.[1] || (/^\/library\/?$/.test(path) ? "root" : "");
+}
+export const address = (id) => (id === "root" ? "/library" : id === "shared" || id === "videos" ? `/library/${id}` : `/library/folder/${id}`);
+
+// Long trails keep the first folder and the last one above the current.
+export const crumbs = (head) => {
+  const start = head.top === "shared" ? { id: "shared", name: "Shared with me" } : { id: "root", name: "My Drive" };
+  return !head.above || head.id === "root" ? [] : [start, ...head.above, { id: head.id, name: head.name }];
+};

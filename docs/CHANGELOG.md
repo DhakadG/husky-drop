@@ -4,6 +4,26 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: browsing (PR 8)
+
+`/library`: the owner browses any folder of the connected Drive. It is a new page, so
+it needs no `?ui=3`. Without the admin session it shows a sign-in link and no data.
+
+- **Read live from Drive, nothing stored.** One listing for each page of 200 items.
+  Drive gives no totals, so the header counts only when the last page is loaded and
+  says "Showing the first 200 items" until then. Totals for a whole Drive, "12 new"
+  and the Timeline in Figma need the index of PR 10.
+- **Folder cards ask one by one, four at a time,** for a count and a picture. One
+  request for all cards could pass the Worker's limit of outgoing calls.
+- **Pictures are not written to R2.** The orphan sweep deletes what is in no share, so
+  storing them would only cost writes. The edge and the browser keep them.
+- **A RAW and a JPG with one name in one folder show as one photo.** With two of
+  either kind nothing is paired, because the match would be a guess.
+- **Drive answers 404 for "deleted" and for "not shared with you".** The page says
+  both, where Figma says only "deleted".
+- A photo opens in Google Drive until the library has its own viewer. Figma's Search,
+  Select, Share as album, Upload and Favourites are absent until they work (PRs 9 to 14).
+
 ## 2026-12-22 — Arukura v3 admin: settings (PR 7d-2)
 
 `/admin/settings?ui=3`: what guests see of the owner, and how new shares start.

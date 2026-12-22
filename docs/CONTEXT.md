@@ -150,6 +150,11 @@ and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
 pulls `style.css` into a lower cascade layer (`v2`) because the viewer and tile
 internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 
+`/library` serves `library-v3.html`: `library-v3.js` (addresses, loading, paging),
+`library-view-v3.js` (drawing) and `library-data-v3.js` (pairs, counts and wording, no DOM).
+The server side is `src/library.js`, behind `isAdmin()` but outside `/api/admin/`.
+`scripts/library-test.mjs` covers both; the folder ID picks the fixture state.
+
 `/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`

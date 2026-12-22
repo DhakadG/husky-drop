@@ -85,6 +85,26 @@
       "/api/admin/settings"
     ]
   },
+  "library-v3": {
+    "title": "Library v3 — browse",
+    "what": "/library: the owner browses any folder of the connected Drive.",
+    "files": [
+      "public/library-v3.js",
+      "public/library-view-v3.js",
+      "public/library-data-v3.js",
+      "public/library-v3.css",
+      "src/library.js"
+    ],
+    "html": [
+      "public/library-v3.html"
+    ],
+    "endpoints": [
+      "/api/library/list",
+      "/api/library/card",
+      "/api/library/home",
+      "/api/library/thumb/"
+    ]
+  },
   "admin-v3-shares": {
     "title": "Admin v3 — shares",
     "what": "/admin/shares?ui=3: the shares list, and one share with its folders and viewers.",

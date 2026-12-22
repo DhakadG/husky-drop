@@ -263,6 +263,25 @@ under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 and `showLocation` only preset the v3 form for a new share. Changes reach every
 guest after about a minute (KV).
 
+### `/api/library/*` (admin session, GET only)
+
+The owner's library at `/library`, read live from Drive (`src/library.js`).
+
+- `GET /api/library/list?folder=&cursor=&order=` returns `{folder?, folders, files, next}`,
+  200 items a page. `folder` is a Drive folder ID, `root`, `shared` (folders shared with
+  the owner), `videos` (all own videos) or `recent` (own photos and videos added in the
+  last 7 days, 24 at most). `order` is `name`, `new`, `old` or `size`, for real folders.
+  The first page of a real folder has `folder: {id, name, owner, link, top, above}`: `above` is the
+  trail, `top` is `drive` or `shared`. A folder row may have `shortcut`, `owner`
+  or `locked` (the owner cannot open it). A file has `rev` for its picture.
+- `GET /api/library/card?folder=` returns `{count, more, cover?: {id, rev}}`; `more` means
+  over 1,000 items. `{closed: true}` means deleted or not shared.
+- `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
+- `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side. It is not stored in R2.
+
+Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
+`disconnected` (503) or `drive` (502).
+
 `GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
 owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.
 
