@@ -881,12 +881,17 @@ async function main() {
     for (const [i, message] of ["Failed to fetch", "TypeError: boom"].entries()) {
       await worker.fetch(request("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "unhandledrejection", message, url: `/s/album-${i}` }) }), env);
     }
+    // A report from a guest on the page that just crashed still reaches the owner, with their words.
+    await worker.fetch(request("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "manual-report", message: "Something else", details: "The <b>last</b> photo is black", url: "/s/album-1" }) }), env);
     console.log = log;
     globalThis.fetch = realFetch;
     delete env.RESEND_API_KEY;
     delete env.NOTIFY_TO;
     delete env.NOTIFY_FROM;
-    assert.deepEqual(logged.filter((e) => e.area === "client").map((e) => e.level), ["warn", "error"], "a network failure is a warning, a crash an error");
+    assert.deepEqual(logged.filter((e) => e.area === "client").map((e) => e.level), ["warn", "error", "error"], "a network failure is a warning, a crash an error");
+    const report = mails.pop();
+    assert.match(report.subject, /^Problem reported on/);
+    assert.ok(report.html.includes("The &lt;b&gt;last&lt;/b&gt; photo is black"), "the guest's words, escaped");
     assert.equal(mails.length, 1, "only the crash sends an alert e-mail");
     assert.match(mails[0].subject, /boom/);
   }

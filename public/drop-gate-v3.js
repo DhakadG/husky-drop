@@ -4,7 +4,8 @@ import { $, st } from "./drop-state.js";
 import { V3 } from "./drop-utils.js";
 import { ICON3 } from "./drop-icons-v3.js";
 import { filesFromDrop } from "./drop-walk.js";
-import { reportProblem } from "./drop-report.js";
+import { reportDetail } from "./drop-report.js";
+import { installReport } from "./report-v3.js";
 import { addFiles, pickerGate } from "./drop.js";
 import { schedulePaint } from "./drop-render.js";
 import { moreV3 } from "./drop-up-v3.js";
@@ -60,7 +61,7 @@ function install() {
   // first keystroke: the name labels the Drive folder.
   $("who").addEventListener("change", release);
   $("who").addEventListener("keydown", (e) => e.key === "Enter" && release());
-  $("report-btn").addEventListener("click", reportProblem);
+  installReport(reportDetail);
   for (const id of ["log-more", "up-waiting"]) {
     $(id).addEventListener("click", () => {
       moreV3();

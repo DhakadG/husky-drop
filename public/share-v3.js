@@ -6,6 +6,7 @@ import { h, i3 } from "./share-tools-v3.js";
 import * as zip from "./share-zip-v3.js";
 import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
+import { installReport } from "./report-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import * as live from "./share-live-v3.js";
 import * as fresh from "./share-new-v3.js";
@@ -25,19 +26,7 @@ const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
 export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
 
-function report(event) {
-  const button = event.currentTarget; // the footer link, or the button on a state page
-  const label = button.querySelector("span") || button;
-  button.disabled = true;
-  fetch("/api/client-error", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ linkId: location.pathname.split("/")[2] || "", name: "manual-report", message: document.title, url: location.pathname }),
-  })
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); label.textContent = "Report sent"; })
-    .catch(() => { button.disabled = false; label.textContent = "Couldn’t send. Try again"; });
-}
-$("report-btn").addEventListener("click", report);
+const report = installReport();
 
 const noNetwork = (on) => $("offline-note").classList.toggle("hidden", !on);
 addEventListener("offline", () => noNetwork(true));

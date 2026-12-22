@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: "Report a problem" asks what is wrong
+
+On every v3 page the link in the footer opens a dialog with a list and a text field, instead of sending an empty report at once. The words go to the System log and into the owner's e-mail.
+
+- **A failed report says so.** The drop page said "Report sent" whatever happened.
+- A report has its own e-mail limit of one per page in 15 minutes. Before, an automatic error report from the same page could use it up.
+- The design says "Nothing about you is shared except what you wrote". That is not true: the browser, the address and the state of the page go with it. The dialog says that instead.
+
 ## 2026-12-22 — Arukura v3: landing page, privacy and terms
 
 `/`, `/privacy` and `/terms` have v3 pages behind `?ui=3`. The landing page has no scripts of its own.

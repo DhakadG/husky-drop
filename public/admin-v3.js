@@ -14,6 +14,7 @@ import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
@@ -261,13 +262,7 @@ for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", asy
   await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
   location.reload();
 });
-$("report-btn").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  fetch("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "manual-report", message: "Admin sign-in", url: location.pathname }) })
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); button.textContent = "Report sent"; })
-    .catch(() => { button.disabled = false; button.textContent = "Couldn’t send. Try again"; });
-});
+installReport();
 setInterval(() => on && !document.hidden && refresh(), POLL_MS);
 document.addEventListener("visibilitychange", () => on && !document.hidden && refresh());
 
