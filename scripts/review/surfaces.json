@@ -46,6 +46,8 @@
     "files": [
       "public/admin-shares-v3.js",
       "public/admin-share-v3.js",
+      "public/admin-share-form-v3.js",
+      "public/admin-forms-v3.js",
       "public/admin-actions-v3.js",
       "public/admin-shares-v3.css",
       "src/share-detail.js",

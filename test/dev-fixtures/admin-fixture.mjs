@@ -42,7 +42,7 @@ const sessions = () => [
 ];
 
 const share = (slug, label, files, opens, over = {}) => ({
-  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, theme: { welcome: "" }, indexSchedule: null,
+  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, emailOnFirst: false, theme: { welcome: "" }, indexSchedule: null,
   index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
   stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
 });
@@ -125,6 +125,7 @@ async function changeLink(found, { request, send }) {
   const saved = { ...found, ...change };
   for (const k of ["settings", "theme", "notify"]) saved[k] = { ...found[k], ...change[k] };
   if ("pin" in change) saved.hasPin = !!change.pin;
+  if (change.folders) saved.folderIds = saved.folderNames = change.folders;
   saved.state = saved.archived ? "archived" : saved.disabled ? "paused" : "active";
   return send(200, saved);
 }
@@ -144,7 +145,7 @@ const shareRoute = (c) => {
   const found = shares(c.fx).find((x) => x.slug === c.slug);
   if (!found) return c.send(404, { error: "share not found" });
   if (c.path.endsWith("/cover")) return c.send(200, { cover: found.index ? still(c.slug.length) : "" });
-  if (c.request.method !== "GET") return changeLink({ ...found, settings: {}, notify: {}, index: null }, c);
+  if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);
   return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });
 };
 const KINDS = {
@@ -155,4 +156,6 @@ const KINDS = {
 const WRITES = {
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
   "/api/admin/drive/folders": folders,
+  "/api/admin/shares": createLink,
+  "/api/admin/share-index/run": ({ send }) => send(200, { started: true }),
 };

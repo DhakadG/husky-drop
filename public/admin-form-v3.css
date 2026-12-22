@@ -32,6 +32,17 @@
 .a3-access label { gap: 6px; }
 .a3-access .ico3 { width: 16px; height: 16px; }
 .a3-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: 44px; margin-block: calc(var(--space-8) * -1); color: var(--color-text); cursor: pointer; }
+.a3-switch:has(.a3-switch-text) { margin-block: 0; }
+.a3-switch:has(.a3-switch-text):not(:last-child) { padding-bottom: var(--space-16); border-bottom: 1px solid var(--color-border); }
+.a3-switch > .ico3 { flex: none; width: 18px; height: 18px; }
+.a3-switch-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--color-text-2); }
+.a3-switch-text b { color: var(--color-text); }
+.a3-folder-field { justify-items: start; }
+.a3-folder-list { display: grid; gap: var(--space-8); width: 100%; margin: 0; padding: 0; list-style: none; }
+.a3-folder-list:empty { display: none; }
+.a3-folder-list li { display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: 48px; padding-left: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.a3-folder-list li > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.a3-folder-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .a3-more-fields summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-radius: var(--radius-sm); list-style: none; cursor: pointer; }
 .a3-more-fields summary::-webkit-details-marker { display: none; }
 .a3-more-fields summary .ico3 { width: 16px; height: 16px; }

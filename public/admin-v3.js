@@ -1,12 +1,11 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
-import { openCreate } from "./admin-create-v3.js";
+import { openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
 import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { leaveShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
-import { hasDraft, repaint } from "./admin-form-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -31,7 +30,7 @@ whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to 
 const VIEWS = {
   home: { nav: "/admin", title: "Home", render: renderHome },
   drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
-  create: { nav: "/admin/links", title: "New drop", render: repaint },
+  create: { nav: "/admin/links", title: "New drop", render: repaintCreate },
   drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
   shares: { nav: "/admin/shares", title: "Shares", render: renderShares },
   share: { nav: "/admin/shares", title: "Share", render: renderShare },
@@ -39,7 +38,8 @@ const VIEWS = {
 const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"] };
 function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
-  if (/^\/admin\/create\/?$/.test(path)) return { view: "create" };
+  if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
+  if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares)(?:\/([^/]+))?\/?$/) || [];
   if (!list) return null;
   return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
@@ -55,11 +55,11 @@ function show(focus) {
   route = next;
   for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
   for (const a of document.querySelectorAll(".c-rail-link, .c-tab-bar a")) {
-    if (new URL(a.href).pathname === VIEWS[route.view].nav) a.setAttribute("aria-current", "page");
+    if (new URL(a.href).pathname === (route.nav || VIEWS[route.view].nav)) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = `${VIEWS[route.view].title} · Arukura`;
-  if (route.view === "create") openCreate(() => state.overview?.ownerName || "", () => refresh().catch(() => {}));
+  document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
+  if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
   if (route.slug) (route.view === "drop" ? openDrop : openShare)(state, route.slug, redraw, go);
   render();
   if (!focus) return;
@@ -203,7 +203,8 @@ function start() {
   document.body.dataset.screen = "app";
   notice();
   show();
-  if (hasDraft() && route.view === "home") toast("You have an unfinished drop.", { action: "Open", onAction: () => go("/admin/create"), ms: 12_000 });
+  const of = route.view === "home" && unfinished();
+  if (of) toast(`You have an unfinished ${of}.`, { action: "Open", onAction: () => go(of === "share" ? "/admin/create/share" : "/admin/create"), ms: 12_000 });
   connect();
   return refresh();
 }
