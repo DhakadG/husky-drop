@@ -5,6 +5,7 @@
 @import url("/vendor/photoswipe.css") layer(v2);
 @import url("/vendor/swiper-bundle.min.css") layer(v2);
 @import url("/player.css") layer(v2);
+@import url("/viewer.css") layer(v2);
 @import url("/style.css") layer(v2);
 
 /* v2 variables the shared tile and viewer rules read. */

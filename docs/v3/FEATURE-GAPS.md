@@ -43,7 +43,7 @@ Tried at 1440 px with a mouse.
 | Plays the 720p copy first, HD button for the original | yes | yes | **no**, always the original |
 | MOV and HEVC play | through the 720p copy | through the 720p copy | **often not** |
 | Picture and length from the 720p copy when Drive has none | yes | yes | **no**: "Google Drive has no preview" |
-| Filmstrip, turn, fullscreen, ±10, shortcuts | yes | keys only, restored now | **no** |
+| Filmstrip, turn, fullscreen, ±10, shortcuts | yes | keys only, restored now | yes, restored |
 | Zoom, info | yes | yes | zoom yes, info short |
 | Quality status, load the original | yes | restored now | **no** |
 

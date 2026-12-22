@@ -4,6 +4,7 @@
 import { STRIP_WIDTHS } from "./share-state.js";
 
 export const page = {
+  frame: async () => null, // the v3 bars and panels around the viewer; the v2 album has its own
   relayout() {}, // the shape of a tile changed
   more: async () => {}, // the next files of a folder that is not loaded whole
   tools() {}, // opens or closes the gallery's View panel

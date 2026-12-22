@@ -47,13 +47,11 @@ import {
   toggleFileInfoPin,
   refreshFileInfo,
 } from "./share-viewer-info.js";
-import { syncStrip, destroyStrip } from "./share-viewer-strip.js";
+import { fillStrip, syncStrip, destroyStrip } from "./share-viewer-strip.js";
 
 // PhotoSwipe viewer: opening, slide items, progressive image content,
 // rotation. The rest of the viewer lives in share-viewer-*.js.
 // ---- PhotoSwipe viewer + Swiper thumbstrip ----
-
-const V3 = document.documentElement.dataset.ui === "3";
 
 export function saveViewerMotion() {
   localStorage.setItem(VIEWER_MOTION_KEY, JSON.stringify(vs.viewerMotion));
@@ -78,13 +76,36 @@ async function growViewer() {
     await page.more(folders[0]);
     const ds = vs.pswp?.options.dataSource;
     if (!Array.isArray(ds) || !ds.every((item, i) => item.file === lightboxItems[i])) return;
-    for (let i = ds.length; i < lightboxItems.length; i++) ds.push(pswpItem(lightboxItems[i]));
-    vs.pswp.ui?.update?.();
+    extendViewer();
   } catch {
     // Paging is best-effort here; the gallery's own button still works.
   } finally {
     growing = false;
   }
+}
+
+// `lightboxItems` got more files at its end: the slides and the filmstrip follow.
+export function extendViewer() {
+  const slides = vs.pswp.options.dataSource;
+  const had = slides.length;
+  slides.push(...lightboxItems.slice(had).map(pswpItem));
+  fillStrip(had);
+  if (vs.pswp.currIndex !== had - 1) return;
+  vs.suppressNextViewerTransition = true;
+  vs.pswp.refreshSlideContent(had); // the last slide has a next one now, and so does its arrow
+}
+
+// `lightboxItems` changed its order: the open file stays, at its new place.
+export function reorderViewer(at) {
+  const { pswp } = vs;
+  pswp.options.dataSource = lightboxItems.map(pswpItem);
+  lightboxItems.forEach((_, i) => pswp.contentLoader.removeByIndex(i));
+  pswp.currIndex = pswp.potentialIndex = at;
+  pswp.mainScroll.itemHolders.forEach((holder, i) => pswp.setContent(holder, at - 1 + i, true));
+  pswp.currSlide.setIsActive(true);
+  fillStrip();
+  vs.suppressNextViewerTransition = true;
+  pswp.dispatch("change"); // the arrows and the bars know where they are
 }
 
 export function pswpItem(file) {
@@ -114,7 +135,7 @@ export async function openViewer(index, sourceEl) {
   openingLease?.claim(openingOwner);
   let PhotoSwipe;
   try {
-    [PhotoSwipe, vs.v3] = await Promise.all([loadPswp(), V3 ? import("./share-viewer-v3.js") : null]);
+    [PhotoSwipe, vs.v3] = await Promise.all([loadPswp(), page.frame()]);
   } catch (error) {
     openingLease?.release(openingOwner);
     throw error;
