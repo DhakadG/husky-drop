@@ -19,7 +19,6 @@ export function moreV3() {
   if (phone.matches) phoneOpen = !phoneOpen;
   else st.logFilter = "done";
 }
-const RING = 2 * Math.PI * 58; // circumference of the r=58 progress ring
 
 // The server answers an oversize file with 413, which the engine files as a
 // budget stop; the file's size against the link's limit tells them apart.
@@ -54,7 +53,7 @@ function paintCard() {
   const landed = totals.done + totals.warning + totals.skipped;
   const bytes = totals.bytes - queue.filter(tooBig).reduce((n, it) => n + it.file.size, 0);
   const frac = bytes ? Math.min(1, totals.sent / bytes) : 0;
-  $("up-ring-fill").style.strokeDashoffset = String(RING * (1 - frac));
+  $("up-train").style.setProperty("--at", frac);
   $("up-count").textContent = `${landed} of ${totals.count}`;
   const left = bytes - totals.sent;
   let sub;

@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="/state-v3.css" />
 <link rel="stylesheet" href="/drop-v3-up.css" />
 <link rel="stylesheet" href="/drop-v3-receipt.css" />
+<link rel="stylesheet" href="/station-v3.css" />
+<link rel="stylesheet" href="/drop-station-v3.css" />
 </head>
 <!-- Arukura v3 drop page, served for /d/:slug?ui=3. It runs the same engine as
      drop.html (drop.js and drop-*.js); <html data-ui="3"> switches the gate,
@@ -25,9 +27,9 @@
      (scripts/drop-v3-test.mjs checks); the upload-phase block is plain until
      the uploading screens are reskinned. The court, bench and trekker are not
      part of the v3 design: drop.js never starts them. -->
-<body class="v3-paper drop3">
+<body class="v3-paper drop3 st3 drop4">
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
-<header class="d3-top">
+<header class="d3-top st-board">
   <a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
   <div class="d3-pill" id="ws-state" data-state="checking" role="status">checking link</div>
 </header>
@@ -46,6 +48,7 @@
       <div class="c-skeleton-row"><span class="c-skeleton-avatar"></span><div class="c-skeleton-lines"><span class="c-skeleton-line"></span><span class="c-skeleton-line"></span></div></div>
     </div>
     <div class="d3-card gate-card">
+      <div class="d4-say st-board">
       <div class="d3-owner hidden" id="gate-owner">
         <span class="c-avatar is-32 d3-avatar" id="gate-avatar"></span>
         <span class="d3-owner-text"><b class="t-label" id="gate-label"></b><span class="t-caption" id="gate-collecting"></span></span>
@@ -53,23 +56,26 @@
       </div>
       <span class="d3-gate-icon" id="gate-icon"></span>
       <p class="t-caption d3-eyebrow" id="gate-eyebrow"></p>
+      <h1 class="t-title d3-gate-title" id="gate-title">Finding this drop…</h1>
+      <p class="t-body d3-sub" id="gate-sub">One moment.</p>
+      </div>
+      <div class="d4-do st-coach">
       <div class="c-banner is-offline d3-offline hidden" id="gate-offline" role="status">
         <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
         <span class="c-banner__text t-body-small">You’re offline. Uploads resume on their own when you’re back.</span>
         <button type="button" class="c-banner__close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
       </div>
-      <h1 class="t-title d3-gate-title" id="gate-title">Finding this drop…</h1>
-      <p class="t-body d3-sub" id="gate-sub">One moment.</p>
       <div class="d3-gate-body" id="gate-body"></div>
       <!-- Notices sit between the field and the button (CSS order). -->
       <div class="c-notice is-err d3-gate-notice d3-err"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small" id="gate-err" role="alert"></span></div>
       <div class="c-notice is-warn d3-gate-notice hidden" id="gate-cookies"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span class="c-notice__text t-body-small">Your browser blocked the cookie Google sign-in needs. Allow cookies for this site, then try again.</span></div>
       <div class="c-notice is-accent d3-gate-notice hidden" id="gate-held"><svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span class="c-notice__text t-body-small"></span></div>
+      </div>
     </div>
   </section>
 
   <section id="main" class="hidden d3-ready">
-    <div class="d3-intro">
+    <div class="d3-intro st-board">
       <div class="d3-owner">
         <img id="link-logo" class="d3-avatar d3-logo hidden" alt="" />
         <span class="c-avatar is-32 d3-avatar" id="ready-avatar"></span>
@@ -111,14 +117,13 @@
 
       <!-- Receipt (body[data-receipt] set once nothing is left to send). -->
       <div class="d3-receipt d3-receipt-hero">
-        <div class="d3-receipt-stack" id="receipt-stack" aria-hidden="true"><span class="d3-receipt-badge" id="receipt-badge"></span></div>
         <h2 class="t-title d3-receipt-title" id="receipt-title"></h2>
         <p class="t-body d3-receipt-sub" id="receipt-sub"></p>
       </div>
 
       <!-- Upload phase (body[data-phase] is not "ready"): progress card, one notice, hint. -->
       <section class="d3-up d3-progress-card" aria-label="Upload progress">
-        <svg class="chart-svg d3-ring" viewBox="0 0 128 128" aria-hidden="true"><circle class="d3-ring-track" cx="64" cy="64" r="58"/><circle class="d3-ring-fill" id="up-ring-fill" cx="64" cy="64" r="58"/></svg>
+        <div class="d4-line" aria-hidden="true"><span id="up-train"></span></div>
         <div class="d3-up-text">
           <p class="t-display d3-up-count" id="up-count">0 of 0</p>
           <p class="t-body-small d3-up-sub" id="up-sub"></p>
@@ -136,9 +141,9 @@
       <p class="t-caption d3-up d3-hint-keep"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#info"/></svg><span>Keep this tab open. Closing it pauses; reopening resumes.</span></p>
     </div>
 
-    <div class="d3-stage">
+    <div class="d3-stage st-coach">
       <div class="d3-tray" id="zone" role="button" tabindex="0" aria-label="Add photos and videos">
-        <img class="d3-tray-art" src="/art-v3/delivered.svg" alt="" width="80" height="80" />
+        <div class="d4-seats" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <div class="c-notice is-err hidden" id="zone-notice" role="alert">
           <svg class="ico3 c-notice__icon" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>
           <span class="c-notice__text t-body-small"></span>
@@ -152,6 +157,7 @@
       <input id="picker" type="file" multiple class="hidden" aria-label="Choose files" /><input id="folderpicker" type="file" webkitdirectory multiple class="hidden" aria-label="Choose a folder" />
 
       <section class="d3-receipt d3-receipt-side" aria-label="Receipt">
+        <div class="d3-receipt-stack" id="receipt-stack" aria-hidden="true"><span class="d3-receipt-badge" id="receipt-badge"></span></div>
         <div class="d3-receipt-card" id="receipt-card"></div>
         <div class="d3-receipt-actions">
           <button class="c-button is-primary" id="receipt-retry" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg><span>Retry</span></button>
