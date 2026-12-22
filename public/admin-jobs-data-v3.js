@@ -40,7 +40,9 @@ function thumbs(p) {
   const run = p.shareThumbs?.runs?.[0];
   const shards = Object.values(run?.shards || {});
   // A runner that crashed never says it finished, so an old report is not "running".
-  const going = run && !run.finishedAt && (liveRun(p, "share-previews") || p.now - (run.updatedAt || 0) < QUIET_MS);
+  // A new run on GitHub that has not reported yet must not show the counts of the one before.
+  const live = liveRun(p, "share-previews");
+  const going = run && !run.finishedAt && (live ? String(live.id) === String(run.id) : p.now - (run.updatedAt || 0) < QUIET_MS);
   const progress = going && { done: run.made + run.had + run.failed, total: shards.reduce((t, x) => t + (x.total || 0), 0), startedAt: run.startedAt };
   const pending = p.sharePreviews?.pending || 0;
   const idle = pending ? `${plural(pending, "photo")} waiting for a preview` : `${plural(p.shareThumbs?.files || 0, "file")} in your shares`;

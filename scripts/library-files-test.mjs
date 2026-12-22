@@ -74,6 +74,8 @@ let clash = 1;
 MEDIA_BUCKET.put = async (...a) => (clash-- > 0 ? null : realPut(...a));
 await noteGone(env, ["mine"], true);
 assert.deepEqual(await gone(), ["mine"], "a write that lost the race is made again");
+MEDIA_BUCKET.put = async () => null;
+assert.deepEqual((await post("restore", { ids: ["mine"] })).done, ["mine"], "Drive did it, so the page hears it was done");
 MEDIA_BUCKET.put = realPut;
 
 // ---- Download ----

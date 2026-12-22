@@ -31,7 +31,8 @@ export async function trashFiles(request, env, trashed) {
   if (!ids.length || ids.length > TRASH_AT_ONCE) return json({ error: `name 1 to ${TRASH_AT_ONCE} files` }, 400);
   const results = await Promise.all(ids.map((id) => trashOne(env, id, trashed)));
   const done = results.filter((r) => !r.why).map((r) => r.id);
-  if (done.length) await noteGone(env, done, trashed);
+  // Drive has moved the files whatever happens here. At worst search lists them until the next read.
+  if (done.length) await noteGone(env, done, trashed).catch((error) => console.warn("The library index was not told.", error.message));
   return json({ done, failed: results.filter((r) => r.why) });
 }
 

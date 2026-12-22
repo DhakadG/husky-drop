@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { blockTargets, blockedPeople, csv, feed, joinDays, lastThing, nameOf, peopleRows, tomorrow } from "../public/admin-people-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans } from "../src/identity.js";
-import { IDENTITY_SCHEMA, buildPeople, personEvents } from "../src/people.js";
+import { IDENTITY_SCHEMA, buildPeople, personEvents, withVisitor } from "../src/people.js";
 
 const database = () => {
   const db = new DatabaseSync(":memory:");
@@ -84,6 +84,10 @@ assert.equal(tomorrow(Date.parse("2026-12-31T23:00:00Z")), "2027-01-01");
 
 assert.equal(csv(["Who"], [['=HYPERLINK("x")'], ["-1"], ["Ana, B"]]), '\uFEFF"Who"\r\n"\'=HYPERLINK(""x"")"\r\n"\'-1"\r\n"Ana, B"\r\n');
 const loaded = { days: [{ day: "2026-12-22" }, { day: "2026-12-21" }, { day: "2026-12-20" }, { day: "2026-12-14" }], oldest: "2026-12-13" };
+assert.deepEqual(joinDays({ days: [{ day: "2026-11-29", events: [] }], oldest: "2026-11-27", at: Date.parse("2026-11-29T10:00:00Z") }, { days: [], oldest: "2026-12-08" }), { days: [], oldest: "2026-12-08" }, "days nobody asked for are not skipped");
+assert.equal(blockedPeople([["device", "D1"], ["fp", "F1"], ["fp", "F2"]].map(([kind, value]) => ({ kind, value, at: 1, who: "x" })))[0].covers, "2 devices");
+const [, , later] = withVisitor([{ t: "start", s: "a", si: "1", at: 9, e: "new@x.com" }, { t: "start", s: "a", si: "1", at: 1, e: "old@x.com" }, { t: "file", s: "a", si: "1", at: 10 }]);
+assert.equal(later.e, "new@x.com", "the start just before the upload names the guest");
 const again = joinDays(loaded, { days: [{ day: "2026-12-22", events: [1] }], oldest: "2026-12-20" });
 assert.deepEqual([again.days.map((d) => d.day), again.oldest], [["2026-12-22", "2026-12-14"], "2026-12-13"], "a refresh keeps the earlier days");
 assert.deepEqual(joinDays({ days: [], oldest: "" }, { days: [], oldest: "2026-12-20" }), { days: [], oldest: "2026-12-20" });

@@ -116,7 +116,8 @@ export async function noteGone(env, ids, isGone, tries = 4) {
     if (isGone) gone[id] = Date.now();
     else delete gone[id];
   }
-  if ((await saveState(env, { ...state, gone }, etag)) || tries <= 1) return;
+  if (await saveState(env, { ...state, gone }, etag)) return;
+  if (tries <= 1) throw new Error("the index changed four times in a row");
   await noteGone(env, ids, isGone, tries - 1);
 }
 
@@ -134,7 +135,6 @@ async function recover(env, state, error) {
   }
   if (error.drive !== 400 || !next.token) return false;
   // Drive forgets where a list stopped after some hours. Start over then.
-  await dropPages(env, next);
   state.next = begin();
   return true;
 }
@@ -144,12 +144,17 @@ async function recover(env, state, error) {
 async function step(env) {
   const { state, etag } = await loadState(env);
   state.next ||= begin();
+  const reading = state.next;
   try {
     await readPage(env, state.next);
   } catch (error) {
     if (!(await recover(env, state, error))) throw error;
   }
-  if (state.next.phase) return (await saveState(env, state, etag)) && state;
+  if (state.next.phase) {
+    if (!(await saveState(env, state, etag))) return null;
+    if (state.next !== reading) await dropPages(env, reading); // only now: somebody else may have finished it
+    return state;
+  }
   const done = finish(state);
   if (!(await saveState(env, done, etag))) return null;
   await dropPages(env, state.old);

@@ -4,6 +4,20 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: fixes from the review of the admin and library pages
+
+- **Trash and undo report what Drive did**, also when the search index could not be told.
+- An uploaded file is counted for the account of the start just before it. A browser can keep one session
+  id for days, and the oldest start won before.
+- Blocking looks at up to 1,000 sessions, not 100, for other accounts that use the same browser.
+- A shortcut and its target are two tiles. They share one id, so one of them vanished before.
+- Pages of an unfinished index read are deleted only after the new state is saved.
+- Search goes on by itself a minute after Drive asked for a pause, shows a file again that was put back in
+  Drive, and can show all matching folders.
+- Smaller ones: the log clears at once when a filter changes, the thumbnail job never shows the counts of an
+  earlier run, "Load earlier" leaves no hole after a tab slept for days, Save waits for the photo, and a new
+  link stays on the screen when the settings arrive late.
+
 ## 2026-12-22 — Arukura v3 library: share picked photos as an album (PR 11c)
 
 - **An album is a Drive folder of shortcuts.** The photos are not copied or moved, and the owner can add or

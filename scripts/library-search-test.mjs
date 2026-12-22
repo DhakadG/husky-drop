@@ -59,6 +59,6 @@ assert.match(indexNote({ live: null, next: { files: 9, phase: "shared" } }, "rea
 assert.match(indexNote({ live: null, next: { files: 9, phase: "files" } }, "ready", now).text, /stopped after 9 files/);
 
 const html = await fs.readFile("public/library-v3.html", "utf8");
-const scripts = await Promise.all(["library-search-v3.js", "library-found-v3.js"].map((name) => fs.readFile(`public/${name}`, "utf8").catch(() => "")));
+const scripts = await Promise.all(["library-search-v3.js", "library-found-v3.js"].map((name) => fs.readFile(`public/${name}`, "utf8")));
 for (const [, id] of scripts.join("").matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), `#${id} is missing`);
 console.log("library-search-test: ok");

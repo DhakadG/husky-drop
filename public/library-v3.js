@@ -87,7 +87,7 @@ function drawFolder(view) {
 const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
-  drawFound(view, size);
+  drawFound(view, size, () => draw(view));
   $("view").hidden = $("months").hidden;
 }
 
@@ -203,7 +203,7 @@ async function load(view) {
     }
     draw(view);
     if (recent) view.recent = await recent;
-    if (recent && view === now) drawRecent(view);
+    if (recent) draw(view);
   } catch (error) {
     failed(view, error);
     if (view === now && error.code === "slow") waitForDrive(() => load(view));

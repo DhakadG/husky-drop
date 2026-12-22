@@ -6,11 +6,12 @@ import { buildIndex } from "./library-search-data-v3.js";
 export const index = { state: "off", status: { live: null, next: null }, data: null, error: null };
 let run = "";
 let pages = [];
-// Files moved to the trash from this page or since the last read.
-export const gone = new Set();
+const SLOW_MS = 60_000;
+// Files moved to the trash from this page or since the last read, and when we heard of it.
+export const gone = new Map();
 export function hide(ids, yes) {
   for (const id of ids) {
-    if (yes) gone.add(id);
+    if (yes) gone.set(id, Date.now());
     else gone.delete(id);
   }
   if (index.data) index.data = buildIndex(pages, index.status.skip, gone);
@@ -23,25 +24,28 @@ function set(now) {
   changed();
 }
 
-async function loadPages({ live, next, skip, gone: lately = [] }) {
-  for (const id of lately) gone.add(id);
+async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
+  // The server knows what was in the trash when we asked. A file put back in Drive shows again.
+  for (const [id, at] of gone) if (at < asked) gone.delete(id);
+  for (const id of lately) gone.set(id, gone.get(id) || 0);
   const read = live || next;
   if (!read) return;
   const kept = read.run === run ? pages : [];
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
   const more = await Promise.all(missing);
-  if (run === read.run && !more.length) return;
   [run, pages] = [read.run, [...kept, ...more]];
   index.data = buildIndex(pages, skip, gone);
 }
 
-async function take(status) {
+async function take(ask) {
+  const asked = Date.now();
+  const status = await ask;
   index.status = status;
-  await loadPages(status);
+  await loadPages(status, asked);
 }
 
 async function readOn() {
-  await take(await api("/api/library/index", "POST"));
+  await take(api("/api/library/index", "POST"));
   if (!index.status.next) return;
   changed();
   await readOn();
@@ -55,6 +59,8 @@ async function guard(state, work) {
   } catch (error) {
     console.warn("The search details did not load.", error.message);
     set({ state: "ready", error });
+    // Drive asked for a pause: go on where the read stopped, unless the owner did so before.
+    if (error.code === "slow") setTimeout(() => index.error === error && guard(state, work), SLOW_MS);
   }
 }
 
@@ -64,10 +70,9 @@ export const readDrive = () => (index.state === "reading" ? null : guard("readin
 export async function openIndex() {
   if (index.state !== "off" && !(index.error && !index.data)) return;
   await guard("loading", async () => {
-    const status = await api("/api/library/index");
-    await take(status).catch((error) => {
+    await take(api("/api/library/index")).catch((error) => {
       if (error.code !== "replaced") throw error;
-      return api("/api/library/index").then(take); // a newer read finished in between
+      return take(api("/api/library/index")); // a newer read finished in between
     });
   });
   if (!index.error && !index.status.live) await readDrive();

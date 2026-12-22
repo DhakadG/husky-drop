@@ -55,6 +55,8 @@ export function openCreate(of, owner, added) {
 }
 export const repaintCreate = () => now.form.repaint();
 
+export const createDone = () => !$("made").hidden;
+
 // The form that was left half done, if any.
 export const unfinished = () => Object.keys(KINDS).find((of) => KINDS[of].form.hasDraft());
 

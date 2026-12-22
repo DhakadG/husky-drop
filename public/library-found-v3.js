@@ -79,14 +79,14 @@ function failed() {
   stage("alert", "Can’t load the search details", body, button("c-button is-secondary", openIndex, i3("retry"), "Try again"));
 }
 
-const cardsOf = (view, folders) => folders.slice(0, FOLDERS_SHOWN).map((f) => {
+const cardsOf = (view, folders) => folders.slice(0, view.allFolders ? undefined : FOLDERS_SHOWN).map((f) => {
   view.made ||= new Map();
   if (!view.made.has(f.id)) view.made.set(f.id, folderCard(f));
   return view.made.get(f.id);
 });
 
 // Returns nothing; `view.next` says that scrolling can show more.
-export function drawFound(view, size) {
+export function drawFound(view, size, redraw) {
   const { ask } = view;
   $("bones").hidden = true;
   $("stage").replaceChildren();
@@ -106,6 +106,10 @@ export function drawFound(view, size) {
   view.next = found.files.length > files.length;
   view.cards = cardsOf(view, found.folders);
   $("cards").replaceChildren(...view.cards.map((c) => c.el));
+  if (found.folders.length > view.cards.length) $("cards").append(button("c-button is-ghost", () => {
+    view.allFolders = true;
+    redraw();
+  }, `Show all ${found.folders.length} folders`));
   $("cards").hidden = !view.cards.length;
   [$("title").textContent, $("sum").textContent] = heading(view, found);
   monthGrids(months(files), size);
