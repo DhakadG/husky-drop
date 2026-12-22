@@ -1,6 +1,6 @@
 // The owner's settings: what is stored, what is refused and what guests get.
 import assert from "node:assert/strict";
-import { contactLink, ownerForGuests, ownerPhoto, ownerSettings, saveSettings } from "../src/settings.js";
+import { adminSettings, contactLink, ownerForGuests, ownerPhoto, ownerSettings, saveSettings } from "../src/settings.js";
 
 const kv = new Map();
 const env = {
@@ -31,11 +31,15 @@ assert.equal(picture.headers.get("content-type"), "image/jpeg");
 assert.deepEqual(Buffer.from(await picture.arrayBuffer()).toString("base64"), jpeg);
 
 assert.equal((await put({ name: "X", contact: "javascript:alert(1)" })).status, 400);
-for (const photo of ["data:image/svg+xml;base64,PHN2Zz4=", "data:image/jpeg;base64,PHN2Zz4=", `data:image/jpeg;base64,/9j/${"A".repeat(200_000)}`]) assert.equal((await put({ name: "X", photo })).status, 400);
+const refused = ["data:image/svg+xml;base64,PHN2Zz4=", "data:image/jpeg;base64,PHN2Zz4=", `data:image/jpeg;base64,/9j/${"A".repeat(200_000)}`];
+assert.deepEqual((await Promise.all(refused.map((photo) => put({ name: "X", photo })))).map((r) => r.status), [400, 400, 400]);
 assert.equal((await ownerSettings(env)).name, "Lena", "a refused save changes nothing");
 
 assert.equal((await put({ name: "Lena", photoAt: first.photoAt })).photoAt, first.photoAt, "saving the name keeps the photo");
 assert.equal((await put({ name: "", photoAt: 0 })).name, "From the deploy");
 assert.equal((await show(first.photoAt)).status, 404, "a removed photo is gone");
 assert.equal((await show("../x")).status, 404);
+const broken = { ...env, KV: { get: async () => { throw new Error("KV is down"); } } };
+assert.equal((await ownerForGuests(broken, true)).ownerName, "From the deploy", "guests still get their page");
+await assert.rejects(adminSettings(broken), /KV is down/, "defaults shown here would be saved over the real record");
 console.log("settings-test: ok");
