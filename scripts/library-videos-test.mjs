@@ -30,7 +30,7 @@ const closed = await Promise.all(["videos", "video/a/Copya1"].map((path) => work
 assert.deepEqual(closed.map((r) => r.status), [401, 401], "only the owner");
 
 const known = await (await call("videos")).json();
-assert.deepEqual(known, { copies: { a: ["Copy_a-1", 5000, 1280, 720] }, failed: ["bad"], asked: [] });
+assert.deepEqual(known, { copies: { a: ["Copy_a-1", 5000, 1280, 720, 1] }, failed: ["bad"], asked: [] }, "1: a copy of the old kind, whatever its size");
 
 const part = await call("video/a/Copya1", { headers: { range: "bytes=4-5" } });
 assert.deepEqual([part.status, part.headers.get("content-range"), ranges], [206, "bytes 4-5/9", ["bytes=4-5"]], "seeking asks for a part");
