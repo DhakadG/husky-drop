@@ -416,6 +416,13 @@ function installV3Tools() {
       location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
     },
   });
+  v3.fresh.install({
+    toast,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    leaveAll: () => v3.zip.moved(),
+  });
   v3.favs.install({
     slug,
     visible: visibleFiles,
@@ -540,7 +547,7 @@ async function loadSummary() {
     const d = await r.json();
     if (seq !== summarySeq || !current) return;
     ((V3 && current.base) || current).summary = d;
-    if (V3 && !here?.token) v3.offline.compare(d);
+    if (V3 && !here?.token) v3.offline.compare(d).catch(console.error);
     renderMeta();
     refreshLoadMoreCopy();
   } catch {
@@ -643,6 +650,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       v3.zip.moved();
       v3.favs.arrived().catch(console.error);
       v3.comments.arrived();
+      v3.fresh.arrived(d).catch(console.error);
     }
     if (quiet) return;
     render();
@@ -819,14 +827,22 @@ export function render(revealOnlyIds = null) {
     const files = sortFiles(folder.files || []);
     const grid = document.createElement("div");
     grid.className = "justified";
-    grid._files = files;
+    // v3, by date added: what is new since the last visit has its own rows.
+    const cut = V3 ? v3.fresh.cut(files, sortMode) : 0;
+    const top = cut ? grid.cloneNode() : grid;
+    if (cut) {
+      top._files = files.slice(0, cut);
+      section.append(top, v3.fresh.divider());
+    }
+    grid._files = files.slice(cut);
     folder._grid = grid;
+    folder._cut = cut;
     files.forEach((file, i) => {
       file._renderIndex = i;
       const el = card(file);
       file._el = el;
       visibleFiles.set(file.id, file);
-      grid.appendChild(el);
+      (i < cut ? top : grid).appendChild(el);
       revealTargets.push(el);
       if (revealOnlyIds?.has(file.id)) newRevealTargets.push(el);
       if (isViewable(file)) {
@@ -959,12 +975,15 @@ async function nextPage(folder, button) {
 function appendPage(folder, button, page) {
   const grid = folder._grid;
   if (!grid?.isConnected || (current?.folders || []).length !== 1 || (page.subfolders || []).length) return false;
-  const all = sortFiles(folder.files);
+  const sorted = sortFiles(folder.files);
+  const cut = folder._cut || 0;
+  if (V3 && v3.fresh.cut(sorted, sortMode) !== cut) return false; // the divider comes in
+  const all = sorted.slice(cut);
   const old = grid._files || [];
   if (all.length < old.length || old.some((f, i) => all[i] !== f || (f._clip && !f._el.querySelector(".g-live")))) return false;
   const reveal = [];
   for (const file of all.slice(old.length)) {
-    file._renderIndex = grid.children.length;
+    file._renderIndex = cut + grid.children.length;
     const el = card(file);
     file._el = el;
     visibleFiles.set(file.id, file);
@@ -1538,6 +1557,7 @@ export function card(file) {
   });
   if (V3) {
     fig.append(v3.favs.heart("", file));
+    if (v3.fresh.isNew(file)) fig.append(v3.fresh.badge());
     if (file._clip) fig.append(v3.live.badge());
     fig.tabIndex = 0;
     fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);

@@ -8,10 +8,11 @@ import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import * as live from "./share-live-v3.js";
+import * as fresh from "./share-new-v3.js";
 import * as offline from "./share-offline-v3.js";
 import * as comments from "./share-comments-v3.js";
 
-export { comments, favs, live, offline, tools, zip };
+export { comments, favs, fresh, live, offline, tools, zip };
 export { pairLive } from "./share-viewer-parts-v3.js";
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
@@ -199,6 +200,7 @@ export function noPreview(file, kind) {
 // After every drawing of a listing.
 export function painted(current) {
   live.sync(current);
+  fresh.sync();
   offline.sync();
 }
 

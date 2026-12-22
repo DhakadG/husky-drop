@@ -62,3 +62,11 @@ export function takenText(time) {
 // Browsers report a refused download and an unknown format the same way. A file
 // the server hands over, but that never gave a length, is a format problem.
 export const cannotPlay = (kind, duration, served) => kind !== "network" && (duration ? kind === "codec" : served);
+
+// The record of a guest's last visit after a listing at `now` (share-new-v3.js). Within half an hour it is still the same
+// visit, so a reload keeps the badges.
+export function nextVisit(was, now) {
+  if (!was) return { base: 0, seen: now, at: now };
+  const again = now - was.at > 30 * 60_000;
+  return { base: again ? was.seen : was.base, seen: again ? now : was.seen, at: Math.max(now, was.at) };
+}

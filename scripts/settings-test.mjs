@@ -47,4 +47,6 @@ assert.equal((await show("../x")).status, 404);
 const broken = { ...env, KV: { get: async () => { throw new Error("KV is down"); } } };
 assert.equal((await ownerForGuests(broken, true)).ownerName, "From the deploy", "guests still get their page");
 await assert.rejects(adminSettings(broken), /KV is down/, "defaults shown here would be saved over the real record");
+await put({ name: "Lena", newBadges: false });
+assert.equal((await ownerForGuests(env, false)).newBadges, false, "guests hear only of the badges being off");
 console.log("settings-test: ok");

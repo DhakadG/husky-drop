@@ -53,11 +53,20 @@ export async function searchShare(request, env) {
   if (gate.error) return gate.error;
   const failure = await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`);
   if (failure) return failure;
+  if (Number.isFinite(b.since)) return json(await addedAfter(env, share, b.since, Number.isInteger(b.from) && b.from > 0 ? b.from : 0));
   const resolved = await resolveShareTargets(env, share, { folderToken: b.folderToken });
   if (resolved.error) return resolved.error;
   const q = norm(cleanText(b.q || "", 80));
   if (q.length < 2) return json({ error: "search needs 2 letters" }, 400);
   return json(await searchIndex(env, share, resolved, q));
+}
+
+// `since`: what came to the whole share after a guest's last visit, newest first.
+async function addedAfter(env, share, since, from) {
+  const index = await sharedIndex(env, share);
+  if (!index) return { indexed: false };
+  const rows = index.rows.filter((f) => f.c > since && index.shared.has(f.f)).sort((x, y) => y.c - x.c);
+  return { indexed: true, total: rows.length, files: await signFiles(env, share, index, rows.slice(from, from + MAX_FILES)) };
 }
 
 // The share's file list, with what today's share.folderIds reaches in it. The

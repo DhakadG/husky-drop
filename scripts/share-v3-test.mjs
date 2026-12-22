@@ -125,4 +125,13 @@ assert.equal(cannotPlay("network", 42, true), false, "a video that was playing l
 assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
 assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
 
+const { nextVisit } = await import("../public/share-viewer-parts-v3.js");
+const HOUR = 3_600_000;
+const first = nextVisit(null, 10 * HOUR);
+assert.deepEqual(first, { base: 0, seen: 10 * HOUR, at: 10 * HOUR }, "nothing is new on a first visit");
+const reload = nextVisit(first, 10.2 * HOUR);
+assert.deepEqual([reload.base, reload.seen], [0, 10 * HOUR], "a reload is the same visit");
+const back = nextVisit(reload, 20 * HOUR);
+assert.deepEqual([back.base, back.seen], [10 * HOUR, 20 * HOUR]);
+assert.equal(nextVisit(back, 20.4 * HOUR).base, 10 * HOUR, "and keeps what was new");
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

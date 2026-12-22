@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: "New" since the last visit
+
+A guest who comes back sees "New" on what arrived, and "26 new since your last visit on 8 Dec" above the album. "Show new" opens all of it, from every folder. Sorted by date added, a line divides the new files from the ones seen before.
+
+- **New means new on Drive**: the file was created there after the last visit. The date in the photo does not count, so old photos that are uploaded today are new. An old Drive file that is moved into the album is not.
+- **The last visit stays in the browser**, in the server's time. Another device has its own. Within half an hour it is still the same visit, so a reload keeps the badges.
+- **A visit counts from the first listing**, not from the page: somebody who stops at the PIN has seen nothing.
+- The number needs the share index. Until the album is read, only the badges show.
+- Settings has a switch for all of it. It starts on.
+- An offline copy that is out of date now says how many files were added.
+
 ## 2026-12-22 — Arukura v3: save an album offline
 
 "Save offline" keeps an album on the device: every folder, two sizes of each photo, and the 720p previews of videos if the guest wants them. With no signal the same link opens the copy.
@@ -16,7 +27,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - A save can pause and continue, and it skips what is already there. A full device keeps what it has and offers to save only the photos.
 - "About 1.2 GB" is an estimate from the number of photos and the length of the videos. The server does not know the size of a preview.
 - **"Videos only on Wi-Fi"** shows only on devices that tell the browser about their connection. Safari and Firefox do not. Without Wi-Fi the photos are saved and the videos wait for "Save videos".
-- When the album changes, the page says so and offers an update. It does not say how many photos are new, because the totals do not tell.
+- When the album changes, the page says so and offers an update.
 
 ## 2026-12-22 — Arukura v3: "Preparing a preview"
 

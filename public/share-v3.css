@@ -229,10 +229,18 @@ body.share3::after { content: none; }
   .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }
 
+/* New since the last visit */
+.share3 .g-new { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); font: 500 11px/14px var(--font-sans); pointer-events: none; }
+.share3 .g-new + .g-live { left: 52px; }
+.share3 .g-card:hover .g-new, .share3.selecting .g-new { opacity: 0; }
+.share3 .g3-newline { max-width: none; }
+.g3-seen { display: flex; align-items: center; gap: var(--space-12); margin: var(--space-16) 0; color: var(--color-text-2); }
+.g3-seen::before, .g3-seen::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+
 /* Saved on this device */
 .o3-box { align-items: center; flex-wrap: wrap; }
 .o3-box[hidden] { display: none; }
-.o3-box .c-notice__text { flex: 1 1 200px; }
+.o3-box .c-notice__text { flex: 1 1 160px; }
 .o3-bar { appearance: none; flex: 1 0 100%; height: 3px; border: 0; border-radius: 2px; background: var(--color-border-strong); overflow: hidden; }
 .o3-bar::-webkit-progress-bar { background: var(--color-border-strong); }
 .o3-bar::-webkit-progress-value { background: var(--color-accent); transition: inline-size var(--dur-fast); }
@@ -280,6 +288,7 @@ body.share3::after { content: none; }
 @media (max-width: 640px) {
   .g3-favs { margin-left: 0; }
   .g3-favword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .share3 .g3-head { column-gap: 6px; }
   .share3 .g3-play { width: 44px; padding: 0; gap: 0; font-size: 0; }
   .share3.has-favs .g3-view { width: 44px; padding: 0; gap: 0; font-size: 0; } /* the word stays for screen readers; three buttons fit one row */
 }
