@@ -6,6 +6,7 @@ import { h, i3 } from "./share-tools-v3.js";
 import * as zip from "./share-zip-v3.js";
 import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
+import { startSlideshow } from "./share-slideshow-v3.js";
 import * as comments from "./share-comments-v3.js";
 
 export { comments, favs, tools, zip };
@@ -15,6 +16,7 @@ export { comments, favs, tools, zip };
 // loading, empty and error blocks. share.js imports it on the v3 page only.
 
 const $ = (id) => document.getElementById(id);
+$("play-all").addEventListener("click", () => startSlideshow());
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
 export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");

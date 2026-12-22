@@ -229,6 +229,12 @@ body.share3::after { content: none; }
   .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }
 
+/* Slideshow */
+.share3 .g3-play { flex: none; margin-left: auto; background-color: var(--color-surface-2); }
+.share3 .g3-play:hover { background-color: var(--color-border); }
+.share3 :is(.g3-play ~ .g3-view, .g3-favs:not([hidden]) ~ .g3-play) { margin-left: 0; }
+.g3-page:not(:has(.g-card)) .g3-play, .share3.selecting .g3-play { visibility: hidden; }
+
 /* Favourites */
 .g3-favs { flex: none; margin-left: auto; }
 .share3 .g3-favs:not(.is-primary) { background-color: var(--color-surface-2); }
@@ -250,5 +256,6 @@ body.share3::after { content: none; }
 }
 @media (max-width: 640px) {
   .g3-favs { margin-left: 0; }
+  .share3 .g3-play { width: 44px; padding: 0; gap: 0; font-size: 0; }
   .share3.has-favs .g3-view { width: 44px; padding: 0; gap: 0; font-size: 0; } /* the word stays for screen readers; three buttons fit one row */
 }

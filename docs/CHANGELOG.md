@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: slideshow
+
+"Slideshow" beside "View" plays the open folder over the whole screen, and the viewer can start it from the photo that is open. Settings: 3, 5 or 10 seconds, music, whole videos, shuffle and loop.
+
+- **Music is off** at every start. It is slow chords that the browser makes, so there is no file to load and no licence to keep.
+- **Videos** play to the end, with sound where the browser allows it. A clip that the browser cannot play shows its poster for as long as a photo.
+- **Reduced motion**: photos change without a fade and do not move.
+- One photo that does not load is skipped. After three in a row it pauses and says so.
+- The screen stays on while it plays, and it pauses when the tab is hidden.
+
 ## 2026-12-22 — Arukura v3: profile names and photos
 
 A guest who signs in with Google gets a profile with the name and photo of the account. "Edit profile" changes both, on galleries and on drops. The photo is beside likes, comments and "Commenting as" for guests, and beside viewers, picks, comments and people for the owner.

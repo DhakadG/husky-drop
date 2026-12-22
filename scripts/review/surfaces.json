@@ -319,6 +319,8 @@
       "public/share-favs-v3.js",
       "src/share-comments.js",
       "public/share-comments-v3.js",
+      "public/share-slideshow-v3.js",
+      "public/share-music-v3.js",
       "src/profiles.js",
       "public/v3-profile.js"
     ],
