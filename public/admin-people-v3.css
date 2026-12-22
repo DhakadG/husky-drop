@@ -1,5 +1,7 @@
 /* v3 admin: people, one person and the block dialog. The table itself is in admin-drops-v3.css. */
 .p3-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+/* The chosen chip is dark on this page in the design. */
+.p3-chips .c-filter-chip[aria-pressed="true"] { border-color: var(--color-text) !important; background: var(--color-text) !important; color: var(--color-surface) !important; }
 .p3-table { table-layout: fixed; }
 .p3-table .is-who { width: 28%; }
 .p3-table .is-what { width: 27%; }
@@ -35,6 +37,9 @@
 .p3-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
 .p3-tiles .c-kpi-tile { width: auto; min-width: 0; }
 .p3-events li + li { border-top: 0; }
+.p3-events .ico3 { color: var(--color-text-2); }
+.p3-events .p3-on { display: inline-block; }
+.p3-table .c-avatar.is-warn { color: var(--color-warn); }
 
 .p3-dialog form { display: grid; gap: var(--space-16); }
 .p3-covers-list { display: grid; gap: var(--space-8); max-height: 30vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; color: var(--color-text); }
@@ -60,6 +65,14 @@
   .p3-table tbody .p3-un { grid-area: 2 / 4 / 4 / 5; padding: 0; }
   .p3-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
   .p3-tiles .c-kpi-tile { padding: var(--space-12); }
+  .p3-tiles .c-kpi-tile-value { font-size: 18px; white-space: nowrap; }
+  #person-view .a3-drop-head h1 { font: 600 20px/28px var(--font-sans); text-align: left; }
+  /* The tabs are one grey bar with a white piece, as on the other phone lists. */
+  #people-tabs { align-self: flex-start; gap: 0; padding: 3px; border: 0; border-radius: var(--radius-control); background: var(--color-surface-2); }
+  #people-tabs [role="tab"] { min-height: 38px; padding: 0 12px; border-radius: var(--radius-sm); font: 500 15px/20px var(--font-sans); }
+  #people-tabs [role="tab"][aria-selected="true"] { background: var(--color-surface); color: var(--color-text); }
+  #people-tabs [role="tab"]::after { content: none; }
+  #people-tabs .c-tabs__count { display: none; }
   #person-view .a3-head { padding-right: 0; }
   #person-acts { position: static; }
   #person-acts .c-button { width: 100%; min-height: 48px; }

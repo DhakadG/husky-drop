@@ -51,7 +51,7 @@ function row(e) {
   const text = e.icon === "upload" ? `${e.what} to ${e.where}` : e.icon === "alert" || !e.where ? [e.what, e.where].filter(Boolean).join(" · ") : e.icon === "download" ? `${e.what} from ${e.where}` : `${e.of === "drop" ? "Opened" : "Viewed"} ${e.where}`;
   const time = h("time", "t-caption", ago(e.at));
   Object.assign(time, { dateTime: new Date(e.at).toISOString(), title: new Date(e.at).toLocaleString("en-GB") });
-  return h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", e.times > 1 ? `${text} ×${e.times}` : text, h("span", "p3-on", e.on ? ` · ${e.on}` : "")), time);
+  return h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", `${text}${e.times > 1 ? ` ×${e.times}` : ""}${e.on ? " · " : ""}`, h("span", "p3-on", e.on)), time);
 }
 
 const matching = (target) => (allGuests().bans || []).filter((b) => target.items.some((x) => x.kind === b.kind && x.value === b.value));
