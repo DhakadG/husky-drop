@@ -48,6 +48,6 @@ export async function startShareIndex(request, env, ctx) {
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Drive not configured" }, 503);
   const { job, started, reason } = await planShareIndex(env, ctx, share, { trigger: "manual", full: b.full !== false });
   if (!job) return json({ error: reason }, 503);
-  if (started) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+  if (started) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   return json({ ok: true, started, reason, job }, started ? 202 : 200);
 }

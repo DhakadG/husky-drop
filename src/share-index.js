@@ -169,10 +169,11 @@ export async function planShareIndex(env, ctx, share, { trigger = "manual", full
 }
 
 // One bounded chunk. Schedules the next one itself; the nightly cron picks
-// up anything that was dropped (spec §8.3).
-export async function runShareIndexChunk(env, ctx, jobId, request) {
+// up anything that was dropped (spec §8.3). `known` is the job as its starter
+// has it: the list in KV may be a minute old and not show a new job yet.
+export async function runShareIndexChunk(env, ctx, jobId, request, known = null) {
   const jobs = await loadJobs(env);
-  const job = jobs.find((j) => j.id === jobId);
+  const job = jobs.find((j) => j.id === jobId) || (known?.id === jobId ? known : null);
   if (!job || job.status !== "running") return job || null;
   const finish = async (status, error) => {
     job.status = status;
@@ -251,7 +252,7 @@ function scheduleNextChunk(env, ctx, job, request) {
   if (!ctx?.waitUntil || !env.ADMIN_TOKEN || !origin) return;
   const target = env.SELF?.fetch ? env.SELF : globalThis;
   ctx.waitUntil(
-    target.fetch(`${origin}/api/admin/share-index/jobs/${encodeURIComponent(job.id)}/continue`, { method: "POST", headers: { authorization: `Bearer ${env.ADMIN_TOKEN}` } })
+    target.fetch(`${origin}/api/admin/share-index/jobs/${encodeURIComponent(job.id)}/continue`, { method: "POST", headers: { authorization: `Bearer ${env.ADMIN_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ job }) })
       .then((r) => { if (!r.ok) console.warn("share-index continue refused", r.status); })
       .catch((error) => console.warn("share-index continue failed", String(error?.message || error))),
   );
@@ -568,7 +569,7 @@ export async function dedupeShareFolder(env, ctx, request, { slug, folder, dryRu
     }
     if (trashed) {
       const { job, started } = await planShareIndex(env, ctx, share, { trigger: "dedupe", full: false, changed: doomed.map((f) => f.id) });
-      if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+      if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
       appLog(env, ctx, { area: "share-index", message: `dedupe ${slug} / ${folders[rootId].path}: trashed ${trashed} duplicate copies (${(bytes / 1e6).toFixed(0)} MB)${failed.length ? `, ${failed.length} failed` : ""}` });
     }
   }
