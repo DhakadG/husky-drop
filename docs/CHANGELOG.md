@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — System, Jobs: every click opened an album
+
+- The name of an album in the lists on this page had the click area that a table row has, but its row was not the box for it. So the last album's link lay over the whole page, and every link and button on it opened that album. Only the name is the link now.
+- "Run now" works on a workflow that GitHub switched off (it does that to a quiet repository after 60 days). `src/runners.js` switches it on and starts it. Before, the row had no button and waited for the night.
+
 ## 2026-12-22 — Arukura v3 is the default
 
 - Every page opens in the v3 design. `?ui=2` at the end of an address opens the old page, and links with `?ui=3` keep working. To go back for everyone, turn the one line in `src/worker.js` around.
