@@ -12,10 +12,11 @@ const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, go
 const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
+const back = new Map(); // put back from this page, and when
 export function hide(ids, yes) {
   for (const id of ids) {
-    if (yes) gone.set(id, Date.now());
-    else gone.delete(id);
+    (yes ? gone : back).set(id, Date.now());
+    (yes ? back : gone).delete(id);
   }
   if (index.data) build(index.status.skip);
 }
@@ -30,9 +31,15 @@ export function setFavs(ids) {
   for (const id of ids) favs.add(id);
   changed();
 }
-export const readFavs = () => api("/api/library/favourites").then((r) => setFavs(r.files), (error) => console.warn("The favourites did not load.", error.message));
+export const readFavs = () => api("/api/library/favourites").then((r) => favs.known || setFavs(r.files), (error) => console.warn("The favourites did not load.", error.message));
 // Search works without the tags, so their trouble stays out of its way.
-const readPeople = () => api("/api/library/people").then((r) => setPeople(r.people), (error) => console.warn("The people did not load.", error.message));
+const readPeople = () => api("/api/library/people").then((r) => people || setPeople(r.people), (error) => console.warn("The people did not load.", error.message));
+// The server moved tags and favourites to another file.
+export async function readTagsAgain() {
+  people = null;
+  favs.known = false;
+  await Promise.all([readPeople(), readFavs()]);
+}
 let changed = () => {};
 export const whenIndexed = (fn) => (changed = fn);
 
@@ -44,7 +51,7 @@ function set(now) {
 async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
   // The server knows what was in the trash when we asked. A file put back in Drive shows again.
   for (const [id, at] of gone) if (at < asked) gone.delete(id);
-  for (const id of lately) gone.set(id, gone.get(id) || 0);
+  for (const id of lately) if (!(back.get(id) >= asked)) gone.set(id, gone.get(id) || 0);
   const read = live || next;
   if (!read) return;
   const kept = read.run === run ? pages : [];

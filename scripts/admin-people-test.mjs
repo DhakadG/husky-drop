@@ -47,6 +47,8 @@ write({ t: "file", at: now - 10, s: "trip", l: "Trip", u: "Rahul", si: "up1", n:
 write({ t: "lock", at: now - 5, s: "", d: "d9" });
 write({ t: "lock", at: now - 4, s: "wed", d: "d8" });
 const people = buildPeople(log);
+assert.equal(withVisitor([{ t: "start", s: "a", si: "1", at: 9, e: "new@x.com" }, { t: "file", s: "a", si: "1", at: 5 }])[1].e, undefined, "an upload is never given to a later visitor");
+assert.equal(feed([{ t: "file", si: "u", s: "t", n: 1, at: 9, k: "a" }, { t: "file", si: "u", s: "t", n: 1, at: 8, k: "b" }]).length, 2, "two guests on one browser stay apart");
 const rahul = people.find((p) => p.key === "device:d1");
 assert.equal(rahul?.uploads, 86, "files count for the device that sent them, not for a second person with the same name");
 assert.equal(people.some((p) => p.key.startsWith("name:")), false);

@@ -777,7 +777,7 @@ export function render(revealOnlyIds = null) {
     updateSelInfo();
     return;
   }
-  if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length)) {
+  if (!folders.length || folders.every((f) => !f.files.length && !f.subfolders?.length && !f.nextPageToken)) {
     if (V3) v3.showEmpty(host, meta, crumbs, goToCrumb);
     else host.innerHTML = `<div class="empty">Nothing in this folder yet.</div>`;
     updateSelInfo();

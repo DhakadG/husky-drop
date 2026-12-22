@@ -87,14 +87,18 @@ async function tag(event) {
   event.preventDefault();
   if (!chosen) return;
   const { name } = chosen;
+  const mine = photos;
   $("tag-go").disabled = true;
   try {
     const { id, added } = await saveTags({ ...chosen, add: filesOf(photos).map((f) => f.id) });
-    $("tag-box").close();
-    finished();
+    if (photos === mine) {
+      $("tag-box").close();
+      finished();
+    }
     toast(added.length ? `Tagged as ${name}` : `Already tagged as ${name}`, added.length ? { action: "Undo", onAction: () => undo({ id, remove: added }) } : {});
   } catch (error) {
-    $("tag-err").textContent = `Nothing was tagged: ${error.message}.`;
+    if (photos === mine) $("tag-err").textContent = `Nothing was tagged: ${error.message}.`;
+    else toast(`Nothing was tagged as ${name}: ${error.message}.`, { kind: "error" });
   }
   $("tag-go").disabled = false;
 }
@@ -103,8 +107,8 @@ export async function untag(files, person, onDone) {
   try {
     const { removed } = await saveTags({ id: person.id, remove: filesOf(files).map((f) => f.id) });
     onDone();
-    // The last photo takes the person with it, so undo goes by the name.
-    toast(`Not ${person.name} any more`, { action: "Undo", onAction: () => undo({ name: person.name, add: removed }) });
+    // The last photo takes the person with it, so undo sends the name too.
+    toast(`Not ${person.name} any more`, { action: "Undo", onAction: () => undo({ id: person.id, name: person.name, add: removed }) });
   } catch (error) {
     toast(`The tags stay: ${error.message}.`, { kind: "error" });
   }

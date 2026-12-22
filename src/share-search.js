@@ -37,6 +37,8 @@ const driveRow = (f) => ({
   mimeType: f.m,
   size: f.s,
   modifiedTime: f.t ? new Date(f.t).toISOString() : "",
+  createdTime: f.c ? new Date(f.c).toISOString() : "",
+  imageMediaMetadata: { time: f.k },
   thumbnailLink: f.th ? "indexed" : "",
   videoMediaMetadata: { durationMillis: f.d },
   rev: f.r,

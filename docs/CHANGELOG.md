@@ -4,6 +4,18 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: second review round
+
+Fixes from the CodeRabbit review of #213.
+
+- **Nothing private in a shared cache**: originals from the library now say `private`. They said `public` before.
+- **Two tabs**: the first save of a list no longer replaces the one another tab just made, and only one tab at a time can clean up duplicates.
+- **Albums**: a filter inside an album finds its photos, sending a batch again adds nothing twice, "Date added" is the day a photo came into the album, and a page of lost photos no longer hides the pages after it. The first needs a new read of the library index.
+- **Search in a share** knows the date added and the date taken, after the share is indexed again.
+- **People**: undo brings back the same person, an upload is never given to a later visitor, and a block looks at every session of a shared browser.
+- **Library pages**: late answers no longer change another dialog or replace newer tags, the order screen waits for all folders, and the viewer follows a new order.
+- **Admin**: a cancelled run is not shown as running, and a double click on "Try again" does not list log lines twice.
+
 ## 2026-12-22 — Arukura v3 library: the owner's favourites
 
 - **The library has favourites**: a page of its own, a filter, an action on a selection, and a heart in the viewer.

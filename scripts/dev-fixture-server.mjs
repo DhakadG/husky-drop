@@ -582,8 +582,8 @@ function galleryList(gallery, slug, folderToken) {
 }
 
 const PAGE = 3;
-function pagedList(gallery, from) {
-  const [, { folders: [folder], allowZip }] = galleryList(gallery, "fx-paged", "");
+function pagedList(gallery, from, token) {
+  const [, { folders: [folder], allowZip }] = galleryList(gallery, "fx-paged", token);
   const files = folder.files.map((f, i) => ({ ...f, taken: Date.UTC(2026, 11, 1 + ((i * 5) % 11)) }));
   const next = from + PAGE < files.length ? String(from + PAGE) : "";
   return [200, { folders: [{ ...folder, files: files.slice(from, from + PAGE), subfolders: from ? [] : folder.subfolders, nextPageToken: next, hasMore: !!next }], allowZip }];
@@ -612,7 +612,7 @@ const GALLERY_POSTS = {
     return GALLERY_STATES[slug].requiresPin && pin !== "1234" ? [403, { error: "wrong PIN" }] : [200, { ok: true }];
   },
   redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
-  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken)) : galleryList(gallery, slug, folderToken)),
+  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken), folderToken) : galleryList(gallery, slug, folderToken)),
   search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
   favs: (gallery, body) => favsAnswer(gallery, body),
   summary(gallery, { slug, folderToken = "" }) {

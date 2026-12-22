@@ -7,12 +7,15 @@ import { buildPeople, personEvents, rememberIdentity, setAlias } from "./people.
 import { banRows, isBanned, listSessions, sessionsFor, setBans, upsertSession } from "./identity.js";
 import { dropSuggestion, replaceSuggestions, suggestionRows } from "./stitch.js";
 
-// Asked once for each device, because one answer holds only the newest 100: a block
+// Asked once for each device: a block
 // looks here for other accounts that use the same browser.
 export function sessionsOf(sql, email, keys) {
   const own = email ? sessionsFor(sql, { email }) : [];
   const all = new Set([...keys, ...own.flatMap((s) => [s.did, s.fp])].filter(Boolean));
-  const rows = [...own, ...[...all].flatMap((id) => sessionsFor(sql, { keys: [id] }))];
+  const found = [...all].map((id) => sessionsFor(sql, { keys: [id] }));
+  // A full answer may leave somebody out, and that somebody must not be blocked too.
+  const rest = found.some((list) => list.length >= 100) ? listSessions(sql, 100_000).filter((s) => all.has(s.did) || all.has(s.fp)) : [];
+  const rows = [...own, ...found.flat(), ...rest];
   return [...new Map(rows.map((r) => [r.key, r])).values()].sort((a, b) => b.last - a.last);
 }
 

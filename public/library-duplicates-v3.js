@@ -4,7 +4,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { clock, count, isVideo } from "./library-data-v3.js";
 import { arrange, duplicates, freeable } from "./library-duplicates-data-v3.js";
 import { button, drawNotes, indexFailed, stage } from "./library-found-v3.js";
-import { hide, index } from "./library-index-v3.js";
+import { hide, index, readTagsAgain } from "./library-index-v3.js";
 import { putBack } from "./library-select-v3.js";
 import { bones, thumb } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
@@ -87,6 +87,7 @@ async function trashExtra(groups) {
   hide(done, true);
   countDuplicates();
   fresh();
+  if (done.length) readTagsAgain().catch(console.error); // the kept copies took them over
   if (stayed) toast(`${count(stayed, "copy", "copies")} stayed. They changed, or Google Drive did not move them.`, { kind: "error", ms: 10_000 });
   if (done.length) toast(`${count(done.length, "copy", "copies")} moved to Drive trash`, { kind: "undo", onAction: () => putBack(done), ms: 8000 });
 }
@@ -129,6 +130,7 @@ function side(group, f) {
     fresh();
   }, ...(keeping ? [i3("check"), "Keeping"] : ["Keep this"]));
   choose.setAttribute("aria-pressed", String(keeping));
+  choose.disabled = moving;
   const open = Object.assign(h("a", "", picture(f)), { href: f.link || `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`, target: "_blank", rel: "noopener" });
   open.setAttribute("aria-label", `Open ${f.name} from ${f.place} in Google Drive`);
   return h("li", "b3-dupe", open, h("span", "t-label", f.place), h("span", "t-caption", [added(f), f.owner && `by ${f.owner}`, fmtBytes(f.size)].filter(Boolean).join(" · ")), f.mine ? choose : role(group, f));

@@ -99,8 +99,8 @@ posted.length = 0;
 assert.equal((await post("album", { name: "  " })).status, 400);
 assert.ok((await post("album", { name: "Manali" })).folder);
 assert.deepEqual(posted.at(-1).appProperties, { arukuraAlbum: "1" });
-assert.deepEqual((await post("album/add", { folder: ALBUM, files: [{ id: "one", name: "a" }, { id: "refused" }] })).failed, ["refused"]);
-assert.deepEqual(posted.at(-2).shortcutDetails, { targetId: "one" });
+assert.deepEqual((await post("album/add", { folder: ALBUM, files: [{ id: "one" }, { id: "new", name: "a" }, { id: "refused" }] })).failed, ["refused"]);
+assert.deepEqual(posted.flatMap((p) => p.shortcutDetails?.targetId || []), ["new", "refused"], "a batch sent twice does not add a photo twice");
 assert.equal((await post("album/add", { folder: PLAIN, files: [{ id: "one" }] })).status, 400, "only into an album");
 assert.equal((await post("album/add", { folder: ALBUM, files: [{ id: "../x" }] })).status, 400);
 

@@ -121,6 +121,8 @@ const fileRow = (f, folderId, prev) => {
     s: Number(f.size) || 0,
     m: cleanText(f.mimeType || "", 100),
     t: Date.parse(f.modifiedTime || f.createdTime) || 0,
+    c: Date.parse(f.createdTime) || 0,
+    ...(f.imageMediaMetadata?.time && { k: cleanText(f.imageMediaMetadata.time, 30) }),
     r,
     th: f.thumbnailLink ? 1 : 0,
     // Warm marker survives a re-walk as long as the bytes did not change.
@@ -260,7 +262,7 @@ const rootNodes = (share) => (share.folderIds || []).map((id, i) => ({ id, path:
 // Changes that reach a running job of an album share: list its folders once more.
 function walkAgain(cur, share) {
   cur.changed = [];
-  cur.queue.push(...rootNodes(share).filter((node) => !cur.queue.some((q) => q.id === node.id)));
+  cur.queue.push(...rootNodes(share).filter((node) => !cur.queue.some((q, i) => q.id === node.id && !(i === 0 && cur.pageToken)))); // half read counts as read
 }
 
 // ---- phase: walk (queued folders, page by page; each page = 1 subrequest) ----

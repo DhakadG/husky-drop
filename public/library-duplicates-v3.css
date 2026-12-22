@@ -5,7 +5,8 @@
 .b3-dupe header { display: flex; align-items: start; justify-content: space-between; gap: var(--space-12); }
 .b3-dupe header > div { min-width: 0; }
 .b3-dupe header .c-button { flex: none; }
-.b3-dupe :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.b3-dupe :is(h2, p) { margin: 0; }
+.b3-dupe :is(h2, p, span) { min-width: 0; overflow-wrap: anywhere; }
 .b3-dupe h2 a { color: inherit; text-underline-offset: 3px; }
 .b3-dupe .t-caption { color: var(--color-text-2); }
 .b3-dupe ul, .b3-sides { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }

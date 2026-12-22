@@ -57,7 +57,8 @@ export const repaintCreate = () => now.form.repaint();
 
 export const createDone = () => !$("made").hidden;
 
+export const hasDraft = (of) => !!KINDS[of]?.form.hasDraft();
 // The form that was left half done, if any.
-export const unfinished = () => Object.keys(KINDS).find((of) => KINDS[of].form.hasDraft());
+export const unfinished = () => Object.keys(KINDS).find(hasDraft);
 
 $("create-cancel").addEventListener("click", () => now.form.dropDraft());

@@ -13,7 +13,7 @@ const env = {
   MEDIA_BUCKET: {
     get: async () => stored && { etag: `v${version}`, json: async () => JSON.parse(stored) },
     put: async (k, text, { onlyIf } = {}) => {
-      if (clash-- > 0 || (onlyIf && onlyIf.etagMatches !== `v${version}`)) return null;
+      if (clash-- > 0 || (onlyIf && onlyIf.etagMatches !== (stored ? `v${version}` : undefined))) return null;
       stored = text;
       version += 1;
       return {};
@@ -46,6 +46,9 @@ assert.deepEqual((await call({ id: sana.id, remove: ["a", "b", "q"] })).removed,
 assert.deepEqual(await list(), [["Kabir", "b"]], "nobody stays without a photo");
 assert.equal((await call({ id: sana.id, add: ["a"] })).status, 404);
 assert.deepEqual([(await call({ add: ["a"] })).status, (await call({ name: "X" })).status], [400, 400]);
+const again = await call({ id: sana.id, name: "Sana", add: ["a"] });
+assert.deepEqual([again.id, await list()], [sana.id, [["Kabir", "b"], ["Sana", "a"]]], "undo brings back the same person, so links to them work");
+await call({ id: sana.id, remove: ["a"] });
 const good = stored;
 stored = "{broken";
 await assert.rejects(call({ name: "Lena", add: ["a"] }), "a list that cannot be read is not replaced");

@@ -14,8 +14,9 @@ const idsOf = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id
 // The new list, with the files that really changed, or null for a person that is not there.
 export function tagged(people, { id, name, add, remove }) {
   const old = id ? people.find((p) => p.id === id) : people.find((p) => same(p.name, name));
-  if (id && !old) return null;
-  const person = old || { id: crypto.randomUUID().slice(0, 8), name, files: [] };
+  // A person leaves with the last photo. Undo sends the name too, and gets the same person back.
+  if (id && !old && !(name && add.length)) return null;
+  const person = old || { id: /^[\w-]{8}$/.test(id) ? id : crypto.randomUUID().slice(0, 8), name, files: [] };
   const had = new Set(person.files);
   const off = new Set(remove);
   const added = add.filter((f) => !had.has(f));

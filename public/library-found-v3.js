@@ -90,7 +90,7 @@ export function indexFailed() {
 
 const cardsOf = (view, folders) => folders.slice(0, view.allFolders ? undefined : FOLDERS_SHOWN).map((f) => {
   view.made ||= new Map();
-  if (!view.made.has(f.id)) view.made.set(f.id, folderCard(f));
+  if (view.made.get(f.id)?.folder.name !== f.name) view.made.set(f.id, folderCard(f));
   return view.made.get(f.id);
 });
 

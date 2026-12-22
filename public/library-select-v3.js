@@ -152,15 +152,18 @@ async function trash() {
 
 const dayText = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
+let into = null; // the folder of the open Collect dialog, a new object each time
 export function openCollect() {
   const folder = page.folder();
   if (!folder) return;
+  into = { ...folder };
   $("collect-title").textContent = `Collect into ${folder.name}`;
   $("collect-name").value = folder.name.slice(0, 80);
   $("collect-day").min = dayText(new Date());
   $("collect-day").max = dayText(new Date(Date.now() + MAX_DAYS * 86400_000));
   $("collect-day").value = dayText(new Date(Date.now() + DAYS_OPEN * 86400_000));
   $("collect-err").textContent = "";
+  $("collect-go").disabled = false;
   $("collect-form").hidden = false;
   $("collect-done").hidden = true;
   $("collect-box").showModal();
@@ -169,25 +172,26 @@ export function openCollect() {
 
 async function collect(event) {
   event.preventDefault();
-  const folder = page.folder();
+  const folder = into;
   const day = $("collect-day").value;
   $("collect-go").disabled = true;
   $("collect-err").textContent = "";
   try {
     const made = await api("/api/admin/links", "POST", { label: $("collect-name").value.trim(), folderId: folder.id, folderName: folder.name, expiresAt: day ? new Date(`${day}T23:59:59`).getTime() : null, settings: { perUploaderFolders: true } });
+    if (into !== folder) return;
     $("collect-link").value = new URL(made.url, location.origin).href;
     $("collect-form").hidden = true;
     $("collect-done").hidden = false;
     $("collect-copy").focus();
   } catch (error) {
-    $("collect-err").textContent = `The link was not made: ${error.message}.`;
+    if (into === folder) $("collect-err").textContent = `The link was not made: ${error.message}.`;
   }
-  $("collect-go").disabled = false;
+  if (into === folder) $("collect-go").disabled = false;
 }
 
 // The full form fills itself from the draft it keeps in this tab.
 function moreOptions() {
-  const folder = page.folder();
+  const folder = into;
   const values = { label: $("collect-name").value.trim(), folderId: folder.id, folderName: folder.name, closes: $("collect-day").value, perUploaderFolders: true };
   try {
     sessionStorage.setItem("a3-draft-drop", JSON.stringify({ slug: "", values }));

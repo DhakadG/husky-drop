@@ -35,7 +35,7 @@ export async function loadLog() {
 
 async function older() {
   const mine = asked;
-  $("log-older").disabled = true;
+  $("log-older").disabled = $("log-again").disabled = true;
   try {
     const old = await ask(rows.at(-1).id);
     if (mine === asked) {
@@ -46,7 +46,7 @@ async function older() {
   } catch {
     if (mine === asked) trouble = "old";
   }
-  $("log-older").disabled = false;
+  $("log-older").disabled = $("log-again").disabled = false;
   renderLog();
 }
 
