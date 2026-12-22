@@ -1,3 +1,5 @@
+import { paintAvatar } from "./owner-photo-v3.js";
+import { letter } from "./v3-profile.js";
 import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
 import { enter } from "./motion-v3.js";
@@ -41,7 +43,10 @@ export function renderUploadV3() {
   const who = $("who").value.trim();
   const kind = receiptKind();
   document.body.dataset.receipt = kind;
-  if (who) $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
+  if (who) {
+    $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
+    paintAvatar($("ready-avatar"), letter(who), $("who-face").querySelector("img")?.src);
+  }
   if (kind) return paintReceipt(kind);
   paintCard();
   paintNotice();
