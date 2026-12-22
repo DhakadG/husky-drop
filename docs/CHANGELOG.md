@@ -4,6 +4,21 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — New Arukura mark and clearer icons
+
+The first mark was a plain house with a slot. It looked like a property logo
+and its thin roof line disappeared at 16 px.
+
+- **New mark.** A letter A drawn as the curved roof of a kura (storehouse),
+  with one print kept inside: *aru*, there is; *kura*, storehouse. Flat feet
+  and a gap round the print keep it clear at 16 px. `brand-mark-v3.svg` is
+  still used as a CSS mask, so it follows the theme colour.
+- **v3 pages get their own tab and home-screen icons**, `favicon-v3.svg` and
+  `apple-touch-icon-v3.png`. The v2 pages keep the old ones.
+- **15 icons redrawn.** Settings read as a sun, log out pointed back like "go
+  back", and refresh was a copy of retry. The others were too fine at 18 px.
+  They are ahead of Figma: update the masters before exporting the sprite.
+
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
 One template for every link that cannot open. Screens: ST-paused, ST-closed,
