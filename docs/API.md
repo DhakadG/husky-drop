@@ -274,10 +274,12 @@ Body:
 ```
 
 Blank folder means auto-create under `DRIVE_PARENT_ID` if configured.
+`expiresAt` (ms) can replace `expiresDays`: see `PATCH`. Shares accept it too.
 
 ### `PATCH /api/admin/links/:slug`
 
-Accepts any subset of `label`, `pin` (`""` clears), `expiresDays`,
+Accepts any subset of `label`, `pin` (`""` clears), `expiresAt` (ms, `null` =
+never; a moment that has passed is a 400), `expiresDays` (counted from now),
 `settings`, `notify`, and `theme`. Returns the updated admin-shaped link.
 
 ### `DELETE /api/admin/links/:slug`

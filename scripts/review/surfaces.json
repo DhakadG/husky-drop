@@ -40,6 +40,21 @@
       "/api/admin/live"
     ]
   },
+  "admin-v3-form": {
+    "title": "Admin v3 — drop form",
+    "what": "/admin/create?ui=3 and the Settings tab of a drop: the shared form, the Drive folder picker and the page after creating.",
+    "files": [
+      "public/admin-form-v3.js",
+      "public/admin-form-data-v3.js",
+      "public/admin-folders-v3.js",
+      "public/admin-create-v3.js",
+      "public/admin-form-v3.css",
+      "src/admin-api.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ]
+  },
   "admin-v3-drops": {
     "title": "Admin v3 — drops",
     "what": "/admin/links?ui=3: the drops list with filter, search, sort and bulk actions, and one drop with its uploads and sessions.",

@@ -2,6 +2,7 @@ import { actions, ask, linkItems, linkUrl, moreButton } from "./admin-actions-v3
 import { api } from "./admin-api-v3.js";
 import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { mountForm } from "./admin-form-v3.js";
 import { initials } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
 import { copyLink } from "./v3-inputs.js";
@@ -24,7 +25,8 @@ let listed = null; // what the Sessions tab shows
 let missing = false;
 let failed = false;
 
-const link = () => state.overview?.links.find((l) => l.slug === slug);
+// A drop made a moment ago may not be in the overview yet, so its own record stands in.
+const link = () => state.overview?.links.find((l) => l.slug === slug) || data?.link;
 const date = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 const clock = (at) => new Date(at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
@@ -101,7 +103,7 @@ function topButtons(l) {
   const pause = l.disabled ? button("is-secondary a3-wide", "play", "Resume", () => act.resume([link()])) : button("is-secondary a3-wide", "pause", "Pause", () => act.pause([link()]));
   const more = moreButton("More actions", () => linkItems(link(), act, {
     first: [["external", "Preview", `${linkUrl(slug)}?ui=3`]],
-    middle: [["refresh", "Sync from Drive", () => sync().catch(() => {})], ["settings", "Settings", `/admin/links/${encodeURIComponent(slug)}`]],
+    middle: [["refresh", "Sync from Drive", () => sync().catch(() => {})], ["settings", "Settings", () => tab("settings", true)]],
     remove: () => removeDrop().catch(() => {}),
   }));
   more.dataset.k = "more";
@@ -313,13 +315,13 @@ function retry() {
 
 export function renderDrop() {
   const l = link();
-  const lost = missing || !l;
-  $("drop-loading").hidden = !!state.overview;
+  const lost = missing || (!l && failed);
+  $("drop-loading").hidden = !!l || lost;
   $("drop-none").hidden = !lost;
-  $("drop-body").hidden = $("drop-acts").hidden = lost;
-  if (lost) {
+  $("drop-body").hidden = $("drop-acts").hidden = lost || !l;
+  if (lost || !l) {
     $("drop-title").textContent = "Drop";
-    return draw($("drop-none"), [slug], gone);
+    return lost && draw($("drop-none"), [slug, missing], () => (missing ? gone() : [retry()]));
   }
   document.title = `${l.label} · Arukura`;
   $("drop-title").textContent = l.label;
@@ -335,7 +337,18 @@ export function renderDrop() {
   sessionList(live);
 }
 
+const owner = () => state.overview?.ownerName || "";
+function settings() {
+  mountForm($("panel-settings"), { link: link(), owner, saved: (answer) => {
+    Object.assign(link(), answer);
+    settings();
+    redraw();
+    toast("Saved");
+  } });
+}
+
 function tab(name, focus) {
+  if (name === "settings" && $("panel-settings").hidden) settings();
   for (const t of $("drop-tabs").children) {
     const on = t.id === `tab-${name}`;
     t.setAttribute("aria-selected", on);
@@ -351,7 +364,9 @@ $("drop-tabs").addEventListener("click", (event) => {
 });
 $("drop-tabs").addEventListener("keydown", (event) => {
   if (!/^Arrow(Left|Right)$/.test(event.key)) return;
-  tab($("panel-uploads").hidden ? "uploads" : "sessions", true);
+  const all = [...$("drop-tabs").children];
+  const next = all.indexOf(event.target) + (event.key === "ArrowRight" ? 1 : -1);
+  tab(all.at(next % all.length).id.slice(4), true);
 });
 $("up-q").addEventListener("input", (event) => {
   view.q = event.target.value;

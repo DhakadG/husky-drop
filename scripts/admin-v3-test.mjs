@@ -66,9 +66,32 @@ const got = [{ n: "IMG_1", u: "Ana", si: "s2" }, { n: "IMG_9", u: "Rahul", si: "
 assert.deepEqual(failedFiles(same, got, [{ id: "s3", uploader: "Kabir" }]).map((f) => [f.who, f.name]), [["Rahul", "IMG_1"], ["Kabir", "IMG_2"]]);
 assert.deepEqual(named(same, got).map((x) => x.viewer), ["Rahul", "Ana", ""]);
 
+// The drop form: a save sends only what changed, and never drops half of the access rules.
+const { blank, dayValue, fromLink, problems, toBody } = await import("../public/admin-form-data-v3.js");
+const saved = { slug: "trip", label: "Trip", folderId: "f1", folderName: "Trip", hasPin: true, requireAuth: true, expiresAt: Date.now() + 3 * 86400_000, theme: { welcome: "Hi", accentColor: "#2f6bff", backgroundColor: "#eaf0f9" }, notify: { enabled: false, start: true, complete: false }, settings: { concurrency: 3, chunkMB: 8, adaptiveConcurrency: false, perUploaderFolders: true, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 1234567890, maxTotalFiles: 0, maxSessions: 0 } };
+const same0 = fromLink(saved);
+assert.deepEqual([same0.access, same0.both, same0.speed, same0.start, same0.file, same0.total], ["google", true, "custom", false, "", "1.15"]);
+assert.deepEqual(toBody(same0, saved), {}, "nothing edited, nothing sent");
+assert.deepEqual(problems(same0, saved), {});
+const edit = (change) => toBody({ ...same0, ...change }, saved);
+assert.deepEqual(edit({ label: " New " }), { label: "New" });
+assert.deepEqual(edit({ both: false }), { pin: "" }, "Google only: the password goes");
+assert.deepEqual(edit({ access: "pin" }), { requireAuth: false }, "password only: the saved one stays");
+assert.deepEqual(edit({ access: "anyone" }), { requireAuth: false, pin: "" });
+assert.deepEqual(edit({ closes: "" }), { expiresAt: null });
+assert.deepEqual(edit({ finish: true }), { notify: { enabled: true, complete: true, start: false } });
+assert.deepEqual(edit({ speed: "steady" }).settings, { concurrency: 2, chunkMB: 16, adaptiveConcurrency: false });
+const fresh = blank();
+assert.deepEqual(Object.keys(problems(fresh)), ["label", "pin"]);
+const make = toBody({ ...fresh, label: "Trip", pin: "4821", total: "50" });
+assert.deepEqual([make.requireAuth, make.pin, make.settings.maxTotalBytes, make.settings.adaptiveConcurrency, make.notify.start, "folderId" in make, make.createShare], [false, "4821", 50 * 1024 ** 3, true, false, false, false]);
+assert.equal(dayValue(make.expiresAt), fresh.closes, "open through the chosen day");
+assert.deepEqual(Object.keys(problems({ ...fresh, label: "a", pin: "1", closes: "2020-01-01", ctaUrl: "http://x.y", total: "-1" })), ["closes", "total", "ctaUrl"]);
+assert.deepEqual(Object.keys(problems({ ...fresh, label: "a", pin: "1", closes: dayValue(Date.now() + 40 * 86400_000) })), ["closes"]);
+
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-for (const f of ["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js"]) {
+for (const f of ["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js", "admin-create-v3.js", "admin-folders-v3.js"]) {
   const js = await read(f);
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);

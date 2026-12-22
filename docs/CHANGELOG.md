@@ -4,6 +4,28 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: new drop and drop settings (PR 7b-2)
+
+`/admin/create?ui=3` and the Settings tab of a drop share one form.
+
+- **A closing date is a moment.** `POST` and `PATCH` for links and shares accept
+  `expiresAt`. `expiresDays` counts from now, so a form that sends it back pushes
+  the date out on every save. It still works; v2 uses it. The 30-day cap stays.
+- **A save sends only what was changed.** A limit of 1.15 GB shown rounded, or a
+  colour the browser cannot show, is not rewritten by an unrelated save.
+- **Access keeps both rules.** A drop can ask for Google sign-in and a password.
+  The form shows that as a switch under Google sign-in.
+- **What was typed survives a sign-in**, in `sessionStorage` and without the
+  password.
+- A drop made a moment ago may be missing from the overview for up to a minute
+  (KV), so its page falls back to the drop's own record.
+- Differences from Figma: the folder is optional, because the server makes one
+  named after the drop; all parts are on one page, and the list on the left jumps
+  to them; an Advanced part holds what v2 has and Figma does not.
+- Left out, because nothing on the server backs them: allowed file types, a QR
+  code on the guest page, the daily summary and the "Drive is nearly full"
+  e-mail. "Skip files already in the folder" is always on, so it has no switch.
+
 ## 2026-12-22 — Arukura v3 admin: drops list and detail (PR 7b-1)
 
 `/admin/links?ui=3` and `/admin/links/<slug>?ui=3`. The addresses are the v2
@@ -30,7 +52,7 @@ reload; an address with no v3 screen yet opens the v2 page.
   four per person.
 - Differences from Figma: archived drops sit under Ended with their own label;
   the detail page adds a file search and sort, and shows the facts on phones.
-  Settings opens the v2 page until PR 7b-2.
+  Settings opened the v2 page until PR 7b-2.
 
 ## 2026-12-22 — Arukura v3 admin: shell, sign-in and home (PR 7a)
 

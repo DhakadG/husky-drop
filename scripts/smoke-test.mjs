@@ -451,6 +451,16 @@ async function main() {
   );
   assert.equal(res.status, 200, "admin can create a folder-backed drop link");
 
+  // A closing date is a moment: saving the form again must not push it out.
+  const closes = Date.now() + 5 * 86400_000;
+  const setClose = async (body) => worker.fetch(request("/api/admin/links/spiti", { method: "PATCH", headers: { authorization: "Bearer test-admin", "content-type": "application/json" }, body: JSON.stringify(body) }), env);
+  assert.equal((await (await setClose({ expiresAt: closes })).json()).expiresAt, closes);
+  assert.equal((await setClose({ expiresAt: Date.now() - 1000 })).status, 400, "a date that has passed is refused, not stored");
+  assert.equal((await env.KV.get("link:spiti", "json")).expiresAt, closes);
+  assert.ok((await (await setClose({ expiresAt: closes * 2 })).json()).expiresAt <= Date.now() + 30 * 86400_000, "capped at 30 days");
+  assert.equal((await (await setClose({ expiresAt: null })).json()).expiresAt, null, "null means never");
+  assert.ok((await (await setClose({ expiresDays: 14 })).json()).expiresAt > closes, "days from now still work");
+
   const stored = await env.KV.get("link:spiti", "json");
   assert.equal(stored.folderId, "folder-123");
   assert.ok(stored.pinSalt, "new PIN hashes must be salted");

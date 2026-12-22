@@ -2,8 +2,7 @@
 // revocation for redirect-mode shares.
 
 import {
-  MAX_EXPIRY_DAYS,
-  clamp,
+  expiryFrom,
   cleanText,
   json,
   makePinFields,
@@ -131,7 +130,8 @@ export async function createShareRecord(env, ctx, request, b) {
   }
 
   const mode = b.mode === "redirect" ? "redirect" : "gallery";
-  const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
+  const expiresAt = expiryFrom(b);
+  if (Number.isNaN(expiresAt)) return { error: "the closing date has passed" };
   const share = {
     slug,
     label,
@@ -144,7 +144,7 @@ export async function createShareRecord(env, ctx, request, b) {
     permissionIds: {},
     ...(b.pin ? await makePinFields(b.pin) : { pinSalt: null, pinHash: null, pinAlgo: null }),
     createdAt: Date.now(),
-    expiresAt: days > 0 ? Date.now() + days * 86400_000 : null,
+    expiresAt,
     theme: normalizeTheme(b.theme),
   };
 
@@ -210,9 +210,9 @@ export async function patchShare(request, env, slug, ctx) {
   if ("allowZip" in b) share.allowZip = !!b.allowZip;
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
-  if ("expiresDays" in b) {
-    const days = clamp(Number(b.expiresDays) || 0, 0, MAX_EXPIRY_DAYS);
-    share.expiresAt = days > 0 ? Date.now() + days * 86400_000 : null;
+  if ("expiresDays" in b || "expiresAt" in b) {
+    share.expiresAt = expiryFrom(b);
+    if (Number.isNaN(share.expiresAt)) return json({ error: "the closing date has passed" }, 400);
   }
   if ("archived" in b) share.archived = !!b.archived;
   if ("indexSchedule" in b) share.indexSchedule = ["daily", "weekly", "monthly"].includes(b.indexSchedule) ? b.indexSchedule : null;
