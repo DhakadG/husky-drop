@@ -167,7 +167,7 @@ mark. **Only such a folder has its shortcuts followed; list shared folders throu
 (the viewer's drawer) and `admin-comments-v3.js` (owner). A guest's name and photo are `src/profiles.js` (KV
 `profile:` and `face:`, `scripts/profiles-test.mjs`), edited in `v3-profile.js`; the admin shows them with `face()` of
 `admin-faces-v3.js`. Live Photos are paired in
-`pairLive` (`share-viewer-parts-v3.js`) and played by `share-live-v3.js`. "New" badges and the last visit are `share-new-v3.js`. "Save offline" is `share-offline-v3.js` (what the guest sees) and `share-offline-save-v3.js` (the saving); `sw.js` answers from the copy when the network does not, and `sw-keys.js` holds the names that both sides use. The slideshow is `share-slideshow-v3.js`, with music from
+`pairLive` (`share-viewer-parts-v3.js`) and played by `share-live-v3.js`. "New" badges and the last visit are `share-new-v3.js`; the nightly e-mail about new files is `src/share-digest.js`. "Save offline" is `share-offline-v3.js` (what the guest sees) and `share-offline-save-v3.js` (the saving); `sw.js` answers from the copy when the network does not, and `sw-keys.js` holds the names that both sides use. The slideshow is `share-slideshow-v3.js`, with music from
 `share-music-v3.js`. **Never send a guest another guest's e-mail or Google photo address.** Covers and the order that guests see
 are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sorts for the library and the guests.
 Duplicates are `library-duplicates-v3.js` with

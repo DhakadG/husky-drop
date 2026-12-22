@@ -4,6 +4,19 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: e-mail about new photos
+
+Settings has "Tell viewers about new photos". When it is on, a guest who opened an album with their Google account gets one e-mail when it has new files, at most one a night for each album.
+
+- **It starts off**, unlike in the design. These mails go to real people, so the owner turns them on. Only guests who visit after that are remembered, so nobody gets mail about old photos.
+- **A guest is remembered after the sign-in and the PIN**, not when the page opens. The older list of viewers also has people who never got in.
+- **The nightly run** sends one batch, 80 at most, because the free Resend plan has 100 a day and the owner's own mails need some. The rest waits. A batch that Resend refuses goes out the next night.
+- **Nothing twice, nothing lost**: what counts is the newest file that a mail told of, not the time of the mail. A file that the index finds a day later is still told.
+- Files that came after the last run of the index are told a night later.
+- **Unsubscribe** is for all albums. The link opens a page and changes nothing by itself, because mail programs open links to check them. The button in Gmail works too.
+- The mail has the album name and a number, no photos and no file names.
+- Blocked guests and closed, paused or redirect shares get nothing.
+
 ## 2026-12-22 — Arukura v3: "New" since the last visit
 
 A guest who comes back sees "New" on what arrived, and "26 new since your last visit on 8 Dec" above the album. "Show new" opens all of it, from every folder. Sorted by date added, a line divides the new files from the ones seen before.

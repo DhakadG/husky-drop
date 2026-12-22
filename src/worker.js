@@ -108,6 +108,7 @@ import { adminProfiles, faceImage, profileApi } from "./profiles.js";
 import { shareFavs, sharePicks } from "./share-favs.js";
 import { adminComments, moderateComment, shareComments } from "./share-comments.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
+import { sendDigests, unsubscribe } from "./share-digest.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
 import {
@@ -130,6 +131,7 @@ export default {
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
     ctx.waitUntil(readNightly(env, ctx));
+    ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));
     ctx.waitUntil(runIdentityStitch(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "people", message: `identity stitch crashed: ${e.message}` })));
   },
   async fetch(request, env, ctx) {
@@ -242,6 +244,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/drop/track") return dropTrack(request, env, ctx);
 
   if ((m === "GET" || m === "PUT") && p === "/api/profile") return profileApi(request, env);
+  if (p === "/api/unsubscribe") return m === "POST" ? unsubscribe(env, url) : servePage(env, url, "/unsubscribe-v3.html");
   if (m === "GET" && p.startsWith("/api/face/")) return faceImage(env, url);
   if (m === "GET" && p === "/api/owner/photo") return ownerPhoto(env, url);
 
