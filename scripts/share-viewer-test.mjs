@@ -302,7 +302,7 @@ assert.ok(
   "Escape closes the active viewer panel even when one of its controls has focus",
 );
 assert.match(shareJs, /viewerGuideButton[\s\S]+pointerdown[\s\S]+stopPropagation/);
-assert.match(shareJs, /closest\("input, button, select, textarea/);
+assert.match(shareJs, /closest\([^)]*"input, button, select, textarea/);
 assert.match(shareJs, /range\.addEventListener\("keydown", \(event\) => event\.stopPropagation\(\)\)/);
 assert.match(shareJs, /pswp-guide-grid/);
 assert.match(shareJs, /pswp-strip-settings/);
