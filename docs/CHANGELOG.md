@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — v3 admin: the whole screen, and a Jobs page that answers
+
+Every v3 admin page stopped at 1160 px, so more than half of a large screen stayed empty. Pages now go up to 2200 px: Home puts the live list, the chart and the activity beside each other, and the forms use two columns.
+
+System, Jobs had one list and sent the owner to the old page for the rest. It now has the totals, the jobs, each open album with its file list, the last runs on GitHub, the check for changes in Drive and the clean-up of old previews. A job that has not moved for five minutes says "Stopped" and has a Continue button; before, it said "Running" for as long as it hung. A nightly run that GitHub switched off says so.
+
+Smaller things from a walk through every page: a page no longer asks for its data twice when it opens, "Can't reach the Worker" goes away when the Worker answers, an ended drop does not offer Pause, all dates are written the same way, and the preview beside the drop form shows the new drop page.
+
 ## 2026-12-22 — Arukura v3: the station, a new look for the landing and drop pages
 
 The house was generic: it said nothing about sending photos. The new idea is a railway station. The link is the engine, each coach is one person, each window one of their photos. The board is yellow, the coaches blue.

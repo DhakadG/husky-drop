@@ -279,9 +279,13 @@
         <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="a3-table a3-wait" id="jobs-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="jobs-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t check the jobs</h2><p class="t-body-small">They keep running. Only this page couldn’t load.</p><button type="button" class="c-button is-secondary" id="jobs-retry">Try again</button></div>
-        <ul class="j3-list" id="jobs-list" hidden></ul>
+        <div class="a3-stats j3-totals" id="jobs-totals" hidden></div>
+        <div class="j3-body" id="jobs-body" hidden>
+          <section aria-labelledby="jobs-now"><h2 class="t-heading" id="jobs-now">Jobs</h2><p class="t-caption">What Arukura does by itself.</p><ul class="j3-list" id="jobs-list"></ul></section>
+          <section aria-labelledby="jobs-lists"><h2 class="t-heading" id="jobs-lists">Album lists</h2><p class="t-caption">Arukura keeps a list of the files in each album, so guests see it at once.</p><ul class="j3-list" id="jobs-albums"></ul><p class="t-caption" id="jobs-ended"></p></section>
+          <section aria-labelledby="jobs-past"><h2 class="t-heading" id="jobs-past">Last runs</h2><p class="t-caption">Previews are made by runs on GitHub.</p><ul class="j3-list" id="jobs-runs"></ul></section>
+        </div>
         <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
-        <p class="j3-foot t-caption" id="jobs-foot" hidden></p>
       </div>
     </div>
 

@@ -8,6 +8,17 @@
 .s3-page { display: flex; flex-direction: column; gap: var(--space-20); }
 
 .j3-list { margin: 0; padding: 0 var(--space-20); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; }
+.j3-body { display: grid; gap: var(--space-24); align-items: start; }
+.j3-body section { display: grid; gap: var(--space-8); min-width: 0; }
+.j3-body section > :is(h2, p) { margin: 0; }
+.j3-body section > p { color: var(--color-text-2); }
+.j3-body section > p:empty { display: none; }
+.j3-line { display: flex; align-items: center; gap: var(--space-16); min-height: 60px; padding: var(--space-8) 0; }
+.j3-line + .j3-line { border-top: 1px solid var(--color-border); }
+.j3-line > div:first-child { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.j3-line .a3-name { max-width: 100%; }
+.j3-line p { margin: 0; color: var(--color-text-2); }
+.j3-num { flex: none; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .j3-row { display: grid; grid-template-columns: 40px minmax(0, 260px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-16); min-height: 73px; padding: var(--space-12) 0; }
 .j3-row + .j3-row { border-top: 1px solid var(--color-border); }
 .j3-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--color-surface-2); color: var(--color-text-2); }
@@ -17,7 +28,7 @@
 .j3-of { font-weight: 400; color: var(--color-text-2); }
 .j3-status { display: flex; align-items: center; gap: 6px; color: var(--color-text-2); }
 .j3-status::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-3); }
-.j3-status.is-running::before { background: var(--color-ok); }
+.j3-status:is(.is-running, .is-ok)::before { background: var(--color-ok); }
 .j3-status.is-paused::before { background: var(--color-warn); }
 .j3-status.is-failed { color: var(--color-err); }
 .j3-status.is-failed::before { background: currentColor; }
@@ -32,7 +43,6 @@
 .j3-link::after { content: ""; position: absolute; inset: -13px -6px; } /* 44px target */
 .j3-link:hover { text-decoration: underline; }
 .j3-acts { display: flex; gap: var(--space-8); }
-.j3-foot { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); color: var(--color-text-2); }
 
 .l3-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
 .l3-tools .c-filter-chip[aria-pressed="true"] { border-color: var(--color-text) !important; background: var(--color-text) !important; color: var(--color-surface) !important; }
@@ -75,6 +85,9 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .x3-drive code { font: 400 13px/20px ui-monospace, monospace; overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
+  .j3-totals { grid-template-columns: 1fr 1fr; }
+  .j3-line { gap: var(--space-12); }
+  #jobs-albums, #jobs-runs { gap: 0; padding: 0 var(--space-12); border: 1px solid var(--color-border); background: var(--color-surface); }
   .s3-page { gap: var(--space-12); }
   .s3-tabs { display: none; }
   .s3-links { display: flex; gap: var(--space-24); }
@@ -98,4 +111,16 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
   .x3-form { grid-template-columns: minmax(0, 1fr); gap: var(--space-20); }
   .x3-form .x3-part { padding: 0; border: 0; background: none; }
   .x3-drive { align-items: start; }
+}
+@media (min-width: 1200px) {
+  .j3-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .j3-body section:first-child { grid-row: span 2; }
+  .j3-body .j3-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-4) var(--space-16); }
+  .j3-body .j3-more { grid-area: 2 / 2; }
+  .j3-body .j3-more:not(:has(.j3-bar, .j3-link, p:not(:empty))) { display: none; }
+  .j3-body .j3-acts { grid-area: 1 / 3 / 3 / 4; align-self: center; }
+}
+@media (min-width: 1700px) {
+  .j3-body { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr); }
+  .j3-body section:first-child { grid-row: auto; }
 }

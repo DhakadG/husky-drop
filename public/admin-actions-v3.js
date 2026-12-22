@@ -159,7 +159,7 @@ export const linkItems = (link, act, extra = {}) => [
   ["qr", "Show QR code", () => showQr(link, act.kind)],
   link.folderId && ["drive", "Open in Drive", `https://drive.google.com/drive/folders/${encodeURIComponent(link.folderId)}`],
   ...(extra.middle || []),
-  !link.archived && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),
+  !link.archived && link.state !== "expired" && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),
   link.archived ? ["inbox", "Unarchive", () => act.unarchive([link])] : ["archive", "Archive", () => act.archive([link])],
   ["trash", "Delete", extra.remove || (() => act.remove([link])), "is-destructive"],
 ];

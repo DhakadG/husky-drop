@@ -188,15 +188,16 @@ function firstLook(settings) {
 }
 
 async function refresh() {
+  const again = polls > 0; // a page that just opened has asked for its own things already
   const slow = polls++ % SLOW_EVERY === 0;
   const [overview, series, pipelines] = await Promise.allSettled([
     api("/api/admin/overview"),
     (slow || !state.series) && api("/api/admin/timeseries?days=62"),
-    (slow || !state.failed) && api("/api/admin/pipelines"),
-    route.view === "drop" && loadDrop(),
-    route.view === "share" && loadShare(),
+    (slow || !state.failed) && (again || route.view !== "jobs") && api("/api/admin/pipelines"),
+    again && route.view === "drop" && loadDrop(),
+    again && route.view === "share" && loadShare(),
     route.view === "people" && slow && loadGuests(),
-    route.view === "log" && loadLog(),
+    again && route.view === "log" && loadLog(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
