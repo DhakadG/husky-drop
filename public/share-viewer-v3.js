@@ -13,7 +13,7 @@ import { drive, h, i3 } from "./share-tools-v3.js";
 import { enabled, heart, showHeart } from "./share-favs-v3.js";
 import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
-import { mountLive } from "./share-live-v3.js";
+import { mountLive, showLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import { until } from "./share-v3.js";
 
@@ -191,7 +191,8 @@ export function mount(instance, file) {
   keys.setAttribute("aria-hidden", "true");
   root.append(top.bar, bottom, keys, say);
   if (lightboxItems.length > 1) mountStrip(instance, bottom);
-  ui = { ...top, bottom, say, root, instance, panel: null, linked: null, live: mountLive(instance) };
+  ui = { ...top, bottom, say, root, instance, panel: null, linked: null };
+  mountLive(instance);
   if (linked) {
     ui.linked = h("div", "vw3-linked",
       i3("link"),
@@ -212,7 +213,7 @@ export function mount(instance, file) {
   });
   pushItem(file);
   paint(file);
-  ui.live(file);
+  showLive(file);
 }
 
 function paint(file) {
@@ -226,7 +227,7 @@ export function changed(file) {
   if (!ui) return;
   clearFailure();
   paint(file);
-  ui.live(file);
+  showLive(file);
   if (ui.like) showHeart(ui.like, file);
   followItem(file);
   if (ui.linked) {

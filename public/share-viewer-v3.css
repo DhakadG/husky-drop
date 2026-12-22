@@ -38,7 +38,7 @@
 .vw3-live[hidden] { display: none; }
 .vw3-live:disabled { cursor: default; }
 .vw3-live .ico3 { width: 16px; height: 16px; }
-.vw3:has(.vw3-linked) .vw3-live { top: calc(128px + env(safe-area-inset-top)); }
+.vw3:has(.vw3-linked) .vw3-live { top: calc(140px + env(safe-area-inset-top)); }
 .vw3.has-info .vw3-live { left: calc(50% - var(--drawer) / 2); }
 .vw3-clip { z-index: 4; pointer-events: none; }
 .vw3 .pswp__img, .vw3 .pswp-progressive-wrap { -webkit-touch-callout: none; user-select: none; }
@@ -91,6 +91,7 @@
 }
 @media (max-width: 640px) {
   .vw3.has-info .vw3-live { left: 50%; }
+  .vw3:has(.vw3-linked) .vw3-live { top: calc(72px + env(safe-area-inset-top)); }
   .vw3-wide { display: none; }
   .vw3-narrow { display: inline; }
   .vw3 .pswp__button--arrow { display: none; }
