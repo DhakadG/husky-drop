@@ -2,7 +2,7 @@
 // photo. The clip plays while the photo is held (pairLive finds the pairs).
 import { ensureFreshDownload } from "./share-download.js";
 import { h, i3 } from "./share-tools-v3.js";
-import { inlineUrl, previewUrl } from "./share.js";
+import { inlineUrl, previewUrl } from "./share-urls.js";
 
 const HOLD_MS = 250;
 const SLIP = 10; // px a finger may move and still hold

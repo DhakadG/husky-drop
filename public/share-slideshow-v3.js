@@ -6,7 +6,8 @@ import { ensureFreshDownload } from "./share-download.js";
 import { createMusic } from "./share-music-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 import { slideAfter, total, unseen } from "./share-viewer-parts-v3.js";
-import { inlineUrl, loadNextPage, previewUrl, thumbUrl } from "./share.js";
+import { loadNextPage } from "./share.js";
+import { inlineUrl, previewUrl, thumbUrl } from "./share-urls.js";
 
 const KEY = "lhdb_show";
 const SECONDS = [3, 5, 10];

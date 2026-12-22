@@ -5,6 +5,8 @@ const DESIGN = /\.(psd|psb|ai|eps|xcf|afphoto|indd)$/i;
 const DAY_MS = 86400_000;
 
 export const isVideo = (f) => /^video\//.test(f.mime);
+// Drive's own picture, or the one of our copy where Drive made none.
+export const thumb = (f) => `/api/library/thumb/${f.thumb || !f.pic ? `${encodeURIComponent(f.id)}/${f.rev}` : f.pic}`;
 export const isMedia = (f) => /^(image|video)\//.test(f.mime) || RAW.test(f.name) || DESIGN.test(f.name);
 export const extension = (name) => (name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || "").toUpperCase();
 

@@ -4,7 +4,6 @@ import { createSmartHeaderState } from "./share-smart-header.js";
 import { switchGoogleAccount } from "./share-access.js";
 import {
   $,
-  STRIP_WIDTHS,
   canHoverPreview,
   allowZip,
   crumbs,
@@ -38,6 +37,7 @@ import { cachedJson, rememberJson } from "./share-cache.js";
 import { ensureVideoPoster, heatVideoTile, installHoverPreview, probeVideoMetadata, warmVideoTile } from "./share-preview.js";
 import { openViewer } from "./share-viewer.js";
 import { vs } from "./share-viewer-state.js";
+import { iconFor, page as host, thumbUrl } from "./share-urls.js";
 import {
   cancelTouchSelection,
   downloadZip,
@@ -59,6 +59,7 @@ import {
 
 // Gallery density runs 1-9 in quarter steps; the strip slider stays integer.
 const V3 = document.documentElement.dataset.ui === "3";
+Object.assign(host, { relayout: scheduleLayout, more: loadNextPage, tools: setGalleryToolsOpen });
 let v3 = null; // share-v3.js, loaded by init() on the v3 page only
 const clampTileScale = (value) => {
   const n = Number(value);
@@ -1303,10 +1304,6 @@ function sizeDescription(step) {
   return ["Maximum density", "High density", "Dense", "Compact", "Balanced", "Spacious", "Large tiles", "Detail view", "Maximum detail"][Math.round(step) - 1];
 }
 
-export function stripSizeDescription(step) {
-  return `${STRIP_WIDTHS[step - 1]} px`;
-}
-
 // Folder tiles (spec §2.1). With stats from the share-index blob a tile
 // shows the newest photo, counts, size and last change; without them (never
 // indexed, or a folder the walk has not reached yet) it stays icon + name.
@@ -1489,17 +1486,6 @@ export function isViewable(file) {
   return (/^image\//.test(file.mime) && file.thumb) || /^video\//.test(file.mime);
 }
 
-function thumbTierForSize(size) {
-  return size <= 512 ? "base" : size <= 1280 ? "mid" : "max";
-}
-
-export function thumbUrl(file, sizeOrTier = "base") {
-  if (!file?.thumb && !file?.thumbs) return "";
-  if (/^data:/i.test(file.thumb || "")) return file.thumb;
-  const tier = typeof sizeOrTier === "string" ? sizeOrTier : thumbTierForSize(sizeOrTier);
-  return file.thumbs?.[tier] || file.thumb || "";
-}
-
 export function card(file) {
   const fig = document.createElement("figure");
   fig._file = file;
@@ -1603,30 +1589,10 @@ function shortName(name) {
   return name.length > 34 ? `${name.slice(0, 20)}…${name.slice(-11)}` : name;
 }
 
-export function iconFor(mime) {
-  if (/^image\//.test(mime)) return "IMG";
-  if (/^video\//.test(mime)) return "VID";
-  if (/^audio\//.test(mime)) return "AUD";
-  if (/pdf/.test(mime)) return "PDF";
-  if (/zip|compressed|tar/.test(mime)) return "ZIP";
-  return "FILE";
-}
-
-export function inlineUrl(file) {
-  if (!file?.dl) return thumbUrl(file, "max");
-  return `${file.dl}${file.dl.includes("?") ? "&" : "?"}inline=1`;
-}
-
-// Low-res transcode (see src/previews.js) when one exists and its token is
-// still good; otherwise the original.
-export function previewUrl(file) {
-  return file?.preview && file.previewExpiresAt - Date.now() > 60_000 ? `${file.preview}?inline=1` : "";
-}
-
 // ---- Justified layout (Google-Photos style rows, no cropping) ----
 
 let layoutScheduled = false;
-export function scheduleLayout() {
+function scheduleLayout() {
   if (layoutScheduled) return;
   layoutScheduled = true;
   requestAnimationFrame(() => {

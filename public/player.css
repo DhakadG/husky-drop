@@ -1,0 +1,306 @@
+/* The video player: hover playback and scrubbing on a tile, and the controls in
+   the viewer. Shared by the albums (before style.css, which adjusts it) and the
+   library. */
+.g-video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.g-video-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #050910;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+:is(.g-card, .c-photo-tile).previewing .g-video-preview {
+  opacity: 1;
+}
+
+/* Buffering spinner: keeps the still thumbnail visible underneath instead
+   of a black frame while a hover-previewed video loads its first frame. */
+:is(.g-card, .c-photo-tile).buffering::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: fxSpin 0.8s linear infinite;
+  pointer-events: none;
+}
+@keyframes fxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Buffered/played scrub bar for the hover preview (no native controls there) */
+.buffer-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  z-index: 6; /* above a caption's gradient */
+  background: rgba(4, 12, 24, 0.45);
+  box-shadow: 0 -1px 6px rgba(4, 12, 24, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    height 140ms ease;
+}
+:is(.g-card, .c-photo-tile).previewing .buffer-bar,
+:is(.g-card, .c-photo-tile).scrubbing .buffer-bar {
+  opacity: 1;
+}
+.buffer-bar i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0;
+}
+.buffer-bar .buffered {
+  background: rgba(255, 255, 255, 0.5);
+  transition: width 160ms linear;
+}
+.buffer-bar .played {
+  background: linear-gradient(90deg, var(--accent, var(--color-accent)), var(--accent-2, var(--accent, var(--color-accent))));
+  box-shadow: 0 0 10px -1px var(--accent, var(--color-accent));
+  z-index: 1;
+}
+:is(.g-card, .c-photo-tile).scrubbing .buffer-bar {
+  height: 6px;
+}
+.buffer-bar .scrub-time {
+  position: absolute;
+  left: var(--scrub-x, 50%);
+  bottom: 12px;
+  transform: translateX(-50%);
+  opacity: 0;
+  z-index: 2;
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(4, 12, 24, 0.68);
+  font: 700 10px var(--font-mono, ui-monospace, monospace);
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.6);
+  transition: opacity 120ms ease;
+}
+:is(.g-card, .c-photo-tile).scrubbing .scrub-time {
+  opacity: 1;
+}
+:is(.g-card, .c-photo-tile).scrubbing :is(.g-media, .file-ico)::after,
+.c-photo-tile.scrubbing .buffer-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--scrub-x, 50%);
+  z-index: 3;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 1px rgba(47, 107, 255, 0.5);
+  pointer-events: none;
+}
+.pswp-video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+  container-type: size;
+}
+.pswp-video-media {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(var(--media-rotation, 0deg));
+  transform-origin: center;
+  cursor: pointer;
+}
+.pswp-video-wrap.quarter-turn .pswp-video-media {
+  width: 100cqh;
+  height: 100cqw;
+}
+.pswp-video-poster {
+  grid-area: 1 / 1;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: blur(18px);
+  transform: scale(1.06);
+  opacity: 0.9;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.pswp-video-status {
+  position: absolute;
+  left: 50%;
+  bottom: max(70px, calc(env(safe-area-inset-bottom) + 58px));
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.82);
+  font: 700 11px var(--font-mono, ui-monospace, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  pointer-events: none;
+}
+.pswp-video {
+  grid-area: 1 / 1;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: transparent;
+  pointer-events: none;
+}
+.pswp-video-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 5;
+  width: min(calc(100% - 24px), 720px);
+  min-height: 48px;
+  padding: 5px 7px;
+  display: grid;
+  grid-template-columns: 40px auto minmax(72px, 1fr) auto auto 40px;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(5, 12, 22, 0.78);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(14px);
+  touch-action: none;
+}
+.pswp-video-controls button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  font: 700 10px var(--font-mono, ui-monospace, monospace);
+  touch-action: manipulation;
+}
+.pswp-video-controls button:hover,
+.pswp-video-controls button:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+.pswp-video-control-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pswp-video-controls output {
+  min-width: 70px;
+  font: 700 10px var(--font-mono, ui-monospace, monospace);
+  white-space: nowrap;
+  text-align: center;
+}
+.pswp-video-controls input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent, var(--color-accent));
+  touch-action: none;
+}
+.pswp-video-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  width: min(calc(100% - 32px), 420px);
+  padding: 18px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(5, 12, 22, 0.9);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.pswp-video-error p {
+  margin: 0 0 14px;
+  font: 600 13px/1.5 var(--font-sans);
+}
+.pswp-video-error div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pswp-video-error button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  font: 700 11px var(--font-mono, ui-monospace, monospace);
+}
+.pswp-video-wrap[data-video-state="playing"] .pswp-video-poster,
+.pswp-video-wrap[data-video-state="paused"] .pswp-video-poster.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.pswp-video-wrap:not(.is-active) .pswp-video-status,
+.pswp-video-wrap:not(.is-active) .pswp-video-controls,
+.pswp-video-wrap:not(.is-active) .pswp-video-error {
+  display: none !important;
+}
+
+/* Viewer quality toggle: preview (720p) by default, HD = original */
+.pswp-video-controls [data-video-quality] {
+  min-width: 36px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font: 700 11px var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+}
+.pswp-video-controls [data-video-quality][aria-pressed="true"] {
+  color: #0b1a2b;
+  background: #fff;
+  border-color: #fff;
+}
+.pswp-video-note {
+  font: 600 10.5px var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  cursor: help;
+}

@@ -2,7 +2,7 @@ import { createVideoWarmLease } from "./share-video-session.js";
 import { canHoverPreview, fx, previewVideos, selected, videoWarmLeases } from "./share-state.js";
 import { fmtDur } from "./share-utils.js";
 import { ensureFreshDownload, tokenFresh } from "./share-download.js";
-import { inlineUrl, previewUrl, scheduleLayout } from "./share.js";
+import { inlineUrl, page, previewUrl } from "./share-urls.js";
 
 // Hover preview: play by default, deliberate scrubbing, buffered bar.
 // ---- Hover preview: play by default, deliberate scrubbing, buffered bar ----
@@ -14,6 +14,8 @@ import { inlineUrl, previewUrl, scheduleLayout } from "./share.js";
 // down), which is exactly what caused scrubbing to get stuck on. Reading
 // the key state directly off each event is self-correcting: the very next
 // mouse move always reflects reality.
+
+const off = () => selected.size || page.busy();
 
 export function installHoverPreview(fig, file) {
   if (!/^video\//.test(file.mime)) return;
@@ -82,7 +84,7 @@ export function installHoverPreview(fig, file) {
 
   if (canHoverPreview) {
     fig.addEventListener("pointerenter", (e) => {
-      if (selected.size || e.pointerType !== "mouse") return;
+      if (off() || e.pointerType !== "mouse") return;
       state.hovering = true;
       void requestPreview();
     });
@@ -91,7 +93,7 @@ export function installHoverPreview(fig, file) {
     // while a scrub was in progress -> resume normal playback. No separate
     // "shift mode" flag to fall out of sync with the key.
     fig.addEventListener("pointermove", (e) => {
-      if (selected.size || e.pointerType !== "mouse") return;
+      if (off() || e.pointerType !== "mouse") return;
       if (e.shiftKey) {
         if (!fig.classList.contains("previewing")) return requestPreview();
         if (!state.scrubbing && !beginScrub()) return;
@@ -112,17 +114,17 @@ export function installHoverPreview(fig, file) {
 }
 
 async function startHoverPreview(fig, file, opts = {}) {
-  if (!fig.isConnected || selected.size) return;
+  if (!fig.isConnected || off()) return;
   const lease = videoWarmLease(file);
   lease.claim("preview");
   try {
     const video = await getPreviewVideo(file);
-    if (!fig.isConnected || selected.size || opts.isCurrent?.() === false) {
+    if (!fig.isConnected || off() || opts.isCurrent?.() === false) {
       lease.release("preview");
       return;
     }
     if (opts.reset) resetPreviewTime(video);
-    const media = fig.querySelector(".g-media") || fig.querySelector(".file-ico");
+    const media = fig.querySelector(".g-media, .file-ico") || fig; // a library tile is its own frame
     const hadThumb = !!file.thumb;
     video.className = "g-video-preview";
     video.controls = false;
@@ -232,10 +234,14 @@ function promoteVideoFrameAsThumb(file, fig, video) {
         attachBufferBar(mediaBox, video, fig);
       } else if (host?.classList.contains("g-media") && !host.querySelector("img")) {
         host.prepend(img);
+      } else if (host === fig && !fig.querySelector("img")) {
+        fig.classList.remove("is-unsupported", "is-preparing-preview");
+        fig.querySelector(".c-photo-tile-message")?.remove();
+        fig.prepend(img);
       }
       fig.classList.remove("plain");
       fig.dataset.cursor = "video";
-      scheduleLayout();
+      page.relayout();
     } catch {
       file._sessionThumbFailed = true;
     }
@@ -310,7 +316,7 @@ function attachBufferBar(host, video, fig) {
 function updateScrubBadge(fig, video, time = video.currentTime) {
   const badge = fig?._scrubBadge;
   if (!badge || !video.duration) return;
-  badge.textContent = `${fmtDur(time)} / ${fmtDur(video.duration)}`;
+  badge.textContent = `${fmtDur(time * 1000)} / ${fmtDur(video.duration * 1000)}`;
 }
 
 export async function probeVideoMetadata(file) {
@@ -319,7 +325,7 @@ export async function probeVideoMetadata(file) {
     const video = await getPreviewVideo(file);
     if (video.videoWidth && video.videoHeight) {
       file.aspect = video.videoWidth / video.videoHeight;
-      scheduleLayout();
+      page.relayout();
     }
   } catch {
     // Keep the stable placeholder ratio.
@@ -383,7 +389,7 @@ async function capturePoster(file, fig) {
     if (!video.videoWidth || !fig.isConnected || file.thumb) return;
     if (!file.aspect) {
       file.aspect = video.videoWidth / video.videoHeight;
-      scheduleLayout();
+      page.relayout();
     }
     if (video.readyState < 2) {
       video.load?.();
@@ -420,7 +426,7 @@ async function getPreviewVideo(file) {
     video.addEventListener("loadedmetadata", () => {
       if (!file.aspect && video.videoWidth && video.videoHeight) {
         file.aspect = video.videoWidth / video.videoHeight;
-        scheduleLayout();
+        page.relayout();
       }
       // Drive never described some originals (no duration in the listing);
       // the moment the browser knows, the tile badge does too.
