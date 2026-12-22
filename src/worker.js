@@ -99,7 +99,7 @@ import {
 import { imageSources, planImageJob, scanImages } from "./images.js";
 import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImageRule, upsertImageRule } from "./images-rules.js";
 import { adminLogs, appLog } from "./applog.js";
-import { shareCover, shareDetail } from "./share-detail.js";
+import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
@@ -321,6 +321,7 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p === "/api/admin/pipelines") return pipelinesOverview(env);
     if (m === "POST" && p === "/api/admin/pipelines/cancel") return cancelPipelineRun(request, env);
     if (m === "POST" && p === "/api/admin/share-index/thumbs-report") return reportShareThumbs(request, env);
+    if (m === "GET" && p.startsWith("/api/admin/media/")) return adminThumb(request, env, ctx, p.slice("/api/admin/media/".length).split("/"));
     if (m === "GET" && p.startsWith("/api/admin/shares/")) {
       const [slug, part] = p.slice("/api/admin/shares/".length).split("/");
       return part === "cover" ? shareCover(env, slug) : shareDetail(env, slug);

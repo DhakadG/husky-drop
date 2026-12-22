@@ -32,11 +32,17 @@ export async function loadShare() {
   redraw();
 }
 
+// A share that is not in the overview yet is shown from its own record, so read that again.
+function changed() {
+  if (slug && !state.overview?.shares.some((x) => x.slug === slug)) loadShare().catch(() => {});
+  redraw();
+}
+
 export function openShare(nextState, nextSlug, nextRedraw, nextGo) {
   state = nextState;
   redraw = nextRedraw;
   go = nextGo;
-  act ??= actions(state, redraw, SHARE);
+  act ??= actions(state, changed, SHARE);
   if (nextSlug === slug) return;
   slug = nextSlug;
   loadShare().catch(() => {});
@@ -84,11 +90,18 @@ function facts(x) {
 
 const what = (f) => (f.videos === f.files ? plural(f.files, "video") : plural(f.files, "item"));
 
+function previews(f) {
+  const n = (count, word) => (count ? [`${count.toLocaleString()} ${word}`] : []);
+  return [...n(f.pending, "preparing"), ...n(f.failed, "without a preview")].map((text) => ` · ${text}`).join("");
+}
+
 function card(f) {
+  const rest = previews(f);
+  const icon = f.pending ? "hourglass" : f.failed ? "alert" : "check-circle";
   const el = h("a", "a3-folder-card",
     h("span", "a3-covers", ...f.covers.map(picture), ...(f.covers.length ? [] : [i3("folder")])),
     h("b", "t-label", f.name),
-    h("span", `a3-ready t-caption${f.waiting ? " is-waiting" : ""}`, i3(f.waiting ? "hourglass" : "check-circle"), h("span", "", what(f), h("span", "a3-wide-only", f.waiting ? "" : " · Previews ready"), f.waiting ? ` · ${f.waiting.toLocaleString()} preparing` : "")),
+    h("span", `a3-ready t-caption${rest ? " is-waiting" : ""}`, i3(icon), h("span", "", what(f), h("span", "a3-wide-only", rest ? "" : " · Previews ready"), rest)),
     i3("chevron-right", "a3-go"));
   return Object.assign(el, { href: drive(f.id), target: "_blank", rel: "noopener" });
 }
@@ -97,7 +110,8 @@ function empty(x) {
   const say = (icon, title, body) => [h("div", "a3-first", h("span", "a3-first-icon", i3(icon)), h("h2", "t-heading", title), h("p", "t-body-small", body))];
   if (x.mode === "redirect") return say("drive", "This share opens Google Drive", "Guests go straight to the folder, so there is no gallery to show here.");
   if (data.folders || x.index?.last?.status === "failed") return say(data.folders ? "folder" : "alert", data.folders ? "No files yet" : "The folder couldn’t be read", data.folders ? "Files show up here after the folder is read again." : "Open the menu and choose Sync from Drive to try again.");
-  return say("hourglass", "Reading the folder", "The files show up here when it is done.");
+  if (x.index?.active) return say("hourglass", "Reading the folder", "The files show up here when it is done.");
+  return say("folder", "The folder hasn’t been read yet", "Open the menu and choose Sync from Drive to read it now.");
 }
 
 // ---- Viewers ----
@@ -148,6 +162,6 @@ export function renderShare() {
   $("share-files").textContent = fileCount(x);
   $("share-files").hidden = x.index?.files == null;
   const { folders } = data;
-  draw($("panel-contents"), [slug, folders, x.mode, x.index?.last?.status], () => (x.mode === "gallery" && folders?.length ? [h("div", "a3-folder-cards", ...folders.map(card))] : empty(x)));
+  draw($("panel-contents"), [slug, folders, x.mode, x.index?.last?.status, x.index?.active?.id], () => (x.mode === "gallery" && folders?.length ? [h("div", "a3-folder-cards", ...folders.map(card))] : empty(x)));
   draw($("panel-viewers"), [slug, data.viewers.map((v) => [v.email, v.name, v.at && ago(v.at)]), x.requireAuth], () => viewers(x));
 }

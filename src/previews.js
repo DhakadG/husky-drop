@@ -179,7 +179,7 @@ async function scanShares(env, fresh = false) {
   return folders;
 }
 
-function fileState(index, id) {
+export function fileState(index, id) {
   if (index.files[id]) return "ready";
   const failed = index.failed[id];
   return failed && failed.tries >= MAX_TRIES ? "failed" : "pending";

@@ -51,12 +51,13 @@ const shares = (fx) => [
   share("wedding-album", "Wedding · Sana & Kabir", 1402, 5890, { requireAuth: true, hasPin: true }),
   share("office-offsite", "Office offsite", 86, 320, { disabled: true, state: "paused" }),
   share("old-drive", "Raw files", null, 1, { mode: "redirect" }),
-  share("new-one", "Just made", null, 0),
+  share("new-one", "Just made", null, 0, { index: { indexedAt: 0, files: null, active: { id: "j1" }, last: null } }),
+  share("unread", "Never read", null, 0),
   ...(fx === "long" ? Array.from({ length: 12 }, (_, i) => share(`many-${i}`, `A very long share title that goes on and on <b>and</b> never stops ${i}`, i * 9, i)) : []),
 ];
 const still = (n) => `/api/fixtures/media/${n % 2 ? "landscape" : "portrait"}-image`;
-const card = (name, files, over = {}) => ({ id: `f-${name}`, name, files, videos: 0, bytes: files * 9e6, waiting: 0, covers: [still(1), still(2), still(3)], ...over });
-const CARDS = { "himachal-trip": [card("Day 1 · Manali", 86), card("Day 2 · Solang", 64), card("Videos", 18, { videos: 18, waiting: 3 }), card("Loose files with a very long folder name that cannot fit", 46, { covers: [] })], "office-offsite": [] };
+const card = (name, files, over = {}) => ({ id: `f-${name}`, name, files, videos: 0, bytes: files * 9e6, pending: 0, failed: 0, covers: [still(1), still(2), still(3)], ...over });
+const CARDS = { "himachal-trip": [card("Day 1 · Manali", 86), card("Day 2 · Solang", 64), card("Videos", 18, { videos: 18, pending: 3, failed: 1 }), card("Loose files with a very long folder name that cannot fit", 46, { covers: [] })], "office-offsite": [] };
 const WATCHED = [{ email: "priya@example.com", name: "Priya Sharma", at: back(12) }, { email: "rahul@example.com", name: "", at: back(300) }, { email: "ananya@example.com", name: "Ananya", at: back(60 * 24 * 9) }];
 
 const bodies = {
