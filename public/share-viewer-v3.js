@@ -16,6 +16,7 @@ import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.j
 import { mountLive, showLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import { until } from "./share-v3.js";
+import { fly, onScreen } from "./motion-v3.js";
 
 const DRAWERS = { // the panels beside the photo; one is open at a time
   info: { label: "Info", width: 340, fill: (file) => void fillInfo(file) },
@@ -177,6 +178,18 @@ export const options = {
   paddingFn: (_, item) => ({ top: viewerChrome.top, bottom: viewerChrome.bottom + (item.type === "video" ? 60 : 0), left: 0, right: ui?.panel && !phone.matches ? DRAWERS[ui.kind].width : 0 }),
 };
 
+// The photo grows out of its tile and goes back into it. A tile that is not on screen has no place
+// to fly from, and a turned photo or a video does not match its tile: those only fade.
+function flight(instance, closing) {
+  const image = fileNow();
+  const slide = instance.currSlide?.content?.element;
+  const picture = slide?.querySelector("img");
+  const tile = image?._el?.getBoundingClientRect();
+  const ends = tile && onScreen(tile) && /^image\//.test(image.mime) && !parseFloat(slide?.style.getPropertyValue("--media-rotation")) ? [tile, picture?.getBoundingClientRect()] : [];
+  if (closing) fly(picture, ends[1], ends[0], { dim: instance.bgOpacity });
+  else fly(picture, ends[0], ends[1], { viewer: instance.element, slide });
+}
+
 export function mount(instance, file) {
   opened += 1;
   const linked = cold;
@@ -206,6 +219,8 @@ export function mount(instance, file) {
     const image = slide.data.file;
     if (slide.isActive && slide.currZoomLevel > slide.zoomLevels.initial * 1.1 && !image.heavy && canDecodeOriginal(image)) void vs.viewerAssets?.ensureFull(image, { force: true });
   });
+  instance.on("close", () => flight(instance, true));
+  if (!linked) flight(instance);
   instance.on("destroy", () => {
     clearTimeout(addressTimer);
     ui = null;

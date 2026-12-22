@@ -2,6 +2,8 @@
 // the engine; this drives its controls and paints results through render().
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
 
+import { dragSheet, glide } from "./motion-v3.js";
+
 const $ = (id) => document.getElementById(id);
 const PHONE = "(max-width: 640px)";
 
@@ -80,7 +82,11 @@ export function installView() {
   filter.addEventListener("change", syncFilter);
   range.addEventListener("input", syncSize);
   $("v3-show").addEventListener("change", (e) => drive("filter", e.target.value));
-  $("v3-size").addEventListener("change", (e) => drive("tile-size-range", e.target.value, "input"));
+  $("v3-size").addEventListener("change", (e) => {
+    const land = glide(document.querySelectorAll(".g-card"));
+    drive("tile-size-range", e.target.value, "input");
+    requestAnimationFrame(land); // after the layout, which waits for the same frame
+  });
 
   const names = $("v3-names");
   const paintNames = () => document.body.classList.toggle("show-names", names.value === "on");
@@ -96,6 +102,7 @@ export function installView() {
   $("v3-zoom").addEventListener("change", () => drive("hover-zoom", $("v3-zoom").value));
 
   $("view-scrim").addEventListener("click", () => $("gallery-tools-close").click());
+  dragSheet($("gallery-tools-sheet"), $("gallery-tools-sheet").querySelector("header"), () => $("gallery-tools-close").click());
   // The phone sheet covers the page, so Tab stays inside it.
   $("gallery-tools-sheet").addEventListener("keydown", (e) => {
     if (e.key !== "Tab" || !matchMedia(PHONE).matches) return;

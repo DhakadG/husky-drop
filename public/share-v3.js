@@ -41,7 +41,13 @@ $("report-btn").addEventListener("click", report);
 
 const noNetwork = (on) => $("offline-note").classList.toggle("hidden", !on);
 addEventListener("offline", () => noNetwork(true));
-addEventListener("online", () => noNetwork(false));
+addEventListener("online", () => {
+  const text = $("offline-text");
+  const said = text.textContent;
+  if ($("offline-note").classList.contains("hidden") || said === "Back online") return;
+  text.textContent = "Back online";
+  setTimeout(() => { text.textContent = said; if (navigator.onLine) noNetwork(false); }, 2000);
+});
 noNetwork(!navigator.onLine);
 $("offline-close").addEventListener("click", () => noNetwork(false));
 

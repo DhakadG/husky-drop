@@ -1,5 +1,6 @@
 import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
+import { enter } from "./motion-v3.js";
 import { paintReceipt, receiptKind } from "./drop-receipt-v3.js";
 
 // The Arukura v3 uploading view (drop-v3.html): a progress card with a ring,
@@ -171,6 +172,7 @@ function makeRow(item) {
   row._state = row.querySelector(".d3-file-state");
   row._act = row.querySelector("[data-act='retry']");
   row._x = row.querySelector("[data-act='cancel']");
+  enter(row);
   return row;
 }
 
