@@ -1,7 +1,7 @@
 // What the owner can change in the admin without a deploy: the name, contact
 // link and photo guests see, and how new shares start.
 //
-// KV  settings:owner        { name, contact, photoAt, allowZip, showLocation, dark, newBadges, digest }
+// KV  settings:owner        { name, contact, photoAt, allowZip, showLocation, dark, newBadges, albumMail }
 //     settings:photo:<at>   the photo, a small base64 JPEG. A new photo gets a
 //                           new key, so its address can be cached for good.
 //
@@ -29,7 +29,7 @@ function withDefaults(saved, env) {
     showLocation: saved.showLocation === true,
     dark: saved.dark === true,
     newBadges: saved.newBadges !== false,
-    digest: saved.digest === true, // e-mail to guests: only when the owner asks for it
+    albumMail: saved.albumMail === true, // e-mail to guests: only when the owner asks for it
   };
 }
 
@@ -86,7 +86,7 @@ export async function saveSettings(request, env) {
     showLocation: b.showLocation === true,
     dark: b.dark === true,
     newBadges: b.newBadges !== false,
-    digest: b.digest === true,
+    albumMail: b.albumMail === true,
   };
   if (photo) await env.KV.put(photoKey(saved.photoAt), photo);
   await env.KV.put(KEY, JSON.stringify(saved));

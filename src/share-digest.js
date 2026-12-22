@@ -25,7 +25,7 @@ const keep = (env, key, follower) => env.KV.put(key, "", { metadata: follower, e
 
 // The gates of the album are passed. `viewer` is null when it asks for no Google account.
 export async function noteFollower(env, share, viewer, site) {
-  if (!viewer || !(await savedSettings(env)).digest) return;
+  if (!viewer || !(await savedSettings(env)).albumMail) return;
   const key = `${PREFIX}${share.slug}:${await signedId(env, `digest:${viewer.email.toLowerCase()}`)}`;
   const { metadata: was } = await env.KV.getWithMetadata(key);
   const now = Date.now();
@@ -79,7 +79,7 @@ function mailTo(env, owner, { mail, id, site, share, count }) {
 // The nightly run.
 export async function sendDigests(env, ctx) {
   const settings = await savedSettings(env);
-  if (!settings.digest || !env.RESEND_API_KEY || !env.NOTIFY_FROM || !env.MEDIA_BUCKET) return { sent: 0 };
+  if (!settings.albumMail || !env.RESEND_API_KEY || !env.NOTIFY_FROM || !env.MEDIA_BUCKET) return { sent: 0 };
   const [followers, shares] = await Promise.all([allFollowers(env), getAllShares(env)]);
   const open = shares.filter((share) => shareState(share) === "active" && share.mode !== "redirect");
   const due = (await Promise.all(open.map((share) => dueOf(env, share, followers.filter((f) => f.slug === share.slug)))))
