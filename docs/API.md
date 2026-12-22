@@ -337,6 +337,11 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
 - `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates; `POST` with
   `{key, apart: true or false}` adds or removes one. The groups themselves are found in the page, from the index.
+- `GET /api/library/videos` returns `{copies: {fileId: [copyId, ms, w, h]}, failed: [id], asked: [id]}`, our own
+  720p copies of videos. `POST` with `{files: [{id, name, size, mime}]}` (1 to 500 videos) asks for copies of
+  videos that may be in no share, and starts a run where GitHub is connected; 202 `{ok, queued, dispatched, reason?}`.
+- `GET /api/library/video/:id/:rev` streams the copy of a video, with Range. `:id` is the original; `:rev` is the
+  first 16 letters and digits of the copy's id.
 - `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.

@@ -70,7 +70,7 @@ function openItem(id = new URLSearchParams(location.search).get("item")) {
 
 // ---- Slides ----
 
-const slide = (f) => ({ file: f, type: isVideo(f) ? "video" : "image", width: f.w || 1600, height: f.h || (isVideo(f) ? 900 : 1200), msrc: f.thumb ? thumb(f) : "", src: isVideo(f) ? undefined : `${thumb(f)}/max` });
+const slide = (f) => ({ file: f, type: isVideo(f) ? "video" : "image", width: f.w || 1600, height: f.h || (isVideo(f) ? 900 : 1200), msrc: f.thumb || f.pic ? thumb(f) : "", src: isVideo(f) ? undefined : `${thumb(f)}/max` });
 
 function failure(f) {
   const video = isVideo(f);
@@ -82,7 +82,7 @@ function failure(f) {
 }
 
 function videoSlide(f) {
-  const video = Object.assign(document.createElement("video"), { controls: true, playsInline: true, preload: "metadata", src: `${original(f)}?inline=1`, poster: f.thumb ? thumb(f) : "" });
+  const video = Object.assign(document.createElement("video"), { controls: true, playsInline: true, preload: "metadata", src: f.copy ? `/api/library/video/${encodeURIComponent(f.id)}/${f.copy}` : `${original(f)}?inline=1`, poster: f.thumb || f.pic ? thumb(f) : "" });
   video.setAttribute("aria-label", f.name);
   const box = h("div", "b3-video", video);
   video.addEventListener("error", () => box.replaceChildren(failure(f)));
