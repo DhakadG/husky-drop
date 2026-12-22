@@ -40,9 +40,9 @@ async function folderHead(env, id) {
 }
 
 // The app's own preview videos and pictures are not the owner's photos.
+const appFolders = (env) => Promise.all(["previews:folder", "share-previews:folder"].map((key) => env.KV.get(key)));
 async function outsideAppFolders(env) {
-  const ids = await Promise.all(["previews:folder", "share-previews:folder"].map((key) => env.KV.get(key)));
-  return ids.filter((id) => id && validId(id)).map((id) => ` and not '${id}' in parents`).join("");
+  return (await appFolders(env)).filter((id) => id && validId(id)).map((id) => ` and not '${id}' in parents`).join("");
 }
 
 // Lists that are not one folder. Google warns against sorting a big Drive by
@@ -64,7 +64,8 @@ export async function libraryList(env, url) {
       view || cursor ? null : folderHead(env, id),
     ]);
     const isFolder = (f) => (f.shortcutDetails?.targetMimeType || f.mimeType) === FOLDER;
-    const rows = page.files || [];
+    const ours = await appFolders(env);
+    const rows = (page.files || []).filter((f) => !ours.includes(f.id));
     return json({ ...(folder ? { folder } : {}), folders: rows.filter(isFolder).map(folderRow), files: rows.filter((f) => !isFolder(f)).map(fileRow), next: page.nextPageToken || "" });
   } catch (error) {
     return refusal(error);

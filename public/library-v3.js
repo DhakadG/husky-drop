@@ -424,7 +424,7 @@ startArrange({
     return show();
   },
 });
-startViewer({ title: () => $("title").textContent, more: loadMore });
+startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 readFavs().catch(console.error);
 whenIndexed(() => {

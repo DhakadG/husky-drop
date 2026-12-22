@@ -71,6 +71,10 @@ assert.match(asked.at(-1).get("q"), /not 'prev1' in parents/, "our own preview v
 await get("list?folder=day&order=size");
 assert.equal(asked.at(-1).get("orderBy"), "folder,quotaBytesUsed desc");
 
+DRIVE.prev1 = { ...DRIVE.locked, id: "prev1", name: "_previews" };
+assert.ok(!JSON.stringify((await get("list?folder=day")).folders).includes("prev1"), "our own preview folder is not a folder of the owner");
+delete DRIVE.prev1;
+
 const card = await get("card?folder=day");
 assert.deepEqual([card.count, card.more, card.cover], [3, true, { id: "photo", rev: "abc" }]);
 assert.deepEqual([(await get("card?folder=deleted")).closed, (await get("card?folder=binned")).closed], [true, true]);

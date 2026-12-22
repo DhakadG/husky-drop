@@ -8,6 +8,8 @@ the way they are. Goal-by-goal status for the September round lives in
 
 The Videos page asked Google Drive for "every video I own", and for a large Drive the answer came back empty, so the page said "No videos yet" beside a Timeline with thousands of them. It now reads the same index as Timeline, Search and Favourites. `GET /api/library/list?folder=videos` is gone.
 
+Three smaller library fixes: the two folders that Arukura fills with preview copies are no longer listed among the owner's folders, the viewer shows "9 / 200+" while more files are still to load, and folder cards are wider so names can be read.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
