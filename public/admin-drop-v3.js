@@ -114,16 +114,36 @@ function topButtons(l) {
   return l.archived ? [preview, more] : [preview, pause, more];
 }
 
+// Drive was away when the drop was made. The first upload makes the folder too; this is for not waiting.
+async function makeFolder(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const made = await api(`/api/admin/links/${encodeURIComponent(slug)}/folder`, "POST");
+    Object.assign(link(), made, { folderPending: false });
+    toast("The folder is in your Drive");
+    redraw();
+  } catch (error) {
+    toast(error.message, { kind: "error" });
+  }
+  button.disabled = false;
+}
+
 function facts(l) {
   const status = linkStatus(l);
   const fact = (icon, text) => h("span", "a3-fact t-caption", i3(icon), h("span", "", text));
   const closes = !l.expiresAt ? "No closing date" : `${l.expiresAt < Date.now() ? "Closed" : "Closes"} ${date(l.expiresAt)}`;
   const access = [l.requireAuth && "Google sign-in", l.hasPin && "Password"].filter(Boolean).join(" and ") || "Anyone with the link";
-  let folder = fact("drive", l.folderPending ? "Folder is being made" : l.folderName || "Drive folder");
+  let folder = fact("drive", l.folderName || "Drive folder");
   if (l.folderId) {
     const a = h("a", folder.className, ...folder.childNodes);
     Object.assign(a, { href: `https://drive.google.com/drive/folders/${encodeURIComponent(l.folderId)}`, target: "_blank", rel: "noopener" });
     folder = a;
+  } else {
+    folder = h("button", folder.className, i3("folder-plus"), h("span", "", "No folder yet. Make it now"));
+    folder.type = "button";
+    folder.dataset.k = "folder";
+    folder.addEventListener("click", makeFolder);
   }
   return [
     h("span", `c-status is-${status.group} t-caption`, status.text),
