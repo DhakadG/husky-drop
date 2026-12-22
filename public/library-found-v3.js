@@ -38,12 +38,19 @@ export function drawNotes() {
   const why = error?.code === "slow" ? " Google Drive asked us to slow down, so wait a minute first." : "";
   if (n && index.data) kids.push(note({ ...n, text: n.text + why }));
   else if (n && !error) kids.push(note(n));
+  if (index.news) kids.push(newsNote());
   if (n?.part != null) {
     const bar = Object.assign(h("progress", "c-rail-storage-bar"), { value: n.part, max: 1 });
     bar.setAttribute("aria-label", "Files read");
     kids.push(bar);
   }
   $("notes").replaceChildren(...kids);
+}
+
+function newsNote() {
+  const see = Object.assign(h("a", "c-button is-ghost is-s", "See changes"), { href: "/library/changes" });
+  see.dataset.go = "";
+  return h("div", "c-notice is-neutral", i3("activity", "c-notice__icon"), h("span", "c-notice__text t-body-small", `Updated from Google Drive: ${index.news}.`), see);
 }
 
 function note({ tone, icon, text, act }) {

@@ -6,7 +6,7 @@ import { count, filesOf, idForTrash } from "./library-data-v3.js";
 import { openAlbum, startAlbum } from "./library-album-v3.js";
 import { coverItems } from "./library-arrange-v3.js";
 import { areFavs, favourite } from "./library-favourites-v3.js";
-import { hide } from "./library-index-v3.js";
+import { gone, hide } from "./library-index-v3.js";
 import { openTags, startTags, untag } from "./library-people-v3.js";
 import { whileChoosing } from "./library-player-v3.js";
 import { fileOfTile } from "./library-view-v3.js";
@@ -45,6 +45,7 @@ function mark(el) {
 // Called after each drawing too: new tiles join, and the line below the title changes.
 export function paintSelection() {
   if (!on && $("pick-bar").hidden) return;
+  for (const id of picked.keys()) if (gone.has(id)) picked.delete(id); // deleted in Drive meanwhile
   tiles().forEach(mark);
   const files = filesOf([...picked.values()]);
   $("pick-bar").hidden = !on;

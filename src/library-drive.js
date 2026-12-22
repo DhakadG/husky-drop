@@ -4,7 +4,7 @@ import { mediaRev } from "./media-cache.js";
 import { cleanText, json } from "./util.js";
 
 export const FOLDER = "application/vnd.google-apps.folder";
-const SHORTCUT = "application/vnd.google-apps.shortcut";
+export const SHORTCUT = "application/vnd.google-apps.shortcut";
 export const FILE_FIELDS =
   "id,name,size,mimeType,parents,createdTime,modifiedTime,hasThumbnail,md5Checksum,webViewLink,ownedByMe,owners(displayName)," +
   "capabilities(canListChildren),shortcutDetails(targetId,targetMimeType)," +
@@ -14,13 +14,14 @@ export const validId = (id) => /^[\w-]{1,120}$/.test(id);
 
 async function driveGet(env, path, params) {
   const tok = await accessToken(env);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}` } });
+  const r = await fetch(`https://www.googleapis.com/drive/v3${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}` } });
   if (r.ok) return r.json();
   throw driveError(r.status, await r.text());
 }
 const driveError = (status, body) => Object.assign(new Error(`Drive said ${status}: ${body.slice(0, 200)}`), { drive: status, slow: status === 429 || /rateLimitExceeded/i.test(body.slice(0, 600)) });
-export const driveList = (env, params) => driveGet(env, "", { includeItemsFromAllDrives: "true", ...params });
-export const driveMeta = (env, id, fields) => driveGet(env, `/${id}`, { fields });
+export const driveList = (env, params) => driveGet(env, "/files", { includeItemsFromAllDrives: "true", ...params });
+export const driveMeta = (env, id, fields) => driveGet(env, `/files/${id}`, { fields });
+export const driveChanges = (env, path = "", params = {}) => driveGet(env, `/changes${path}`, params);
 
 export async function driveTrash(env, id, trashed) {
   const tok = await accessToken(env);

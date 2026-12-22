@@ -1,12 +1,14 @@
-// Loads the index of the whole Drive into the page, and has it read again.
+// Loads the index of the whole Drive into the page, has it read again, and follows what changes in Drive.
 import { api } from "./admin-api-v3.js";
+import { changes, headline } from "./library-changes-data-v3.js";
 import { withCopies } from "./library-copies-v3.js";
 import { buildIndex, withPeople } from "./library-search-data-v3.js";
 
 // state: "off" (not asked for yet), "loading", "reading" (Drive is being read) or "ready".
-export const index = { state: "off", status: { live: null, next: null }, data: null, error: null };
+export const index = { state: "off", status: { live: null, next: null }, data: null, error: null, news: "" }; // `news`: what changed in Drive while the page was open
 let run = "";
 let pages = [];
+let drawn = ""; // what `data` was made of
 let people = null; // null until the tags were read
 export const favs = new Set(); // file ids
 const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone), people || []), favs });
@@ -55,12 +57,24 @@ async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
   for (const id of lately) if (!(back.get(id) >= asked)) gone.set(id, gone.get(id) || 0);
   const read = live || next;
   if (!read) return;
+  const state = [read.run, read.pages, ...gone.keys()].join();
+  if (state === drawn) return; // tens of thousands of rows: sorted only when something changed
   const kept = read.run === run ? pages : [];
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
   const more = await Promise.all(missing);
   await withCopies(more.flatMap((page) => page.files));
-  [run, pages] = [read.run, [...kept, ...more]];
+  [run, pages, drawn] = [read.run, [...kept, ...more], state];
   build(skip);
+}
+
+// The files as the read before this one found them, for the page of changes. What was followed after it is a change.
+let before = {};
+export async function readBefore() {
+  const { old, skip } = index.status;
+  if (!old || before.run === old.run) return before.data || null;
+  const all = await Promise.all(Array.from({ length: old.base || old.pages }, (_, i) => api(`/api/library/index/${old.run}/${i}`)));
+  before = { run: old.run, data: buildIndex(all, skip) };
+  return before.data;
 }
 
 async function take(ask) {
@@ -68,6 +82,7 @@ async function take(ask) {
   const status = await ask;
   index.status = status;
   await loadPages(status, asked);
+  return status;
 }
 
 async function readOn() {
@@ -103,4 +118,28 @@ export async function openIndex() {
     });
   });
   if (!index.error && !index.status.live) await readDrive();
+  else follow();
 }
+
+// ---- Drive, followed while the page is open ----
+
+const EVERY_MS = 60_000;
+let asking = false;
+
+async function askDrive(was = index.data) {
+  const status = await take(api("/api/library/index/changes", "POST"));
+  if (status.read) return readDrive();
+  if (status.more) return askDrive(was);
+  if (index.data === was) return;
+  index.news = headline(changes(was, index.data)) || index.news;
+  changed();
+}
+
+export async function follow() {
+  if (asking || document.hidden || index.state !== "ready" || !index.data) return;
+  asking = true;
+  await askDrive().catch((error) => console.warn("Drive did not say what changed.", error.message));
+  asking = false;
+}
+setInterval(follow, EVERY_MS);
+document.addEventListener("visibilitychange", follow);
