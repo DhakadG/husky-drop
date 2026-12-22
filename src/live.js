@@ -149,6 +149,8 @@ export class LiveTracker {
       return reply({ rows: this.analytics.timeseries(days, slug) });
     }
 
+    if (isPost && path === "/last-days") return reply({ days: this.analytics.lastDays(body.slugs || []) });
+
     if (path === "/events") {
       const limit = clamp(Number(url.searchParams.get("limit")) || 60, 1, EVENT_CAP);
       return reply({ events: this.withIdentity(this.analytics.recentEvents(limit)) });

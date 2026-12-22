@@ -61,6 +61,92 @@ export function ago(at, now = Date.now()) {
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
+// ---- Drops ----
+
+const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
+export function dayText(day, now = Date.now()) {
+  if (day === dayOf(now)) return "Today";
+  if (day === dayOf(now - 86400_000)) return "Yesterday";
+  const year = day.slice(0, 4) === dayOf(now).slice(0, 4) ? undefined : "numeric";
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year, timeZone: "UTC" });
+}
+
+// What guests did last. The feed and the live list know the minute; for
+// anything older the server's per-day totals know the day (lastDay).
+const BY_OWNER = /^(link|share)(new|edit|del)$|^(filedel|lock|global-lock)$/;
+export function lastActive(x, { events = [], live = [], share = false } = {}, now = Date.now()) {
+  const seen = events.filter((e) => e.s === x.slug && !BY_OWNER.test(e.t) && e.t.startsWith("share") === share).map((e) => e.at);
+  if (!share) seen.push(...live.filter((s) => s.slug === x.slug).map((s) => s.lastSeen));
+  const at = Math.max(0, ...seen);
+  if (at && now - at < 86400_000) return { at, text: ago(at, now) };
+  const day = [x.lastDay, at && dayOf(at)].filter(Boolean).sort().at(-1);
+  return day ? { at: Math.max(at, Date.parse(day)), text: dayText(day, now) } : { at: 0, text: "Not used yet" };
+}
+
+// Archived and past-date links are both closed to guests, so both sit under Ended.
+const STATES = { active: ["open", "Open"], paused: ["paused", "Paused"], expired: ["ended", "Ended"], archived: ["ended", "Archived"] };
+export const linkStatus = (link) => {
+  const [group, text] = STATES[link.state] || STATES.active;
+  return { group, text };
+};
+
+const SORTS = { name: (a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }), files: (a, b) => a.files - b.files, size: (a, b) => a.bytes - b.bytes, last: (a, b) => a.last.at - b.last.at };
+export function dropRows({ overview, live = [] }, { filter = "all", q = "", sort = "last", asc = false } = {}, now = Date.now()) {
+  const find = q.trim().toLowerCase();
+  return (overview.links || [])
+    .map((l) => ({
+      slug: l.slug, label: l.label, folderId: l.folderId, archived: l.archived, disabled: l.disabled, createdAt: l.createdAt,
+      status: linkStatus(l), files: l.stats.files, bytes: l.stats.bytes,
+      sending: live.filter((s) => s.slug === l.slug && s.state === "uploading").length,
+      last: lastActive(l, { events: overview.events, live }, now),
+    }))
+    .filter((r) => (filter === "all" || r.status.group === filter) && (!find || `${r.label} ${r.slug}`.toLowerCase().includes(find)))
+    .sort((a, b) => SORTS[sort](a, b) * (asc ? 1 : -1) || b.createdAt - a.createdAt);
+}
+
+const OTHERS = { open: "paused or ended", paused: "open or ended", ended: "open or paused" };
+export const noRows = (filter, q, what = "drop") => q.trim()
+  ? { title: `Nothing matches “${q.trim()}”`, body: `Check the spelling, or look in all ${what}s.` }
+  : { title: `No ${filter} ${what}s`, body: `Every ${what} is ${OTHERS[filter]}.` };
+
+// Files whose last word was an error and that never arrived. Retries and lost
+// connections are not failures: the upload may still have finished.
+export function failedFiles(sessions, uploads) {
+  const last = new Map();
+  const events = sessions.flatMap((s) => s.events.map((e) => ({ ...e, who: s.viewer || "" }))).sort((a, b) => a.at - b.at);
+  for (const e of events) if (e.name && /^upload_(error|complete|skipped_duplicate)$/.test(e.t)) last.set(e.name, e);
+  const arrived = new Set(uploads.map((u) => u.n));
+  return [...last.values()].filter((e) => e.t === "upload_error" && !arrived.has(e.name)).map((e) => ({ name: e.name, who: e.who, why: e.data?.message || "" }));
+}
+
+// One row per person: who is sending now first, then who had trouble.
+const FILE_SORTS = { new: (a, b) => b.at - a.at, size: (a, b) => b.s - a.s, name: (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }) };
+export function people(uploads, live = [], failed = [], { q = "", sort = "new" } = {}) {
+  const find = q.trim().toLowerCase();
+  const rows = new Map();
+  const row = (name) => {
+    const key = (name || "anonymous").toLowerCase();
+    if (!rows.has(key)) rows.set(key, { name: name || "anonymous", files: [], bytes: 0, live: null, failed: [], at: 0 });
+    return rows.get(key);
+  };
+  for (const u of uploads) {
+    if (find && !`${u.n} ${u.u}`.toLowerCase().includes(find)) continue;
+    const r = row(u.u);
+    r.files.push(u);
+    r.bytes += u.s || 0;
+    r.at = Math.max(r.at, u.at);
+  }
+  if (!find) {
+    for (const s of live) row(s.uploader).live = s;
+    for (const f of failed) row(f.who).failed.push(f);
+  }
+  for (const r of rows.values()) r.files.sort(FILE_SORTS[sort]);
+  const within = { new: (a, b) => b.at - a.at, size: (a, b) => b.bytes - a.bytes, name: (a, b) => a.name.localeCompare(b.name) }[sort];
+  return [...rows.values()].sort((a, b) => !!b.live - !!a.live || !!b.failed.length - !!a.failed.length || within(a, b));
+}
+
+// ---- Activity ----
+
 const SENTENCES = {
   sessionclose: (who, where, e) => ["upload", e.n ? `${who} sent ${plural(e.n, "file")} to ${where}` : `${who} left ${where} without sending files`],
   "share-open": (who, where) => ["eye", `${who} viewed ${where}`],

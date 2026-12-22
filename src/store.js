@@ -64,6 +64,17 @@ export async function liveProgress(env, session) {
   });
 }
 
+export async function lastActiveDays(env, slugs) {
+  if (!env.LIVE_TRACKER || !slugs.length) return {};
+  try {
+    const response = await liveStub(env).fetch("https://live.internal/last-days", { method: "POST", body: JSON.stringify({ slugs }) });
+    return response.ok ? (await response.json()).days || {} : {};
+  } catch (error) {
+    console.error("last active days failed", String(error?.message || error));
+    return {};
+  }
+}
+
 export async function liveShareStats(env) {
   const rows = new Map();
   if (!env.LIVE_TRACKER) return rows;

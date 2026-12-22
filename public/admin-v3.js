@@ -1,12 +1,15 @@
+import { api, whenSignedOut } from "./admin-api-v3.js";
 import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
+import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
+import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 
 // The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
-// the polling. Each screen has its own module; only Home exists so far, and
-// the other sections open their v2 pages.
+// the polling. Each screen has its own module; sections without one yet open
+// their v2 pages.
 // series and failed stay null until loaded, so "could not check" never reads as "nothing".
-const state = { overview: null, series: null, live: [], failed: null, driveDown: false };
+const state = { overview: null, series: null, live: [], failed: null, driveDown: false, failedLoad: false };
 const POLL_MS = 60_000; // the overview walks every link in KV; live rows come over the socket
 const SLOW_EVERY = 5; // charts and jobs, in polls
 let on = false;
@@ -15,12 +18,58 @@ let socket = null;
 let retryMs = 1000;
 let bannerClosed = false;
 
-const get = async (path) => {
-  const r = await fetch(path);
-  if (r.status === 401) signedOut("warn", "clock", "You were signed out. Sign in to carry on.");
-  if (!r.ok) throw new Error(`${path} ${r.status}`);
-  return r.json();
+whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to carry on."));
+
+// ---- Routes ----
+
+// The v2 addresses, so old links and bookmarks keep working once v3 is the default.
+const VIEWS = {
+  home: { nav: "/admin", title: "Home", render: renderHome },
+  drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
+  drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
 };
+function match(path) {
+  if (/^\/admin\/?$/.test(path)) return { view: "home" };
+  const [, slug] = path.match(/^\/admin\/links(?:\/([^/]+))?\/?$/) || [null, null];
+  if (slug) return { view: "drop", slug: decodeURIComponent(slug) };
+  return slug === undefined ? { view: "drops" } : null;
+}
+let route = { view: "home" };
+
+function show(focus) {
+  const next = match(location.pathname);
+  // No v3 screen yet: the same address without ui=3 is the v2 page.
+  if (!next) return location.replace(location.pathname);
+  if (route.view === "drop" && next.slug !== route.slug) leaveDrop();
+  if (next.view !== "drops") resetDrops();
+  route = next;
+  for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
+  for (const a of document.querySelectorAll(".c-rail-link, .c-tab-bar a")) {
+    if (new URL(a.href).pathname === VIEWS[route.view].nav) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  document.title = `${VIEWS[route.view].title} · Arukura`;
+  if (route.slug) openDrop(state, route.slug, redraw, go);
+  render();
+  if (!focus) return;
+  scrollTo(0, 0);
+  document.querySelector(`[data-view="${route.view}"] h1`).focus({ preventScroll: true });
+}
+
+function go(path) {
+  history.pushState(null, "", path + location.search);
+  show(true);
+}
+
+document.addEventListener("click", (event) => {
+  const a = event.target.closest?.("a[href]");
+  if (!a || a.target || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = new URL(a.href);
+  if (url.origin !== location.origin || url.searchParams.get("ui") !== "3" || !match(url.pathname)) return;
+  event.preventDefault();
+  go(url.pathname);
+});
+addEventListener("popstate", () => on && show(true));
 
 // ---- Sign-in ----
 
@@ -82,17 +131,24 @@ function renderShell() {
 }
 
 function render() {
+  const { view } = route;
+  const failed = !state.overview && state.failedLoad;
+  $("load-error").hidden = !failed;
+  document.body.classList.toggle("is-failed", failed); // no placeholders next to the message
   if (!state.overview) return;
+  $("home-loading").hidden = true;
   renderShell();
-  renderHome(state);
+  VIEWS[view].render(state, redraw);
 }
+const redraw = () => render();
 
 async function refresh() {
   const slow = polls++ % SLOW_EVERY === 0;
   const [overview, series, pipelines] = await Promise.allSettled([
-    get("/api/admin/overview"),
-    (slow || !state.series) && get("/api/admin/timeseries?days=62"),
-    (slow || !state.failed) && get("/api/admin/pipelines"),
+    api("/api/admin/overview"),
+    (slow || !state.series) && api("/api/admin/timeseries?days=62"),
+    (slow || !state.failed) && api("/api/admin/pipelines"),
+    route.view === "drop" && loadDrop(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
@@ -102,8 +158,7 @@ async function refresh() {
   }
   if (series.value) state.series = series.value.rows || [];
   if (pipelines.value) state.failed = failedJobs(pipelines.value);
-  $("home-error").hidden = !!state.overview;
-  $("home-loading").hidden = true;
+  state.failedLoad = overview.status === "rejected";
   render();
 }
 
@@ -125,7 +180,7 @@ function connect() {
       return;
     }
     state.live = mergeLive(state.live, msg);
-    if (!state.overview || $("home-body").hidden) return render();
+    if (!state.overview || route.view !== "home" || $("home-body").hidden) return render();
     renderShell();
     renderLive(state);
   };
@@ -134,8 +189,9 @@ function connect() {
 function start() {
   on = true;
   polls = 0;
-  document.body.dataset.screen = "home";
+  document.body.dataset.screen = "app";
   notice();
+  show();
   connect();
   return refresh();
 }
@@ -147,7 +203,7 @@ $("banner-close").addEventListener("click", () => {
   $("drive-banner").hidden = true;
 });
 $("banner-check").addEventListener("click", refresh);
-$("home-retry").addEventListener("click", () => {
+$("load-retry").addEventListener("click", () => {
   polls = 0;
   return refresh();
 });

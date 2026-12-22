@@ -1,8 +1,8 @@
 /* v3 admin shell, sign-in and home. Parts come from the v3-*.css component
    files; this file places them. Phone below 768px: the rail becomes the tab bar. */
 body.admin3 { display: block; }
-.admin3 [hidden] { display: none !important; }
-.admin3[data-screen="loading"] > div, .admin3[data-screen="auth"] .a3-app, .admin3[data-screen="home"] .a3-auth { display: none; }
+.admin3 [hidden], .admin3.is-failed .a3-wait { display: none !important; }
+.admin3[data-screen="loading"] > div, .admin3[data-screen="auth"] .a3-app, .admin3[data-screen="app"] .a3-auth { display: none; }
 .admin3 h1, .admin3 h2, .admin3 p, .admin3 ul { margin: 0; }
 .a3-phone { display: none; }
 .a3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -30,6 +30,8 @@ body.admin3 { display: block; }
 .a3-app .c-rail-status.is-err { color: var(--color-err); }
 .a3-app .is-err .c-rail-status-dot { background-color: var(--color-err); }
 .a3-main .c-banner { width: auto; max-width: none; border-radius: 0; }
+.a3-load-error { padding: var(--space-24) var(--space-32) 0; }
+.a3-head h1:focus { outline: none; }
 .a3-page { max-width: 1160px; padding: var(--space-24) var(--space-32) var(--space-40); display: flex; flex-direction: column; gap: 18px; }
 .a3-head { display: flex; align-items: center; gap: var(--space-8); min-height: 52px; }
 .a3-head > div:first-child { flex: 1; min-width: 0; }

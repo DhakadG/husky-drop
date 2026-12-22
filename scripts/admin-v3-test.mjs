@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, failedJobs, liveRow, mergeLive, monthToDate } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, failedJobs, lastActive, liveRow, mergeLive, monthToDate, noRows, people } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -31,9 +31,34 @@ assert.equal(failedJobs({ shareIndex: { shares: [{ last: { status: "failed" } },
 assert.deepEqual(failedJobs(null), []);
 
 const read = (f) => readFile(new URL(`../public/${f}`, import.meta.url), "utf8");
+// Last activity: the feed knows the minute, the per-day totals only the day, and
+// what the owner did, or what happened on a share with the same address, is not a guest's activity.
+const now = at("2026-12-22");
+const feed = [{ t: "linkedit", s: "a", at: now }, { t: "share-open", s: "a", at: now }, { t: "sessionclose", s: "a", at: now - 7200_000 }];
+assert.equal(lastActive({ slug: "a", lastDay: "2026-12-22" }, { events: feed }, now).text, "2 h ago");
+assert.equal(lastActive({ slug: "a" }, { events: feed, share: true }, now).text, "just now");
+assert.deepEqual(["2026-12-22", "2026-12-21", "2026-11-12", "2025-11-12", null].map((lastDay) => lastActive({ slug: "b", lastDay }, {}, now).text), ["Today", "Yesterday", "12 Nov", "12 Nov 2025", "Not used yet"]);
+
+const drop = (slug, state, files, lastDay) => ({ slug, label: `Drop ${slug}`, state, stats: { files, bytes: files }, lastDay, createdAt: 1 });
+const board = { overview: { events: [], links: [drop("a2", "active", 3, "2026-12-01"), drop("a10", "expired", 9, "2026-12-20"), drop("p", "paused", 1, null), drop("z", "archived", 2, "2026-12-02")] } };
+const slugs = (view) => dropRows(board, view, now).map((r) => r.slug).join();
+assert.equal(slugs(), "a10,z,a2,p", "newest activity first, unused last");
+assert.equal(slugs({ filter: "ended" }), "a10,z", "past-date and archived drops are both closed");
+assert.equal(slugs({ sort: "name", asc: true, q: "DROP A" }), "a2,a10", "names sort by number, search ignores case");
+assert.equal(noRows("paused", "").body, "Every drop is open or ended.");
+
+// A failure is a file whose last word was an error and that never arrived.
+const ev = (t, name, when) => ({ t, name, at: when });
+const tries = [{ viewer: "Rahul", events: [ev("upload_error", "lost", 1), ev("upload_retry", "lost", 0), ev("upload_error", "later", 1), ev("upload_error", "there", 5)] }, { viewer: "Rahul", events: [ev("upload_complete", "later", 2), ev("network_offline", "", 9)] }];
+const files = [{ n: "there", u: "Rahul", s: 5, at: 6 }, { n: "b", u: "priya", s: 1, at: 9 }, { n: "c", u: "Ana", s: 90, at: 1 }];
+const wrong = failedFiles(tries, files);
+assert.deepEqual(wrong.map((f) => f.name), ["lost"]);
+assert.deepEqual(people(files, [{ uploader: "Priya" }], wrong).map((p) => [p.name, p.files.length, p.failed.length, !!p.live]), [["priya", 1, 0, true], ["Rahul", 1, 1, false], ["Ana", 1, 0, false]], "sending first, then trouble, one row per person whatever the case");
+assert.deepEqual(people(files, [], wrong, { q: "ana" }).map((p) => p.name), ["Ana"], "a search leaves out people without a match");
+
 const html = await read("admin-v3.html");
 const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
-for (const f of ["admin-v3.js", "admin-home-v3.js"]) {
+for (const f of ["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admin-drop-v3.js", "admin-actions-v3.js"]) {
   const js = await read(f);
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);

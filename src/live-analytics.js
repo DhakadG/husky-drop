@@ -312,6 +312,18 @@ export class Analytics {
     }
   }
 
+  // The newest day with any traffic, per slug. The primary key makes each one a
+  // single-row read. Shares are stored as "share:<slug>".
+  lastDays(slugs) {
+    const out = {};
+    if (!this.ready) return out;
+    for (const slug of slugs) {
+      const row = this.sql.exec("SELECT MAX(day) AS day FROM day_stats WHERE slug = ?", slug).toArray()[0];
+      if (row?.day) out[slug] = row.day;
+    }
+    return out;
+  }
+
   timeseries(days, slugFilter) {
     const since = dayKey(Date.now() - days * DAY_MS);
     const byDay = new Map();

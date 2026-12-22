@@ -16,4 +16,16 @@ export function s(tag, attrs = {}, ...kids) {
   return el;
 }
 
+// Rebuild an element only when its data changed, so a poll never closes an open
+// row. The keyboard goes back to the control with the same data-k.
+const drawn = new WeakMap();
+export function draw(el, data, build) {
+  const key = JSON.stringify(data);
+  if (drawn.get(el) === key) return;
+  drawn.set(el, key);
+  const at = el.contains(document.activeElement) ? document.activeElement.dataset.k : "";
+  el.replaceChildren(...build());
+  if (at) el.querySelector(`[data-k="${CSS.escape(at)}"]`)?.focus();
+}
+
 export const i3 = (name, cls = "") => s("svg", { class: `ico3 ${cls}`.trim(), "aria-hidden": "true" }, s("use", { href: `/icons-v3.svg#${name}` }));

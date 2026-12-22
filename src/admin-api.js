@@ -23,6 +23,7 @@ import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta
 import { forgetPreview } from "./previews.js";
 import {
   getUploads,
+  lastActiveDays,
   liveShareStats,
   liveSnapshot,
   liveStub,
@@ -294,6 +295,9 @@ export async function adminOverview(env) {
     }, indexStates[i]));
   }
   shareRows.sort((a, b) => b.createdAt - a.createdAt);
+  const lastDays = await lastActiveDays(env, [...links.map((x) => x.slug), ...shares.map((x) => `share:${x.slug}`)]);
+  for (const row of rows) row.lastDay = lastDays[row.slug] || null;
+  for (const row of shareRows) row.lastDay = lastDays[`share:${row.slug}`] || null;
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   return json({
     appName: APP_NAME,

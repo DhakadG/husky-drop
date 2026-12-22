@@ -143,11 +143,14 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
 and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
 `/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
-socket), one module per screen (`admin-home-v3.js` so far), `admin-data-v3.js`
+socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
+`admin-drop-v3.js` for one drop), `admin-actions-v3.js` (pause, archive, delete, QR and
+the row menu), `admin-api-v3.js` (calls, and the 401 that signs out), `admin-data-v3.js`
 (numbers and sentences, no DOM; `scripts/admin-v3-test.mjs` runs it) and
 `admin-dom-v3.js` (element builders). It shares no code with `admin.js`. The
 fixture server fakes its API from `test/dev-fixtures/admin-fixture.mjs`; pick a
-state with `/admin?ui=3&fx=drive` (or `signedout`, `expired`, `first`, `quiet`, `error`, `slow`).
+state with `/admin?ui=3&fx=drive` (or `signedout`, `expired`, `first`, `quiet`, `error`, `partial`,
+`slow`, `many`, `refuse`).
 
 ### `scripts/` — tests, runners, tools
 
