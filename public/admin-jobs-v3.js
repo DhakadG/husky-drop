@@ -14,7 +14,11 @@ let redraw = () => {};
 let go = null;
 let timer = 0;
 
-const open = () => !$("jobs-view").hidden;
+const open = () => !$("jobs-view").hidden && document.body.dataset.screen !== "auth";
+
+function again(ms) {
+  timer = setTimeout(() => open() && (document.hidden ? again(ms) : loadJobs()), ms);
+}
 
 // The other pages ask every few minutes. This one asks more often while it is open.
 export async function loadJobs() {
@@ -28,7 +32,7 @@ export async function loadJobs() {
   if (!open()) return;
   redraw();
   clearTimeout(timer);
-  timer = setTimeout(() => open() && loadJobs(), starting.size || isBusy(jobRows(state.jobs)) ? 10_000 : 30_000);
+  again(starting.size || isBusy(jobRows(state.jobs)) ? 10_000 : 30_000);
 }
 
 export function openJobs(next, nextRedraw, nextGo) {
