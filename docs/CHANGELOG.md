@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Share index: a job no longer stops before its first step
+
+On 22 December the nightly index of all four open shares started at 04:15 and did nothing for 17 hours. A new job is written to KV, and its first step read the list from KV again. That read may be a minute old; when it did not show the job, the step quit without an error and the share stayed "Running" until the next night. The starter now hands the job to the step, and each step hands it to the next.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
