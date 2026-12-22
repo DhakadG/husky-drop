@@ -7,6 +7,15 @@ import { buildPeople, personEvents, rememberIdentity, setAlias } from "./people.
 import { banRows, isBanned, listSessions, sessionsFor, setBans, upsertSession } from "./identity.js";
 import { dropSuggestion, replaceSuggestions, suggestionRows } from "./stitch.js";
 
+// Asked once for each device, because one answer holds only the newest 100: a block
+// looks here for other accounts that use the same browser.
+export function sessionsOf(sql, email, keys) {
+  const own = email ? sessionsFor(sql, { email }) : [];
+  const all = new Set([...keys, ...own.flatMap((s) => [s.did, s.fp])].filter(Boolean));
+  const rows = [...own, ...[...all].flatMap((id) => sessionsFor(sql, { keys: [id] }))];
+  return [...new Map(rows.map((r) => [r.key, r])).values()].sort((a, b) => b.last - a.last);
+}
+
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export function diagnosticsRoute(state, path, url, body, isPost, method = "") {
@@ -17,7 +26,7 @@ export function diagnosticsRoute(state, path, url, body, isPost, method = "") {
       const key = cleanText(url.searchParams.get("key") || "", 200);
       const events = personEvents(sql, key);
       const ids = [...new Set(events.flatMap((e) => [e.d, e.p]).filter(Boolean))];
-      return reply({ events, sessions: sessionsFor(sql, { email: key.startsWith("email:") ? key.slice(6) : "", keys: [...ids, key.replace(/^(device|fp|session):/, "")] }) });
+      return reply({ events, sessions: sessionsOf(sql, key.startsWith("email:") ? key.slice(6) : "", [...ids, key.replace(/^(device|fp|session):/, "")]) });
     }
     if (isPost && path === "/hello") {
       upsertSession(sql, body);

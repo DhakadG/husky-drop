@@ -9,7 +9,8 @@ the way they are. Goal-by-goal status for the September round lives in
 - **Trash and undo report what Drive did**, also when the search index could not be told.
 - An uploaded file is counted for the account of the start just before it. A browser can keep one session
   id for days, and the oldest start won before.
-- Blocking looks at up to 1,000 sessions, not 100, for other accounts that use the same browser.
+- Blocking looks at the newest 100 sessions of each device, not of all devices together, for other accounts
+  that use the same browser.
 - A shortcut and its target are two tiles. They share one id, so one of them vanished before.
 - Pages of an unfinished index read are deleted only after the new state is saved.
 - Search goes on by itself a minute after Drive asked for a pause, shows a file again that was put back in
