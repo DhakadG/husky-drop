@@ -35,7 +35,7 @@ const links = (fx) => [
   link("wedding", "Wedding · Sana & Kabir", 1402, 38.2, 0, { requireAuth: true }),
   link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached" }),
   link("diwali-2026", "Diwali 2026", 412, 9.8, 30, { state: "expired", expiresAt: back(60 * 24 * 20) }),
-  link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19),
+  link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19, { folderId: null, folderName: null, folderPending: true }),
   ...(fx === "many" ? Array.from({ length: 12 }, (_, i) => link(`extra-${i}`, i ? `Extra ${i}` : "A very long drop title that goes on and on <b>and</b> never seems to want to stop anywhere", i * 7, i, i ? 40 + i : null, i === 3 ? { archived: true, state: "archived" } : {})) : []),
 ];
 const sent = (who, files, gb, minutes) => Array.from({ length: files }, (_, i) => ({ n: `${who.split(" ")[0].toUpperCase()}_${String(1000 + i)}.${i % 9 === 8 ? "MOV" : "JPG"}`, s: (gb * GB) / files, m: i % 9 === 8 ? "video/quicktime" : "image/jpeg", u: who, si: `up-${who.split(" ")[0].toLowerCase()}`, f: `${who.split(" ")[0].toLowerCase()}-${i}`, at: back(minutes + i) }));
@@ -83,7 +83,7 @@ const bodies = {
     active: ["first", "quiet"].includes(fx) ? [] : live(),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
-  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
+  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17, sessions: BARS[(i + 5) % 30], opens: BARS[(i + 9) % 30] * 3, shareOpens: BARS[i % 30] * 8, downloads: i % 7 })) }),
   "/api/admin/pipelines": pipelines,
 };
 
@@ -160,7 +160,8 @@ async function folders({ request, fx, send }) {
   return send(200, { currentId: parent, folders: (TREE[parent] || []).map(crumb), breadcrumbs: [{ id: "root", name: "My Drive" }, ...path.map(crumb)] });
 }
 
-async function changeLink(found, { request, send }) {
+async function changeLink(found, { request, send, path }) {
+  if (path.endsWith("/folder")) return send(200, { folderId: "folder-new", folderName: found.label });
   if (request.method === "DELETE") return send(200, { ok: true });
   const change = await readBody(request);
   const saved = { ...found, ...change };
