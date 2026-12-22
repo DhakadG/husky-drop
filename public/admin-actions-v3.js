@@ -4,7 +4,7 @@ import { confirmDialog, toast } from "./v3-feedback.js";
 
 // What the owner can do to a link, shared by the list, its bulk bar and the detail page.
 
-const base = "/api/admin/links/";
+const base = "/api/admin/links";
 const count = (n) => (n === 1 ? "drop" : `${n} drops`);
 export const linkUrl = (slug) => `${location.origin}/d/${encodeURIComponent(slug)}`;
 
@@ -41,15 +41,12 @@ export function showQr(slug, label) {
   $("qr").showModal();
 }
 
-// One at a time: the server keeps one shared list of links, and two deletes at
-// once would each write it back without the other's change.
-async function each(state, links, call, done) {
+async function patch(state, links, body) {
   const ok = [];
   for (const link of links) {
     try {
-      const saved = await call(link);
-      if (done) state.overview.links = state.overview.links.filter((l) => l.slug !== link.slug);
-      else Object.assign(state.overview.links.find((l) => l.slug === link.slug) || link, saved); // a poll may have replaced the row
+      const saved = await api(`${base}/${encodeURIComponent(link.slug)}`, "PATCH", body);
+      Object.assign(state.overview.links.find((l) => l.slug === link.slug) || link, saved); // a poll may have replaced the row
       ok.push(link);
     } catch (error) {
       console.warn("link change failed", link.slug, error.message);
@@ -58,7 +55,15 @@ async function each(state, links, call, done) {
   return ok;
 }
 
-const patch = (state, links, body) => each(state, links, (l) => api(base + encodeURIComponent(l.slug), "PATCH", body));
+// One call for all of them: see deleteLinks on the server.
+async function drop(state, links) {
+  const { deleted = [] } = await api(base, "DELETE", { slugs: links.map((l) => l.slug) }).catch((error) => {
+    console.warn("delete failed", error.message);
+    return {};
+  });
+  state.overview.links = state.overview.links.filter((l) => !deleted.includes(l.slug));
+  return links.filter((l) => deleted.includes(l.slug));
+}
 
 function report(ok, all, verb, undo) {
   if (ok.length < all.length) toast(`Couldn’t change ${all.length === 1 ? all[0].label : `${all.length - ok.length} of ${count(all.length)}`}. Try again.`, { kind: "error" });
@@ -98,7 +103,7 @@ export function actions(state, redraw) {
         ok: one ? "Delete drop" : `Delete ${count(links.length)}`,
       });
       if (!sure) return false;
-      const ok = await each(state, links, (l) => api(base + encodeURIComponent(l.slug), "DELETE"), true);
+      const ok = await drop(state, links);
       redraw();
       report(ok, links, "deleted");
       return ok.length > 0;

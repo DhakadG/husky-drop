@@ -1,6 +1,6 @@
 import { actions, ask, linkItems, linkUrl, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
-import { ago, failedFiles, linkStatus, people } from "./admin-data-v3.js";
+import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { initials } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -292,7 +292,8 @@ function sessionList(live) {
   if (!listed) return;
   const old = view.sesQ || view.sesType ? [] : live.filter((x) => x.state !== "uploading");
   const empty = view.sesQ || view.sesType ? "Nothing matches." : "No upload sessions yet.";
-  draw($("ses-list"), [old.map((x) => [x.id, ago(x.lastSeen)]), listed], () => (old.length + listed.length ? [...old.map(stuck), ...listed.map(session)] : [h("p", "a3-empty a3-pad t-body-small", empty)]));
+  const rows = named(listed, data?.uploads || [], live);
+  draw($("ses-list"), [old.map((x) => [x.id, ago(x.lastSeen)]), rows], () => (old.length + rows.length ? [...old.map(stuck), ...rows.map(session)] : [h("p", "a3-empty a3-pad t-body-small", empty)]));
 }
 
 // ---- Page ----
@@ -323,7 +324,7 @@ export function renderDrop() {
   document.title = `${l.label} · Arukura`;
   $("drop-title").textContent = l.label;
   const live = state.live.filter((s) => s.slug === slug);
-  const wrong = failedFiles(sessions || [], data?.uploads || []);
+  const wrong = failedFiles(sessions || [], data?.uploads || [], live);
   draw($("drop-acts"), [slug, l.disabled, l.archived], () => topButtons(l));
   draw($("drop-facts"), [slug, l.state, l.expiresAt, l.hasPin, l.requireAuth, l.folderId, l.folderName, l.folderPending], () => facts(l));
   const why = l.disabled && l.disabledReason && l.disabledReason !== "paused by admin" ? `Paused: ${l.disabledReason}` : "";

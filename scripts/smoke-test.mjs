@@ -712,6 +712,29 @@ async function main() {
   res = await worker.fetch(request("/api/admin/upload-sessions/inbox?file=b.jpg", { headers: { authorization: "Bearer test-admin" } }), env);
   assert.deepEqual((await res.json()).sessions[0].events.map((e) => e.name), ["b.jpg"], "and by file name");
   delete env.LIVE_TRACKER;
+
+  // Last activity: the overview asks the Durable Object for each link's newest day.
+  env.LIVE_TRACKER = { idFromName: () => "live", get: () => ({ fetch: async (input, init = {}) => {
+    const path = new URL(typeof input === "string" ? input : input.url).pathname;
+    return Response.json(path === "/last-days" && JSON.parse(init.body).slugs.includes("inbox") ? { days: { inbox: "2026-12-01" } } : { active: [] });
+  } }) };
+  res = await worker.fetch(request("/api/admin/overview", { headers: { authorization: "Bearer test-admin" } }), env);
+  assert.deepEqual((await res.json()).links.map((l) => [l.slug, l.lastDay]).sort(), [["inbox", "2026-12-01"], ["spiti", null]], "each link row says when it was last used");
+  delete env.LIVE_TRACKER;
+
+  // Deleting several writes the shared index once; KV refuses a second write within a second.
+  const bulk = makeEnv();
+  for (const slug of ["one", "two", "three"]) await bulk.KV.put(`link:${slug}`, JSON.stringify({ slug, label: slug }));
+  await bulk.KV.put("links:index", JSON.stringify(["one", "two", "three"]));
+  let indexWrites = 0;
+  const put = bulk.KV.put.bind(bulk.KV);
+  bulk.KV.put = async (key, ...rest) => { if (key === "links:index") indexWrites += 1; return put(key, ...rest); };
+  const remove = (body, headers = { authorization: "Bearer test-admin" }) => worker.fetch(request("/api/admin/links", { method: "DELETE", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }), bulk);
+  assert.equal((await remove({ slugs: ["one"] }, {})).status, 401, "bulk delete is admin only");
+  assert.equal((await remove({ slugs: [] })).status, 400);
+  assert.deepEqual(await (await remove({ slugs: ["one", "two"] })).json(), { ok: true, deleted: ["one", "two"] });
+  assert.deepEqual([indexWrites, await bulk.KV.get("links:index", "json"), await bulk.KV.get("link:one")], [1, ["three"], null]);
+
   await env.KV.put("recent:inbox", JSON.stringify([{ n: "IMG.HEIC", s: 200, m: "image/heic", u: "Riya", f: "drive-file-1", si: "session-1", at: Date.now() }]));
   res = await worker.fetch(request("/api/admin/uploads/inbox/drive-file-1", { method: "DELETE", headers: { authorization: "Bearer test-admin" } }), env);
   assert.equal(res.status, 200, "admin can trash a delivered upload");

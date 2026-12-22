@@ -78,9 +78,11 @@ export function lastActive(x, { events = [], live = [], share = false } = {}, no
   const seen = events.filter((e) => e.s === x.slug && !BY_OWNER.test(e.t) && e.t.startsWith("share") === share).map((e) => e.at);
   if (!share) seen.push(...live.filter((s) => s.slug === x.slug).map((s) => s.lastSeen));
   const at = Math.max(0, ...seen);
-  if (at && now - at < 86400_000) return { at, text: ago(at, now) };
+  // Floored to the minute: the live list ticks every few seconds, and a new
+  // number each time would rebuild and reorder the table under the pointer.
+  if (at && now - at < 86400_000) return { at: at - (at % 60_000), text: ago(at, now) };
   const day = [x.lastDay, at && dayOf(at)].filter(Boolean).sort().at(-1);
-  return day ? { at: Math.max(at, Date.parse(day)), text: dayText(day, now) } : { at: 0, text: "Not used yet" };
+  return day ? { at: Math.max(at, Date.parse(day)), text: dayText(day, now) } : { at: 0, text: Object.values(x.stats || {}).some(Boolean) ? "–" : "Not used yet" };
 }
 
 // Archived and past-date links are both closed to guests, so both sit under Ended.
@@ -109,14 +111,25 @@ export const noRows = (filter, q, what = "drop") => q.trim()
   ? { title: `Nothing matches “${q.trim()}”`, body: `Check the spelling, or look in all ${what}s.` }
   : { title: `No ${filter} ${what}s`, body: `Every ${what} is ${OTHERS[filter]}.` };
 
+// Telemetry knows the browser visit, not who it was. Its events carry the id
+// of the upload session, which the uploaded files and the live list tie to a name.
+export function named(sessions, uploads, live = []) {
+  const names = new Map([...uploads.map((u) => [u.si, u.u]), ...live.map((s) => [s.id, s.uploader])]);
+  return sessions.map((s) => {
+    const id = s.events.find((e) => e.data?.uploadSessionId)?.data.uploadSessionId;
+    return { ...s, viewer: s.viewer || (id && names.get(id)) || "" };
+  });
+}
+
 // Files whose last word was an error and that never arrived. Retries and lost
 // connections are not failures: the upload may still have finished.
-export function failedFiles(sessions, uploads) {
+export function failedFiles(sessions, uploads, live = []) {
   const last = new Map();
-  const events = sessions.flatMap((s) => s.events.map((e) => ({ ...e, who: s.viewer || "" }))).sort((a, b) => a.at - b.at);
-  for (const e of events) if (e.name && /^upload_(error|complete|skipped_duplicate)$/.test(e.t)) last.set(e.name, e);
-  const arrived = new Set(uploads.map((u) => u.n));
-  return [...last.values()].filter((e) => e.t === "upload_error" && !arrived.has(e.name)).map((e) => ({ name: e.name, who: e.who, why: e.data?.message || "" }));
+  const key = (who, name) => `${who.toLowerCase()}\n${name}`; // two guests can both send IMG_0001.JPG
+  const events = named(sessions, uploads, live).flatMap((s) => s.events.map((e) => ({ ...e, who: s.viewer, from: s.viewer || s.sessionId || "" }))).sort((a, b) => a.at - b.at);
+  for (const e of events) if (e.name && /^upload_(error|complete|skipped_duplicate)$/.test(e.t)) last.set(key(e.from, e.name), e);
+  const arrived = new Set(uploads.map((u) => key(u.u || "", u.n)));
+  return [...last.values()].filter((e) => e.t === "upload_error" && !arrived.has(key(e.who, e.name))).map((e) => ({ name: e.name, who: e.who, why: e.data?.message || "" }));
 }
 
 // One row per person: who is sending now first, then who had trouble.
