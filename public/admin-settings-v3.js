@@ -1,7 +1,7 @@
 import { api } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
 import { setShareDefaults } from "./admin-share-form-v3.js";
-import { paintAvatar } from "./owner-photo-v3.js";
+import { paintAvatar, squareJpeg } from "./owner-photo-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // System, Settings (/admin/settings?ui=3): what guests see of the owner, and how new shares start.
@@ -9,7 +9,6 @@ import { toast } from "./v3-feedback.js";
 const form = $("settings-form");
 const TEXT = ["name", "contact"];
 const FLAGS = ["allowZip", "showLocation", "dark"];
-const SIDE = 256;
 let saved = null;
 let photo = ""; // a new picture that is not saved yet
 let photoAt = 0;
@@ -96,16 +95,9 @@ async function pick(file) {
   picking = true;
   renderSettings();
   try {
-    const picture = await createImageBitmap(file);
-    if (mine !== picks) return picture.close();
-    const side = Math.min(picture.width, picture.height);
-    const canvas = Object.assign(document.createElement("canvas"), { width: SIDE, height: SIDE });
-    const ink = canvas.getContext("2d");
-    ink.fillStyle = "#fff"; // a JPEG has no transparent parts
-    ink.fillRect(0, 0, SIDE, SIDE);
-    ink.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, SIDE, SIDE);
-    picture.close();
-    photo = canvas.toDataURL("image/jpeg", 0.85);
+    const picture = await squareJpeg(file);
+    if (mine !== picks) return;
+    photo = picture;
   } catch {
     if (mine === picks) toast("This browser can’t read that picture. Try a JPEG or PNG.", { kind: "error" });
   }

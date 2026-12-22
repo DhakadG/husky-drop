@@ -408,7 +408,13 @@ function installV3Tools() {
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
     openHash: () => onPopState(),
   });
-  v3.comments.install({ slug, toast, pin: () => pin, owner: () => meta.ownerName });
+  v3.comments.install({
+    slug, toast, pin: () => pin, owner: () => meta.ownerName, profile: (edit) => v3.profileOf(meta.viewer, edit),
+    signIn: () => {
+      rememberPlace();
+      location.href = `/api/auth/login?slug=${encodeURIComponent(slug)}`;
+    },
+  });
   v3.favs.install({
     slug,
     visible: visibleFiles,

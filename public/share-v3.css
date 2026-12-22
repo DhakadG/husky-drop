@@ -75,7 +75,8 @@ body.share3::after { content: none; }
 .share3 .g-card .g3-nopreview span { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); color: var(--color-text-2); font: 500 11px/14px var(--font-sans); letter-spacing: 0; }
 .share3 .g-card .g3-nopreview b { position: absolute; left: var(--space-16); right: var(--space-16); bottom: 26px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: var(--color-text-2); font: 500 13px/18px var(--font-sans); }
 
-#account-line { display: inline-flex; gap: var(--space-8); }
+#account-line { display: inline-flex; align-items: center; gap: var(--space-8); }
+#account-line[hidden] { display: none; }
 .d3-foot:has(#account-line:not([hidden])) { height: auto; flex-wrap: wrap; row-gap: var(--space-4); }
 
 /* Viewer keeps its v2 look: undo what the unlayered v3 sheets leak into it. */

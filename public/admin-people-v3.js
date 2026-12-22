@@ -3,7 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { ago, blockedPeople, csv, feed, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
-import { initials } from "./admin-home-v3.js";
+import { face } from "./admin-faces-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // People (/admin/people?ui=3): everyone who used a link, what happened, and who is blocked.
@@ -63,11 +63,10 @@ const kindOf = (row) => row.of || (state.overview?.shares.some((x) => x.slug ===
 const exists = (of, slug) => !!slug && !!state.overview?.[of === "share" ? "shares" : "links"].some((x) => x.slug === slug);
 
 function who(name, key, sure, warn) {
-  const face = h("span", `c-avatar is-32${warn ? " is-warn" : ""}`, sure ? initials(name) : "??");
-  face.setAttribute("aria-hidden", "true");
+  const photo = face(sure ? name : "", key?.startsWith("email:") ? key.slice(6) : "", `is-32${warn ? " is-warn" : ""}`);
   const label = h(key ? "a" : "span", "a3-name t-label", name);
   if (key) Object.assign(label, { href: `${personPath(key)}?ui=3` });
-  return h("td", "p3-who", h("span", "a3-with-tile", face, label));
+  return h("td", "p3-who", h("span", "a3-with-tile", photo, label));
 }
 
 function where(row, label) {

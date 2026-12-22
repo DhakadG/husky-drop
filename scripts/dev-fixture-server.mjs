@@ -131,10 +131,12 @@ const GALLERY_META = {
   theme: {},
   appName: "LostHusky's DropBox",
 };
+const ASHA = { name: "Asha Rao", email: "asha@example.com", picture: "" };
 const GALLERY_STATES = {
   "fx-album": {},
   "fx-favs": {}, // starts with 3 favourites, one of them inside a folder
   "fx-talk": { comments: true }, // 4 comments on the first photo
+  "fx-me": { comments: true, viewer: { ...ASHA } }, // the same, signed in with Google
   "fx-talkoff": { comments: false }, // the owner turned them off
   "fx-talkfail": { comments: true }, // comments load but cannot be sent
   "fx-favsfail": {}, // hearts cannot be saved
@@ -609,15 +611,18 @@ function favsAnswer(gallery, { slug, on = [], off = [], from }) {
   return [200, { on: true, indexed: true, ids: [...ids], ...(Number.isInteger(from) && { files: all.filter((f) => ids.has(f.id)).slice(from, from + 200) }) }];
 }
 
+const STILL = "/api/fixtures/media/portrait-image";
+const LAND = "/api/fixtures/media/landscape-image";
+let profile = { email: ASHA.email, name: ASHA.name, photo: STILL, google: true };
 const talks = new Map();
 function commentsAnswer(gallery, { slug, file, add }) {
   const first = searchGallery(gallery, "").files[0].id;
   const now = Date.now();
-  if (!talks.has(slug)) talks.set(slug, [["Priya Sharma", "The light on this one!", 120], ["Rahul Mehta", "Can I get the original?", 60], ["Lena", "Sent you the folder link", 40], ["Ananya N", "Best day of the trip <b>ever</b>", 5]].map(([name, text, ago], i) => ({ id: `seed-${i}`, file: first, name, text, at: now - ago * 60_000, mine: false })));
+  if (!talks.has(slug)) talks.set(slug, [["Priya Sharma", "The light on this one!", 120], ["Rahul Mehta", "Can I get the original?", 60], ["Lena", "Sent you the folder link", 40], ["Ananya N", "Best day of the trip <b>ever</b>", 5]].map(([name, text, ago], i) => ({ id: `seed-${i}`, file: first, name, text, at: now - ago * 60_000, mine: false, photo: [LAND, "", STILL, ""][i] })));
   if (add && slug === "fx-talkfail") return [503, { error: "The comment was not saved." }];
-  if (add) talks.get(slug).push({ ...add, file, at: now, mine: true });
+  if (add) talks.get(slug).push({ ...add, file, at: now, mine: true, photo: slug === "fx-me" ? profile.photo : "" });
   const on = slug !== "fx-talkoff";
-  return [200, { on, likes: 12, name: "", comments: on ? talks.get(slug).filter((c) => c.file === file) : [] }];
+  return [200, { on, likes: 12, me: slug === "fx-me" ? { name: profile.name, photo: profile.photo } : null, faces: on ? [{ name: "Priya Sharma", photo: LAND }, { name: "Rahul Mehta", photo: "" }, { name: "Lena", photo: STILL }] : [], comments: on ? talks.get(slug).filter((c) => c.file === file) : [] }];
 }
 
 const NO_FOLDER = [404, { error: "fixture folder not found" }];
@@ -948,6 +953,7 @@ const DROP_STATES = {
   "fx-code": { requiresPin: true },
   "fx-signin": { requiresAuth: true },
   "fx-open": {},
+  "fx-me": { requiresAuth: true, viewer: { ...ASHA } },
   "fx-expired": { state: "expired", expired: true, expiresAt: Date.UTC(2026, 0, 3, 12) },
   "fx-closed": { state: "archived", expired: true },
   "fx-paused": { state: "paused", paused: true, ownerContact: "mailto:lena@example.com" },
@@ -964,6 +970,14 @@ async function serveDropApiRequest(request, response, requestPath) {
     else if (slug === "fx-error") sendJson(response, 500, { error: "internal error" });
     else if (!DROP_STATES[slug]) sendJson(response, 404, { error: "not found" });
     else sendJson(response, 200, { ...DROP_FIXTURE, ...DROP_STATES[slug] });
+    return true;
+  }
+  if (requestPath === "/api/profile") {
+    if (request.method === "PUT") {
+      const { name, photo } = (await readJsonBody(request)).value;
+      profile = { ...profile, name, ...(photo !== undefined && { photo: photo === "google" ? STILL : photo }) };
+    }
+    sendJson(response, 200, profile);
     return true;
   }
   if (request.method !== "POST") return false;

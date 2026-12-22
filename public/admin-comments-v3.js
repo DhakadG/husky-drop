@@ -3,6 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { face } from "./admin-faces-v3.js";
 import { picture } from "./admin-shares-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -60,10 +61,10 @@ function act(icon, label, comment, action, kind = "is-secondary") {
 }
 
 function row(c) {
-  const from = [c.name, c.flag && c.loc?.split(",")[0], c.fileName ? `on ${c.fileName.replace(/\.\w{2,5}$/, "")}` : "", ago(c.at)].filter(Boolean).join(" · ");
+  const from = [c.name, c.who.email, c.flag && c.loc?.split(",")[0], c.fileName ? `on ${c.fileName.replace(/\.\w{2,5}$/, "")}` : "", ago(c.at)].filter(Boolean).join(" · ");
   return h("li", `a3-comment${c.flag ? " is-flagged" : ""}${c.hidden ? " is-hidden" : ""}`,
     h("span", "a3-comment-photo", c.picture ? picture(c.picture) : i3("image")),
-    h("div", "a3-comment-words", ...(c.flag ? [h("span", "a3-comment-flag", i3("alert"), "Flagged: looks like spam (link)")] : []), h("span", "t-caption", c.hidden ? `Hidden · ${from}` : from), h("p", "t-body-small", c.text)),
+    h("div", "a3-comment-words", ...(c.flag ? [h("span", "a3-comment-flag", i3("alert"), "Flagged: looks like spam (link)")] : []), h("span", "a3-comment-who t-caption", face(c.name, c.who.email, "is-24"), h("span", "", c.hidden ? `Hidden · ${from}` : from)), h("p", "t-body-small", c.text)),
     h("div", "a3-comment-acts",
       c.hidden ? act("eye", "Show", c, () => moderate(c, "show", "Guests see the comment again")) : act("eye-off", "Hide", c, () => moderate(c, "hide", "Comment hidden")),
       act("trash", "Delete", c, () => erase(c)),
