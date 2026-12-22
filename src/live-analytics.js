@@ -321,6 +321,12 @@ export class Analytics {
       const row = this.sql.exec("SELECT MAX(day) AS day FROM day_stats WHERE slug = ?", slug).toArray()[0];
       if (row?.day) out[slug] = row.day;
     }
+    // Not written yet: always the newest.
+    for (const key of [...this.pendingDays.keys()].sort()) {
+      const sep = key.lastIndexOf("|");
+      const [slug, day] = [key.slice(0, sep), key.slice(sep + 1)];
+      if (slugs.includes(slug) && !(out[slug] > day)) out[slug] = day;
+    }
     return out;
   }
 

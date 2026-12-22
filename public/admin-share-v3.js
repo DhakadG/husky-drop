@@ -15,7 +15,6 @@ let go = null;
 let redraw = null;
 let slug = "";
 let data = null; // { share, folders, viewers }
-let asked = 0; // the index run the page was last loaded for
 let trouble = ""; // "missing" or "failed"
 
 // A share made a moment ago may not be in the overview yet, so its own record stands in.
@@ -25,13 +24,15 @@ const drive = (id) => `https://drive.google.com/drive/folders/${encodeURICompone
 const tab = tabs($("share-tabs"), (name) => name === "options" && options());
 
 function options() {
+  const of = slug;
   shareForm.mount($("panel-options"), { link: share(), owner: () => state.overview?.ownerName || "", saved: (answer, v, body) => {
-    const row = share();
-    Object.assign(row, merge(row, answer));
-    if (body.folders) forgetCover(slug);
-    options();
+    const here = of === slug; // the owner may have opened another page meanwhile
+    const row = state.overview?.shares.find((x) => x.slug === of) || (here && share());
+    if (row) Object.assign(row, merge(row, answer));
+    if (body.folders) forgetCover(of);
+    if (here) options();
     changed();
-    if (body.folders || body.mode) loadShare().catch(() => {});
+    if (here && (body.folders || body.mode)) loadShare().catch(() => {});
     toast("Saved");
   } });
 }
@@ -64,7 +65,6 @@ export function openShare(nextState, nextSlug, nextRedraw, nextGo) {
 export function leaveShare() {
   slug = trouble = "";
   data = null;
-  asked = 0;
   tab("contents");
 }
 
@@ -122,7 +122,8 @@ function card(f) {
 function empty(x) {
   const say = (icon, title, body) => [h("div", "a3-first", h("span", "a3-first-icon", i3(icon)), h("h2", "t-heading", title), h("p", "t-body-small", body))];
   if (x.mode === "redirect") return say("drive", "This share opens Google Drive", "Guests go straight to the folder, so there is no gallery to show here.");
-  if (data.folders || x.index?.last?.status === "failed") return say(data.folders ? "folder" : "alert", data.folders ? "No files yet" : "The folder couldn’t be read", data.folders ? "Files show up here after the folder is read again." : "Open the menu and choose Sync from Drive to try again.");
+  if (x.index?.last?.status === "failed") return say("alert", "The folder couldn’t be read", "Open the menu and choose Sync from Drive to try again.");
+  if (data.folders) return say("folder", "No files yet", "Files show up here after the folder is read again.");
   if (x.index?.active) return say("hourglass", "Reading the folder", "The files show up here when it is done.");
   return say("folder", "The folder hasn’t been read yet", "Open the menu and choose Sync from Drive to read it now.");
 }
@@ -164,11 +165,6 @@ export function renderShare() {
   $("share-title").textContent = (!bad && x?.label) || "Share";
   if (bad) return draw($("share-none"), [slug, trouble], lost);
   if (!ready) return;
-  const at = x.index?.indexedAt || 0;
-  if (at > Math.max(asked, data.share.index?.indexedAt || 0)) { // the folder was read again meanwhile
-    asked = at;
-    loadShare().catch(() => {});
-  }
   document.title = `${x.label} · Arukura`;
   draw($("share-acts"), [slug, x.mode], () => topButtons(x));
   draw($("share-facts"), [slug, x.state, x.expiresAt, x.hasPin, x.requireAuth, x.mode, x.stats.opens], () => facts(x));

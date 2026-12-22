@@ -91,7 +91,7 @@ function paint() {
   $("shares-loading").hidden = true;
   $("shares-table").hidden = !rows.length;
   $("shares-none").hidden = rows.length > 0;
-  $("shares-q").closest(".c-search-field").classList.toggle("is-few", all.length < 9);
+  $("shares-q").closest(".c-search-field").classList.toggle("is-few", all.length < 9 && !q);
   if (!rows.length) draw($("shares-none"), [q, all.length], none);
   draw($("shares-rows"), rows.map((x) => [x.slug, x.label, x.state, x.index?.files, x.stats.opens, x.hasPin, x.requireAuth, x.mode]), () => rows.map(row));
   $("shares-count").textContent = rows.length === all.length ? plural(all.length, "share") : `${rows.length} of ${plural(all.length, "share")}`;

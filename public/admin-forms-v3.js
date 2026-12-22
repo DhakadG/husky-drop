@@ -102,6 +102,7 @@ export function makeForm(kind) {
   let saved = null; // told about a finished save
   let jumped = 0; // the last parts cannot scroll to the top, so a click wins over the scroll position
   let start = null; // the values the form opened with
+  let mounted = 0; // a save that ends after the form moved on must not touch it
 
   const sections = kind.sections(fields(prefix), { changed: () => changed(), link: () => link, form: () => form });
   const nav = h("nav", "a3-form-nav");
@@ -206,6 +207,8 @@ export function makeForm(kind) {
 
   function mount(slot, options) {
     ({ link = null, owner, saved } = options);
+    mounted += 1;
+    busy(false);
     slot.replaceChildren(form);
     form.classList.toggle("is-edit", !!link);
     for (const name of kind.newOnly) show(name, !link);
@@ -226,6 +229,7 @@ export function makeForm(kind) {
 
   const busy = (on) => {
     for (const b of document.querySelectorAll(`#${kind.id} [type=submit], [form="${kind.id}"]`)) b.disabled = on;
+    form.inert = on; // what is typed during a save would be lost
   };
 
   function failed(error) {
@@ -243,16 +247,23 @@ export function makeForm(kind) {
     if (!Object.keys(body).length) return toast("Nothing was changed.");
     if (kind.agree && !(await kind.agree(body, v))) return;
     alertBox.replaceChildren();
+    const mine = mounted;
+    const of = link?.slug || "";
+    const done = saved;
+    const focused = document.activeElement;
     busy(true);
+    let answer;
     try {
-      const answer = link ? await api(`${kind.base}/${encodeURIComponent(link.slug)}`, "PATCH", body) : await api(kind.base, "POST", body);
-      dropDraft();
-      saved(answer, v, body);
+      answer = of ? await api(`${kind.base}/${encodeURIComponent(of)}`, "PATCH", body) : await api(kind.base, "POST", body);
     } catch (error) {
-      failed(error);
-    } finally {
+      if (mine !== mounted) return toast(`Couldn’t save “${v.label.trim()}”.`, { kind: "error" });
       busy(false);
+      focused?.focus();
+      return failed(error);
     }
+    if (mine === mounted) busy(false);
+    if (draft()?.slug === of) dropDraft();
+    done(answer, v, body);
   }
 
   // The part at the top of the window is the current one.

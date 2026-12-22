@@ -7,6 +7,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 const PATH = "/api/admin/drive/folders";
 let here = null; // { id, name }; the top of My Drive cannot be chosen
 let visit = 0;
+let session = 0; // each opening of the dialog
 
 function row(folder) {
   const b = h("button", "a3-folder t-body-small", i3("folder"), h("span", "", folder.name), i3("chevron-right"));
@@ -62,21 +63,25 @@ $("folders-new").addEventListener("submit", async (event) => {
   const name = input.value.trim();
   const button = event.submitter;
   if (!name || !here) return input.focus();
+  const mine = session;
   if (button) button.disabled = true;
   $("folders-err").textContent = "";
   try {
     const { folder } = await api(PATH, "POST", { name, parentId: here.id });
+    if (mine !== session) return; // closed meanwhile, perhaps open again elsewhere
     input.value = "";
     await walk(folder.id);
   } catch {
-    $("folders-err").textContent = "Couldn’t make the folder. Try again.";
+    if (mine === session) $("folders-err").textContent = "Couldn’t make the folder. Try again.";
   } finally {
-    if (button) button.disabled = false;
+    if (button && mine === session) button.disabled = false;
   }
 });
 
 export function pickFolder({ automatic = false } = {}) {
   const dialog = $("folders");
+  session += 1;
+  $("folders-new").querySelector("[type=submit]").disabled = false;
   here = null;
   $("folders-auto").hidden = !automatic;
   $("folders-err").textContent = $("folders-name").value = "";

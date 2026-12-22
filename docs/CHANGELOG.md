@@ -27,6 +27,23 @@ the way they are. Goal-by-goal status for the September round lives in
   checked first.
 - **Fixed:** the Save button at the end of the form could be pressed twice.
 
+Review round (CodeRabbit), across the v3 admin:
+
+- **A save belongs to the item it was started on.** Leaving the page, or opening
+  another drop or share, while a save was running could write the answer to the
+  wrong one or replace the new form. The form is locked while it saves.
+- **"First view" mail for a guest who opened the page before signing in.** The visit
+  was already counted, so the name never arrived. It is now sent on its own.
+- **"Up to date with Drive" is only said when Drive answered.** Before, the list we
+  already had was shown as if it had just been read.
+- The share page counts today's visits too, and `lastDay` includes visits that are
+  not in SQLite yet.
+- Taking an upload off the live list is logged as `livedismiss`. It used to look
+  like a guest who left without sending files.
+- "Every day" is a choice of its own for reading a folder again. It used to mean
+  "whatever the site does", which is now called "Default".
+- `expiresAt: 0` is refused as a date in the past. Only `null` means never.
+
 ## 2026-12-22 — Arukura v3 admin: shares list and detail (PR 7c-1)
 
 `/admin/shares?ui=3` and `/admin/shares/<slug>?ui=3`.

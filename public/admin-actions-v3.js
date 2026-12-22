@@ -68,6 +68,8 @@ async function patch(state, links, body, kind) {
   return ok;
 }
 
+const MOST = 100; // what deleteLinks takes
+
 // Drops go in one call: see deleteLinks on the server. Shares go one at a time.
 async function drop(state, links, kind) {
   const slugs = links.map((l) => l.slug);
@@ -112,6 +114,10 @@ export function actions(state, redraw, kind = DROP) {
     },
     unarchive: (links) => change(links, { archived: false }, "taken out of the archive"),
     remove: async (links) => {
+      if (links.length > MOST) {
+        toast(`Delete at most ${MOST} at a time.`, { kind: "error" });
+        return false;
+      }
       const one = links.length === 1;
       const sure = await ask({
         title: one ? `Delete “${links[0].label}”?` : `Delete ${count(links.length, kind)}?`,

@@ -117,7 +117,7 @@ export function fromShare(x) {
     ...empty, ...Object.fromEntries(LOOK.map((k) => [k, x.theme[k] || empty[k]])), ...Object.fromEntries(FLAGS.map((k) => [k, x[k]])),
     label: x.label, slug: x.slug, folders: JSON.stringify(x.folderIds.map((id, i) => ({ id, name: x.folderNames[i] || id }))),
     closes: x.expiresAt ? dayValue(x.expiresAt) : "", access: x.requireAuth ? "google" : x.hasPin ? "pin" : "anyone", both: x.requireAuth && x.hasPin,
-    schedule: x.indexSchedule === "daily" ? "" : x.indexSchedule || "", drive: x.mode === "redirect",
+    schedule: x.indexSchedule || "", drive: x.mode === "redirect",
   };
 }
 

@@ -20,7 +20,9 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   same listing); default is by name.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
-> - `POST /api/share/opened` `{slug}` - share open counter (DO-batched).
+> - `POST /api/share/opened` `{slug, again?}` - share open counter (DO-batched).
+>   `again: true` is sent when a guest signed in after the visit was counted:
+>   it records the viewer and adds no second open.
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists
 >   files with 15-min signed download URLs + short-lived thumbnail URLs.
 > - `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
@@ -249,11 +251,13 @@ Body: `{id?, slug?}`. Returns `{ok, closed}`.
 Dismisses stuck or abandoned live transfers from the admin dashboard. `id`
 closes one session; `slug` without `id` closes every live session for that
 link. This only clears live dashboard state; completed Drive files stay in
-Drive.
+Drive. It is logged as `livedismiss`, an action of the owner.
 
 ### `GET /api/admin/link/:slug`
 
-Returns `{link, uploads, count, totalBytes, active}`.
+Returns `{link, uploads, count, totalBytes, active}`. With `?fresh=1` the list is
+read from Drive again and `synced` says whether that worked; when it is `false`,
+`uploads` is the list we already had.
 
 ### `POST /api/admin/links`
 

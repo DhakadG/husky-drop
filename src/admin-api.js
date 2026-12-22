@@ -4,6 +4,7 @@
 
 import {
   APP_NAME,
+  addShareStats,
   clamp,
   expiryFrom,
   cleanText,
@@ -29,6 +30,7 @@ import {
   liveStub,
   logEvent,
   recentEvents,
+  syncUploads,
 } from "./store.js";
 import { adminShare, createShareRecord, getAllShares, revokeSharePermissions, shareIndexStates } from "./share-admin.js";
 import { ensureLinkFolder } from "./drop-api.js";
@@ -266,7 +268,8 @@ export async function linkDetail(env, slug, url) {
   const link = await env.KV.get(`link:${slug}`, "json");
   if (!link) return json({ error: "link not found" }, 404);
   const fresh = url?.searchParams.get("fresh") === "1";
-  const uploads = await getUploads(env, slug, fresh);
+  const drive = fresh ? await syncUploads(env, slug) : null;
+  const uploads = drive?.length ? drive : await getUploads(env, slug);
   const active = (await liveSnapshot(env)).filter((s) => s.slug === slug);
   const totalBytes = uploads.reduce((t, u) => t + (u.s || 0), 0);
   return json({
@@ -275,6 +278,7 @@ export async function linkDetail(env, slug, url) {
     count: uploads.length,
     totalBytes,
     active,
+    ...(fresh ? { synced: !!drive } : {}), // false: the list is the one we already had
   });
 }
 
@@ -298,15 +302,7 @@ export async function adminOverview(env) {
   const allShareStats = await Promise.all(shares.map((share) => env.KV.get(`sstats:${share.slug}`, "json")));
   const indexStates = await shareIndexStates(env, shares);
   for (const [i, share] of shares.entries()) {
-    const base = allShareStats[i] || {};
-    const delta = shareStatDeltas.get(share.slug) || {};
-    shareRows.push(adminShare(share, {
-      opens: (Number(base.opens) || 0) + (Number(delta.opens) || 0),
-      downloads: (Number(base.downloads) || 0) + (Number(delta.downloads) || 0),
-      bytes: (Number(base.bytes) || 0) + (Number(delta.bytes) || 0),
-      views: (Number(base.views) || 0) + (Number(delta.views) || 0),
-      viewers: { ...(base.viewers || {}), ...(delta.viewers || {}) },
-    }, indexStates[i]));
+    shareRows.push(adminShare(share, addShareStats(allShareStats[i], shareStatDeltas.get(share.slug)), indexStates[i]));
   }
   shareRows.sort((a, b) => b.createdAt - a.createdAt);
   const lastDays = await lastActiveDays(env, [...links.map((x) => x.slug), ...shares.map((x) => `share:${x.slug}`)]);

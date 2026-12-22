@@ -457,6 +457,7 @@ async function main() {
   const setClose = async (body) => worker.fetch(request("/api/admin/links/spiti", { method: "PATCH", headers: { authorization: "Bearer test-admin", "content-type": "application/json" }, body: JSON.stringify(body) }), env);
   assert.equal((await (await setClose({ expiresAt: closes })).json()).expiresAt, closes);
   assert.equal((await setClose({ expiresAt: Date.now() - 1000 })).status, 400, "a date that has passed is refused, not stored");
+  assert.equal((await setClose({ expiresAt: 0 })).status, 400, "zero is a date in 1970, not never");
   assert.equal((await env.KV.get("link:spiti", "json")).expiresAt, closes);
   assert.ok((await (await setClose({ expiresAt: closes * 2 })).json()).expiresAt <= Date.now() + 30 * 86400_000, "capped at 30 days");
   assert.equal((await (await setClose({ expiresAt: null })).json()).expiresAt, null, "null means never");
@@ -1735,6 +1736,15 @@ async function main() {
       .filter(({ body }) => body?.record?.t === "share-open")
       .map(({ body }) => body.record.m);
     assert.equal(mails.length, 1, "one mail for a guest's first view");
+    // Opened before signing in: the second call adds the name, not a second open.
+    viewerSeen = false;
+    const before = openCalls.length;
+    const again = (cookie) => worker.fetch(new Request("https://drop.test/api/share/opened", { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ slug: "gated-share", again: true }) }), driveEnv);
+    assert.equal((await again("")).status, 200);
+    assert.equal(openCalls.length, before, "nothing to add for a guest without a name");
+    assert.equal((await again(viewerCookie)).status, 200);
+    assert.deepEqual(openCalls.slice(before).filter(({ path }) => path === "/share-stat" || path === "/event").map(({ path, body }) => [path, body.opens, body.viewer?.email]), [["/share-stat", 0, "viewer@example.com"]]);
+    assert.equal(mails.pop() && mails.length, 1, "and it still sends the first-view mail");
     assert.match(mails[0].subject, /opened Updated Gallery$/);
     viewerSeen = false;
     await setShare({ disabled: true });
@@ -1774,8 +1784,19 @@ async function main() {
     const stored = await driveEnv.KV.get("share:gated-share");
     const onDrive = JSON.stringify({ ...JSON.parse(stored), mode: "redirect", permissionIds: { "nested-folder": "perm-1" } });
     await driveEnv.KV.put("share:gated-share", onDrive);
+    const drive = globalThis.fetch;
+    const revoked = [];
+    globalThis.fetch = async (input, init = {}) => {
+      if (!String(input).includes("/permissions/")) return drive(input, init);
+      revoked.push(init.method);
+      return new Response(null, { status: 204 });
+    };
     assert.equal((await setShare({ mode: "gallery", expiresAt: 1 })).status, 400);
     assert.equal(await driveEnv.KV.get("share:gated-share"), onDrive, "a refused save leaves Drive access alone");
+    assert.deepEqual(revoked, [], "and asks Drive for nothing");
+    assert.equal((await setShare({ mode: "gallery" })).status, 200);
+    assert.deepEqual(revoked, ["DELETE"], "an accepted one takes the access away");
+    globalThis.fetch = drive;
     await driveEnv.KV.put("share:gated-share", stored);
   });
 

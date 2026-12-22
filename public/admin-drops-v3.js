@@ -104,10 +104,10 @@ function paint() {
   $("drops-table").hidden = !rows.length;
   $("drops-none").hidden = rows.length > 0;
   $("drops-filter").hidden = !all;
-  $("drops-q").closest(".c-search-field").classList.toggle("is-few", all < 9);
+  $("drops-q").closest(".c-search-field").classList.toggle("is-few", all < 9 && !view.q);
   if (!rows.length) draw($("drops-none"), [view, all], none);
   const marks = [picking, [...picked]];
-  draw($("drops-head"), [view, marks, rows.length], () => head(rows));
+  draw($("drops-head"), [view, marks, rows.map((r) => r.slug)], () => head(rows));
   draw($("drops-rows"), [rows, marks], () => rows.map(row));
   $("drops-count").textContent = `${rows.length === all ? "" : `${rows.length} of `}${all} ${all === 1 ? "drop" : "drops"}`;
   $("drops-bulk").hidden = !picking;

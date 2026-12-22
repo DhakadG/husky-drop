@@ -4,7 +4,7 @@ import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
-import { leaveShare, openShare, renderShare } from "./admin-share-v3.js";
+import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -160,6 +160,7 @@ async function refresh() {
     (slow || !state.series) && api("/api/admin/timeseries?days=62"),
     (slow || !state.failed) && api("/api/admin/pipelines"),
     route.view === "drop" && loadDrop(),
+    route.view === "share" && loadShare(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
@@ -220,7 +221,7 @@ $("load-retry").addEventListener("click", () => {
   polls = 0;
   return refresh();
 });
-$("logout").addEventListener("click", async () => {
+for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", async () => {
   await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
   location.reload();
 });
