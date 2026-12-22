@@ -2,6 +2,7 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
+import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, whenIndexed } from "./library-index-v3.js";
 import { openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
@@ -18,8 +19,9 @@ const LISTS = {
   timeline: { name: "Timeline" },
   search: { name: "Search" },
   people: { name: "People" },
+  duplicates: { name: "Duplicates" },
 };
-const isFound = (id) => id === "timeline" || id === "search" || id === "people"; // answered from the index
+const isFound = (id) => ["timeline", "search", "people", "duplicates"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -89,6 +91,10 @@ function drawFolder(view) {
 const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
+  if (view.id === "duplicates") {
+    drawDuplicates(view, () => draw(view));
+    return countDuplicates();
+  }
   drawFound(view, size, () => draw(view));
   $("faces").hidden = view.id !== "people" || !index.data;
   $("faces").replaceChildren(...($("faces").hidden ? [] : faces(view.ask, () => select(true))));
@@ -184,7 +190,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -270,8 +276,9 @@ function viewOf(id) {
   const order = $("sort").value;
   const ask = isFound(id) ? readAsk(id === "timeline" ? "" : location.search) : null;
   const list = isList(id);
-  const key = `${id} ${ask ? writeAsk(ask) : list ? "" : order}`;
-  if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, limit: PHOTOS_AT_ONCE, loaded: true }) });
+  const group = (id === "duplicates" && new URLSearchParams(location.search).get("group")) || "";
+  const key = `${id} ${group} ${ask ? writeAsk(ask) : list ? "" : order}`;
+  if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, group, limit: PHOTOS_AT_ONCE, loaded: true }) });
   return seen.get(key);
 }
 
@@ -390,6 +397,7 @@ startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 whenIndexed(() => {
   indexChanged();
+  countDuplicates();
   if (now?.ask && index.state !== "off") draw(now);
 });
 

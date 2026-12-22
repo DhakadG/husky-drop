@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/vendor/photoswipe.css" />
 <link rel="stylesheet" href="/v3-viewer.css" />
 <link rel="stylesheet" href="/share-viewer-v3.css" />
+<link rel="stylesheet" href="/library-duplicates-v3.css" />
 <link rel="stylesheet" href="/library-v3.css" />
 </head>
 <!-- The owner's library, served for /library and /library/*. It holds no data:
@@ -41,6 +42,7 @@
       <li><a class="c-rail-link" href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
       <li><a class="c-rail-link" href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
       <li><a class="c-rail-link" href="/library/people" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+      <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
       <li><a class="c-rail-link" href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
     </ul>
     <div class="c-rail-section" id="rail-recent" hidden>
@@ -80,6 +82,7 @@
     </header>
     <div class="b3-chips" id="chips" role="group" aria-label="Filters" hidden></div>
     <nav class="b3-faces" id="faces" aria-label="People" hidden></nav>
+    <div class="b3-dupes" id="dupes" hidden></div>
     <h2 class="t-label b3-part" id="cards-title" hidden>Folders</h2>
     <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
     <div id="notes" class="b3-notes"></div>
@@ -115,6 +118,7 @@
   <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="more-title">More</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
   <a class="b3-file" href="/library/videos" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg></span><span class="b3-file-text"><span class="t-label">Videos</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/people" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">People</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <div class="b3-file"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span><span class="b3-file-text"><span class="t-label">Storage</span><span class="t-caption" id="more-storage">Not known yet</span></span></div>
   <a class="b3-file" href="/admin?ui=3"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg></span><span class="b3-file-text"><span class="t-label">Admin</span><span class="t-caption">Drops, shares, people, system</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>

@@ -3,6 +3,7 @@
 import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
+import { listApart, setApart, trashCopies } from "./library-duplicates.js";
 import { listPeople, tagPeople } from "./library-people.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
@@ -114,6 +115,7 @@ export function libraryThumb(request, env, ctx, [id, rev, size = "base"]) {
 function libraryItem(request, env, ctx, [kind, ...parts]) {
   if (kind === "index") return indexPage(env, parts);
   if (kind === "people") return listPeople(env);
+  if (kind === "duplicates") return listApart(env);
   if (kind === "file") return libraryFile(request, env, ctx, parts[0]);
   if (kind === "zip") return libraryZipFile(env, parts[0]);
   if (kind === "thumb") return libraryThumb(request, env, ctx, parts);
@@ -121,6 +123,8 @@ function libraryItem(request, env, ctx, [kind, ...parts]) {
 }
 
 function libraryPost(request, env, p) {
+  if (p === "duplicates") return setApart(request, env);
+  if (p === "duplicates/trash") return trashCopies(request, env);
   if (p === "index") return readOn(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
   if (p === "zip") return libraryZip(request, env);

@@ -3,6 +3,7 @@
 // followed. In any other shared folder a shortcut stays hidden, because it can
 // point to something the owner never meant to share.
 import { accessToken, driveCreateFolder, driveEnsureFolder, driveFileMeta, driveFileMetaCached, driveListFolder } from "./drive.js";
+import { driveList, driveMeta, driveTrash } from "./library-drive.js";
 import { cleanText, json } from "./util.js";
 
 const FOLDER = "application/vnd.google-apps.folder";
@@ -51,6 +52,22 @@ export async function createAlbum(request, env) {
   const home = await driveEnsureFolder(env, ALBUMS_FOLDER, env.DRIVE_PARENT_ID || undefined);
   const made = await driveCreateFolder(env, name, home.id, { arukuraAlbum: "1" });
   return json({ folder: made.id });
+}
+
+// Before `copy` goes to the trash: each album that shows it gets `keep` in its place.
+// Shortcuts that the owner made elsewhere in Drive are left alone.
+export async function switchInAlbums(env, copy, keep) {
+  const pointing = async (id) => (await driveList(env, { q: `shortcutDetails.targetId='${id}' and trashed=false`, fields: "files(id,name,parents)", pageSize: "50" })).files || [];
+  const old = await pointing(copy.id);
+  if (!old.length) return;
+  const has = new Set((await pointing(keep.id)).map((s) => s.parents?.[0]));
+  const tok = await accessToken(env);
+  await Promise.all(old.map(async (shortcut) => {
+    const album = shortcut.parents?.[0];
+    if (!album || !isAlbum(await driveMeta(env, album, "appProperties"))) return;
+    if (!has.has(album) && !(await addShortcut(env, tok, album, { id: keep.id, name: shortcut.name }))) throw new Error("an album did not take the kept copy");
+    await driveTrash(env, shortcut.id, true);
+  }));
 }
 
 async function addShortcut(env, tok, folder, { id, name }) {

@@ -296,6 +296,12 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
   `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person
   without photos is not kept.
+- `POST /api/library/duplicates/trash` with `{keep, ids: [up to 6]}` moves copies of the file `keep` to the
+  Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
+  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
+  a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
+- `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates; `POST` with
+  `{key, apart: true or false}` adds or removes one. The groups themselves are found in the page, from the index.
 - `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.

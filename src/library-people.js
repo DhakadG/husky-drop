@@ -1,19 +1,13 @@
 // Who is in a photo, as the owner tagged it by hand. Kept in one R2 object and
 // sent only to the owner: a guest's page never learns that tags exist.
 import { validId } from "./library-drive.js";
+import { readJson, updateJson } from "./r2-json.js";
 import { cleanText, json } from "./util.js";
 
 const TAGS = "library/people.json"; // { people: [{ id, name, files: [fileId] }] }
 const AT_ONCE = 2000; // 1,000 tiles, each with a RAW file
 const PEOPLE_MAX = 500;
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-
-async function load(env) {
-  const obj = await env.MEDIA_BUCKET.get(TAGS);
-  // An unreadable list must not be taken for an empty one: the next tag would replace it.
-  return { etag: obj?.etag, people: obj ? (await obj.json()).people : [] };
-}
-const save = (env, people, etag) => env.MEDIA_BUCKET.put(TAGS, JSON.stringify({ people }), etag ? { onlyIf: { etagMatches: etag } } : undefined);
 
 const idsOf = (list) => [...new Set(Array.isArray(list) ? list : [])].filter((id) => typeof id === "string" && validId(id));
 
@@ -31,18 +25,26 @@ export function tagged(people, { id, name, add, remove }) {
   return { id: person.id, added, removed: remove.filter((f) => had.has(f)), people: files.length ? [...others, { ...person, files }] : others };
 }
 
-async function change(env, ask, tries = 4) {
-  const { people, etag } = await load(env);
-  const next = tagged(people, ask);
-  if (!next) return json({ error: "this person has no photos any more" }, 404);
-  if (next.people.length > PEOPLE_MAX) return json({ error: `up to ${PEOPLE_MAX} people` }, 400);
-  if (await save(env, next.people, etag)) return json(next);
-  if (tries <= 1) return json({ error: "another tab is tagging too. Try again" }, 409);
-  return change(env, ask, tries - 1);
+async function change(env, ask) {
+  let next;
+  const saved = await updateJson(env, TAGS, { people: [] }, ({ people }) => {
+    next = tagged(people, ask);
+    return next && next.people.length <= PEOPLE_MAX ? { people: next.people } : null;
+  });
+  if (saved) return json(next);
+  if (saved === false) return json({ error: "another tab is tagging too. Try again" }, 409);
+  return next ? json({ error: `up to ${PEOPLE_MAX} people` }, 400) : json({ error: "this person has no photos any more" }, 404);
+}
+
+// The copy that stays gets the tags of the copies that go. Those keep theirs, for an undo.
+export async function shareTags(env, from, to) {
+  const lacks = (p) => !p.files.includes(to) && p.files.some((id) => from.includes(id));
+  const saved = await updateJson(env, TAGS, { people: [] }, ({ people }) => (people.some(lacks) ? { people: people.map((p) => (lacks(p) ? { ...p, files: [...p.files, to] } : p)) } : null));
+  if (saved === false) throw new Error("the tags did not move");
 }
 
 const off = () => json({ error: "tags need the media bucket", code: "off" }, 503);
-export const listPeople = async (env) => (env.MEDIA_BUCKET ? json({ people: (await load(env)).people }) : off());
+export const listPeople = async (env) => (env.MEDIA_BUCKET ? json((await readJson(env, TAGS, { people: [] })).value) : off());
 
 // { id or name, add: [fileId], remove: [fileId] }
 export async function tagPeople(request, env) {

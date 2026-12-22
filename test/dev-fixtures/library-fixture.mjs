@@ -43,7 +43,10 @@ const CAMERAS = [["Fujifilm X-T5", 6], ["iPhone 15 Pro", 4], ["Sony ILCE-7M4", 3
 const indexed = (i) => {
   const { link, ...f } = i % 9 === 4 ? video(i) : file(i, i % 11 === 0 ? { name: `Himachal_${i}.jpg` } : {});
   const at = Date.now() - i * 0.7 * DAY;
-  return { ...f, in: ["trip", "day3", "wedding", "camera"][i % 4], at, taken: at, cam: CAMERAS[i % CAMERAS.length], mine: 1 };
+  // 20 to 26 are copies, and 26 belongs to somebody else; 30 and 31 only look the same.
+  const same = { 21: 20, 22: 20, 24: 23, 26: 25 }[i] ?? i;
+  const twin = { ...f, rev: `r${same}`, size: 4.2e6 + same * 1e5, ...([20, 21, 22, 23, 24, 25, 26].includes(i) && { name: `IMG_${2000 + same}.jpg`, thumb: true }), ...([30, 31].includes(i) && { name: "IMG_2050.jpg", size: 5e6 }), ...(i === 26 && { mine: 0 }) };
+  return { mine: 1, ...twin, in: ["trip", "day3", "wedding", "camera"][i % 4], at, taken: at, cam: CAMERAS[i % CAMERAS.length] };
 };
 const INDEX_FOLDERS = [["trip", "Himachal trip 2026", "root"], ["day3", "Day 3 · Spiti", "trip"], ["wedding", "Wedding · Sana & Kabir", "root"], ["camera", "Camera uploads", "root"]].map(([id, name, up]) => ({ id, name, in: up }));
 const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Array.from({ length: 700 }, (_, i) => indexed(i)) }];
@@ -60,6 +63,7 @@ function indexFixture(url, request) {
   return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live, next: null, skip: [] };
 }
 
+let apart = [];
 let people = [["sana", "Sana", 3], ["kabir", "Kabir", 4], ["lena", "Lena", 9]].map(([id, name, n]) => ({ id, name, files: PAGES[1].files.filter((_, i) => i % n === 0).map((f) => f.id) }));
 function peopleFixture(body) {
   if (!body) return { people };
@@ -70,6 +74,11 @@ function peopleFixture(body) {
 
 export function libraryFixture(url, request, body) {
   if (url.pathname.endsWith("/people")) return peopleFixture(body);
+  if (url.pathname.endsWith("/duplicates/trash")) return { done: body.ids, failed: [] };
+  if (url.pathname.endsWith("/duplicates")) {
+    if (body) apart = [...apart.filter((k) => k !== body.key), ...(body.apart ? [body.key] : [])];
+    return { keys: apart };
+  }
   if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
   // p1 stays, as when Drive refuses one file.
   if (/\/(trash|restore)$/.test(url.pathname)) return { done: body.ids.filter((id) => id !== "p1"), failed: body.ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) };

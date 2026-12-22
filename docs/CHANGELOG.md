@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: duplicates (PR 12)
+
+- **A Duplicates page lists files that are in Drive more than once**, by Drive's own checksum and the size. The
+  page finds them in the search index, so this costs no request to Drive.
+- **The last good copy never goes.** The index can be a day old, so the server asks Drive again: the copy that
+  stays must be there, belong to the owner, and have the same checksum as each copy that goes.
+- The oldest copy of the owner stays unless another is chosen. A copy of somebody else is never the one kept,
+  because that person can delete it.
+- Albums that show a trashed copy switch to the kept one first. If an album cannot switch, its photo stays.
+- Files with the same name and size but another checksum are shown last and are never offered for the trash.
+
 ## 2026-12-22 — Arukura v3 library: closer to the design
 
 - Phone sheets have the design's larger title and a handle; pulling it down closes the sheet.
