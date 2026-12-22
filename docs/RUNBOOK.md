@@ -205,3 +205,7 @@ self.addEventListener("activate", (event) => event.waitUntil((async () => {
 - **Google refresh token** — `node scripts/get-refresh-token.mjs`, then
   `npx wrangler secret put GOOGLE_REFRESH_TOKEN`. Everything Drive-side is down
   until this is right, so do it deliberately.
+- **Signing secret** (`SHARE_SIGNING_KEY`, or `ADMIN_TOKEN` where it is not set) —
+  the unsubscribe links of the album e-mails are keyed with it. After a change
+  the old links and the old `nomail:` records no longer match, so guests who
+  unsubscribed can get e-mail again when they visit.

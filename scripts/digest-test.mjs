@@ -1,6 +1,8 @@
 // The album e-mail: who is remembered, who gets one, and how it is stopped. Nothing is really sent.
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
+import { viewerCookie } from "../src/auth.js";
+import { makePinFields } from "../src/util.js";
 import { noteFollower, sendDigests, unsubscribe } from "../src/share-digest.js";
 
 const DAY = 86_400_000;
@@ -13,6 +15,7 @@ globalThis.Date = class extends RealDate {
 let refuse = false;
 let batches = [];
 globalThis.fetch = async (url, init) => {
+  if (String(url).includes("googleapis.com")) return new Response("{}", { status: 500 }); // Drive is not part of this
   assert.equal(String(url), "https://api.resend.com/emails/batch");
   if (refuse) return new Response("daily_quota_exceeded", { status: 429 });
   batches.push({ key: init.headers["idempotency-key"], mails: JSON.parse(init.body) });
@@ -27,7 +30,7 @@ const env = {
   KV: {
     get: async (k, type) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k).value) : kv.get(k).value) : null),
     getWithMetadata: async (k) => ({ value: kv.get(k)?.value ?? null, metadata: kv.get(k)?.metadata ?? null }),
-    put: async (k, value, { metadata } = {}) => void kv.set(k, { value, metadata }),
+    put: async (k, value, { metadata, expiration } = {}) => void kv.set(k, { value, metadata, expiration }),
     delete: async (k) => void kv.delete(k),
     list: async ({ prefix = "" } = {}) => ({ keys: [...kv].filter(([k]) => k.startsWith(prefix)).map(([name, { metadata }]) => ({ name, metadata })), list_complete: true }),
   },
@@ -71,7 +74,10 @@ await settings(true);
 refuse = true;
 assert.equal((await night()).length, 0);
 refuse = false;
+const until = kv.get(followers()[0]).expiration;
+assert.equal(until, Math.floor(kv.get(followers()[0]).metadata.seen / 1000) + 365 * 86400);
 let [mail, ...more] = await night();
+assert.equal(kv.get(followers()[0]).expiration, until, "a mail does not keep a guest for longer");
 assert.equal(more.length, 0);
 assert.deepEqual(mail.to, ["Asha@example.com"], "after a refusal the next night tells it");
 assert.equal(mail.subject, "2 new items in Trip <b>2026</b>");
@@ -100,7 +106,11 @@ assert.equal((await night()).length, 0, "stopped");
 await unsubscribe(env, new URL(`${stop}&on=1`));
 banned = "asha@example.com";
 assert.equal((await night()).length, 0, "blocked");
+assert.deepEqual(followers(), [], "and not in the way of others");
 banned = "";
+clock -= DAY; // the visit was before the last file
+await visit();
+clock += DAY;
 await set("share:trip", { ...share, expiresAt: clock - 1 });
 assert.equal((await night()).length, 0, "closed");
 await set("share:trip", { ...share, createdAt: 6 });
@@ -108,6 +118,31 @@ assert.equal((await night()).length, 0, "another album under the same address");
 await set("share:trip", share);
 assert.equal((await night()).length, 1);
 assert.equal((await unsubscribe(env, new URL("https://x.test/api/unsubscribe?u=short"))).status, 400);
+
+// Ninety who stopped the mails and have waited longest do not hold up the others.
+clock += DAY;
+add("n5");
+for (let i = 0; i < 90; i++) {
+  const id = String(i).padStart(32, "0");
+  kv.set(`follow:trip:${id}`, { value: "", metadata: { mail: `g${i}@example.com`, seen: 1, told: 1, made: share.createdAt, site: "https://x.test" } });
+  kv.set(`nomail:${id}`, { value: "1" });
+}
+assert.deepEqual((await night()).map((m) => m.to[0]), ["Asha@example.com"]);
+
+// The listing itself remembers a guest: after the PIN, not before it.
+await set("share:trip", { ...share, ...(await makePinFields("2468")) });
+for (const key of followers()) kv.delete(key);
+const cookie = (await viewerCookie(env, { email: "ravi@example.com", name: "Ravi" })).split(";")[0];
+const openAlbum = async (pin) => {
+  const jobs = [];
+  await worker.fetch(new Request("https://x.test/api/share/list", { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ slug: "trip", pin }) }), env, { waitUntil: (job) => jobs.push(job) }).catch(() => null);
+  await Promise.allSettled(jobs);
+  return followers().map((k) => kv.get(k).metadata.mail);
+};
+assert.deepEqual(await openAlbum("1111"), [], "a wrong PIN");
+clock += 120_000; // the wait after a wrong one
+assert.deepEqual(await openAlbum("2468"), ["ravi@example.com"]);
+await set("share:trip", share);
 
 const list = await worker.fetch(new Request("https://x.test/api/share/list", { method: "POST", headers: { "content-type": "application/json" }, body: '{"slug":"trip"}' }), env, { waitUntil: () => assert.fail("no visit before the sign-in") }).catch((e) => e);
 assert.equal(list.status, 401);
