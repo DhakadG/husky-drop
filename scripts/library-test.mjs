@@ -126,4 +126,5 @@ assert.deepEqual(crumbs({ id: "videos", name: "Videos" }), []);
 const html = await fs.readFile("public/library-v3.html", "utf8");
 const scripts = await Promise.all(["library-v3.js", "library-view-v3.js", "library-select-v3.js"].map((name) => fs.readFile(`public/${name}`, "utf8")));
 for (const [, id] of scripts.join("").matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), `#${id} is missing`);
+for (const path of ["thumb/photo/abc/huge", "thumb/photo/..", "thumb/a%2Fb/abc"]) assert.equal((await libraryApi(new Request("https://x/"), { GOOGLE_CLIENT_ID: "x" }, {}, new URL(`https://x/api/library/${path}`))).status, 404, path);
 console.log("library-test: ok");

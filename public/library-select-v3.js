@@ -82,7 +82,7 @@ function click(event) {
 
 // ---- Download ----
 
-const follow = (href, name = "") => Object.assign(document.createElement("a"), { href, download: name }).click();
+export const follow = (href, name = "") => Object.assign(document.createElement("a"), { href, download: name }).click();
 
 async function save(files) {
   if (files.length > ZIP_MAX) return toast(`One ZIP holds up to ${ZIP_MAX.toLocaleString("en")} files. Choose fewer.`, { kind: "error" });

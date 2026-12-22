@@ -4,6 +4,18 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: the photo viewer (PR 11b)
+
+- **A click opens the photo here instead of in Google Drive.** Ctrl-click still opens Drive.
+- **It has the look of the guest viewer but not its engine.** That one is built on share links, tokens
+  and visitor statistics, and the library has none of them.
+- **The address names the photo** (`?item=`), so Back closes the viewer and a reload opens it again.
+  A photo that is not among those loaded so far is not searched for: the page opens without it.
+- Photos show Drive's large picture; the original comes with Download. Videos play the original
+  file. One that the browser cannot play offers Drive and Download; PR 18 adds previews.
+- Info shows the camera, the day and the folder once the index was loaded in this tab.
+- Near the end the next page is loaded, as in the folder.
+
 ## 2026-12-22 — Arukura v3 library: selecting photos, trash, download and error lines (PR 11a)
 
 - **Trash takes only the owner's own files,** and the server checks each one in Drive, whatever the

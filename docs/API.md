@@ -277,7 +277,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `GET /api/library/card?folder=` returns `{count, more, cover?: {id, rev}}`; `more` means
   over 1,000 items. `{closed: true}` means deleted or not shared.
 - `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
-- `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side. It is not stored in R2.
+- `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side; with `/max` at the end it is
+  the large one for the viewer. Neither is stored in R2.
 
 - `POST /api/library/trash` `{ids}` moves 1 to 20 files to the Drive trash; `POST /api/library/restore`
   takes them out again. Both answer `{done, failed: [{id, why}]}`. Each file is checked in Drive

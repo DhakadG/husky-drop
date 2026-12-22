@@ -94,6 +94,12 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-more { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-16) 0; color: var(--color-text-2); }
 .b3-more p { margin: 0; }
 
+.b3-video { width: 100%; height: 100%; display: grid; place-items: center; }
+.b3-video video { max-width: 100%; width: 100%; height: 100%; object-fit: contain; }
+
+.vw3:has(.pswp__item[aria-hidden="false"] .b3-video) .vw3-keys { display: none; } /* they would cover the video's controls */
+.library3 .vw3-info .c-viewer-info-head { margin-top: 0; padding-top: var(--space-4); }
+
 /* Selecting: the bar floats over the photos. */
 #banner:empty { display: none; }
 #banner .c-notice__text { flex: 1; }

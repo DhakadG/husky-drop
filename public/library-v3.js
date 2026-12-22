@@ -5,6 +5,7 @@ import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-d
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { gone, index, openIndex, whenIndexed } from "./library-index-v3.js";
 import { openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
@@ -304,6 +305,7 @@ async function show({ focus = false } = {}) {
     mark(id);
   }
   if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
+  viewerPage();
   watch();
 }
 
@@ -319,7 +321,7 @@ function goTo(href) {
   show({ focus: true });
 }
 history.scrollRestoration = "manual";
-addEventListener("popstate", () => show());
+addEventListener("popstate", () => viewerStep() || show());
 addEventListener("scroll", () => now && (now.top = scrollY), { passive: true });
 
 $("more-go").addEventListener("click", () => {
@@ -374,6 +376,7 @@ function rail(d) {
 $("more-open").addEventListener("click", () => $("more-box").showModal());
 $("more-box").addEventListener("click", (event) => event.target === $("more-box") && $("more-box").close());
 startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent });
+startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 whenIndexed(() => {
   indexChanged();
