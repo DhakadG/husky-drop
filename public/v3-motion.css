@@ -1,0 +1,66 @@
+/* Arukura v3 motion: how panels come and go. Figma "Behaviour v2". The JavaScript part is motion-v3.js.
+   Closing is a style only: the page never waits for it. Browsers without @starting-style just show and hide. */
+:root {
+  /* Sampled springs, stiffness/damping: 340/30 for shared elements, 300/30 for sheets, 440/32 for the dock. */
+  --spring-shared: linear(0, 0.086, 0.266, 0.462, 0.635, 0.771, 0.869, 0.934, 0.975, 0.997, 1.008, 1.012, 1.012, 1.01, 1.008, 1.005, 1);
+  --spring-sheet: linear(0, 0.07, 0.219, 0.389, 0.546, 0.679, 0.782, 0.859, 0.914, 0.951, 0.975, 0.99, 0.998, 1.002, 1.004, 1.004, 1);
+  --spring-dock: linear(0, 0.087, 0.272, 0.475, 0.656, 0.798, 0.898, 0.963, 1, 1.018, 1.024, 1.023, 1.019, 1.014, 1.01, 1.006, 1);
+}
+
+.c-toast.is-undo .c-toast__bar { width: 100%; transform-origin: left; }
+
+/* The photo on its way between a tile and the viewer */
+.v3-flight { position: fixed; inset: 0; z-index: 100001; overflow: hidden; pointer-events: none; }
+.v3-flight img { position: absolute; max-width: none; object-fit: cover; transform-origin: 0 0; }
+.v3-flight.is-closing::before { content: ""; position: absolute; inset: 0; color-scheme: dark; background: var(--color-bg); animation: v3-fade-out 190ms both; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Dialogs and menus */
+  dialog.c-dialog, dialog.c-dialog::backdrop { opacity: 0; transition: opacity var(--dur-exit), scale var(--dur-exit), display var(--dur-exit) allow-discrete, overlay var(--dur-exit) allow-discrete; }
+  dialog.c-dialog { scale: 0.97; }
+  dialog.c-dialog:not([open]) { pointer-events: none; }
+  dialog.c-dialog[open], dialog.c-dialog[open]::backdrop { opacity: 1; scale: 1; transition-duration: var(--dur-enter); transition-timing-function: var(--ease-shared); }
+  .c-menu[popover] { opacity: 0; scale: 0.96; transform-origin: top right; transition: opacity var(--dur-fast), scale var(--dur-fast), display var(--dur-fast) allow-discrete, overlay var(--dur-fast) allow-discrete; }
+  .c-menu[popover]:popover-open { opacity: 1; scale: 1; transition-duration: var(--dur-base); transition-timing-function: var(--ease-shared); }
+
+  /* The offline line pushes the page down */
+  .c-banner.is-offline { interpolate-size: allow-keywords; overflow: clip; transition: height 200ms var(--ease-shared), min-height 200ms var(--ease-shared), padding 200ms var(--ease-shared), opacity 200ms; }
+
+  /* Selecting photos: the dock springs up and the check grows */
+  .g3-dock { transition: translate 360ms var(--spring-dock), opacity var(--dur-fast); }
+  .g-card.selected .g-check { animation: v3-check var(--dur-fast) var(--ease-shared); }
+
+  .c-selection-dock-ring-fill { transition: stroke-dasharray 200ms linear; }
+
+  /* The receipt's photos fan out */
+  .d3-receipt-stack .d3-thumb { animation: v3-fan 500ms var(--spring-shared) backwards; }
+  .d3-receipt-stack .d3-thumb:nth-child(2) { animation-delay: 60ms; }
+  .d3-receipt-stack .d3-thumb:nth-child(3) { animation-delay: 120ms; }
+  .d3-receipt-stack .d3-thumb:nth-child(4) { animation-delay: 180ms; }
+
+  .c-toast.is-undo .c-toast__bar { animation: v3-countdown var(--ms, 5s) linear forwards; }
+  .c-toast.is-undo.is-held .c-toast__bar { animation-play-state: paused; }
+
+  @starting-style {
+    dialog.c-dialog[open] { opacity: 0; scale: 0.97; }
+    dialog.c-dialog[open]::backdrop { opacity: 0; }
+    .c-menu[popover]:popover-open { opacity: 0; scale: 0.96; }
+    .c-banner.is-offline { height: 0; min-height: 0; padding-block: 0; opacity: 0; }
+    .g3-dock { translate: 0 calc(100% + 32px); opacity: 0; }
+  }
+}
+
+@media (max-width: 640px) { .g3-tools > header { touch-action: none; } }
+
+/* The phone's View sheet slides in and out */
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .g3-tools { transition: translate 390ms var(--spring-sheet), display var(--dur-base) allow-discrete; }
+  .g3-tools.is-dragged { transition: none; }
+  .g3-tools[hidden] { translate: 0 100%; pointer-events: none; transition: translate var(--dur-base) ease-in, display var(--dur-base) allow-discrete; }
+  @starting-style { .g3-tools:not([hidden]) { translate: 0 100%; } }
+}
+
+@keyframes v3-fade-out { from { opacity: var(--dim, 1); } to { opacity: 0; } }
+@keyframes v3-check { from { scale: 0.6; } }
+@keyframes v3-fan { from { opacity: 0; transform: translateY(24px) rotate(0deg) scale(0.8); } }
+@keyframes v3-countdown { to { transform: scaleX(0); } }

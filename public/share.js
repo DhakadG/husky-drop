@@ -258,7 +258,7 @@ function handleSigninError() {
   const err = q.get("signinError");
   if (!err) return;
   $("gate-err").textContent = err;
-  fx.shake($("gate"));
+  if (!V3) fx.shake($("gate"));
   q.delete("signinError");
   const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
@@ -298,7 +298,8 @@ async function verifyPinValue(candidate, silent = false) {
   } else {
     $("gate-err").textContent = V3 && /^wrong/i.test(d.error || "") ? v3.wrongPin(meta) : d.error || "Wrong password.";
   }
-  fx.shake($("gate"));
+  if (V3) $("pin").select(); // the next try replaces this one
+  else fx.shake($("gate"));
   return false;
 }
 

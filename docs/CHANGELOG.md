@@ -4,6 +4,18 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: motion
+
+The movements from the "Behaviour v2" page of the design, in `v3-motion.css` and `motion-v3.js`.
+
+- A photo grows out of its tile and goes back into it. A copy of the picture moves over the page, so the viewer itself opens and closes at once, and nothing in it waits for an animation. Videos, turned photos and photos whose tile is not on screen only fade.
+- The View sheet on phones slides up and follows the finger down. It has one height, its content; the design has two.
+- Choosing a tile size moves the photos to their new places. Dialogs, menus, the download dock, the offline line, new upload rows, the photos on the receipt and changed numbers on Home come in with a short movement.
+- **The Undo message was wrong**: its bar stood still at 62%, and the five seconds went on while someone was reading it. Now the bar runs down, and both wait while the pointer or the focus is on the message.
+- A wrong PIN no longer shakes the page. The PIN is selected, so the next try replaces it.
+- With "reduce motion" on, nothing moves, and every page ends in the same state.
+- Not here: the three turning 3D scenes (landing page, receipt, first run of the admin page).
+
 ## 2026-12-22 — Arukura v3: Drive storage and the daily limit
 
 Home has a tile with the space on Drive, and warns from 90% on.

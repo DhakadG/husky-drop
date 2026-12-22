@@ -1,5 +1,6 @@
 import { activity, ago, daily, liveRow, monthToDate, storage } from "./admin-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
+import { roll } from "./motion-v3.js";
 import { jobName } from "./admin-jobs-data-v3.js";
 
 // Home: what is arriving now, how the month is going, and what needs a look.
@@ -24,7 +25,9 @@ function pills({ live, failed, driveDown }) {
 }
 
 function tile(label, short, value, ...rest) {
-  return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), h("span", "c-kpi-tile-value", value), ...rest);
+  const number = h("span", "c-kpi-tile-value", value);
+  roll(number, label);
+  return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), number, ...rest);
 }
 
 function spark(points) {
@@ -43,10 +46,10 @@ function storageTile(quota) {
   return el;
 }
 
-function notices({ overview, series }) {
-  return storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices.map((n) => {
+function notices(list) {
+  return list.map((n) => {
     const link = n.action && h("a", "c-notice__action", n.action);
-    if (link) link.href = "/library/duplicates";
+    if (link) Object.assign(link, { href: "/library/duplicates" }).dataset.k = "copies";
     return h("div", `c-notice is-${n.kind}`, i3(n.icon, "c-notice__icon"), h("span", "c-notice__text", n.text), ...(link ? [link] : []));
   });
 }
@@ -146,7 +149,8 @@ export function renderHome(state) {
   $("home-date").hidden = first;
   if (first) return;
   $("home-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
-  $("home-notices").replaceChildren(...notices(state));
+  const list = storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices;
+  draw($("home-notices"), list, () => notices(list));
   $("home-tiles").replaceChildren(...tiles(state));
   $("home-chart").replaceChildren(...chart(series));
   fill("home-activity", activityList(state), "No activity yet.");
