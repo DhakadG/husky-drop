@@ -74,11 +74,10 @@ export function upsertSession(sql, s) {
   );
 }
 const parseRow = (r) => ({ ...r, meta: r.meta ? JSON.parse(r.meta) : {} });
-// Many rows on purpose: a block looks here for other accounts that use the same browser.
 export function sessionsFor(sql, { email = "", keys = [] }) {
   const ids = keys.filter(Boolean);
   const marks = ids.map(() => "?").join(",") || "''";
-  return sql.exec(`SELECT * FROM sessions WHERE email = ? OR key IN (${marks}) OR did IN (${marks}) OR fp IN (${marks}) ORDER BY last DESC LIMIT 1000`, email || "-", ...ids, ...ids, ...ids).toArray().map(parseRow);
+  return sql.exec(`SELECT * FROM sessions WHERE email = ? OR key IN (${marks}) OR did IN (${marks}) OR fp IN (${marks}) ORDER BY last DESC LIMIT 100`, email || "-", ...ids, ...ids, ...ids).toArray().map(parseRow);
 }
 export const listSessions = (sql, limit = 200) => sql.exec("SELECT * FROM sessions ORDER BY last DESC LIMIT ?", limit).toArray().map(parseRow);
 const isTarget = ({ kind, value }) => ["email", "device", "fp"].includes(kind) && !!value;
