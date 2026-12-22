@@ -81,7 +81,7 @@ function draw(view) {
 function drawFolder(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
-  $("order").hidden = !ordering(view.head);
+  $("order").hidden = $("order-done").hidden = !ordering(view.head);
   if (!$("order").hidden) return drawOrder(view.head, view.cards, !!view.next);
   const files = view.files.filter(here);
   if (view.sort) files.sort(FILE_ORDER[view.sort]);
@@ -197,7 +197,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "arrange"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -288,6 +288,8 @@ function mark(id) {
     if (href === section || href === address(id)) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
+  // On a phone the other pages are inside More.
+  $("more-open").ariaCurrent = [...$("more-box").querySelectorAll("a")].some((a) => [section, address(id)].includes(a.getAttribute("href"))) ? "page" : null;
 }
 
 // The view of an address, made once and kept for Back.

@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: design fixes
+
+Duplicates, album order and favourites were compared with the design again. "Done" on the order screen is in the header, so a long list does not hide it. On a phone the copies of a photo are small tiles, and the tab "More" is marked when the open page is inside it.
+
 ## 2026-12-22 — Arukura v3: second review round
 
 Fixes from the CodeRabbit review of #213.
