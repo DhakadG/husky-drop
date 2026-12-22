@@ -289,7 +289,7 @@ husky-drop/
 │   ├── share-changes.js  # Drive change feed, scheduling, R2 orphan sweeps
 │   ├── share-stats.js    # the endpoints that read the index
 │   ├── share-previews.js # RAW/HEIC → WebP previews and WebP thumbnails
-│   ├── previews.js       # 720p video previews
+│   ├── previews.js       # our own copies of videos, 1080p at most
 │   ├── images*.js        # image-archive re-encode jobs and recurring rules
 │   ├── pipelines.js      # the admin Pipelines tab, one view over all of it
 │   └── exif.js           # EXIF for the viewer's file-info panel
