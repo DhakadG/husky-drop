@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 is the default
+
+- Every page opens in the v3 design. `?ui=2` at the end of an address opens the old page, and links with `?ui=3` keep working. To go back for everyone, turn the one line in `src/worker.js` around.
+- Three screens exist only in the old admin: the image archive, the preview list and Merge profiles. The v3 admin sent people to them by leaving `?ui=3` out, which would now loop, so it adds `?ui=2`. The old admin keeps the parameter while you move around in it.
+- "Watch it live" in the upload e-mail points at `/admin/live`, which v3 did not know. It opens Home, where the live uploads are.
+- A failed Google sign-in on an album keeps its message when the guest came from a link to one photo.
+
 ## 2026-12-22 — v3 admin: the whole screen, and a Jobs page that answers
 
 Every v3 admin page stopped at 1160 px, so more than half of a large screen stayed empty. Pages now go up to 2200 px: Home puts the live list, the chart and the activity beside each other, and the forms use two columns.

@@ -141,7 +141,7 @@ export const totals = (p) => [
   ["Waiting for a preview", p.sharePreviews?.pending || 0],
 ];
 
-const IMAGES = "/admin/images"; // v2 page: a new job is planned there, because it can replace originals
+const IMAGES = "/admin/images?ui=2"; // v2 page: a new job is planned there, because it can replace originals
 function archive(p) {
   const base = { id: "archive", icon: "archive", name: "Image archive", url: IMAGES };
   const { active, last } = p.images || {};

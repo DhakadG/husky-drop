@@ -126,12 +126,12 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 
 ### `GET /d/:slug` (page)
 
-Serves the drop page, `drop.html`. With `?ui=3` it serves `drop-v3.html`
-instead: the Arukura v3 design, opt-in while it is built. Both pages run the
-same upload engine and call the same endpoints below; only the markup
-differs. Any other `ui` value, and every open `/s/` link, is unaffected. The Google
+Serves the drop page, `drop-v3.html`. With `?ui=2` it serves the old page,
+`drop.html`, and the same goes for `/`, `/privacy`, `/terms`, `/s/:slug` and
+`/admin`. Both pages run the same upload engine and call the same endpoints
+below; only the markup differs. Any other `ui` value is ignored. The Google
 sign-in round trip returns to `/d/:slug` without the parameter. A blocked
-visitor gets a 403 page on `/d/` and `/s/`, in the v3 design with `?ui=3`.
+visitor gets a 403 page on `/d/` and `/s/`, in the old design with `?ui=2`.
 
 Any address the site does not have answers 404: the v3 "Page not found" page
 when the request accepts `text/html`, an empty body otherwise.
@@ -350,8 +350,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
 `disconnected` (503) or `drive` (502).
 
-`GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
-owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.
+`GET /api/admin/auth/login?ui=2` signs in from the old admin: Google returns the
+owner to `/admin?ui=2` instead of `/admin`, with `adminSigninError` added if sign-in failed.
 
 ### `POST /api/admin/live/close`
 

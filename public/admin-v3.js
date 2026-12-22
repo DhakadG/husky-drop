@@ -17,7 +17,7 @@ import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
 
-// The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
+// The v3 admin shell (/admin): sign-in, navigation, the live socket and
 // the polling. Each screen has its own module; sections without one yet open
 // their v2 pages.
 // series and failed stay null until loaded, so "could not check" never reads as "nothing".
@@ -34,7 +34,7 @@ whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to 
 
 // ---- Routes ----
 
-// The v2 addresses, so old links and bookmarks keep working once v3 is the default.
+// The v2 addresses, so old links and bookmarks keep working.
 const VIEWS = {
   home: { nav: "/admin", title: "Home", render: renderHome },
   drops: { nav: "/admin/links", title: "Drops", render: renderDrops },
@@ -52,7 +52,7 @@ const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"], people: [
 const OPEN = { drop: openDrop, share: openShare, person: openPerson };
 const LEAVE = { drop: leaveDrop, share: leaveShare, person: leavePerson };
 function match(path) {
-  if (/^\/admin\/?$/.test(path)) return { view: "home" };
+  if (/^\/admin(\/live)?\/?$/.test(path)) return { view: "home" }; // e-mails link to /admin/live
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
   if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
@@ -66,8 +66,8 @@ let route = { view: "home" };
 
 function show(focus) {
   const next = match(location.pathname);
-  // No v3 screen yet: the same address without ui=3 is the v2 page.
-  if (!next) return location.replace(location.pathname);
+  // No v3 screen yet: the same address with ui=2 is the v2 page.
+  if (!next) return location.replace(`${location.pathname}?ui=2`);
   if (route.slug && (next.slug !== route.slug || next.view !== route.view)) LEAVE[route.view]();
   if (next.view !== "drops") resetDrops();
   route = next;

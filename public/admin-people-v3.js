@@ -166,7 +166,7 @@ function foot(tab, rows) {
   if (tab === "activity") return [h("span", "", `Since ${guests.oldest ? short(Date.parse(guests.oldest)) : "today"}`), button("Load earlier", older)];
   if (tab === "blocked" || !guests.people.length) return [];
   const once = guests.people.filter(oneVisit).length;
-  const old = Object.assign(h("a", "c-button is-ghost is-s", "Merge profiles"), { href: "/admin/people" }); // v2 page
+  const old = Object.assign(h("a", "c-button is-ghost is-s", "Merge profiles"), { href: "/admin/people?ui=2" }); // v2 page
   return [h("span", "", `${plural(rows.length, "person")} in the last 90 days`), ...(once ? [button(visits ? "Hide one-time visits" : `Show ${plural(once, "one-time visit")}`, () => { visits = !visits; paint(); })] : []), old];
 }
 

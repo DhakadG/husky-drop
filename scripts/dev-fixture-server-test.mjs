@@ -323,7 +323,7 @@ async function main() {
     assert.match(fixtureCsp, /connect-src 'self'/);
     assert.match(fixtureCsp, /style-src 'self' 'unsafe-inline' https:\/\/fonts\.googleapis\.com/);
     assert.match(fixtureCsp, /font-src 'self' data: https:\/\/fonts\.gstatic\.com/);
-    assert.equal(await share.text(), fs.readFileSync(path.join(publicRoot, "share.html"), "utf8"));
+    assert.equal(await share.text(), fs.readFileSync(path.join(publicRoot, "share-v3.html"), "utf8"));
 
     // Drop fixtures: /d/<slug> is the v3 drop page; the slug picks the link state.
     const drop = await fetch(`${started.origin}/d/fx-pw`);

@@ -204,8 +204,8 @@ export async function verifyAdminSession(env, value) {
 
 export async function adminAuthLogin(request, env, url) {
   if (!adminGoogleConfigured(env)) return json({ error: "Admin Google sign-in is not configured" }, 503);
-  const ui3 = url.searchParams.get("ui") === "3"; // a flag, never a return address
-  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL, ...(ui3 ? { ui: 3 } : {}) });
+  const old = url.searchParams.get("ui") === "2"; // a flag, never a return address
+  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL, ...(old ? { ui: 2 } : {}) });
   return googleAuthRedirect(env, `${url.origin}/api/admin/auth/callback`, state);
 }
 
@@ -232,7 +232,7 @@ export async function adminAuthCallback(request, env, url) {
     return new Response(null, {
       status: 302,
       headers: {
-        location: stateData.ui === 3 ? "/admin?ui=3" : "/admin",
+        location: stateData.ui === 2 ? "/admin?ui=2" : "/admin",
         "set-cookie": `hd_admin=${session}; Path=/; Max-Age=${ADMIN_SESSION_TTL}; HttpOnly; Secure; SameSite=Strict`,
       },
     });
@@ -243,7 +243,7 @@ export async function adminAuthCallback(request, env, url) {
 }
 
 function redirectAdminWithError(url, message, ui) {
-  const q = new URLSearchParams({ ...(ui === 3 ? { ui: 3 } : {}), adminSigninError: message });
+  const q = new URLSearchParams({ ...(ui === 2 ? { ui: 2 } : {}), adminSigninError: message });
   return Response.redirect(`${url.origin}/admin?${q.toString()}`, 302);
 }
 
