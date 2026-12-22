@@ -22,13 +22,15 @@ export const dropSuggestion = (sql, key) => sql.exec("DELETE FROM suggestions WH
 // what is configured. Same prompt, both return JSON text.
 async function askModel(env, prompt) {
   if (env.GEMINI_API_KEY) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL || "gemini-3.6-flash"}:generateContent`, {
+    const model = env.GEMINI_MODEL || "gemini-helium";
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 4000 } }),
+      // Thinking can count toward the output limit, so think little and leave room.
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16000, thinkingConfig: { thinkingLevel: "LOW" } } }),
     });
     const d = await r.json().catch(() => ({}));
-    return { ok: r.ok, status: r.status, d, text: (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""), usage: `${d.usageMetadata?.promptTokenCount || 0} in / ${d.usageMetadata?.candidatesTokenCount || 0} out (gemini)` };
+    return { ok: r.ok, status: r.status, d, stop: d.candidates?.[0]?.finishReason, text: (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""), usage: `${d.usageMetadata?.promptTokenCount || 0} in / ${d.usageMetadata?.candidatesTokenCount || 0} out (${model})` };
   }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -36,7 +38,16 @@ async function askModel(env, prompt) {
     body: JSON.stringify({ model: "claude-sonnet-5", max_tokens: 4000, messages: [{ role: "user", content: prompt }] }),
   });
   const d = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, d, text: (d.content || []).map((c) => c.text || "").join(""), usage: `${d.usage?.input_tokens || 0} in / ${d.usage?.output_tokens || 0} out (claude)` };
+  return { ok: r.ok, status: r.status, d, stop: d.stop_reason, text: (d.content || []).map((c) => c.text || "").join(""), usage: `${d.usage?.input_tokens || 0} in / ${d.usage?.output_tokens || 0} out (claude)` };
+}
+// The suggestions in the model's answer, or null when it is cut off or not JSON.
+function readAnswer(text) {
+  try {
+    const list = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)).suggestions;
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
 }
 const brief = (p, sessions) => ({
   key: p.key,
@@ -80,12 +91,13 @@ export async function runIdentityStitch(env, ctx, { force = false } = {}) {
     appLog(env, ctx, { level: "error", area: "people", message: `identity stitch failed: ${r.status}`, detail: r.d });
     return { error: r.status };
   }
-  const text = r.text;
-  let parsed = { suggestions: [] };
-  try {
-    parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-  } catch {}
-  const rows = (parsed.suggestions || [])
+  // Saving replaces the whole list, so an answer that can't be read must not get there.
+  const answer = readAnswer(r.text);
+  if (!answer) {
+    appLog(env, ctx, { level: "error", area: "people", message: `identity stitch failed: unreadable answer (${r.stop || "no reason"}, ${r.usage} tokens)` });
+    return { error: "unreadable answer" };
+  }
+  const rows = answer
     .filter((s) => visitOf.has(s.visit) && accountOf.has(s.account) && Number(s.confidence) >= 0.5)
     .map((s) => ({ key: visitOf.get(s.visit), email: accountOf.get(s.account), confidence: Math.min(1, Number(s.confidence)), reason: cleanText(s.reason || "", 200) }));
   await live.fetch("https://live.internal/suggestions", { method: "POST", body: JSON.stringify({ rows }) });

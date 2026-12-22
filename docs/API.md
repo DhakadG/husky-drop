@@ -566,8 +566,8 @@ pixel work with sharp + libraw + libheif + exiftool.
   of unsigned visits into accounts (POST runs the pass now; DELETE `{key}`
   dismisses one). Also runs on the nightly cron when `GEMINI_API_KEY`
   (Google AI Studio, free tier; optional `GEMINI_MODEL`, default
-  `gemini-3.6-flash`) or `ANTHROPIC_API_KEY` is set. Accepting = the normal
-  merge call.
+  `gemini-helium`) or `ANTHROPIC_API_KEY` is set. An answer that can't be read returns
+  `{error}` and keeps the saved list. Accepting = the normal merge call.
 - `GET|POST|DELETE /api/admin/bans` `{kind: email|device|fp, value, reason}` or
   `{items: [{kind, value}], reason, who}` (at most 300) — blocked accounts and
   devices. `items` are saved together or not at all, with the same `at` and
