@@ -32,7 +32,7 @@ export function stateCopy(kind, link, wait = 60, share = false) {
   const ask = who || "whoever sent it";
   const drive = who ? `${who}’s Drive` : "Google Drive";
   const album = link?.label || "This link";
-  const on = link?.expiresAt ? ` on ${new Date(link.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
+  const on = link?.expiresAt ? ` on ${new Date(link.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "";
   // A gallery visitor never sent anything, so these say nothing about uploads.
   const gallery = {
     expired: `${album} closed${on}. Ask ${ask} for a new link.`,

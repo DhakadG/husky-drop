@@ -138,7 +138,7 @@ export function paintOwner() {
   $("gate-label").textContent = l.label;
   for (const id of ["gate-avatar", "ready-avatar"]) paintAvatar($(id), initial, l.ownerPhoto);
   $("ready-avatar").classList.toggle("hidden", !!l.theme?.logoUrl);
-  const until = l.expiresAt ? `until ${new Date(l.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
+  const until = l.expiresAt ? `until ${new Date(l.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "";
   for (const id of ["gate-until", "ready-until"]) {
     $(id).querySelector("span").textContent = until;
     $(id).classList.toggle("hidden", !until);

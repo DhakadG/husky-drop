@@ -286,8 +286,8 @@ export function makeForm(kind) {
   return { id: kind.id, mount, dropDraft, hasDraft: () => draft()?.slug === "", repaint: () => paint(read()) };
 }
 
-// What a guest meets first, drawn small next to the form.
-export function guestCard({ name, caption, title, action, locked, label }) {
-  return h("div", "a3-guest-card", h("div", "a3-guest-owner", h("span", "c-avatar", name.charAt(0).toUpperCase()), h("span", "", h("b", "t-label", label.trim() || "Your title"), h("span", "t-caption", caption))),
+// What a guest meets first, drawn small next to the form. `look` is "is-station" for a drop.
+export function guestCard({ name, caption, title, action, locked, label, look = "" }) {
+  return h("div", `a3-guest-card ${look}`, h("div", "a3-guest-owner", h("span", "c-avatar", name.charAt(0).toUpperCase()), h("span", "", h("b", "t-label", label.trim() || "Your title"), h("span", "t-caption", caption))),
     h("b", "t-heading", title), ...(locked ? [h("i", "a3-guest-input")] : []), h("i", "a3-guest-button t-label", action));
 }

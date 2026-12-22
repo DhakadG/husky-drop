@@ -454,7 +454,7 @@ preview and thumbnail runs, video previews, the image archive, the Drive change
 feed and the last orphan sweep, plus the GitHub runs behind them.
 [RUNBOOK.md](RUNBOOK.md) has the rest.
 
-Test surfaces: drop `/d/5rjn2tyd` (no PIN, no sign-in), share `/s/8quhkyv2`. The browser
+The old test drop (`/d/5rjn2tyd`) has expired and the test share is gone; make new ones in the admin. The browser
 in this environment is signed in as the admin.
 
 ---

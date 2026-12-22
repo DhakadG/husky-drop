@@ -161,7 +161,11 @@ function renderShell() {
   $("drive-banner").hidden = !driveDown || bannerClosed;
   if (!driveDown) bannerClosed = false;
   const live = state.live.some((x) => x.state === "uploading");
-  for (const dot of document.querySelectorAll("[data-dot]")) dot.hidden = !(dot.dataset.dot === "home" ? live && !driveDown : failed?.length || driveDown);
+  for (const dot of document.querySelectorAll("[data-dot]")) {
+    const home = dot.dataset.dot === "home";
+    dot.hidden = !(home ? live && !driveDown : failed?.length || driveDown);
+    dot.title = home ? "Someone is sending files" : driveDown ? "Drive is disconnected" : "A job failed";
+  }
 }
 
 function render() {
@@ -188,15 +192,16 @@ function firstLook(settings) {
 }
 
 async function refresh() {
+  const again = polls > 0; // a page that just opened has asked for its own things already
   const slow = polls++ % SLOW_EVERY === 0;
   const [overview, series, pipelines] = await Promise.allSettled([
     api("/api/admin/overview"),
     (slow || !state.series) && api("/api/admin/timeseries?days=62"),
-    (slow || !state.failed) && api("/api/admin/pipelines"),
-    route.view === "drop" && loadDrop(),
-    route.view === "share" && loadShare(),
+    (slow || !state.failed) && (again || route.view !== "jobs") && api("/api/admin/pipelines"),
+    again && route.view === "drop" && loadDrop(),
+    again && route.view === "share" && loadShare(),
     route.view === "people" && slow && loadGuests(),
-    route.view === "log" && loadLog(),
+    again && route.view === "log" && loadLog(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
@@ -235,9 +240,11 @@ function connect() {
   };
 }
 
+let started = false;
 function start() {
   on = true;
-  polls = 0;
+  polls = started ? SLOW_EVERY : 0; // after a new sign-in the open page is read again
+  started = true;
   document.body.dataset.screen = "app";
   notice();
   show();
@@ -255,7 +262,7 @@ $("banner-close").addEventListener("click", () => {
 });
 $("banner-check").addEventListener("click", refresh);
 $("load-retry").addEventListener("click", () => {
-  polls = 0;
+  polls = SLOW_EVERY; // everything again, the open page too
   return refresh();
 });
 for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", async () => {
