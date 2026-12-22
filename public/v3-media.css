@@ -111,10 +111,24 @@
 }
 
 .c-photo-tile-badge.is-kind {
-  width: 28px;
+  gap: 0;
   height: 28px;
-  padding: 0;
+  padding: 0 4px;
   border-radius: var(--radius-sm);
+}
+
+/* The words come out of the icon when the photo is pointed at. */
+.c-photo-tile-badge.is-kind span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width var(--dur-base) var(--ease-shared), opacity var(--dur-fast), margin var(--dur-base) var(--ease-shared);
+}
+
+.c-photo-tile:is(:hover, :focus-visible) .is-kind span {
+  max-width: 90px;
+  margin: 0 var(--space-4);
+  opacity: 1;
 }
 
 .c-photo-tile-badge .ico3 {

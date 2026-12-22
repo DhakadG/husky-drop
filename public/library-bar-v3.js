@@ -15,6 +15,14 @@ export function barAway(y, was, run, height) {
   return run < -TURN ? false : null; // null: as it is
 }
 
+// The month under the bar, once its own title has gone.
+function month() {
+  const box = bar.getBoundingClientRect();
+  const at = document.elementFromPoint(box.left + 40, bar.offsetHeight + 60)?.closest(".b3-month");
+  const title = at?.firstElementChild;
+  $("bar-month").textContent = title && title.getBoundingClientRect().bottom < bar.offsetHeight ? title.textContent : "";
+}
+
 export function startBar() {
   addEventListener("scroll", () => {
     const y = Math.max(0, scrollY); // iOS goes above the top
@@ -23,6 +31,7 @@ export function startBar() {
     last = y;
     bar.classList.toggle("is-stuck", y > 8);
     if (away !== null) bar.classList.toggle("is-away", away);
+    month();
   }, { passive: true });
   bar.addEventListener("focusin", () => bar.classList.remove("is-away"));
 }
