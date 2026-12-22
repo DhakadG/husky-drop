@@ -4,6 +4,21 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: the index (PR 10)
+
+Search, filters and the timeline need every photo of the Drive with its date and camera.
+
+- **A separate index, not new fields on the share index.** The plan said to extend the share
+  index, but that one only knows shared folders, and search covers the whole Drive.
+- **Drive lists the whole Drive flat,** 1,000 rows a call, so a Drive with 20,000 photos is about
+  20 calls. Every read starts from zero, and nothing is merged. The old index answers until the new one is complete.
+- **Pages go to R2 as Drive gave them,** under `library/`, which the orphan sweep does not touch.
+  The browser will search them; the Worker never holds the whole index.
+- **Folders that other people shared are walked last,** because the flat list may leave out files inside them.
+- **Two reads at once are safe.** The state is written only when nobody else changed it.
+- The nightly cron reads again, but only after the owner has used search once.
+- Only the fact that a photo has a place is stored, not the place.
+
 ## 2026-12-22 — Arukura v3 library: browsing (PR 8)
 
 `/library`: the owner browses any folder of the connected Drive. It is a new page, so

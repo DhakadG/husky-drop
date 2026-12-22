@@ -1,73 +1,15 @@
 // The owner's library (/library): any folder of the connected Drive, read
 // live. Every route here sits behind isAdmin() in worker.js.
-import { accessToken, driveQuota } from "./drive.js";
+import { driveQuota } from "./drive.js";
+import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
+import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
 import { ownerForGuests } from "./settings.js";
 import { cleanText, json } from "./util.js";
 
-const FOLDER = "application/vnd.google-apps.folder";
-const SHORTCUT = "application/vnd.google-apps.shortcut";
-const FILE_FIELDS =
-  "id,name,size,mimeType,parents,createdTime,modifiedTime,hasThumbnail,md5Checksum,webViewLink,ownedByMe,owners(displayName)," +
-  "capabilities(canListChildren),shortcutDetails(targetId,targetMimeType)," +
-  "imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis)";
 const ORDER = { name: "folder,name_natural", new: "folder,modifiedTime desc", old: "folder,modifiedTime", size: "folder,quotaBytesUsed desc" };
-const MEDIA = "(mimeType contains 'image/' or mimeType contains 'video/')";
 const WEEK_MS = 7 * 86400_000;
 const MAX_DEPTH = 24;
-const validId = (id) => /^[\w-]{1,120}$/.test(id);
-
-async function driveGet(env, path, params) {
-  const tok = await accessToken(env);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}` } });
-  if (r.ok) return r.json();
-  const body = (await r.text()).slice(0, 600);
-  throw Object.assign(new Error(`Drive said ${r.status}: ${body.slice(0, 200)}`), { drive: r.status, slow: r.status === 429 || /rateLimitExceeded/i.test(body) });
-}
-const driveList = (env, params) => driveGet(env, "", { includeItemsFromAllDrives: "true", ...params });
-const driveMeta = (env, id, fields) => driveGet(env, `/${id}`, { fields });
-
-// Drive answers 404 both for a deleted item and for one it will not show us.
-function refusal(error) {
-  if (/invalid_grant/.test(error.message)) return json({ error: "Google Drive is disconnected", code: "disconnected" }, 503);
-  if (error.slow) return json({ error: "Google Drive is busy", code: "slow" }, 429);
-  if (error.drive === 403 || error.drive === 404) return json({ error: "Google Drive does not show this folder", code: "access" }, 404);
-  console.warn("library", error.message);
-  return json({ error: "Google Drive did not answer", code: "drive" }, 502);
-}
-
-const owner = (f) => (f.ownedByMe === false ? cleanText(f.owners?.[0]?.displayName || "someone else", 80) : "");
-
-function folderRow(f) {
-  const row = { id: f.shortcutDetails?.targetId || f.id, name: cleanText(f.name || "Folder", 200), link: f.webViewLink || "" };
-  if (f.mimeType === SHORTCUT) row.shortcut = true;
-  if (owner(f)) row.owner = owner(f);
-  if (f.mimeType === FOLDER && f.capabilities?.canListChildren === false) row.locked = true;
-  return row;
-}
-
-function fileRow(f) {
-  const img = f.imageMediaMetadata || {};
-  const vid = f.videoMediaMetadata || {};
-  let w = Number(img.width || vid.width) || 0;
-  let h = Number(img.height || vid.height) || 0;
-  if (Number(img.rotation) % 2 === 1) [w, h] = [h, w]; // turned a quarter: the picture is upright
-  return {
-    id: f.shortcutDetails?.targetId || f.id,
-    name: cleanText(f.name || "file", 200),
-    mime: cleanText(f.shortcutDetails?.targetMimeType || f.mimeType || "", 100),
-    size: Number(f.size) || 0,
-    at: Date.parse(f.modifiedTime) || 0,
-    added: Date.parse(f.createdTime) || 0,
-    rev: mediaRev(f),
-    thumb: !!(f.hasThumbnail || f.shortcutDetails),
-    in: f.parents?.[0] || "",
-    w,
-    h,
-    dur: Number(vid.durationMillis) || 0,
-    link: f.webViewLink || "",
-  };
-}
 
 // Folders above this one, outermost first. `top` says where the walk ended.
 async function trail(env, id, rootId, above = []) {
@@ -166,9 +108,12 @@ export function libraryThumb(request, env, ctx, [id, rev]) {
 }
 
 export function libraryApi(request, env, ctx, url) {
-  if (request.method !== "GET") return json({ error: "not found" }, 404);
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Google Drive is not connected", code: "disconnected" }, 503);
   const p = url.pathname.slice("/api/library/".length);
+  if (request.method === "POST" && p === "index") return readOn(env);
+  if (request.method !== "GET") return json({ error: "not found" }, 404);
+  if (p === "index") return indexStatus(env);
+  if (p.startsWith("index/")) return indexPage(env, p.split("/").slice(1));
   if (p === "list") return libraryList(env, url);
   if (p === "card") return libraryCard(env, url);
   if (p === "home") return libraryHome(env);

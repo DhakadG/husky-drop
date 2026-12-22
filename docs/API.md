@@ -279,6 +279,16 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
 - `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side. It is not stored in R2.
 
+- `GET /api/library/index` returns `{live, next, skip}`. `live` is the finished index
+  `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
+  can be null. `skip` lists the folders the app fills with previews.
+- `POST /api/library/index` (same origin) reads Drive for up to 20 seconds, then answers like the
+  GET. Repeat it until `next` is null. It starts a new read when none is in progress.
+- `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files}`. A file row is
+  like in `list`, without `link` and without empty fields, plus `taken` (the camera's clock, as if in UTC),
+  `cam`, `gps` (1 when the photo has a place; the place itself is not stored) and `mine`.
+  404 `replaced` means that a newer read took its place.
+
 Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
 `disconnected` (503) or `drive` (502).
 

@@ -93,7 +93,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | 7 | Admin shell and pages | Admin rows + ADM-* | Rail gains a Library link |
 | 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals wait for the index (PR 10) |
 | 9 | `/library` search and filters | LIB-03–13 | Needs the index fields in PR 10 |
-| 10 | Share-index fields | none | Add date taken, camera, dimensions and GPS flag to the index row. Fill them in from Drive `imageMediaMetadata` in the background job |
+| 10 | Library index (done) | none | An own index of the whole Drive in R2 (`src/library-index.js`), because the share index knows only shared folders. Date taken, camera, dimensions, GPS flag, checksum and owner |
 | 11 | Library actions and errors | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns |
 | 12 | Duplicates | DUP-01–08 | Reuse `dedupeShareFolder` across the whole Drive; add "not duplicates" |
 | 13 | Album cover and order | ALB-01–03 | Stored per share |
@@ -115,7 +115,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | --- | --- | --- |
 | `GET /api/library/list?folder=&cursor=` | Browse any Drive folder | admin |
 | `GET /api/library/search?q=&date=&camera=&people=&type=&fav=` | Search and filters | admin |
-| `GET /api/library/index-status` | Index building, partial or stale | admin |
+| `GET /api/library/index` (built) | Index building, partial or stale | admin |
 | `POST /api/library/tags` | Tag people on photos | admin + same origin |
 | `POST /api/library/trash` | Move owned files to Drive trash | admin + same origin |
 | `GET /api/library/duplicates`, `POST /api/library/duplicates/:id/dismiss` | Duplicate review | admin |
