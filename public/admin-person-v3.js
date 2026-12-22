@@ -108,9 +108,9 @@ function sub(p, target, bans) {
 async function take(p, x, button) {
   const mine = key;
   button.disabled = true;
-  await split(x.key, x.text, () => loadPerson(true));
+  const saved = await split(x.key, x.text, () => loadPerson(true));
   // A name that only this account ever typed is joined by the server itself.
-  if (key === mine && x.name && person()?.aliases.includes(x.key)) toast(`Only ${nameOf(p)} has used the name ${x.text}, so it stays joined.`);
+  if (saved && key === mine && x.name && person()?.aliases.includes(x.key)) toast(`Only ${nameOf(p)} has used the name ${x.text}, so it stays joined.`);
   button.disabled = false;
 }
 
@@ -131,18 +131,21 @@ function pickAccount(p, accounts) {
   button.disabled = true;
   select.addEventListener("change", () => (button.disabled = !select.value));
   button.addEventListener("click", async () => {
-    button.disabled = true;
+    button.disabled = select.disabled = true;
     const from = p.key;
+    const email = select.value;
+    let undone = false;
     const back = async () => {
+      undone = true;
       await loadGuests(true);
-      if (key === `email:${select.value}`) go(personPath(from));
+      if (key === `email:${email}`) go(personPath(from));
     };
     // The visit is now part of the account, so this page would be empty.
     const after = async () => {
       await loadGuests(true);
-      if (key === from) go(personPath(`email:${select.value}`));
+      if (key === from && !undone) go(personPath(`email:${email}`));
     };
-    if (!(await join(from, nameOf(p), select.value, after, back))) button.disabled = false;
+    if (!(await join(from, nameOf(p), email, after, back))) button.disabled = select.disabled = false;
   });
   return [label, h("p", "t-body-small", "Join this guest with an account that signed in. Their files stay where they are, and you can undo it."), h("div", "p3-pick", select, button)];
 }
