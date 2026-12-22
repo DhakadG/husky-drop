@@ -50,7 +50,11 @@
   }
 }
 
-@media (max-width: 640px) { .g3-tools > header { touch-action: none; } }
+@media (max-width: 640px) {
+  .g3-tools > header, .g3-handle { touch-action: none; }
+  .g3-handle { position: relative; }
+  .g3-handle::before { content: ""; position: absolute; inset: -10px -140px -16px; } /* the touch area */
+}
 
 /* The phone's View sheet slides in and out */
 @media (max-width: 640px) and (prefers-reduced-motion: no-preference) {

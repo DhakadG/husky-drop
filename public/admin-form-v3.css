@@ -73,7 +73,7 @@
 .a3-made .c-copy-link { box-sizing: border-box; text-align: left; }
 .a3-made-share { display: grid; grid-template-columns: minmax(0, auto); justify-items: center; gap: var(--space-8); max-width: 100%; padding-top: var(--space-8); }
 
-.a3-folders[open] { width: min(460px, calc(100vw - var(--space-32))); box-sizing: border-box; }
+.a3-folders.a3-folders { width: min(460px, calc(100vw - var(--space-32))); box-sizing: border-box; }
 .a3-folders ol, .a3-folders ul { margin: 0; padding: 0; list-style: none; }
 .a3-folders ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--color-text-2); }
 .a3-folders ol li + li::before { content: "›"; margin-right: var(--space-4); }
