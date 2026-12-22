@@ -108,6 +108,14 @@ export function libraryThumb(request, env, ctx, [id, rev]) {
   return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT.base, rev, store: false });
 }
 
+function libraryItem(request, env, ctx, [kind, ...parts]) {
+  if (kind === "index") return indexPage(env, parts);
+  if (kind === "file") return libraryFile(request, env, ctx, parts[0]);
+  if (kind === "zip") return libraryZipFile(env, parts[0]);
+  if (kind === "thumb") return libraryThumb(request, env, ctx, parts);
+  return json({ error: "not found" }, 404);
+}
+
 function libraryPost(request, env, p) {
   if (p === "index") return readOn(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
@@ -120,13 +128,9 @@ export function libraryApi(request, env, ctx, url) {
   const p = url.pathname.slice("/api/library/".length);
   if (request.method === "POST") return libraryPost(request, env, p);
   if (request.method !== "GET") return json({ error: "not found" }, 404);
-  if (p === "index") return indexStatus(env);
-  if (p.startsWith("index/")) return indexPage(env, p.split("/").slice(1));
   if (p === "list") return libraryList(env, url);
   if (p === "card") return libraryCard(env, url);
   if (p === "home") return libraryHome(env);
-  if (p.startsWith("file/")) return libraryFile(request, env, ctx, p.slice(5));
-  if (p.startsWith("zip/")) return libraryZipFile(env, p.slice(4));
-  if (p.startsWith("thumb/")) return libraryThumb(request, env, ctx, p.split("/").slice(1));
-  return json({ error: "not found" }, 404);
+  if (p === "index") return indexStatus(env);
+  return libraryItem(request, env, ctx, p.split("/"));
 }

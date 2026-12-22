@@ -153,17 +153,17 @@ function waitForDrive(again) {
   clearInterval(waiting);
   let left = WAIT_S;
   const go = Object.assign(h("button", "c-button is-ghost is-s", "Retry now"), { type: "button" });
-  const retry = () => {
+  const askAgain = () => {
     clearInterval(waiting);
     banner();
-    again();
+    again().catch(console.error); // both callers show their own errors
   };
-  go.addEventListener("click", retry);
+  go.addEventListener("click", askAgain);
   const say = () => `Google Drive is slowing Arukura down (too many requests). Trying again in ${left} s; what loaded stays.`;
   banner("warn", "clock", say(), go);
   waiting = setInterval(() => {
     left -= 1;
-    if (left <= 0) return retry();
+    if (left <= 0) return askAgain();
     $("banner").querySelector(".c-notice__text").textContent = say();
   }, 1000);
 }
