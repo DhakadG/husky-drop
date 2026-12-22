@@ -229,6 +229,20 @@ body.share3::after { content: none; }
   .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }
 
+/* Saved on this device */
+.o3-box { align-items: center; flex-wrap: wrap; }
+.o3-box[hidden] { display: none; }
+.o3-box .c-notice__text { flex: 1 1 200px; }
+.o3-bar { appearance: none; flex: 1 0 100%; height: 3px; border: 0; border-radius: 2px; background: var(--color-border-strong); overflow: hidden; }
+.o3-bar::-webkit-progress-bar { background: var(--color-border-strong); }
+.o3-bar::-webkit-progress-value { background: var(--color-accent); transition: inline-size var(--dur-fast); }
+.o3-bar::-moz-progress-bar { background: var(--color-accent); }
+.o3-row { display: flex; align-items: center; gap: var(--space-12); min-height: 44px; margin: 0; color: var(--color-text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.o3-row > span:nth-of-type(1) { flex: 1; }
+.o3-row > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.o3-missing { position: absolute; inset: auto 8px 8px; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-radius: var(--radius-sm); background: var(--color-scrim); color: var(--color-on-scrim); pointer-events: none; }
+.o3-missing .ico3 { width: 14px; height: 14px; }
+
 /* Live Photos */
 .share3 .g-live { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); font: 500 11px/14px var(--font-sans); pointer-events: none; transition: opacity var(--dur-fast); }
 .g-live .ico3 { width: 12px; height: 12px; }
@@ -240,8 +254,9 @@ body.share3::after { content: none; }
 /* Slideshow */
 .share3 .g3-play { flex: none; margin-left: auto; background-color: var(--color-surface-2); }
 .share3 .g3-play:hover { background-color: var(--color-border); }
-.share3 :is(.g3-play ~ .g3-view, .g3-favs:not([hidden]) ~ .g3-play) { margin-left: 0; }
-.g3-page:not(:has(.g-card)) .g3-play, .share3.selecting .g3-play { visibility: hidden; }
+.share3 :is(.g3-play ~ .g3-play, .g3-play ~ .g3-view, .g3-favs:not([hidden]) ~ .g3-play) { margin-left: 0; }
+.g3-play[hidden] { display: none; }
+.g3-page:not(:has(.g-card)) .g3-play:not(.g3-offline-btn), .share3.selecting .g3-play { visibility: hidden; }
 
 /* Favourites */
 .g3-favs { flex: none; margin-left: auto; }

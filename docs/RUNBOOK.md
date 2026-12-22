@@ -179,6 +179,17 @@ curl -s -o /dev/null -w "%{http_code}\n" https://dropbox.losthusky.qzz.io/api/he
 After a deploy, check that no index job was mid-chain (see above) and that the
 Pipelines tab still loads.
 
+### Taking back the offline service worker
+
+Guests who saved an album have `sw.js` on their device, and a rollback of the
+site does not remove it. If it misbehaves, do not delete the file. Ship this as
+`public/sw.js` and leave it there; it removes itself at the next visit:
+
+```js
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.registration.unregister()));
+```
+
 ---
 
 ## Rotating things

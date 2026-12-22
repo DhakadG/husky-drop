@@ -345,6 +345,7 @@ function useOwnerSort(sortEl) {
 async function showGallery() {
   $("main").classList.remove("hidden");
   $("label").textContent = meta.label;
+  if (V3) void v3.offline.begin();
   $("select-all").addEventListener("click", () => (V3 ? v3.zip.selectAll() : selectAll(true)));
   $("select-none").addEventListener("click", () => (V3 ? v3.zip.clear() : selectAll(false)));
   $("zip-btn").addEventListener("click", downloadZip);
@@ -539,6 +540,7 @@ async function loadSummary() {
     const d = await r.json();
     if (seq !== summarySeq || !current) return;
     ((V3 && current.base) || current).summary = d;
+    if (V3 && !here?.token) v3.offline.compare(d);
     renderMeta();
     refreshLoadMoreCopy();
   } catch {
@@ -847,7 +849,7 @@ export function render(revealOnlyIds = null) {
     host.appendChild(hint);
   }
   updateSelInfo();
-  if (V3) v3.live.sync(current);
+  if (V3) v3.painted(current);
   scheduleLayout();
   fx.reveal(revealOnlyIds ? newRevealTargets : revealTargets);
   if (!revealOnlyIds) warmVisible();
@@ -983,7 +985,7 @@ function appendPage(folder, button, page) {
   }
   renderMeta();
   updateSelInfo();
-  if (V3) v3.live.sync(current);
+  if (V3) v3.painted(current);
   scheduleLayout();
   fx.reveal(reveal);
   return true;

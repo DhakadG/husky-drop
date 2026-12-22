@@ -109,6 +109,7 @@
       </div>
       <button class="c-button is-s g3-favs" id="fav-toggle" type="button" aria-pressed="false" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-text"></span></button>
       <button class="c-button is-s g3-play" id="play-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg><span>Slideshow</span></button>
+      <button class="c-button is-s g3-play g3-offline-btn" id="offline-btn" type="button" hidden></button>
       <button class="c-button is-s g3-view" id="gallery-tools-toggle" type="button" aria-expanded="false" aria-controls="gallery-tools-sheet"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>View</button>
 
       <span class="g3-scrim" id="view-scrim" aria-hidden="true"></span>
@@ -143,9 +144,10 @@
     </div>
     <div class="c-banner is-offline g3-offline hidden" id="offline-note" role="status">
       <svg class="ico3 c-banner__icon" aria-hidden="true"><use href="/icons-v3.svg#wifi-off"/></svg>
-      <span class="c-banner__text t-body-small">You’re offline. Photos on screen stay here; downloads need a connection.</span>
+      <span class="c-banner__text t-body-small" id="offline-text">You’re offline. Photos on screen stay here; downloads need a connection.</span>
       <button type="button" class="c-banner__close" id="offline-close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     </div>
+    <div id="offline-box" class="c-notice o3-box" role="status" hidden></div>
     <button class="c-filter-chip is-removable g3-fav-chip" id="fav-chip" type="button" aria-pressed="true" aria-label="Close your favourites" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-chip-text"></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     <div id="folders"></div>
     <p class="g3-livenote t-caption" id="live-note" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#live"/></svg>Live Photos play when you press and hold them in the viewer.</p>
