@@ -109,7 +109,7 @@ function paintNotice() {
 }
 
 function view() {
-  return VIEWS.find((v) => v.key === st.logFilter) || VIEWS[0];
+  return VIEWS.find((v) => v.key === st.logFilter && !(v.optional && !v.count())) || VIEWS[0]; // a tab that emptied is hidden
 }
 
 function paintTabs() {
