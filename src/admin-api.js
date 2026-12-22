@@ -21,7 +21,7 @@ import {
   sanitizeFolderName,
   slugify,
 } from "./util.js";
-import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
+import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree, quotaFull } from "./drive.js";
 import { forgetPreview } from "./previews.js";
 import {
   getUploads,
@@ -319,7 +319,7 @@ export async function adminOverview(env) {
     totals,
     links: rows,
     shares: shareRows,
-    quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota) } : null,
+    quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota), full: quotaFull(quota) } : null,
     active: await liveSnapshot(env),
     events: await recentEvents(env).catch(() => []),
   });

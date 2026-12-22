@@ -1,7 +1,7 @@
 // Google Drive API helpers. All calls authenticate with the cached OAuth
 // access token minted from the refresh token secret.
 
-import { cleanText, driveQueryEscape, sanitizeFolderName, sha256 } from "./util.js";
+import { QUOTA_RESERVE, cleanText, driveQueryEscape, sanitizeFolderName, sha256 } from "./util.js";
 
 // Application-level OAuth cache (not request-scoped state). It keeps Drive
 // usable when KV cache writes are temporarily unavailable and also collapses
@@ -72,7 +72,8 @@ export async function driveDisconnected(env) {
 export async function driveQuota(env) {
   if (!env.GOOGLE_CLIENT_ID) return null;
   const cached = await env.KV.get("gquota", "json");
-  if (cached && cached.at > Date.now() - 3600_000) return cached;
+  // A full Drive is asked again soon, so that the drops open when there is space.
+  if (cached && cached.at > Date.now() - (quotaFull(cached) ? 300_000 : 3600_000)) return cached;
   try {
     const tok = await accessToken(env);
     const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=storageQuota", {
@@ -96,6 +97,9 @@ export function quotaFree(quota) {
   if (!quota || !quota.limit) return null; // unlimited or unknown
   return Math.max(0, quota.limit - quota.usage);
 }
+
+// The reserve is all that is left: every new file is refused.
+export const quotaFull = (quota) => { const free = quotaFree(quota); return free !== null && free <= QUOTA_RESERVE; };
 
 export async function driveCreateFolder(env, name, parentId, appProperties) {
   const tok = await accessToken(env);

@@ -15,7 +15,8 @@ export function stateKind(status, link, error = "", now = Date.now()) {
   if (link.state === "expired" || link.expired) return "expired";
   if (link.budgetHit) return "budget"; // a budget stop is also "paused"
   if (link.paused || link.state === "paused") return "paused";
-  return link.driveDown ? "drive" : "";
+  if (link.driveDown) return "drive";
+  return link.driveFull ? "full" : "";
 }
 
 const HOME = { icon: "arrow-right", label: "Go to Arukura", href: "/" };
@@ -47,6 +48,7 @@ export function stateCopy(kind, link, wait = 60, share = false) {
     paused: { art: "paused", title: who ? `${who} paused this link` : "This link is paused", body: `Uploads are on hold for now. Files you already sent are safe in ${drive}. Ask ${ask} when it reopens.`, action: CHECK },
     budget: { art: "budget", title: "This link is full", body: `It reached the limit ${who || "the owner"} set. Files that arrived are safe. ${Who} can raise the limit.`, action: CHECK },
     drive: { art: "drive-off", title: "Uploads are paused", body: `${who ? `${who}’s Drive` : "The owner’s Drive"} is unavailable. Nothing was lost. Try again later, or tell ${ask}.`, action: RETRY },
+    full: { art: "budget", title: "Not accepting files right now", body: `${who ? `${who}’s Drive` : "The owner’s Drive"} is full. Files that arrived are safe. Tell ${ask}, then try again later.`, action: CHECK },
     banned: { art: "banned", title: "You can’t open this link", body: "Access from this account or device isn’t allowed. If you think this is a mistake, report it.", action: REPORT },
     ratelimit: { art: "paused", title: "Too many tries", body: "For safety, this device has to wait a moment.", action: { ...RETRY, quiet: true }, wait },
     offline: { art: "offline", title: "Can’t reach this link", body: "Check your connection, then try again.", action: RETRY },

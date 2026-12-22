@@ -203,3 +203,21 @@ export function posterText(link, word, owner) {
     until: link.expiresAt ? `open until ${new Date(link.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "",
   };
 }
+
+// Google takes 750 GB of uploads a day from one account. Only what came through drops is known here.
+const DAY_CAP = 750 * 1024 ** 3;
+
+// The Drive storage tile and the warnings above it. `quota` is null while Drive cannot be asked.
+export function storage(quota, today = 0) {
+  const notices = [];
+  if (today >= 0.9 * DAY_CAP) notices.push({ kind: "warn", icon: "clock", text: `Google allows 750 GB of uploads a day, and drops took ${fmtBytes(today)} today. If uploads stop, they work again within 24 hours.` });
+  if (!quota) return { value: "–", note: "Couldn’t check", level: "", notices };
+  const { limit, usage, free, full } = quota;
+  if (!limit) return { value: fmtBytes(usage), note: "No limit", level: "", notices };
+  const pct = Math.min(100, Math.floor((100 * usage) / limit));
+  const of = `${fmtBytes(usage)} of ${fmtBytes(limit)}`;
+  const level = full ? "full" : pct >= 90 ? "near" : "";
+  if (full) notices.unshift({ kind: "err", icon: "alert", action: "Free up space", text: "Drive is full. Drops are closed and guests see “Not accepting files right now”. Free up space or get more from Google." });
+  if (level === "near") notices.unshift({ kind: "warn", icon: "drive", action: "Review duplicates", text: `Drive is ${pct}% full (${of}). Uploads stop when it’s full; Gmail and Photos too.` });
+  return { value: of, note: `${pct}% used · ${fmtBytes(free)} free`, level, notices };
+}

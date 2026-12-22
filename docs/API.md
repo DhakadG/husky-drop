@@ -116,7 +116,8 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > - Admin live WebSocket `/api/admin/live` authenticates via the session
 >   cookie; the `?token=` query parameter is gone.
 > - `GET /api/link/:slug` additionally returns `paused`, `state`, and
->   `driveFreeGB`.
+>   `driveFreeGB`. `driveFull` is true when only the 5 GB reserve is left: the v3
+>   page then says that the drop takes no files.
 > - Events are stored in one rolling KV key (`events:recent`, cap 200) and
 >   all counters flush through the Durable Object in batches (KV free-tier
 >   safety); `ev:*` per-event keys are legacy and self-expire.

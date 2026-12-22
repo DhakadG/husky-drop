@@ -1,4 +1,4 @@
-import { activity, ago, daily, liveRow, monthToDate } from "./admin-data-v3.js";
+import { activity, ago, daily, liveRow, monthToDate, storage } from "./admin-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
 import { jobName } from "./admin-jobs-data-v3.js";
 
@@ -35,14 +35,31 @@ function spark(points) {
 
 const RETRY = "Couldn’t load. Trying again soon.";
 
-function tiles({ series, failed, driveDown }) {
+function storageTile(quota) {
+  const { value, note, level } = storage(quota);
+  const el = tile("Drive storage", "Drive storage", value, h("span", `c-kpi-tile-delta${level ? "" : " is-quiet"}`, ...(level ? [i3("alert")] : []), h("span", "", note)));
+  el.classList.add("a3-storage");
+  el.classList.toggle("is-alert", !!level);
+  return el;
+}
+
+function notices({ overview, series }) {
+  return storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices.map((n) => {
+    const link = n.action && h("a", "c-notice__action", n.action);
+    if (link) link.href = "/library/duplicates";
+    return h("div", `c-notice is-${n.kind}`, i3(n.icon, "c-notice__icon"), h("span", "c-notice__text", n.text), ...(link ? [link] : []));
+  });
+}
+
+function tiles({ overview, series, failed, driveDown }) {
+  const space = storageTile(overview.quota);
   const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `${jobName(x)} failed`)].filter(Boolean);
   const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
   attention.classList.add("a3-wide");
   attention.classList.toggle("is-alert", problems.length > 0);
   if (!series) {
     const none = () => h("span", "c-kpi-tile-delta a3-wide is-quiet", RETRY);
-    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), attention];
+    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), space, attention];
   }
   const month = monthToDate(series);
   const week = daily(series, "files", 7);
@@ -54,6 +71,7 @@ function tiles({ series, failed, driveDown }) {
   return [
     tile("Delivered this month", "This month", fmtBytes(month.bytes), delta),
     tile("Files this week", "This week", files.toLocaleString(), spark(week), h("span", `c-kpi-tile-delta a3-wide${today ? "" : " is-quiet"}`, today ? `+${today.toLocaleString()} today` : "None today")),
+    space,
     attention,
   ];
 }
@@ -128,6 +146,7 @@ export function renderHome(state) {
   $("home-date").hidden = first;
   if (first) return;
   $("home-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
+  $("home-notices").replaceChildren(...notices(state));
   $("home-tiles").replaceChildren(...tiles(state));
   $("home-chart").replaceChildren(...chart(series));
   fill("home-activity", activityList(state), "No activity yet.");

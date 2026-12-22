@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -113,6 +113,16 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   for (const [, id] of js.matchAll(/(?:\$|fill)\("([a-z-]+)"/g)) assert.ok(ids.has(id), `${f} reads #${id}, which admin-v3.html does not have`);
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, `${f}: guest text must go through textContent`);
 }));
+{
+  globalThis.fmtBytes ??= (n) => `${n} B`;
+  const kinds = (quota, today) => storage(quota, today).notices.map((n) => `${n.kind}:${n.action || ""}`);
+  const at = (usage, full = false) => ({ limit: 100, usage, free: 100 - usage, full });
+  assert.deepEqual([storage(at(89)).level, kinds(at(89))], ["", []]);
+  assert.deepEqual([storage(at(90)).level, kinds(at(90))], ["near", ["warn:Review duplicates"]]);
+  assert.deepEqual([storage(at(99, true)).level, kinds(at(99, true), 700 * 1024 ** 3)], ["full", ["err:Free up space", "warn:"]]);
+  assert.deepEqual([storage(null).value, kinds(null, 675 * 1024 ** 3), kinds(null, 674 * 1024 ** 3)], ["–", ["warn:"], []]);
+  assert.equal(storage({ limit: 0, usage: 5, free: null, full: false }).note, "No limit");
+}
 {
   const drop = posterText({ pin: " 4821 ", expiresAt: new Date(2027, 0, 3, 23).getTime() }, "drop", "Lena");
   assert.deepEqual([drop.title, drop.pin, drop.until], ["Send us your photos", "PIN 4821", "open until 3 Jan"]);

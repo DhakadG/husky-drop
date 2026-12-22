@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { stateCopy, stateKind } from "../public/state-v3.js";
-import { driveDisconnected } from "../src/drive.js";
+import { driveDisconnected, quotaFull } from "../src/drive.js";
 
 const past = Date.now() - 1000;
 const cases = [
@@ -20,6 +20,8 @@ const cases = [
   [200, { state: "expired", expired: true }, "", "expired"],
   // A budget stop also carries paused: true.
   [200, { state: "paused", paused: true, budgetHit: true }, "", "budget"],
+  [200, { state: "active", driveFull: true }, "", "full"],
+  [200, { state: "active", driveFull: true, driveDown: true }, "", "drive"],
   [200, { state: "paused", paused: true, driveDown: true }, "", "paused"],
   [200, { state: "active", driveDown: true }, "", "drive"],
   [200, { state: "active" }, "", ""],
@@ -35,6 +37,9 @@ for (const kind of [...new Set(cases.map((c) => c[3]).filter(Boolean)), "missing
     assert.doesNotMatch(c.title + c.body, /undefined|null|  /, `${kind} reads well without an owner`);
   }
 }
+const GB = 1024 ** 3;
+assert.deepEqual([null, { limit: 0, usage: 9 }, { limit: 100 * GB, usage: 94 * GB }, { limit: 100 * GB, usage: 95 * GB }, { limit: 100 * GB, usage: 120 * GB }].map(quotaFull), [false, false, false, true, true]);
+
 // Only a revoked grant closes the link; a Google outage does not.
 const env = { GOOGLE_CLIENT_ID: "test", KV: { get: async () => null, put: async () => {} } };
 for (const [reply, want] of [

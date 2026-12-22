@@ -51,7 +51,7 @@ async function init() {
   if (st.link.expired) return showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
   if (st.link.paused && st.link.budgetHit) return showGone("budget reached", "This drop reached its upload budget.", "Files already delivered are safe. Ask the collector to raise the limit or reopen the link.");
   if (st.link.paused) return showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
-  if (V3 && st.link.driveDown) return showGone(); // v3 only: the state page explains it
+  if (V3 && (st.link.driveDown || st.link.driveFull)) return showGone(); // v3 only: the state page explains it
   document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
   if (V3) g3.paintOwner();
   applyTheme(st.link.theme || {});
