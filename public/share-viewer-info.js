@@ -210,10 +210,11 @@ export async function refreshFileInfo(file) {
   }
 }
 
-export function renderFileInfo(body, data, fallback) {
+// Rows of the camera and file details, shared with the v3 drawer.
+export function fileDetails(data, fallback) {
   const file = data.file || fallback;
   const exif = data.exif || {};
-  const general = [
+  return [
     ["File name", file.name],
     ["Position", vs.pswp ? `${vs.pswp.currIndex + 1} / ${lightboxItems.length}` : ""],
     ["Type", file.mime],
@@ -223,7 +224,10 @@ export function renderFileInfo(body, data, fallback) {
     ["Created in Drive", file.createdAt ? formatLongDate(file.createdAt) : ""],
     ["Modified in Drive", file.modifiedAt ? formatLongDate(file.modifiedAt) : ""],
   ];
-  const camera = [
+}
+
+export function cameraDetails(exif = {}) {
+  return [
     ["Make", exif.cameraMake],
     ["Model", exif.cameraModel],
     ["Lens", exif.lens],
@@ -255,8 +259,12 @@ export function renderFileInfo(body, data, fallback) {
     ["Sharpness", exif.sharpness],
     ["Rendering", exif.customRendered],
   ];
+}
+
+export function renderFileInfo(body, data, fallback) {
+  const exif = data.exif || {};
   const sourceNote = exif.source === "embedded-raw" ? '<p class="pswp-info-source">Additional fields read from the embedded RAW metadata.</p>' : "";
-  body.innerHTML = exposureSummary(exif) + sourceNote + infoSection("File and attributes", general) + infoSection("EXIF", camera);
+  body.innerHTML = exposureSummary(exif) + sourceNote + infoSection("File and attributes", fileDetails(data, fallback)) + infoSection("EXIF", cameraDetails(exif));
 }
 
 export function exposureSummary(exif) {

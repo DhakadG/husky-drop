@@ -13,6 +13,17 @@ The library said "Google Drive has no preview for some MP4, MOV files". Albums s
 - The nightly run makes copies only for shared albums. For the other videos the folder offers "Make previews". Those files wait in the index with their name and size, because the scan of the shares does not see them.
 - A video that failed three times says so and is not offered again.
 
+## 2026-12-23 — The viewer's tools are back in v3 albums
+
+The new viewer kept the engine of the old one and left out most of its toolbar. The keys for turning, the filmstrip, motion and fullscreen still worked, but nothing on the screen said so, and `?` and `P` were switched off.
+
+- **Tools** in the top bar (a sheet on phones): turn left and right, straighten, ten back or forward, fullscreen, filmstrip on or off and its 13 sizes, the 22 ways to change between items and their speed, and the list of shortcuts. Turn right and fullscreen are also in the bar itself.
+- The bar says which quality is on the screen (preview, high, full with its size in pixels) with the progress of the full one, and has "Load original" for heavy files.
+- Info shows shutter, aperture and ISO side by side, and "All details" has every field Drive and the file report. v3 showed eight of about forty.
+- `P` opens Info: the panel beside the photo always stays while you browse, so there is nothing to pin.
+- Shortcuts stopped after a click on any button, because a focused button counted as a text field. In v3 it does not.
+- `scripts/share-v3-test.mjs` fails when one of these tools goes missing or a key is switched off.
+
 ## 2026-12-23 — People matching uses Gemini Helium
 
 - The nightly search for guests who look like a known account, and "Look for matches", ask `gemini-helium` in place of `gemini-3.6-flash`. The key is the same, and `GEMINI_MODEL` still overrides the model.
