@@ -17,9 +17,13 @@ export const SESSION_SCHEMA = `CREATE TABLE IF NOT EXISTS sessions (
   first INTEGER NOT NULL, last INTEGER NOT NULL, visits INTEGER NOT NULL DEFAULT 1
 );
 CREATE TABLE IF NOT EXISTS bans (
-  kind TEXT NOT NULL, value TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL,
+  kind TEXT NOT NULL, value TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL, who TEXT,
   PRIMARY KEY (kind, value)
 )`;
+// Tables made before `who` existed keep their shape, so the column is added to them.
+export function upgradeBans(sql) {
+  if (!sql.exec("PRAGMA table_info(bans)").toArray().some((c) => c.name === "who")) sql.exec("ALTER TABLE bans ADD COLUMN who TEXT");
+}
 
 const META_KEYS = ["screen", "viewport", "tz", "lang", "platform", "cores", "mem", "touch", "conn", "standalone", "ref", "browser"];
 
@@ -76,11 +80,16 @@ export function sessionsFor(sql, { email = "", keys = [] }) {
   return sql.exec(`SELECT * FROM sessions WHERE email = ? OR key IN (${marks}) OR did IN (${marks}) OR fp IN (${marks}) ORDER BY last DESC LIMIT 100`, email || "-", ...ids, ...ids, ...ids).toArray().map(parseRow);
 }
 export const listSessions = (sql, limit = 200) => sql.exec("SELECT * FROM sessions ORDER BY last DESC LIMIT ?", limit).toArray().map(parseRow);
-export const banRows = (sql) => sql.exec("SELECT kind, value, reason, at FROM bans ORDER BY at DESC").toArray();
-export function setBan(sql, kind, value, reason, on) {
-  if (!["email", "device", "fp"].includes(kind) || !value) return false;
-  if (on) sql.exec("INSERT INTO bans (kind, value, reason, at) VALUES (?, ?, ?, ?) ON CONFLICT(kind, value) DO UPDATE SET reason = excluded.reason, at = excluded.at", kind, value, reason || "", Date.now());
-  else sql.exec("DELETE FROM bans WHERE kind = ? AND value = ?", kind, value);
+const isTarget = ({ kind, value }) => ["email", "device", "fp"].includes(kind) && !!value;
+export const banRows = (sql) => sql.exec("SELECT kind, value, reason, at, who FROM bans ORDER BY at DESC").toArray();
+// One person is several rows (account, device cookies, fingerprints). They are
+// written together with the same time and name, which is how the list groups them.
+export function setBans(sql, { items = [], reason = "", who = "", on = true }, at = Date.now()) {
+  if (!items.length || !items.every(isTarget)) return false;
+  for (const { kind, value } of items) {
+    if (on) sql.exec("INSERT INTO bans (kind, value, reason, at, who) VALUES (?, ?, ?, ?, ?) ON CONFLICT(kind, value) DO UPDATE SET reason = excluded.reason, at = excluded.at, who = excluded.who", kind, value, reason, at, who);
+    else sql.exec("DELETE FROM bans WHERE kind = ? AND value = ?", kind, value);
+  }
   return true;
 }
 export const isBanned = (sql, { email, did, fp }) => sql.exec("SELECT 1 FROM bans WHERE (kind = 'email' AND value = ?) OR (kind = 'device' AND value = ?) OR (kind = 'fp' AND value = ?) LIMIT 1", email || "-", did || "-", fp || "-").toArray().length > 0;
@@ -146,16 +155,21 @@ const proxy = async (env, path, init) => {
   return json(await r.json().catch(() => ({ error: "unavailable" })), r.status);
 };
 export const adminSessions = (env, url) => proxy(env, `/sessions?limit=${Math.min(500, Number(url.searchParams.get("limit")) || 200)}`);
+const MAX_BANS = 300;
+// Only e-mails are case-insensitive. Fingerprint Pro visitor ids are
+// mixed-case and matched exactly by isBanned(), so lowercasing them made
+// every fingerprint ban silently miss.
+function banTarget(b) {
+  const kind = cleanText(b?.kind || "", 10);
+  const value = cleanText(b?.value || "", 120);
+  return { kind, value: kind === "email" ? value.toLowerCase() : value };
+}
 export async function adminBans(request, env) {
   if (request.method === "GET") return proxy(env, "/bans");
   const b = await request.json().catch(() => ({}));
-  const kind = cleanText(b.kind || "", 10);
-  // Only e-mails are case-insensitive. Fingerprint Pro visitor ids are
-  // mixed-case and matched exactly by isBanned(), so lowercasing them made
-  // every fingerprint ban silently miss.
-  const raw = cleanText(b.value || "", 120);
-  const value = kind === "email" ? raw.toLowerCase() : raw;
-  if (!["email", "device", "fp"].includes(kind) || !value) return json({ error: "kind email|device|fp and value required" }, 400);
+  const items = (Array.isArray(b.items) ? b.items : [b]).map(banTarget);
+  if (!items.length || !items.every(isTarget)) return json({ error: "kind email|device|fp and value required" }, 400);
+  if (items.length > MAX_BANS) return json({ error: `at most ${MAX_BANS} at a time` }, 400);
   banCache.clear();
-  return proxy(env, "/bans", { method: "POST", body: JSON.stringify({ kind, value, reason: cleanText(b.reason || "", 120), on: request.method !== "DELETE" }) });
+  return proxy(env, "/bans", { method: "POST", body: JSON.stringify({ items, reason: cleanText(b.reason || "", 120), who: cleanText(b.who || "", 80), on: request.method !== "DELETE" }) });
 }

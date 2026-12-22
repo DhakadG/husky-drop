@@ -1,6 +1,8 @@
 // Fake admin API for the fixture server. The page's ?fx= picks the state:
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
+import { peopleFixture } from "./people-fixture.mjs";
+
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
 const GB = 1e9;
@@ -88,8 +90,15 @@ export function serveAdminFixture(request, response, path, sendJson) {
   const run = rest ? KINDS[rest[1]] : WRITES[path];
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
-  if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
+  if (!bodies[path]) return guests(request, response, fx, sendJson);
   return sendJson(response, 200, bodies[path](fx));
+}
+
+async function guests(request, response, fx, sendJson) {
+  const change = request.method !== "GET";
+  if (change && fx === "refuse") return sendJson(response, 500, { error: "tracker unavailable" });
+  const answer = peopleFixture(request.method, new URL(request.url, "http://x"), fx, change ? await readBody(request) : null);
+  return answer ? sendJson(response, 200, answer) : sendJson(response, 404, { error: "not found" });
 }
 
 async function readBody(request) {

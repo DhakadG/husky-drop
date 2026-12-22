@@ -154,6 +154,9 @@ internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
 (the shares list and one share; the server side is `src/share-detail.js`),
+`admin-people-v3.js` (People, Activity, Blocked), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
+(the block dialog; what a block covers is worked out in `admin-people-data-v3.js`, no DOM,
+`scripts/admin-people-test.mjs`),
 `admin-forms-v3.js` (the form engine behind `admin-form-v3.js` for drops and
 `admin-share-form-v3.js` for shares),
 `admin-form-v3.js` (the drop form, used by New drop and by a drop's Settings tab; its
