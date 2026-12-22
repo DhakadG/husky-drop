@@ -21,7 +21,9 @@
 .a3-form .d3-input :is(select, button.t-body) { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
 .a3-form .d3-input button.t-body span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .a3-form .d3-input option { background: var(--color-surface); }
-.a3-form [type="color"] { height: 28px; cursor: pointer; }
+.a3-form .d3-input [type="color"] { flex: none; width: 40px; height: 28px; cursor: pointer; }
+.a3-hex { flex: 1; color: var(--color-text-2); }
+.a3-form .is-wrong #s-folders { border-color: var(--color-err); box-shadow: inset 0 0 0 1px var(--color-err); }
 .a3-form .is-wrong .d3-input { border-color: var(--color-err); box-shadow: inset 0 0 0 1px var(--color-err); }
 .a3-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--color-err); }
 .a3-err:empty, .a3-hint:empty { display: none; }
@@ -97,6 +99,7 @@
   .a3-form-main { gap: 0; }
   .a3-form-alert { padding-bottom: var(--space-16); }
   .a3-form-foot, .is-edit .a3-form-foot { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 2; display: grid; margin-inline: calc(var(--space-16) * -1); padding: var(--space-12) var(--space-16); border-top: 1px solid var(--color-border); background: var(--color-bg); }
+  .is-edit .a3-form-foot { justify-content: stretch; }
   #create-acts { display: none; }
   .a3-access { display: flex; padding: 0; gap: var(--space-8); background: none; flex-wrap: wrap; }
   .a3-rest { display: none; }

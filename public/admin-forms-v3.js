@@ -74,7 +74,7 @@ export function fields(prefix) {
     closes: (word) => text("closes", "Closes on", { type: "date" }, { icon: "calendar", hint: `Open through this day, at most ${MAX_DAYS} days ahead. Leave it empty to keep the ${word} open.` }),
     slug: () => text("slug", "Link address", { maxLength: 60, placeholder: "Made for you if empty" }, { hint: "The last part of the link. It can’t be changed later." }),
     url: (name, label) => text(name, label, { type: "url", placeholder: "https://" }),
-    colour: (name, label) => text(name, label, { type: "color" }),
+    colour: (name, label) => text(name, label, { type: "color" }, { after: [h("span", "a3-hex t-body-small")] }),
   };
 }
 
@@ -189,6 +189,7 @@ export function makeForm(kind) {
     show("both", v.access === "google");
     show("pin", v.access === "pin" || (v.access === "google" && v.both));
     form.elements.pin.placeholder = link?.hasPin ? "Leave empty to keep the current one" : "";
+    for (const el of form.querySelectorAll("[type=color]")) el.nextElementSibling.textContent = el.value.toUpperCase();
     kind.paint(v, { form, link, show });
     const guest = kind.guest(v, owner());
     guest.setAttribute("aria-hidden", "true");
