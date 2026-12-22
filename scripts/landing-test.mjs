@@ -27,4 +27,7 @@ for (const [kind, old, now] of legal) {
 assert.deepEqual(map, [page, ...legal.map(([, , now]) => now)].map(canonical), "the sitemap lists the pages under their canonical addresses");
 const scenes = new Set(all(await read("scenes-v3.svg"), /<symbol id="([^"]+)"/g));
 for (const name of all(await read("landing-v3.html"), /scenes-v3\.svg#([\w-]+)/g)) assert.ok(scenes.has(name), `scenes-v3.svg has no ${name}`);
+// A path that is also a file in public/ skips the Worker, and with it ?ui=3 and the security headers.
+const first = JSON.parse((await read("../wrangler.jsonc")).replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1")).assets.run_worker_first;
+for (const path of ["/", "/privacy", "/terms", "/admin"]) assert.ok(first.includes(path), `${path} must run the Worker first`);
 console.log("landing-test: ok");
