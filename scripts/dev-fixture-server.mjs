@@ -141,6 +141,7 @@ const GALLERY_STATES = {
   "fx-talkfail": { comments: true }, // comments load but cannot be sent
   "fx-favsfail": {}, // hearts cannot be saved
   "fx-order": { sort: "custom" }, // the last folder comes first
+  "fx-live": {}, // Live Photos
   "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
   "fx-pin": { requiresPin: true },
   "fx-locked": { requiresPin: true },
@@ -378,6 +379,13 @@ function galleryRecord(n, videoSize, odd = {}) {
   };
 }
 
+// The clip of photo `n`, as an iPhone names it.
+const pairOf = (n, videoSize, dl) => {
+  const clip = galleryRecord(n + 500, videoSize, { name: `IMG_${2000 + n}.MOV`, ...(dl && { dl }) });
+  clip.type = clip.listing.mime = "video/quicktime";
+  return clip;
+};
+
 // folderToken -> contents; "" is the root.
 function buildGallery(videoSize) {
   const photos = (from, count) => Array.from({ length: count }, (_, i) => galleryRecord(from + i));
@@ -399,6 +407,9 @@ function buildGallery(videoSize) {
     ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
     ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: [...photos(200, 6), ...odd], subfolders: [] }],
     ["fx:day3", { fid: "fx-day3", name: "Day 3 · Kasol", files: [], subfolders: [] }],
+    ["fx:live", { fid: "", name: "Himachal trip 2026", files: [ // Live Photos: a still and its clip
+      ...photos(180, 7), pairOf(181, videoSize), pairOf(184, videoSize), pairOf(185, videoSize, `${THUMB_PREFIX}gone.svg`), // the last clip fails
+    ], subfolders: [] }],
     ["fx:videos", { fid: "fx-videos", name: "Videos", files: [
       ...videos(300),
       galleryRecord(304, videoSize, { name: "VID_0400.MKV", dl: `${THUMB_PREFIX}304.svg` }), // served, but not a video
@@ -574,7 +585,7 @@ function galleryList(gallery, slug, folderToken) {
   if (slug === "fx-listslow") return null; // never answered
   const flaky = slug === (folderToken ? "fx-deeperr" : "fx-loadonce");
   if (slug === "fx-loaderr" || (flaky && failsThisTime(`${slug} ${folderToken}`))) return [500, { error: "internal error" }];
-  const folder = gallery.get(folderToken);
+  const folder = gallery.get(slug === "fx-live" ? "fx:live" : folderToken);
   if (!folder) return NO_FOLDER;
   const { files, subfolders } = slug === "fx-empty" ? { files: [], subfolders: [] } : folder;
   return [200, {

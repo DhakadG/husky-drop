@@ -15,6 +15,31 @@ export function total(loaded, folders, summary) {
   return paged ? Math.max(loaded, (summary?.images || 0) + (summary?.videos || 0)) : loaded;
 }
 
+// Live Photos: a still and a clip of at most 5 seconds in one folder, with one
+// name and saved within a day of each other. Two cameras can use the same name,
+// so a clip without a known length stays a video. Returns the files to show.
+const CLIP_MS = 5000;
+const DAY_MS = 86_400_000;
+const baseName = (file) => `${(file.path || []).join("/")}/${file.name.replace(/\.[^.]*$/, "").toLowerCase()}`;
+const isClip = (file) => /\.mov$/i.test(file.name) && file.dur > 0 && file.dur <= CLIP_MS;
+export function pairLive(files) {
+  const stills = new Map();
+  for (const file of files) {
+    file._clip = file._still = null;
+    if (!/\.(heic|heif|jpe?g)$/i.test(file.name)) continue;
+    const key = baseName(file);
+    if (!stills.has(key) || /\.hei[cf]$/i.test(file.name)) stills.set(key, file);
+  }
+  return files.filter((file) => {
+    const photo = isClip(file) && stills.get(baseName(file));
+    if (!photo || photo._clip || Math.abs(photo.at - file.at) > DAY_MS) return true;
+    photo._clip = file;
+    file._still = photo;
+    return false;
+  });
+}
+export const withClips = (files) => files.flatMap((file) => (file._clip ? [file, file._clip] : [file]));
+
 // The slideshow: files that it does not have yet, and where a step goes. "more"
 // asks for the next page of the folder.
 export function unseen(queue, files) {

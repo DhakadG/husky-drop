@@ -3,6 +3,7 @@
 // job. The job lives here, not in a folder view, so browsing never stops it.
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
 import { h, i3, settle as settleSearch } from "./share-tools-v3.js";
+import { withClips } from "./share-viewer-parts-v3.js";
 
 const $ = (id) => document.getElementById(id);
 const GONE = new Set([404, 410]); // the ticket expired
@@ -29,9 +30,10 @@ export function judge(job, s, now) {
 export const percent = (job) => (job.total > 0 ? Math.min(100, Math.floor((job.sent / job.total) * 100)) : 0);
 
 export function totals(sel, selected, summary) {
-  const picked = [...(sel.all ? sel.except : selected).values()];
+  const chosen = [...(sel.all ? sel.except : selected).values()];
+  const picked = withClips(chosen);
   const bytes = picked.reduce((n, f) => n + f.size, 0);
-  if (!sel.all) return { n: picked.length, bytes };
+  if (!sel.all) return { n: chosen.length, bytes };
   return { n: Math.max(0, summary.files - picked.length), bytes: Math.max(0, summary.bytes - bytes) };
 }
 
@@ -133,12 +135,12 @@ export function moved() {
 const here = () => api.here()?.token || undefined;
 
 function downloadSelection() {
-  if (api.sel.all) return start({ all: true, folderToken: here(), except: [...api.sel.except.keys()] });
+  if (api.sel.all) return start({ all: true, folderToken: here(), except: withClips([...api.sel.except.values()]).map((f) => f.id) });
   startFiles([...api.selected.values()]);
 }
 
 function startFiles(files) {
-  const picked = files.filter((f) => !f.downloadBlocked);
+  const picked = withClips(files).filter((f) => !f.downloadBlocked);
   if (!picked.length) return api.toast("Download blocked", "These files are not safe to share publicly.", "warn");
   start({ files: picked.map((f) => ({ dl: f.dl, name: f.name, size: f.size, mime: f.mime })) });
 }

@@ -13,6 +13,7 @@ import { drive, h, i3 } from "./share-tools-v3.js";
 import { enabled, heart, showHeart } from "./share-favs-v3.js";
 import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
+import { mountLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import { until } from "./share-v3.js";
 
@@ -93,7 +94,7 @@ async function pageUntil(album, found, pages = MAX_PAGES - 1) {
 
 // A page opened on ?item=: show that item over its folder.
 export async function openLinked(missing) {
-  const id = new URLSearchParams(location.search).get("item");
+  let id = new URLSearchParams(location.search).get("item");
   if (!current || location.hash.slice(1) !== here().join("/")) return; // the folder did not load; Retry keeps the address
   const album = current;
   const was = opened;
@@ -107,6 +108,8 @@ export async function openLinked(missing) {
     throw err;
   });
   if (left()) return;
+  const clip = album.folders.flatMap((folder) => folder.files).find((file) => file.id === id);
+  id = clip?._still?.id || id; // the clip of a Live Photo shows as its photo
   if (loaded() && indexOf(id) < 0) drive("filter", "all"); // hidden by the saved filter
   const index = indexOf(id);
   if (index < 0) {
@@ -188,7 +191,7 @@ export function mount(instance, file) {
   keys.setAttribute("aria-hidden", "true");
   root.append(top.bar, bottom, keys, say);
   if (lightboxItems.length > 1) mountStrip(instance, bottom);
-  ui = { ...top, bottom, say, root, instance, panel: null, linked: null };
+  ui = { ...top, bottom, say, root, instance, panel: null, linked: null, live: mountLive(instance) };
   if (linked) {
     ui.linked = h("div", "vw3-linked",
       i3("link"),
@@ -209,6 +212,7 @@ export function mount(instance, file) {
   });
   pushItem(file);
   paint(file);
+  ui.live(file);
 }
 
 function paint(file) {
@@ -222,6 +226,7 @@ export function changed(file) {
   if (!ui) return;
   clearFailure();
   paint(file);
+  ui.live(file);
   if (ui.like) showHeart(ui.like, file);
   followItem(file);
   if (ui.linked) {
@@ -302,6 +307,7 @@ function paintInfo(file, data, note) {
   if (note) kids.push(h("p", "c-viewer-info-notice t-caption", i3("info"), note));
   if (file.heavy && canDecodeOriginal(file)) kids.push(button("c-button is-secondary", "", () => void vs.viewerAssets?.ensureFull(file, { force: true }), i3("image"), "Show full quality"));
   kids.push(downloadButton(file));
+  if (file._clip) kids.push(button("c-button is-secondary", "", () => void downloadFile(file._clip, { original: true }), i3("live"), `Download motion clip (${fmtBytes(file._clip.size)})`));
   // The close button stays in the page, so it keeps focus while the rest is redrawn.
   if (close.isConnected) {
     for (const old of [...ui.panel.children].slice(1)) old.remove();

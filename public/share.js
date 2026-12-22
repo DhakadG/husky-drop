@@ -734,7 +734,7 @@ function renderCrumbs() {
 // ---- Rendering ----
 
 function sortFiles(files) {
-  const arr = [...files].filter((f) => filterMode === "all" || fileKind(f) === filterMode);
+  const arr = (V3 ? v3.pairLive(files) : [...files]).filter((f) => filterMode === "all" || (filterMode === "live" ? f._clip : fileKind(f) === filterMode));
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
   const kindRank = { photos: { photos: 0, videos: 1, other: 2 }, videos: { videos: 0, photos: 1, other: 2 } };
   if (sortMode === "new") arr.sort((a, b) => b.at - a.at || byName(a, b));
@@ -847,6 +847,7 @@ export function render(revealOnlyIds = null) {
     host.appendChild(hint);
   }
   updateSelInfo();
+  if (V3) v3.live.sync(current);
   scheduleLayout();
   fx.reveal(revealOnlyIds ? newRevealTargets : revealTargets);
   if (!revealOnlyIds) warmVisible();
@@ -958,7 +959,7 @@ function appendPage(folder, button, page) {
   if (!grid?.isConnected || (current?.folders || []).length !== 1 || (page.subfolders || []).length) return false;
   const all = sortFiles(folder.files);
   const old = grid._files || [];
-  if (all.length < old.length || old.some((f, i) => all[i] !== f)) return false;
+  if (all.length < old.length || old.some((f, i) => all[i] !== f || (f._clip && !f._el.querySelector(".g-live")))) return false;
   const reveal = [];
   for (const file of all.slice(old.length)) {
     file._renderIndex = grid.children.length;
@@ -982,6 +983,7 @@ function appendPage(folder, button, page) {
   }
   renderMeta();
   updateSelInfo();
+  if (V3) v3.live.sync(current);
   scheduleLayout();
   fx.reveal(reveal);
   return true;
@@ -1111,19 +1113,20 @@ function installHoverZoomControl() {
 // Filter (loose-ends spec §5): files by kind; folders by whether the stats
 // say they hold that kind (unknown stats keep the folder visible).
 let filterMode = localStorage.getItem("lhdb_filter") || "all";
+if (filterMode === "live" && !V3) filterMode = "all";
 const fileKind = (file) => (/^image\//.test(file.mime) ? "photos" : /^video\//.test(file.mime) ? "videos" : "other");
 function folderPassesFilter(sub) {
   if (filterMode === "all") return true;
   const s = folderStats?.[sub.fid];
   if (!s) return true;
-  if (filterMode === "photos") return s.photos > 0;
+  if (filterMode === "photos" || filterMode === "live") return s.photos > 0;
   if (filterMode === "videos") return s.videos > 0;
   return s.files - s.photos - s.videos > 0;
 }
 function installFilterControl() {
   const select = $("filter");
   if (!select) return;
-  select.value = ["all", "photos", "videos", "other"].includes(filterMode) ? filterMode : "all";
+  select.value = ["all", "photos", "live", "videos", "other"].includes(filterMode) ? filterMode : "all";
   select.addEventListener("change", () => {
     filterMode = select.value;
     localStorage.setItem("lhdb_filter", filterMode);
@@ -1533,6 +1536,7 @@ export function card(file) {
   });
   if (V3) {
     fig.append(v3.favs.heart("", file));
+    if (file._clip) fig.append(v3.live.badge());
     fig.tabIndex = 0;
     fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);
     fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });

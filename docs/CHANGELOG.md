@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: Live Photos
+
+An iPhone saves a Live Photo as two files, a photo and a short clip. A gallery now shows them as one photo with a LIVE badge. Hold the photo in the viewer, or press the LIVE button, and the clip plays without sound.
+
+- **What counts as a pair**: one folder, one name, a `.MOV` of at most 5 seconds, saved within a day of the photo. Anything less certain stays a separate video, because hiding a real video is worse than showing a clip twice.
+- **Downloads keep both files**: a selection and a ZIP include the clip, and Info has a button for the clip alone. A link to the clip opens its photo.
+- **"Motion clip isn't in the album"** from the design is not built. Drive does not say that a photo was a Live Photo, so a photo without a clip looks the same as any other. A clip that is there but does not play says so.
+- With reduced motion the photo stays still.
+
 ## 2026-12-22 — Arukura v3: slideshow
 
 "Slideshow" beside "View" plays the open folder over the whole screen, and the viewer can start it from the photo that is open. Settings: 3, 5 or 10 seconds, music, whole videos, shuffle and loop.

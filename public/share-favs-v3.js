@@ -160,7 +160,8 @@ export function paint() {
   button.hidden = !n && !open;
   button.classList.toggle("is-primary", open);
   button.setAttribute("aria-pressed", String(open));
-  $("fav-text").textContent = open ? "Favourites" : `${n.toLocaleString("en-GB")} favourite${n === 1 ? "" : "s"}`;
+  const count = n.toLocaleString("en-GB"); // a phone shows the heart and the number
+  $("fav-text").replaceChildren(...(open ? ["Favourites"] : [count, h("span", "g3-favword", ` favourite${n === 1 ? "" : "s"}`)]));
   $("fav-chip").hidden = !open;
   $("fav-chip-text").textContent = `Favourites · ${n.toLocaleString("en-GB")}`;
 }
