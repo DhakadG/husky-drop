@@ -29,6 +29,7 @@ import {
   driveFileMeta,
   driveDisconnected,
   driveQuota,
+  quotaFull,
   ensureLinkFolderDirect,
   quotaFree,
   resolvePathFolderDirect,
@@ -135,6 +136,7 @@ function publicLink(link, quota, env) {
     theme: normalizeTheme(link.theme),
     appName: APP_NAME,
     // Rounded to whole GB so guests see headroom without precise account info.
+    driveFull: quotaFull(quota),
     driveFreeGB: free != null ? Math.floor(free / 1024 ** 3) : null,
   };
 }

@@ -74,17 +74,25 @@ const bodies = {
     ownerName: "Lena",
     settings: ownerSettings(fx),
     driveDown: fx === "drive",
+    quota: quota(fx),
     totals: {},
     links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
-  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
+  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
   "/api/admin/pipelines": pipelines,
 };
 
 const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run|images\/jobs)/;
+const TB = 1024 ** 4;
+function quota(fx) {
+  if (fx === "drive") return null;
+  const usage = { nearfull: 1.88, fulldrive: 1.998 }[fx] || 1.41;
+  return { limit: 2 * TB, usage: usage * TB, free: (2 - usage) * TB, full: fx === "fulldrive" };
+}
+
 const BROKEN = {
   nosettings: /admin\/settings/, error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
 

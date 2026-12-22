@@ -993,6 +993,7 @@ const DROP_STATES = {
   "fx-expired": { state: "expired", expired: true, expiresAt: Date.UTC(2026, 0, 3, 12) },
   "fx-closed": { state: "archived", expired: true },
   "fx-paused": { state: "paused", paused: true, ownerContact: "mailto:lena@example.com" },
+  "fx-full": { driveFull: true },
   "fx-budget": { state: "paused", paused: true, budgetHit: true },
   "fx-drive": { state: "active", driveDown: true },
 };

@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: Drive storage and the daily limit
+
+Home has a tile with the space on Drive, and warns from 90% on.
+
+- **A full Drive closes the drops.** Before, a guest could open the page and then every file was refused. Now the v3 page says "Not accepting files right now". Full means that only the 5 GB reserve is left, the same rule that refuses files.
+- The number is an hour old at most. While Drive is full it is asked every five minutes, so drops open soon after there is space.
+- **The daily limit** is 750 GB for one Google account. Home warns from 675 GB on. It counts what came through drops, by UTC day; Google does not tell its own count, or when it starts again, so no time is named. The design shows one.
+- The design also has a page for preview jobs. The Jobs page already shows running, ready and failed video previews.
+
 ## 2026-12-22 — Arukura v3: QR code as PNG and as a poster
 
 "Show QR code" on a drop or a share has the address, "Download PNG" and "Print poster". The poster is one A4 page for an event: what to do, the code, the PIN and the closing date.
