@@ -311,7 +311,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   over 1,000 items. `{closed: true}` means deleted or not shared.
 - `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
 - `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side; with `/max` at the end it is
-  the large one for the viewer. Neither is stored in R2.
+  the large one for the viewer. Neither is stored in R2. 404 means that there is no picture, 503 to ask again.
 
 - `POST /api/library/trash` `{ids}` moves 1 to 20 files to the Drive trash; `POST /api/library/restore`
   takes them out again. Both answer `{done, failed: [{id, why}]}`. Each file is checked in Drive
@@ -342,12 +342,17 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   videos that may be in no share, and starts a run where GitHub is connected; 202 `{ok, queued, dispatched, reason?}`.
 - `GET /api/library/video/:id/:rev` streams the copy of a video, with Range. `:id` is the original; `:rev` is the
   first 16 letters and digits of the copy's id.
-- `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
+- `GET /api/library/index` returns `{live, next, old, skip, gone}`. `gone` lists files, folders and shortcuts that
+  left since the last read; what is in a folder of the list is gone too. `old` is the finished index before this one. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.
 - `POST /api/library/index` (same origin) reads Drive for up to 20 seconds, then answers like the
   GET. Repeat it until `next` is null. It starts a new read when none is in progress.
-- `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files}`. A file row is
+- `POST /api/library/index/changes` (same origin) asks Drive what changed since the last call and answers like
+  the GET: changed rows are one more page of `live`, of two rows with one id the later is right. `more: true`
+  means call again at once, `read: true` that only a whole read helps. Within 30 seconds, or while a whole read
+  runs, it answers without asking Drive.
+- `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files, links: [[file, folder, shortcut]]}`. A file row is
   like in `list`, without `link` and without empty fields, plus `taken` (the camera's clock, as if in UTC),
   `cam`, `gps` (1 when the photo has a place; the place itself is not stored) and `mine`.
   404 `replaced` means that a newer read took its place.

@@ -192,10 +192,10 @@ export async function warmMedia(env, fileId, variant, rev) {
 // L2 for thumbnails: Drive's bounded derivative, buffered (a 1600px JPEG is
 // well under a megabyte) so one fetch feeds the client, the edge and R2.
 async function fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket, cache }) {
-  const meta = await driveFileMetaCached(env, fileId);
-  if (!meta?.id || !meta.thumbnailLink) return json({ error: "thumbnail unavailable" }, 404);
-  const asset = await driveThumbnail(env, meta, tier);
-  if (!asset?.response?.body) return json({ error: "thumbnail unavailable" }, 404);
+  // Drive refusing for a moment is not "no picture": the page asks again after a 503.
+  const meta = await driveFileMetaCached(env, fileId, { strict: true }).catch((error) => ({ error }));
+  const asset = meta?.thumbnailLink && (await driveThumbnail(env, meta, tier));
+  if (!asset?.response?.body) return json({ error: "thumbnail unavailable" }, meta?.error || asset === null ? 503 : 404);
   const type = asset.response.headers.get("content-type") || "image/jpeg";
   const bytes = await asset.response.arrayBuffer();
   const res = new Response(bytes, { status: 200, headers: clientHeaders(type, tier, { "content-length": String(bytes.byteLength) }) });

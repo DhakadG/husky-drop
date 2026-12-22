@@ -26,6 +26,7 @@ const calls = [];
 globalThis.fetch = async (input) => {
   const url = new URL(input);
   if (url.hostname === "oauth2.googleapis.com") return Response.json({ access_token: "t", expires_in: 3600 });
+  if (url.pathname.endsWith("/startPageToken")) return Response.json({ startPageToken: "t1" });
   const q = url.searchParams.get("q");
   const place = url.searchParams.get("pageToken") || "";
   const parents = [...q.matchAll(/'([^']+)' in parents/g)].map((m) => m[1]);
@@ -65,7 +66,7 @@ assert.equal(await ask({ method: "POST", headers: { ...signed, origin: "https://
 // ---- A whole read ----
 await readNightly(env, {});
 assert.equal(calls.length, 0, "the nightly read waits until search was used once");
-assert.deepEqual(await call("index"), { status: 200, live: null, next: null, skip: ["prev1"], gone: [] });
+assert.deepEqual(await call("index"), { status: 200, live: null, next: null, old: null, skip: ["prev1"], gone: [] });
 fail = (kind, place) => (place === "f2" ? 429 : 0);
 assert.deepEqual([(await call("index", "POST")).code, (await call("index")).next.files], ["slow", 1], "what was read stays");
 fail = null;

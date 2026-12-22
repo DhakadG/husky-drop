@@ -10,8 +10,8 @@ const month = (ms) => day(ms, { month: "long", year: "numeric" });
 
 // ---- The index ----
 
-// Where every folder is, or null for a folder that the app fills itself.
-function placeFolders(rows, skip) {
+// Where every folder is, or null for a folder that was deleted, or that the app fills itself.
+function placeFolders(rows, skip, gone) {
   const folders = new Map(rows.map((f) => [f.id, f]));
   const places = new Map();
   const place = (id, depth = 0) => {
@@ -19,7 +19,7 @@ function placeFolders(rows, skip) {
     const f = folders.get(id);
     if (!f || depth > 40) return { path: "", names: [] };
     const above = place(f.in, depth + 1);
-    const hidden = !above || skip.has(id) || OWN_FOLDERS.test(f.name);
+    const hidden = !above || gone.has(id) || skip.has(id) || OWN_FOLDERS.test(f.name);
     const names = hidden ? [] : [...above.names, f.name];
     places.set(id, hidden ? null : { names, path: plain(names.join(" ")) });
     return places.get(id);
@@ -33,9 +33,10 @@ function placeFolders(rows, skip) {
 // photos are fine; a much larger Drive needs a search on the server.
 export function buildIndex(pages, skip = [], gone = new Set()) {
   const skipped = new Set(skip);
-  const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped);
-  const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice
-  const albums = Map.groupBy(pages.flatMap((p) => p.links || []), ([id]) => id); // shortcuts: also in these folders
+  const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped, gone);
+  const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice, and of a changed one the last row is right
+  const shortcuts = new Map(pages.flatMap((p) => p.links || []).map((link) => [link[2] || link.join(), link]));
+  const albums = Map.groupBy([...shortcuts.values()].filter((link) => !gone.has(link[2])), ([id]) => id); // also in these folders
   const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in) && !gone.has(idForTrash(f)));
   const files = pairUp(seen).map((f) => {
     const when = whenTaken(f);

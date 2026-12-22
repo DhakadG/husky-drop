@@ -290,11 +290,11 @@ export async function driveFileMeta(env, fileId, { strict = false } = {}) {
 // ponytail: per-isolate Map; promote to caches.default if cold isolates dominate.
 const META_TTL_MS = 120_000;
 const metaMemory = new Map();
-export async function driveFileMetaCached(env, fileId) {
+export async function driveFileMetaCached(env, fileId, options) {
   const id = String(fileId || "");
   const hit = metaMemory.get(id);
   if (hit && hit.exp > Date.now()) return hit.meta;
-  const meta = await driveFileMeta(env, id);
+  const meta = await driveFileMeta(env, id, options);
   if (meta?.id) {
     if (metaMemory.size >= 500) metaMemory.delete(metaMemory.keys().next().value);
     metaMemory.set(id, { meta, exp: Date.now() + META_TTL_MS });
