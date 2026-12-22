@@ -1,7 +1,7 @@
 // The v3 People pages: who did what, what a block covers, and the rows behind it.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { blockTargets, blockedPeople, csv, feed, joinDays, lastThing, nameOf, peopleRows, tomorrow } from "../public/admin-people-data-v3.js";
+import { blockTargets, blockedPeople, csv, feed, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
 import { sessionsOf } from "../src/live-diagnostics.js";
 import { IDENTITY_SCHEMA, buildPeople, personEvents, withVisitor } from "../src/people.js";
@@ -34,6 +34,10 @@ assert.deepEqual([sent[0].items, sent[0].on], [items, false]);
 assert.equal((await call("POST", { items: [] })).status, 400);
 assert.equal((await call("POST", { items: Array.from({ length: 1001 }, () => items[0]) })).status, 400);
 assert.equal(sent.length, 1, "nothing refused reaches the tracker");
+
+// ---- The same person twice ----
+assert.deepEqual(joined({ aliases: ["name:ana: b", "device:d1", "session:x", "fp:F"], devices: [{ id: "d1", os: "iPhone" }] }).map((x) => x.text), ["“ana: b”", "iPhone", "One visit", "A device"]);
+assert.deepEqual([sureness(0.8), sureness(0.555)], [["high", "80% sure"], ["low", "Only 56% sure"]]);
 
 // ---- Who sent it ----
 const log = database();
