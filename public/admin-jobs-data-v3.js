@@ -77,10 +77,10 @@ function album(p, x) {
   const row = { id: `index-${x.slug}`, icon: "list", name: "Album list", of: x.label || x.slug, slug: x.slug, files: x.files || 0, detail: "", actions: [] };
   if (x.active) {
     const moved = x.active.updatedAt || x.active.startedAt || 0;
-    if (p.now - moved > STALLED_MS) return { ...row, state: "failed", status: `Stopped ${ago(moved)}`, detail: "It stopped halfway. The album still opens.", actions: [["refresh", "Continue", `/api/admin/share-index/jobs/${encodeURIComponent(x.active.id)}/continue`, {}, true]] };
+    if (p.now - moved > STALLED_MS) return { ...row, state: "failed", status: `Stopped ${ago(moved)}`, detail: "It stopped halfway. The album still opens.", actions: [["refresh", "Continue", `/api/admin/share-index/jobs/${encodeURIComponent(x.active.id)}/continue`, {}]] };
     return { ...row, state: "running", status: `Running · started ${ago(x.active.startedAt)}`, detail: PHASES[x.active.phase] || "" };
   }
-  if (x.last?.status === "failed") return { ...row, state: "failed", status: `Failed ${ago(x.last.finishedAt)}`, detail: x.last.error || "It stopped without a reason.", log: "share-index", actions: [["refresh", "Retry now", RUN, { slug: x.slug }, true]] };
+  if (x.last?.status === "failed") return { ...row, state: "failed", status: `Failed ${ago(x.last.finishedAt)}`, detail: x.last.error || "It stopped without a reason.", log: "share-index", actions: [["refresh", "Retry now", RUN, { slug: x.slug }]] };
   return { ...row, state: "idle", status: x.indexedAt ? `Read ${ago(x.indexedAt)}` : "Not read yet", actions: [["refresh", "Read now", RUN, { slug: x.slug }]] };
 }
 

@@ -115,6 +115,7 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 @media (min-width: 1200px) {
   .j3-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .j3-body section:first-child { grid-row: span 2; }
+  .j3-body { grid-template-rows: auto 1fr; }
   .j3-body .j3-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-4) var(--space-16); }
   .j3-body .j3-more { grid-area: 2 / 2; }
   .j3-body .j3-more:not(:has(.j3-bar, .j3-link, p:not(:empty))) { display: none; }
@@ -123,4 +124,5 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 @media (min-width: 1700px) {
   .j3-body { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr); }
   .j3-body section:first-child { grid-row: auto; }
+  .j3-body { grid-template-rows: auto; }
 }
