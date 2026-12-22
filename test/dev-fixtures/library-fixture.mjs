@@ -36,7 +36,31 @@ const FOLDERS = {
 };
 const COUNTS = { trip: 142, wedding: 380, office: 86, family: 3102, a: 24, b: 31, empty: 0 };
 
-export function libraryFixture(url) {
+// The index for search and the timeline. `fx` in the page's address picks the
+// state: build (LIB-08), part (09), stale (10), none (an empty Drive), busy, down.
+const CAMERAS = [["Fujifilm X-T5", 6], ["iPhone 15 Pro", 4], ["Sony ILCE-7M4", 3], ["DJI Mini 4", 1]].flatMap(([name, n]) => Array(n).fill(name));
+const indexed = (i) => {
+  const { link, ...f } = i % 9 === 4 ? video(i) : file(i, i % 11 === 0 ? { name: `Himachal_${i}.jpg` } : {});
+  const at = Date.now() - i * 0.7 * DAY;
+  return { ...f, in: ["trip", "day3", "wedding", "camera"][i % 4], at, taken: at, cam: CAMERAS[i % CAMERAS.length], mine: 1 };
+};
+const INDEX_FOLDERS = [["trip", "Himachal trip 2026", "root"], ["day3", "Day 3 · Spiti", "trip"], ["wedding", "Wedding · Sana & Kabir", "root"], ["camera", "Camera uploads", "root"]].map(([id, name, up]) => ({ id, name, in: up }));
+const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Array.from({ length: 700 }, (_, i) => indexed(i)) }];
+
+function indexFixture(url, request) {
+  const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx");
+  const page = url.pathname.match(/\/index\/\w+\/(\d)$/)?.[1];
+  if (page) return PAGES[page];
+  const live = { run: "fixture1", pages: fx === "none" ? 1 : 2, files: 700, at: Date.now() - (fx === "stale" ? 3.2 : 0.1) * DAY };
+  const next = { run: "fixture1", pages: 2, files: 1420, phase: fx === "part" ? "shared" : "files", ...(fx === "build" && { of: 4800 }) };
+  if (fx === "down") return { status: 503, error: "no", code: "disconnected" };
+  if (request.method === "POST" && (fx === "part" || fx === "busy")) return { status: 429, error: "no", code: "slow" };
+  if (request.method === "POST" && fx === "build") return { live: null, next, skip: [], wait: 60_000 };
+  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live, next: null, skip: [] };
+}
+
+export function libraryFixture(url, request) {
+  if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
   if (url.pathname.endsWith("/home")) return { name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] };
   const id = url.searchParams.get("folder") || "root";
   if (url.pathname.endsWith("/card")) return id === "gone" ? { closed: true } : { count: id === "camera" ? 1000 : COUNTS[id] ?? 12, more: id === "camera", ...(id === "empty" ? {} : { cover: { id: `p${id.length + 1}`, rev: "r1" } }) };

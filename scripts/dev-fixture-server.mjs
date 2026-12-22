@@ -948,7 +948,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
   if (decodedPath.startsWith("/api/library/")) {
-    const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`));
+    const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`), request);
     setTimeout(() => sendJson(response, status, body), wait);
     return;
   }

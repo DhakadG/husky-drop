@@ -91,8 +91,8 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | 5 | Guest gallery (5a done) | Gallery rows + GAL-* | 5a: gate, album, loading, empty, load error, offline, share state pages. 5b: folders, View sheet, search. 5c: selection, ZIP states |
 | 6 | Viewer | Viewer row + VWR-* | Photo, video, can't play, failed, info, deep link |
 | 7 | Admin shell and pages | Admin rows + ADM-* | Rail gains a Library link |
-| 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals wait for the index (PR 10) |
-| 9 | `/library` search and filters | LIB-03–13 | Needs the index fields in PR 10 |
+| 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals came with PR 9 |
+| 9 | `/library` search, filters, timeline (done) | LIB-03–12 | The page searches the index of PR 10. LIB-13 (tag people) and the People filter moved to PR 11, because tagging starts from a selection |
 | 10 | Library index (done) | none | An own index of the whole Drive in R2 (`src/library-index.js`), because the share index knows only shared folders. Date taken, camera, dimensions, GPS flag, checksum and owner |
 | 11 | Library actions and errors | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns |
 | 12 | Duplicates | DUP-01–08 | Reuse `dedupeShareFolder` across the whole Drive; add "not duplicates" |
@@ -114,7 +114,6 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | Endpoint | For | Guard |
 | --- | --- | --- |
 | `GET /api/library/list?folder=&cursor=` | Browse any Drive folder | admin |
-| `GET /api/library/search?q=&date=&camera=&people=&type=&fav=` | Search and filters | admin |
 | `GET /api/library/index` (built) | Index building, partial or stale | admin |
 | `POST /api/library/tags` | Tag people on photos | admin + same origin |
 | `POST /api/library/trash` | Move owned files to Drive trash | admin + same origin |

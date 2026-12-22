@@ -1,5 +1,5 @@
 // What the owner's library shows, worked out from Drive's listing. No DOM.
-const RAW = /\.(cr2|cr3|crw|nef|nrw|arw|dng|raf|orf|rw2|pef|srw)$/i;
+export const RAW = /\.(cr2|cr3|crw|nef|nrw|arw|dng|raf|orf|rw2|pef|srw)$/i;
 const JPG = /\.jpe?g$/i;
 const DESIGN = /\.(psd|psb|ai|eps|xcf|afphoto|indd)$/i;
 const DAY_MS = 86400_000;
@@ -37,8 +37,8 @@ export function tileState(f, now = Date.now()) {
   return isVideo(f) && now - f.added < DAY_MS ? "preparing" : "none";
 }
 
-const count = (n, one, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
-const join = (parts) => parts.filter(Boolean).join(" · ");
+export const count = (n, one, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+export const join = (parts) => parts.filter(Boolean).join(" · ");
 
 export function summary({ folders, files, more }) {
   const all = folders.length + files.length;
@@ -84,13 +84,14 @@ export const clock = (ms) => {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 };
 
-// Addresses: /library, /library/shared, /library/videos, /library/folder/<id>.
+// Addresses: /library, /library/shared, /library/videos, /library/timeline, /library/search,
+// /library/folder/<id>.
 export function route(path) {
-  const [, list] = path.match(/^\/library\/(shared|videos)\/?$/) || [];
+  const [, list] = path.match(/^\/library\/(shared|videos|timeline|search)\/?$/) || [];
   if (list) return list;
   return path.match(/^\/library\/folder\/([\w-]{1,120})\/?$/)?.[1] || (/^\/library\/?$/.test(path) ? "root" : "");
 }
-export const address = (id) => (id === "root" ? "/library" : id === "shared" || id === "videos" ? `/library/${id}` : `/library/folder/${id}`);
+export const address = (id) => (id === "root" ? "/library" : ["shared", "videos", "timeline", "search"].includes(id) ? `/library/${id}` : `/library/folder/${id}`);
 
 // Long trails keep the first folder and the last one above the current.
 export const crumbs = (head) => {

@@ -1,0 +1,192 @@
+// Search, filters and months of the owner's library, over the index. No DOM.
+import { count, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
+
+const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
+const DAY_MS = 86400_000;
+const day = (ms, options) => new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
+const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+const month = (ms) => day(ms, { month: "long", year: "numeric" });
+
+// ---- The index ----
+
+// Where every folder is, or null for a folder that the app fills itself.
+function placeFolders(rows, skip) {
+  const folders = new Map(rows.map((f) => [f.id, f]));
+  const places = new Map();
+  const place = (id, depth = 0) => {
+    if (places.has(id)) return places.get(id);
+    const f = folders.get(id);
+    if (!f || depth > 40) return { path: "", names: [] };
+    const above = place(f.in, depth + 1);
+    const hidden = !above || skip.has(id) || OWN_FOLDERS.test(f.name);
+    const names = hidden ? [] : [...above.names, f.name];
+    places.set(id, hidden ? null : { names, path: plain(names.join(" ")) });
+    return places.get(id);
+  };
+  return { folders, place };
+}
+
+// The page needs one clock: the camera's where it is known, else the owner's.
+const whenTaken = (f) => f.taken || (f.at ? f.at - new Date(f.at).getTimezoneOffset() * 60_000 : 0);
+
+// ponytail: everything is held and searched in the page. Tens of thousands of
+// photos are fine; a much larger Drive needs a search on the server.
+export function buildIndex(pages, skip = []) {
+  const skipped = new Set(skip);
+  const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped);
+  const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice
+  const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in));
+  const files = pairUp(seen).map((f) => {
+    const when = whenTaken(f);
+    return { ...f, when, words: plain(`${f.name} ${place(f.in).path} ${when ? day(when, { day: "numeric", month: "long", year: "numeric" }) : ""} ${f.cam || ""}`), link: `https://drive.google.com/file/d/${f.id}/view` };
+  });
+  files.sort((a, b) => b.when - a.when || (a.name < b.name ? -1 : 1));
+  const inside = Map.groupBy(files, (f) => f.in);
+  const folders = [...byId.values()].filter((f) => place(f.id)).map((f) => ({ ...f, plain: plain(f.name), path: place(f.id).path, names: place(f.id).names, line: tally(inside.get(f.id) || []) }));
+  const cameras = [...Map.groupBy(files.filter((f) => f.cam), (f) => f.cam)].sort((a, b) => b[1].length - a[1].length).map(([name]) => name);
+  return { files, folders, cameras, byId };
+}
+
+// "38 photos · 6 videos"
+export function tally(files) {
+  const videos = files.filter(isVideo).length;
+  const photos = files.length - videos;
+  return join([photos || !videos ? count(photos, "photo") : "", videos ? count(videos, "video") : ""]);
+}
+
+// ---- What is asked: q, from, to (days), cam and type (several each), in (a folder) ----
+
+const DAY = /^\d{4}-\d\d-\d\d$/;
+const dayOf = (text) => (DAY.test(text || "") && !Number.isNaN(Date.parse(text)) ? text : "");
+export const TYPES = { photo: ["Photos", "image"], video: ["Videos", "video"], raw: ["RAW", "file"] };
+
+export function readAsk(search) {
+  const p = new URLSearchParams(search);
+  return {
+    q: (p.get("q") || "").trim().slice(0, 80),
+    from: dayOf(p.get("from")),
+    to: dayOf(p.get("to")),
+    cam: [...new Set(p.getAll("cam"))].slice(0, 20),
+    type: [...new Set(p.getAll("type"))].filter((t) => Object.hasOwn(TYPES, t)),
+    in: /^[\w-]{1,120}$/.test(p.get("in") || "") ? p.get("in") : "",
+  };
+}
+
+export function writeAsk(ask) {
+  const p = new URLSearchParams();
+  for (const key of ["q", "from", "to", "cam", "type", "in"]) for (const value of [ask[key]].flat()) if (value) p.append(key, value);
+  return p.toString();
+}
+export const askAddress = (ask) => {
+  const text = writeAsk(ask);
+  return text ? `/library/search?${text}` : "/library/search";
+};
+export const filterCount = (ask) => ask.cam.length + ask.type.length + (ask.from || ask.to ? 1 : 0) + (ask.in ? 1 : 0);
+
+// ---- Looking ----
+
+const wordsOf = (q) => plain(q).split(/\s+/).filter(Boolean);
+
+function within(index, id, top) {
+  for (let at = id, depth = 0; at && depth < 40; at = index.byId.get(at)?.in, depth += 1) if (at === top) return true;
+  return false;
+}
+
+const TYPE_TEST = { video: isVideo, photo: (f) => !isVideo(f), raw: (f) => !!f.raw || RAW.test(f.name) };
+
+function tests(index, ask) {
+  const words = wordsOf(ask.q);
+  const [from, to] = [Date.parse(ask.from || "0001-01-01"), Date.parse(ask.to || "9999-12-30") + DAY_MS];
+  return [
+    words.length && ((f) => words.every((w) => f.words.includes(w))),
+    (ask.from || ask.to) && ((f) => f.when >= from && f.when < to),
+    ask.cam.length && ((f) => ask.cam.includes(f.cam)),
+    ask.type.length && ((f) => ask.type.some((t) => TYPE_TEST[t](f))),
+    ask.in && ((f) => within(index, f.in, ask.in)),
+  ].filter(Boolean);
+}
+
+// Folders are found by name only, and a filter on photos leaves them out.
+function findFolders(index, ask) {
+  const words = wordsOf(ask.q);
+  if (!words.length || filterCount(ask)) return [];
+  return index.folders.filter((f) => words.every((w) => f.path.includes(w)) && words.some((w) => f.plain.includes(w)));
+}
+
+export function find(index, ask) {
+  const all = tests(index, ask);
+  return { folders: findFolders(index, ask), files: all.length ? index.files.filter((f) => all.every((test) => test(f))) : index.files };
+}
+
+export function suggest(index, q) {
+  const ask = { ...readAsk(""), q };
+  const { folders, files } = find(index, ask);
+  const words = wordsOf(q);
+  const named = files.filter((f) => words.every((w) => plain(f.name).includes(w)));
+  return { folders: folders.slice(0, 3), files: named.slice(0, 3), total: folders.length + files.length };
+}
+
+export function months(files) {
+  return [...Map.groupBy(files, (f) => (f.when ? month(f.when) : "No date"))].map(([name, list]) => ({ name, files: list }));
+}
+
+// ---- Words for it ----
+
+const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+export function thisMonth(now = new Date()) {
+  const [y, m] = [now.getFullYear(), now.getMonth()];
+  return { from: iso(y, m, 1), to: iso(y, m + 1, 0) };
+}
+
+export function dateName({ from, to }) {
+  const short = (text) => day(Date.parse(text), { day: "numeric", month: "short", year: "numeric" });
+  if (!from || !to) return from ? `From ${short(from)}` : to ? `Until ${short(to)}` : "";
+  const [y, m] = from.split("-").map(Number);
+  if (from === `${y}-01-01` && to === `${y}-12-31`) return String(y);
+  if (from === iso(y, m - 1, 1) && to === iso(y, m, 0)) return day(Date.parse(from), { month: "short", year: "numeric" });
+  return from === to ? short(from) : `${short(from)} – ${short(to)}`;
+}
+
+// One chip for each filter. `without` is the question once the chip is gone.
+export function chips(ask, index) {
+  const less = (key, value) => ({ ...ask, [key]: ask[key].filter((v) => v !== value) });
+  return [
+    ...ask.cam.map((c) => ({ icon: "camera", text: c, without: less("cam", c) })),
+    ...(ask.from || ask.to ? [{ icon: "calendar", text: dateName(ask), without: { ...ask, from: "", to: "" } }] : []),
+    ...ask.type.map((t) => ({ icon: TYPES[t][1], text: TYPES[t][0], without: less("type", t) })),
+    ...(ask.in ? [{ icon: "folder", text: index?.byId.get(ask.in)?.name || "One folder", without: { ...ask, in: "" } }] : []),
+  ];
+}
+
+// How a past search is listed: "Himachal", "camera: Fujifilm X-T5", "Sana, Nov 2026".
+export function askName(ask, index) {
+  return [ask.q, ...chips(ask, index).map((c) => (c.icon === "camera" ? `camera: ${c.text}` : c.text))].filter(Boolean).join(", ");
+}
+
+// "Wedding · Sana & Kabir and 2 more folders"
+export function folderLine(files, index) {
+  const by = [...Map.groupBy(files.filter((f) => index.byId.has(f.in)), (f) => f.in)].sort((a, b) => b[1].length - a[1].length);
+  if (!by.length) return "";
+  const first = index.byId.get(by[0][0]).name;
+  return by.length === 1 ? first : `${first} and ${count(by.length - 1, "more folder")}`;
+}
+
+// ---- How complete the index is ----
+
+const STALE_MS = 2 * DAY_MS;
+const number = (n) => n.toLocaleString("en");
+export function indexNote({ live, next }, state, now = Date.now()) {
+  if (state === "reading") {
+    const files = next ? next.files : 0;
+    const known = next?.of > files ? ` of ${number(next.of)}` : "";
+    const done = next && next.phase !== "folders" ? `${number(files)}${known} files` : "getting the folders first";
+    return { tone: "accent", icon: "hourglass", text: `Reading camera and date details: ${done}. ${live ? "Until then these are the results from before." : "Results grow as it goes."}`, part: next?.of ? Math.min(1, files / next.of) : null };
+  }
+  if (next && !live) {
+    const text = next.phase === "shared" ? "Shared with me isn’t read yet, so its photos are missing from these results." : `Reading stopped after ${number(next.files)} files, so photos are missing from these results.`;
+    return { tone: "warn", icon: "users", text, act: "Read now" };
+  }
+  const days = live ? Math.floor((now - live.at) / DAY_MS) : 0;
+  if (live && now - live.at > STALE_MS) return { tone: "warn", icon: "clock", text: `Search details were last read ${days} days ago. Photos added since then may be missing.`, act: "Refresh" };
+  return null;
+}

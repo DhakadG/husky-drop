@@ -9,7 +9,39 @@
 .b3-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); position: relative; z-index: 1; }
 .b3-app .c-library-rail { position: sticky; top: 0; height: 100dvh; min-height: 0; overflow-y: auto; }
 .b3-app .c-rail-sublink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b3-app .c-library-tab-bar, .b3-top { display: none; }
+.b3-app .c-library-tab-bar, .b3-bar .d3-brand, .b3-to-find, .b3-cancel { display: none; }
+.b3-bar { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; }
+.b3-gap { flex: 1; }
+.b3-find { position: relative; width: 480px; flex: 0 1 480px; z-index: 5; }
+.b3-hits { position: absolute; top: calc(100% + var(--space-8)); left: 0; right: 0; max-height: 70vh; overflow-y: auto; padding: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
+.b3-hit-label { display: flex; justify-content: space-between; margin: 0; padding: var(--space-8); color: var(--color-text-2); }
+.b3-forget { position: relative; border: 0; padding: 0; background: none; color: var(--color-accent); cursor: pointer; }
+.b3-forget::after { content: ""; position: absolute; inset: -14px; }
+.b3-hit { display: flex; align-items: center; gap: var(--space-12); min-height: 44px; padding: 0 var(--space-8); border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none; font: 500 15px/20px var(--font-sans); }
+.b3-hit .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
+.b3-hit-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b3-hit .t-caption { flex: none; color: var(--color-text-2); }
+.b3-hit:hover, .b3-hit:focus-visible { background: var(--color-surface-2); }
+.b3-tries, .b3-chips, .b3-picks { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.b3-tries { padding: var(--space-4) var(--space-8) var(--space-8); }
+.library3 a.c-filter-chip { text-decoration: none; }
+.library3 .c-filter-chip.is-on { background-color: var(--color-selection); border-color: var(--color-accent); color: var(--color-accent); }
+.library3 :is(.c-filter-chip, .b3-hit, .b3-cancel, .b3-forget):focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+#clear-all { color: var(--color-accent); text-decoration: none; }
+.b3-months { display: flex; flex-direction: column; gap: var(--space-24); }
+.b3-month h2 { margin: 0 0 var(--space-12); }
+
+.library3 dialog::backdrop { background: rgb(0 0 0 / .5); }
+.b3-sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.b3-sheet-head h2 { margin: 0; }
+.library3 .b3-filters { position: fixed; inset: 64px var(--space-32) auto auto; width: 380px; max-width: none; max-height: calc(100dvh - 88px); overflow-y: auto; margin: 0; padding: var(--space-12) var(--space-16) var(--space-16); }
+.library3 .b3-filters::backdrop { background: transparent; }
+.b3-filters form { display: flex; flex-direction: column; gap: var(--space-16); }
+.b3-filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.b3-filters legend { padding: 0; margin-bottom: var(--space-8); }
+.b3-dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.b3-dates input { min-width: 0; width: 100%; }
+.b3-filter-acts { display: flex; justify-content: flex-end; gap: var(--space-8); }
 .b3-main { min-width: 0; padding: var(--space-24) var(--space-32) var(--space-40); display: flex; flex-direction: column; gap: var(--space-16); }
 
 .b3-head { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; }
@@ -66,7 +98,19 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-app { display: block; }
   .b3-app .c-library-rail { display: none; }
   .b3-app .c-library-tab-bar { display: flex; position: fixed; inset: auto 0 0; z-index: 2; width: auto; }
-  .b3-top { display: flex; align-items: center; min-height: 44px; }
+  .b3-bar .d3-brand { display: flex; }
+  .b3-find { display: none; }
+  .b3-to-find { display: inline-flex; }
+  #filters { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+  /* The search page: the box takes the bar, and the list lies on the page. */
+  [data-at="search"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #filters, #view), [data-at="found"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #view) { display: none; }
+  :is([data-at="search"], [data-at="found"]) .b3-find { display: flex; flex: 1; }
+  :is([data-at="search"], [data-at="found"]) .b3-cancel { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); text-decoration: none; }
+  .b3-hits { position: fixed; inset: 60px 0 calc(64px + env(safe-area-inset-bottom)); max-height: none; padding: var(--space-8); border: 0; border-radius: 0; background: var(--color-bg); box-shadow: none; }
+  [data-at="search"] .b3-main > :not(.b3-bar) { display: none; }
+  .library3 .b3-sheet, .library3 .b3-filters { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; overflow-y: auto; margin: 0; padding: var(--space-12) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom)); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+  .library3 .b3-filters::backdrop { background: rgb(0 0 0 / .5); }
+  .b3-sheet .b3-file { border-bottom: 1px solid var(--color-border); }
   .b3-main { padding: var(--space-8) var(--space-16) calc(88px + env(safe-area-inset-bottom)); gap: var(--space-12); }
   .b3-head { gap: var(--space-4); }
   /* Icons only: the picker of the phone shows the choices. */
@@ -74,7 +118,7 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-sort option { color: var(--color-text); background: var(--color-surface); }
   .b3-sort .ico3 { left: 12px; width: 20px; height: 20px; }
   #view { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  #view span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#view, #filters) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .b3-bone-row { height: 88px; }
   .b3-cards { grid-template-columns: minmax(0, 1fr); }
   .c-breadcrumb a { min-height: 44px; }
