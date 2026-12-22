@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Fix: the drop page was dead after an interrupted upload
+
+A guest who came back to a drop with files that were not finished got the v3 page without working buttons: the banner about those files wrote its number into an element that the v3 page did not have, and the error stopped the page before the file pickers were connected. The banner says the number again, and a missing element no longer stops the page.
+
 ## 2026-12-23 — People matching uses Gemini Helium
 
 - The nightly search for guests who look like a known account, and "Look for matches", ask `gemini-helium` in place of `gemini-3.6-flash`. The key is the same, and `GEMINI_MODEL` still overrides the model.
