@@ -69,6 +69,7 @@ body.admin3 { display: block; }
 .a3-panel { padding: var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
 #home-chart svg { display: block; width: 100%; height: auto; margin: 18px 0 var(--space-12); fill: var(--color-border-strong); }
 #home-chart .is-today { fill: var(--color-accent); }
+.a3-chart-days { display: flex; justify-content: space-between; gap: var(--space-8); margin: 0; color: var(--color-text-2); }
 .a3-chart-note { font: 400 14px/20px var(--font-sans); }
 .a3-activity { padding-bottom: var(--space-8); }
 .a3-activity ul { padding: 0; list-style: none; }

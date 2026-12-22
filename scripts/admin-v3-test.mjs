@@ -133,4 +133,15 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   assert.equal(posterText({}, "drop", "Owner").pin, "");
 }
 
+// The chart is drawn from the rows of the server, and says which day had the most.
+{
+  const el = () => ({ kids: [], setAttribute() {}, append(...kids) { this.kids.push(...kids); } });
+  globalThis.document ??= { createElement: el, createElementNS: el };
+  globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {} });
+  const { chart } = await import("../public/admin-home-v3.js");
+  const [svg, days] = chart([{ day: new Date().toISOString().slice(0, 10), bytes: 2048 }]);
+  assert.equal(svg.kids.length, 30);
+  assert.match(days.kids[1].kids[0], /^Most: 2.* on \d+ \w+$/);
+}
+
 console.log("admin-v3-test: ok");
