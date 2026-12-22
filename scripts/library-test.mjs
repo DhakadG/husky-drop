@@ -66,10 +66,14 @@ const refused = await Promise.all(["nosuch", "binned", "photo"].map((id) => get(
 assert.deepEqual(refused.map((r) => [r.status, r.code]), Array(3).fill([404, "access"]));
 assert.equal((await get(`list?folder=${encodeURIComponent("a' or '1")}`)).status, 400, "an id cannot change the question");
 
-await get("list?folder=videos");
+await get("list?folder=recent");
 assert.match(asked.at(-1).get("q"), /not 'prev1' in parents/, "our own preview videos are not the owner's");
 await get("list?folder=day&order=size");
 assert.equal(asked.at(-1).get("orderBy"), "folder,quotaBytesUsed desc");
+
+DRIVE.prev1 = { ...DRIVE.locked, id: "prev1", name: "_previews" };
+assert.ok(!JSON.stringify((await get("list?folder=day")).folders).includes("prev1"), "our own preview folder is not a folder of the owner");
+delete DRIVE.prev1;
 
 const card = await get("card?folder=day");
 assert.deepEqual([card.count, card.more, card.cover], [3, true, { id: "photo", rev: "abc" }]);
