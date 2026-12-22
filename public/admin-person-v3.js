@@ -12,11 +12,12 @@ let state = null;
 let key = "";
 let data = null; // { events, sessions }
 let trouble = false;
+let asked = 0;
 
 export async function loadPerson(force = false) {
-  const mine = key;
-  const [, found] = await Promise.allSettled([loadGuests(force), api(`/api/admin/people/${encodeURIComponent(mine)}`)]);
-  if (mine !== key) return; // moved on to somebody else meanwhile
+  const mine = ++asked;
+  const [, found] = await Promise.allSettled([loadGuests(force), api(`/api/admin/people/${encodeURIComponent(key)}`)]);
+  if (mine !== asked) return; // moved on or asked again meanwhile
   trouble = found.status === "rejected" || !allGuests().people;
   if (found.value) data = found.value;
   paint();
@@ -32,6 +33,7 @@ export function openPerson(next, nextKey) {
 }
 
 export function leavePerson() {
+  asked++;
   key = "";
   data = null;
 }

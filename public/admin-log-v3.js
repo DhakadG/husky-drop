@@ -44,7 +44,7 @@ async function older() {
       trouble = "";
     }
   } catch {
-    trouble = "old";
+    if (mine === asked) trouble = "old";
   }
   $("log-older").disabled = false;
   renderLog();

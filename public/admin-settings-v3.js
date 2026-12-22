@@ -16,6 +16,8 @@ let photoAt = 0;
 let trouble = false;
 let busy = false;
 let savedAt = 0;
+let reads = 0; // only the last request of each kind counts
+let picks = 0;
 let shell = { state: null, redraw: () => {} };
 
 // ponytail: KV may serve the old record for a minute after a save, so the answer to
@@ -55,11 +57,14 @@ export function openSettings(state, redraw) {
 }
 
 async function loadSettings() {
+  const mine = ++reads;
   try {
     const next = await api("/api/admin/settings");
+    if (mine !== reads) return;
     trouble = false;
     if (!dirty() && !busy) fill(next); // typed text wins over a refresh
   } catch {
+    if (mine !== reads) return;
     trouble = true;
   }
   renderSettings();
@@ -86,8 +91,10 @@ function wrong(text = "") {
 
 async function pick(file) {
   if (!file) return;
+  const mine = ++picks;
   try {
     const picture = await createImageBitmap(file);
+    if (mine !== picks) return picture.close();
     const side = Math.min(picture.width, picture.height);
     const canvas = Object.assign(document.createElement("canvas"), { width: SIDE, height: SIDE });
     const ink = canvas.getContext("2d");
@@ -97,7 +104,7 @@ async function pick(file) {
     picture.close();
     photo = canvas.toDataURL("image/jpeg", 0.85);
   } catch {
-    toast("This browser can’t read that picture. Try a JPEG or PNG.", { kind: "error" });
+    if (mine === picks) toast("This browser can’t read that picture. Try a JPEG or PNG.", { kind: "error" });
   }
   renderSettings();
 }
@@ -109,6 +116,7 @@ async function save() {
   renderSettings();
   try {
     const next = await api("/api/admin/settings", "PUT", { ...read(), ...(photo && { photo }) });
+    reads++; // an answer still on its way is older than this one
     fill(next);
     applySettings(next);
     savedAt = Date.now();
@@ -138,6 +146,7 @@ $("settings-file").addEventListener("change", (event) => {
   event.target.value = "";
 });
 $("settings-photo-off").addEventListener("click", () => {
+  picks++;
   photo = "";
   photoAt = 0;
   renderSettings();
