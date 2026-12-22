@@ -81,7 +81,7 @@ init();
 async function init() {
   handleAdminSigninError();
   $("admin-google")?.addEventListener("click", () => {
-    location.href = "/api/admin/auth/login";
+    location.href = "/api/admin/auth/login?ui=2";
   });
   $("tok-go").addEventListener("click", tryToken);
   $("tok").addEventListener("keydown", (e) => e.key === "Enter" && tryToken());
@@ -215,7 +215,7 @@ function handleAdminSigninError() {
   const msg = new URLSearchParams(location.search).get("adminSigninError");
   if (!msg) return;
   if ($("tok-err")) $("tok-err").textContent = msg;
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", `${location.pathname}?ui=2`);
 }
 
 async function ping() {
@@ -310,7 +310,7 @@ export function showTab(name, { push = true } = {}) {
   adminMoreToggle?.classList.toggle("active", adminSecondaryTabs.has(name));
   setAdminMobileMoreOpen(false, false);
   const path = name === "detail" && currentDetailSlug ? `/admin/links/${encodeURIComponent(currentDetailSlug)}` : name === "overview" ? "/admin" : `/admin/${name}`;
-  if (push && location.pathname !== path) history.pushState({ tab: name }, "", path);
+  if (push && location.pathname !== path) history.pushState({ tab: name }, "", `${path}?ui=2`); // without it a reload opens v3
 }
 
 function routeFromUrl() {

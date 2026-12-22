@@ -140,7 +140,7 @@ export default {
     const p = url.pathname;
     try {
       if (p.startsWith("/api/")) return await api(request, env, url, ctx);
-      const v3 = url.searchParams.get("ui") === "3"; // ?ui=3 opts into the Arukura v3 pages while they are built
+      const v3 = url.searchParams.get("ui") !== "2"; // ?ui=2 is the way back to the old pages
       if (p === "/") return servePage(env, url, v3 ? "/landing-v3.html" : "/index.html");
       if (p === "/privacy" || p === "/terms") return servePage(env, url, `${p}${v3 ? "-v3" : ""}.html`);
       if (p.startsWith("/d/") || p.startsWith("/s/")) {

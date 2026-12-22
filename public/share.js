@@ -150,13 +150,11 @@ async function init() {
   const returnHash = sessionStorage.getItem(`lhdb_sreturn_${slug}`);
   if (returnHash) {
     sessionStorage.removeItem(`lhdb_sreturn_${slug}`);
-    if (!V3 && returnHash.startsWith("?")) { // sign-in came back without ?ui=3
-      const place = new URL(returnHash, location.href);
-      const failed = new URLSearchParams(location.search).get("signinError");
-      if (failed) place.searchParams.set("signinError", failed);
-      return location.replace(place);
-    }
-    if (location.hash.length <= 1) history.replaceState(null, "", returnHash);
+    const place = new URL(returnHash, location.href);
+    const failed = new URLSearchParams(location.search).get("signinError");
+    if (failed) place.searchParams.set("signinError", failed);
+    if (V3 && place.searchParams.get("ui") === "2") return location.replace(place); // sign-in came back without it
+    if (location.hash.length <= 1) history.replaceState(null, "", place);
   }
   if (meta.state === "expired") return showShareGone("expired", "This share has closed.", "Ask whoever sent it for a fresh link.");
   if (meta.state !== "active") return showShareGone("paused", "This share is paused right now.", "Ask whoever sent it to reopen it.");
@@ -207,7 +205,7 @@ function logOpenOnce() {
 
 // Signing in leaves the site and comes back to the bare link.
 function rememberPlace() {
-  const place = (V3 ? location.search : "") + location.hash;
+  const place = location.search + location.hash;
   if (place.length > 1) sessionStorage.setItem(`lhdb_sreturn_${slug}`, place);
 }
 
