@@ -28,8 +28,9 @@ function saved() {
 function save({ music, ...rest }) {
   try {
     localStorage.setItem(KEY, JSON.stringify(rest));
+    return true;
   } catch {
-    // Storage is blocked: the choice counts for this slideshow.
+    return false; // storage is blocked: the choice counts for this slideshow
   }
 }
 
@@ -62,14 +63,14 @@ async function more() {
 
 // ---- One slide ----
 
-async function photo(file) {
+async function photoSlide(file) {
   if (file.thumbsExpireAt && file.thumbsExpireAt - Date.now() < FRESH_MS) await ensureFreshDownload(file, true);
   const img = Object.assign(new Image(), { alt: file.name, className: "w3-media", referrerPolicy: "no-referrer", src: thumbUrl(file, "max") });
   await img.decode();
   return img;
 }
 
-async function video(file) {
+async function videoSlide(file) {
   await ensureFreshDownload(file);
   const el = Object.assign(document.createElement("video"), { className: "w3-media", playsInline: true, preload: "auto", src: previewUrl(file) || inlineUrl(file) });
   if (file.thumb) el.poster = thumbUrl(file, "max");
@@ -120,7 +121,7 @@ async function display() {
   show.video = null;
   paint();
   if (show.queue.length - show.at <= NEAR) more().catch(() => {}); // the next slide asks again
-  const el = await (isVideo(file) ? video(file) : photo(file)).catch(() => null);
+  const el = await (isVideo(file) ? videoSlide(file) : photoSlide(file)).catch(() => null);
   if (!show || show.turn !== mine) return;
   if (!el) return missed();
   show.misses = 0;
@@ -129,7 +130,7 @@ async function display() {
   if (show.playing) show.music?.play();
   later(show.set.seconds * 1000);
   const next = show.queue[show.at + 1];
-  if (next && !isVideo(next)) photo(next).catch(() => {}); // warm the cache
+  if (next && !isVideo(next)) photoSlide(next).catch(() => {}); // warm the cache
 }
 
 // One broken photo is skipped. Several in a row mean that the network is gone.
