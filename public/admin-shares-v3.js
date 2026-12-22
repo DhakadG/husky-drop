@@ -11,7 +11,7 @@ let q = "";
 
 // ---- Pictures ----
 
-// Asked for once a row is on screen; the address is signed and lasts for hours.
+// Asked for once a row is on screen.
 const covers = new Map();
 const cover = (slug) => {
   if (!covers.has(slug)) covers.set(slug, api(`/api/admin/shares/${encodeURIComponent(slug)}/cover`).then((d) => d.cover, () => "").then((src) => {

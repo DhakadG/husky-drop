@@ -3,14 +3,22 @@
 
 import { json } from "./util.js";
 import { liveShareStats } from "./store.js";
-import { mediaThumbs } from "./media-cache.js";
-import { previewIndex } from "./previews.js";
+import { TIER_VARIANT, mediaRev, serveMedia } from "./media-cache.js";
+import { fileState, previewIndex } from "./previews.js";
 import { adminShare, shareIndexStates } from "./share-admin.js";
 import { loadFiles, loadStats } from "./share-index.js";
 import { sharePreviewIndex, wantsPreview } from "./share-previews.js";
 
 const COVERS = 3;
-const thumb = async (env, share, f) => (await mediaThumbs(env, share, { id: f.id, rev: f.r })).thumbs.base;
+const thumb = (f) => `/api/admin/media/${encodeURIComponent(f.id)}/${mediaRev({ rev: f.r })}`;
+
+// The guest address for the same picture is closed while a share is paused or
+// ended, or asks for a Google sign-in. The owner still sees what is in it.
+export function adminThumb(request, env, ctx, [fileId, rev]) {
+  if (!/^[\w-]{1,120}$/.test(fileId) || !/^[a-z0-9]{1,16}$/i.test(rev)) return json({ error: "picture not found" }, 404);
+  if (!env.GOOGLE_CLIENT_ID) return json({ error: "Drive not configured" }, 503);
+  return serveMedia(request, ctx, env, { fileId, variant: TIER_VARIANT.base, rev });
+}
 
 // Every folder id mapped to the card it counts towards. A share of one folder
 // shows that folder's subfolders, and its loose files as a card of their own.
@@ -36,21 +44,24 @@ async function folderCards(env, share) {
   const [files, images, videos] = await Promise.all([loadFiles(env, share.slug), sharePreviewIndex(env), previewIndex(env)]);
   const roots = (share.folderIds || []).filter((id) => folders[id]);
   if (!roots.length) return [];
-  // A preview that failed is not on its way.
-  const waits = (f) => (/^video\//.test(f.m) ? !videos.files[f.id] && !videos.failed[f.id] : wantsPreview({ name: f.n, mime: f.m, size: f.s }) && images.files[f.id]?.r !== f.r);
+  // Only videos are given up on; a photo that failed is tried again.
+  const preview = (f) => {
+    if (/^video\//.test(f.m)) return fileState(videos, f.id);
+    return wantsPreview({ name: f.n, mime: f.m, size: f.s }) && images.files[f.id]?.r !== f.r ? "pending" : "ready";
+  };
   const cards = cardOf(folders, roots);
-  const groups = new Map([...new Set(cards.values())].map((id) => [id, { id, name: folders[id].name, files: 0, videos: 0, bytes: 0, waiting: 0, best: [] }]));
+  const groups = new Map([...new Set(cards.values())].map((id) => [id, { id, name: folders[id].name, files: 0, videos: 0, bytes: 0, pending: 0, failed: 0, ready: 0, best: [] }]));
   for (const f of files) {
     const g = groups.get(cards.get(f.f));
     if (!g) continue;
     g.files += 1;
     g.bytes += f.s || 0;
     if (/^video\//.test(f.m)) g.videos += 1;
-    if (waits(f)) g.waiting += 1;
+    g[preview(f)] += 1;
     if (f.th) g.best = [...g.best, f].sort((a, b) => b.t - a.t).slice(0, COVERS);
   }
   const shown = [...groups.values()].filter((g) => g.files || groups.size === 1).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return Promise.all(shown.map(async ({ best, ...g }) => ({ ...g, covers: await Promise.all(best.map((f) => thumb(env, share, f))) })));
+  return shown.map(({ best, ...g }) => ({ ...g, covers: best.map(thumb) }));
 }
 
 const load = (env, slug) => env.KV.get(`share:${slug}`, "json");
@@ -71,5 +82,5 @@ export async function shareCover(env, slug) {
   if (!share) return json({ error: "share not found" }, 404);
   const { folders } = await loadStats(env, slug);
   const [newest] = Object.values(folders || {}).map((f) => f.cover).filter(Boolean).sort((a, b) => b.t - a.t);
-  return json({ cover: newest ? await thumb(env, share, newest) : "" });
+  return json({ cover: newest ? thumb(newest) : "" });
 }

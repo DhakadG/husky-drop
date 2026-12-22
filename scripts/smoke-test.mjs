@@ -1243,7 +1243,17 @@ async function main() {
     assert.deepEqual(shareView.folders.map((f) => [f.id, f.files]).sort(), [["drive-folder", 4], ["nested-folder", 2]], "one shared folder shows its subfolders and its loose files");
     assert.ok(shareView.folders.find((f) => f.id === "drive-folder").covers.some((src) => src.includes("file-img")));
     assert.equal(shareView.share.index.files, 6);
-    assert.ok((await adminGet("/api/admin/shares/drive-share/cover")).cover.includes("drive-share"));
+    assert.ok((await adminGet("/api/admin/shares/drive-share/cover")).cover.startsWith("/api/admin/media/"));
+    const { cover } = await adminGet("/api/admin/shares/drive-share/cover");
+    const record = await driveEnv.KV.get("share:drive-share");
+    await driveEnv.KV.put("share:drive-share", JSON.stringify({ ...JSON.parse(record), disabled: true, requireAuth: true }));
+    const asOwner = { headers: { authorization: "Bearer test-admin" } };
+    const picture = await worker.fetch(request((await adminGet("/api/admin/shares/drive-share/cover")).cover, asOwner), driveEnv, { waitUntil() {} });
+    assert.equal(picture.status, 200, "the owner sees the cover of a paused share");
+    assert.match(picture.headers.get("content-type"), /^image\//);
+    assert.equal((await worker.fetch(request(cover), driveEnv)).status, 401, "owner pictures are not public");
+    assert.equal((await worker.fetch(request("/api/admin/media/a%2Fb/r1", asOwner), driveEnv)).status, 404);
+    await driveEnv.KV.put("share:drive-share", record);
     assert.equal((await adminGet("/api/admin/shares/nope")).error, "share not found");
     assert.equal((await worker.fetch(request("/api/admin/shares/drive-share"), driveEnv)).status, 401);
     const kvWritesBefore = driveEnv.KV.values.size;
