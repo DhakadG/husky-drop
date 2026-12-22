@@ -372,7 +372,8 @@ async function showGallery() {
 
 // The photo a link names, once its folder is on the page.
 async function openItem() {
-  if (!V3 || !new URLSearchParams(location.search).has("item")) return;
+  const linked = new URL(location.href).searchParams.has("item");
+  if (!V3 || !linked) return;
   const gone = () => toast("That photo is not here any more", "It may have been moved or removed. Here is the rest of the album.", "info");
   await import("./share-viewer-v3.js").then((m) => m.openLinked(gone)).catch(() => toast("That photo could not be opened", "Check your connection, then tap it in the album.", "error"));
 }
