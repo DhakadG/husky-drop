@@ -3,7 +3,7 @@ import { createVideoSession, projectVideoTimeline } from "./share-video-session.
 import { fx, uiIcon } from "./share-state.js";
 import { downloadFile, ensureFreshDownload, tokenFresh } from "./share-download.js";
 import { adoptPreviewVideo, videoWarmLease } from "./share-preview.js";
-import { inlineUrl, previewUrl, thumbUrl } from "./share.js";
+import { inlineUrl, previewUrl, thumbUrl } from "./share-urls.js";
 
 // PhotoSwipe viewer + Swiper thumbstrip.
 import { formatVideoTime, syncRefreshedVideoThumbnails, applyImageTransform } from "./share-viewer.js";
