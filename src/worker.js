@@ -137,7 +137,7 @@ export default {
         const page = p.startsWith("/s/") ? "/share.html" : v3 ? "/drop-v3.html" : "/drop.html";
         return withDeviceId(request, await servePage(env, url, page));
       }
-      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin.html");
+      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, url.searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
       if (asset.status === 404 && (request.headers.get("accept") || "").includes("text/html")) return withStatus(await servePage(env, url, "/state-v3.html"), 404);
