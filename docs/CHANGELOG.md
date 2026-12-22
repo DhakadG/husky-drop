@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: the storehouse in 3D
+
+One scene (`kura-v3.js`) on three pages: the landing page (turns with the scroll while photos fly into the slot), the receipt on a wide screen (the guest's own photos go in, once) and an empty admin home (follows the pointer).
+
+- **It is an extra.** The drawing, the stack of photos or the icon is in the page and stays when the visitor wants less motion, saves data, has less than 4 GB of memory, has no WebGL, or when the file does not load. It loads after the page and only when the place for it is on screen. It draws only while it is visible.
+- three.js is self-hosted, because the page policy allows no other source, and cut down to the parts in use: 136 KB compressed. `public/vendor/README.md` has the version and the command.
+- Phones show the stack on the receipt: there the scene would push the result down.
+
 ## 2026-12-22 — Arukura v3: "Report a problem" asks what is wrong
 
 On every v3 page the link in the footer opens a dialog with a list and a text field, instead of sending an empty report at once. The words go to the System log and into the owner's e-mail.

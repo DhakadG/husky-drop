@@ -25,4 +25,5 @@ for (const [kind, old, now] of legal) {
   for (const [, id] of now.matchAll(/<a href="#([^"]+)"/g)) assert.ok(now.includes(`<h2 id="${id}">`), `${kind}-v3.html: no part called ${id}`);
 }
 assert.deepEqual(map, [page, ...legal.map(([, , now]) => now)].map(canonical), "the sitemap lists the pages under their canonical addresses");
+assert.doesNotMatch(await read("kura-v3.js"), /^import /m, "three.js loads only when the scene is wanted");
 console.log("landing-test: ok");

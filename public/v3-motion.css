@@ -68,3 +68,13 @@
 @keyframes v3-check { from { scale: 0.6; } }
 @keyframes v3-fan { from { opacity: 0; transform: translateY(24px) rotate(0deg) scale(0.8); } }
 @keyframes v3-countdown { to { transform: scaleX(0); } }
+
+/* The storehouse in 3D (kura-v3.js) lies over the drawn one and takes its place */
+[data-kura] { position: relative; }
+[data-kura] canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity var(--dur-shared); }
+[data-kura].is-3d canvas { opacity: 1; }
+.a3-kura.is-3d > img { visibility: hidden; }
+/* On the receipt it is larger than the stack of photos, and only for "all arrived" */
+.d3-receipt-stack .d3-receipt-badge { z-index: 1; }
+.d3-receipt-stack canvas { inset: -44px auto auto -40px; width: 246px; height: 200px; }
+.d3-receipt-stack.is-3d:has(.is-all) .d3-thumb, .d3-receipt-stack:not(:has(.is-all)) canvas { visibility: hidden; }

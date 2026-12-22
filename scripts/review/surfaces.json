@@ -311,6 +311,8 @@
       "public/share-v3.js",
       "public/share-tools-v3.js",
       "public/motion-v3.js",
+      "public/kura-v3.js",
+      "public/landing-v3.js",
       "public/report-v3.js",
       "public/report-v3-page.js",
       "public/share-zip-v3.js",

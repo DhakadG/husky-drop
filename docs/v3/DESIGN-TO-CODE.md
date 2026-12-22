@@ -88,26 +88,27 @@ Each PR cites its screen IDs, W-IDs and sitemap nodes, updates `docs/API.md` and
 Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over the ~500-line guideline. The two rails and the two tab bars share one structure, so shared selector lists should trim nav. Do this when a screen PR next touches them.
 | 3 | Guest drop (done) | Drop rows | Gate, ready, uploading (9 states), receipt, including the partial-receipt save |
 | 4 | State pages (done) | State pages + ST-* | One template, 12 variants |
-| 5 | Guest gallery (5a done) | Gallery rows + GAL-* | 5a: gate, album, loading, empty, load error, offline, share state pages. 5b: folders, View sheet, search. 5c: selection, ZIP states |
-| 6 | Viewer | Viewer row + VWR-* | Photo, video, can't play, failed, info, deep link |
-| 7 | Admin shell and pages | Admin rows + ADM-* | Rail gains a Library link |
+| 5 | Guest gallery (done) | Gallery rows + GAL-* | 5a: gate, album, loading, empty, load error, offline, share state pages. 5b: folders, View sheet, search. 5c: selection, ZIP states |
+| 6 | Viewer (done) | Viewer row + VWR-* | Photo, video, can't play, failed, info, deep link |
+| 7 | Admin shell and pages (done) | Admin rows + ADM-* | Rail gains a Library link |
 | 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals came with PR 9 |
 | 9 | `/library` search, filters, timeline (done) | LIB-03–12 | The page searches the index of PR 10. LIB-13 (tag people) and the People filter moved to PR 11, because tagging starts from a selection |
 | 10 | Library index (done) | none | An own index of the whole Drive in R2 (`src/library-index.js`), because the share index knows only shared folders. Date taken, camera, dimensions, GPS flag, checksum and owner |
-| 11 | Library actions and errors | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns. 11a: selecting, download, trash, collect, error lines. 11b: photo viewer. 11c: share as an album (LIB-31). 11d: people tags (LIB-13) |
-| 12 | Duplicates | DUP-01–08 | Reuse `dedupeShareFolder` across the whole Drive; add "not duplicates" |
-| 13 | Album cover and order | ALB-01–03 | Stored per share |
-| 14 | Favourites and proofing | FAV-01–04 | Per device (`hd_did`) or per Google viewer |
-| 15 | Comments and likes | CMT-01–08 | Off by default per share; name prompt; moderation |
-| 16 | Slideshow | SLD-01–06 | Music off by default; reduced-motion version |
-| 17 | Live and Motion Photos | LIV-01–04 | Pair HEIC and MOV by base name and time; show the still when the pair is missing |
-| 18 | Video preview shield | R2V-01–02 | Show "preparing" to viewers (today only "ready" is exposed) |
-| 19 | Offline viewing | OFF-01–08 | New service worker; none exists today |
-| 20 | New since last visit and digest | NEW-01–03 | Badges per device; e-mail only to Google viewers |
-| 21 | QR code and poster | QRC-01–02 | Generate the QR in the browser; print stylesheet for A4 |
-| 22 | Storage and daily cap | QTA-01–03, CAP-01 | `driveQuota()` exists; add the 750 GB/day counter |
-| 23 | Motion | Behaviour v2 | View Transitions first, GSAP where listed, three.js for the landing hero, receipt and admin first run |
-| 24 | Landing and legal | Public rows + PUB-terms | SEO spec card on the landing row |
+| 11 | Library actions and errors (done except LIB-29) | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns. 11a: selecting, download, trash, collect, error lines. 11b: photo viewer. 11c: share as an album (LIB-31). 11d: people tags (LIB-13) |
+| 12 | Duplicates (done) | DUP-01–08 | Reuse `dedupeShareFolder` across the whole Drive; add "not duplicates" |
+| 13 | Album cover and order (done) | ALB-01–03 | Stored per share |
+| 14 | Favourites and proofing (done) | FAV-01–04 | Per device (`hd_did`) or per Google viewer |
+| 15 | Comments and likes (done) | CMT-01–08 | Off by default per share; name prompt; moderation |
+| 16 | Slideshow (done) | SLD-01–06 | Music off by default; reduced-motion version |
+| 17 | Live and Motion Photos (done except LIV-04) | LIV-01–04 | Pair HEIC and MOV by base name and time; show the still when the pair is missing |
+| 18 | Video preview shield (done except the R2V-02 line) | R2V-01–02 | Show "preparing" to viewers (today only "ready" is exposed) |
+| 19 | Offline viewing (done) | OFF-01–08 | New service worker; none exists today |
+| 20 | New since last visit and digest (done) | NEW-01–03 | Badges per device; e-mail only to Google viewers |
+| 21 | QR code and poster (done) | QRC-01–02 | Generate the QR in the browser; print stylesheet for A4 |
+| 22 | Storage and daily cap (done) | QTA-01–03, CAP-01 | `driveQuota()` exists; add the 750 GB/day counter |
+| 23 | Motion (done) | Behaviour v2 | View Transitions first, GSAP where listed, three.js for the landing hero, receipt and admin first run |
+| 24 | Landing and legal (done) | Public rows + PUB-terms | SEO spec card on the landing row |
+| 25 | Cutover | none | v3 becomes the default and `?ui=2` goes back to v2. One line in `src/worker.js` decides. First check production with `?ui=3` on a real phone and with real data. Delete the v2 pages later, in their own PR |
 
 ## 6. New endpoints to design (add each to `docs/API.md` in its PR)
 
