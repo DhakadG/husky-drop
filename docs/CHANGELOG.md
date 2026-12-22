@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: closer to the design
+
+- Phone sheets have the design's larger title and a handle; pulling it down closes the sheet.
+- While photos are picked, Filters and sorting are out of the bar, and the selection bar hides behind an open dialog.
+- The actions menu follows the design's order, the link buttons have their icons, and the name field can be cleared.
+
 ## 2026-12-22 — Arukura v3 library: tag people (PR 11d)
 
 - **The owner tags people by hand**; nothing looks at faces. Select photos, choose "Tag people", type a name.

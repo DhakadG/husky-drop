@@ -34,6 +34,9 @@
 .library3 dialog::backdrop { background: rgb(0 0 0 / .5); }
 .b3-sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .b3-sheet-head h2 { margin: 0; }
+/* While photos are picked the bar holds only what is about them. */
+.library3:has(.b3-pick:not([hidden])) :is(#filters, #sort-box) { display: none; }
+.library3:has(dialog[open]) .b3-pick { visibility: hidden; }
 .library3 .b3-filters { position: fixed; inset: 64px var(--space-32) auto auto; width: 380px; max-width: none; max-height: calc(100dvh - 88px); overflow-y: auto; margin: 0; padding: var(--space-12) var(--space-16) var(--space-16); }
 .library3 .b3-filters::backdrop { background: transparent; }
 .b3-filters form { display: flex; flex-direction: column; gap: var(--space-16); }
@@ -157,6 +160,10 @@ a.b3-file:hover { background: var(--color-surface-2); }
   [data-at="search"] .b3-main > :not(.b3-bar) { display: none; }
   .library3 .b3-sheet, .library3 .b3-filters { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; overflow-y: auto; margin: 0; padding: var(--space-12) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom)); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
   .library3 .b3-filters::backdrop { background: rgb(0 0 0 / .5); }
+  .b3-sheet-head { position: relative; padding-top: var(--space-8); touch-action: none; }
+  .b3-sheet-head::before { content: ""; position: absolute; top: -4px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--color-border-strong); }
+  .b3-sheet-head h2 { font: 600 18px/24px var(--font-sans); letter-spacing: -.27px; }
+  .library3:has(.b3-pick:not([hidden])) #view { display: none; }
   .b3-sheet .b3-file { border-bottom: 1px solid var(--color-border); }
   .b3-main { padding: var(--space-8) var(--space-16) calc(88px + env(safe-area-inset-bottom)); gap: var(--space-12); }
   .b3-head { gap: var(--space-4); }
