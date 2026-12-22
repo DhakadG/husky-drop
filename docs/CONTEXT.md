@@ -142,6 +142,12 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `state-v3.js` + `.css` is the one template for links that cannot open;
 `state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
 and the blocked page under `?ui=3`. `scripts/state-v3-test.mjs` covers it.
+`/admin?ui=3` serves `admin-v3.html`: `admin-v3.js` (sign-in, shell, polling, live
+socket), one module per screen (`admin-home-v3.js` so far), `admin-data-v3.js`
+(numbers and sentences, no DOM; `scripts/admin-v3-test.mjs` runs it) and
+`admin-dom-v3.js` (element builders). It shares no code with `admin.js`. The
+fixture server fakes its API from `test/dev-fixtures/admin-fixture.mjs`; pick a
+state with `/admin?ui=3&fx=drive` (or `signedout`, `expired`, `first`, `quiet`, `error`, `slow`).
 
 ### `scripts/` — tests, runners, tools
 

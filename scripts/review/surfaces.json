@@ -17,6 +17,29 @@
       "/api/admin/events"
     ]
   },
+  "admin-v3-home": {
+    "title": "Admin v3 — shell, sign-in and home",
+    "what": "/admin?ui=3: owner sign-in, the rail and tab bar, KPI tiles, live transfers, the 30-day chart and recent activity.",
+    "files": [
+      "public/admin-v3.js",
+      "public/admin-home-v3.js",
+      "public/admin-data-v3.js",
+      "public/admin-dom-v3.js",
+      "public/admin-v3.css",
+      "src/admin-api.js",
+      "src/auth.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/me",
+      "/api/admin/overview",
+      "/api/admin/timeseries",
+      "/api/admin/pipelines",
+      "/api/admin/live"
+    ]
+  },
   "admin-live": {
     "title": "Admin — Live tab",
     "what": "Upload sessions happening right now, over a hibernatable WebSocket, plus finished-this-hour.",

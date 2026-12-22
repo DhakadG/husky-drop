@@ -196,7 +196,8 @@ export async function verifyAdminSession(env, value) {
 
 export async function adminAuthLogin(request, env, url) {
   if (!adminGoogleConfigured(env)) return json({ error: "Admin Google sign-in is not configured" }, 503);
-  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL });
+  const ui3 = url.searchParams.get("ui") === "3"; // a flag, never a return address
+  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL, ...(ui3 ? { ui: 3 } : {}) });
   return googleAuthRedirect(env, `${url.origin}/api/admin/auth/callback`, state);
 }
 
@@ -205,36 +206,36 @@ export async function adminAuthCallback(request, env, url) {
   const code = url.searchParams.get("code") || "";
   const stateData = await verifyPayload(env, stateToken);
   if (!stateData || stateData.purpose !== "admin" || stateData.exp < Math.floor(Date.now() / 1000)) {
-    return redirectAdminWithError(url, "sign-in expired, please try again");
+    return redirectAdminWithError(url, "sign-in expired, please try again", stateData?.ui);
   }
-  if (!code) return redirectAdminWithError(url, "sign-in was cancelled");
-  if (!adminGoogleConfigured(env)) return redirectAdminWithError(url, "admin sign-in is not configured");
+  if (!code) return redirectAdminWithError(url, "sign-in was cancelled", stateData.ui);
+  if (!adminGoogleConfigured(env)) return redirectAdminWithError(url, "admin sign-in is not configured", stateData.ui);
 
   try {
     const info = await exchangeGoogleCode(env, code, `${url.origin}/api/admin/auth/callback`);
-    if (!info) return redirectAdminWithError(url, "Google sign-in failed");
+    if (!info) return redirectAdminWithError(url, "Google sign-in failed", stateData.ui);
     const email = cleanText(info.email || "", 160).toLowerCase();
     const allowed = String(env.ADMIN_EMAIL || "").trim().toLowerCase();
     if (!email || email !== allowed) {
-      return redirectAdminWithError(url, "unauthorized Google account");
+      return redirectAdminWithError(url, "unauthorized Google account", stateData.ui);
     }
 
     const session = await mintAdminSession(env);
     return new Response(null, {
       status: 302,
       headers: {
-        location: "/admin",
+        location: stateData.ui === 3 ? "/admin?ui=3" : "/admin",
         "set-cookie": `hd_admin=${session}; Path=/; Max-Age=${ADMIN_SESSION_TTL}; HttpOnly; Secure; SameSite=Strict`,
       },
     });
   } catch (err) {
     console.error("admin auth callback failed", err.message);
-    return redirectAdminWithError(url, "sign-in failed, please try again");
+    return redirectAdminWithError(url, "sign-in failed, please try again", stateData.ui);
   }
 }
 
-function redirectAdminWithError(url, message) {
-  const q = new URLSearchParams({ adminSigninError: message });
+function redirectAdminWithError(url, message, ui) {
+  const q = new URLSearchParams({ ...(ui === 3 ? { ui: 3 } : {}), adminSigninError: message });
   return Response.redirect(`${url.origin}/admin?${q.toString()}`, 302);
 }
 

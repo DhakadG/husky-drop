@@ -19,7 +19,7 @@ import {
   sanitizeFolderName,
   slugify,
 } from "./util.js";
-import { driveBrowseFolders, driveCreateFolder, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
+import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
 import { forgetPreview } from "./previews.js";
 import {
   getUploads,
@@ -297,6 +297,8 @@ export async function adminOverview(env) {
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   return json({
     appName: APP_NAME,
+    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    driveDown: await driveDisconnected(env),
     totals,
     links: rows,
     shares: shareRows,

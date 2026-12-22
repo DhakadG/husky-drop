@@ -234,6 +234,12 @@ Returns:
 ```
 
 `active` comes from the Durable Object snapshot. Durable history remains in KV.
+`ownerName` is `OWNER_DISPLAY_NAME`. `driveDown` is `true` when Google rejects
+the stored refresh token, so uploads and galleries cannot work until it is
+replaced (see RUNBOOK).
+
+`GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
+owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.
 
 ### `POST /api/admin/live/close`
 

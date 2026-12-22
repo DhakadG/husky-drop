@@ -4,6 +4,30 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: shell, sign-in and home (PR 7a)
+
+`/admin?ui=3` serves `admin-v3.html`. It is a new page, not a reskin: `admin.js`
+wires every v2 tab by element id as it loads, so the two cannot share a page.
+Drops, Shares, People and System open the v2 pages until their screens exist;
+Library arrives with PR 8 and its link is a 404 until then.
+
+- **Month to date compares equal days.** "+12% vs Nov" on 3 December means the
+  first three days of each month. "Delivered" and the chart count bytes
+  received through drops.
+- **Polling is slower than v2 (60 s, not 15 s).** The overview walks every link
+  in KV. Live rows come over the socket, so nothing visible waits for the poll.
+  Jobs and the chart refresh every five minutes.
+- **Drive disconnected** reads the check the drop page already uses
+  (`driveDisconnected`). The button says "Check again", not "Reconnect" as in
+  Figma: a new refresh token can only be set as a Worker secret today.
+- **The wrong-account notice names no address.** Figma shows a masked owner
+  e-mail, which would hint at it to any stranger who tries to sign in.
+- The sign-in error in the URL picks one of our own sentences; its text is
+  never shown.
+
+Not carried over from v2 yet: the chart's metric picker and closing a stuck
+upload by hand. Both stay on the v2 pages until PR 7d.
+
 ## 2026-12-22 — Arukura v3 state pages (PR 4)
 
 One template for every link that cannot open. Screens: ST-paused, ST-closed,

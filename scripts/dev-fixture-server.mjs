@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { serveAdminFixture } from "../test/dev-fixtures/admin-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, "public");
@@ -636,6 +637,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
+  if (decodedPath.startsWith("/api/admin/")) return serveAdminFixture(request, response, decodedPath, sendJson);
+
   if (decodedPath.startsWith("/api/") && await serveDropApiRequest(request, response, decodedPath)) return;
 
   if (decodedPath.startsWith(MEDIA_PATH_PREFIX)) {
@@ -652,6 +655,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   let isFixtureShare = false;
   if (decodedPath === "/") {
     requestPath = "/index.html";
+  } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
+    requestPath = "/admin-v3.html";
   } else if (decodedPath === SHARE_PATH) {
     requestPath = "/share.html";
     isFixtureShare = true;

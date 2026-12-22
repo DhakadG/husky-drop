@@ -1027,6 +1027,12 @@ async function main() {
     assert.equal(res.headers.get("location"), "/admin");
     const adminCookie = (res.headers.get("set-cookie") || "").split(";")[0];
     assert.match(adminCookie, /^hd_admin=/, "admin OAuth callback sets the admin cookie");
+    res = await worker.fetch(request("/api/admin/auth/login?ui=3"), driveEnv);
+    const v3State = encodeURIComponent(new URL(res.headers.get("location")).searchParams.get("state"));
+    res = await worker.fetch(request(`/api/admin/auth/callback?code=fake-code&state=${v3State}`), driveEnv);
+    assert.equal(res.headers.get("location"), "/admin?ui=3", "a sign-in from the v3 admin returns to it");
+    res = await worker.fetch(request(`/api/admin/auth/callback?state=${v3State}`), driveEnv);
+    assert.match(res.headers.get("location"), /\/admin\?ui=3&adminSigninError=/, "a cancelled v3 sign-in returns to v3 too");
     res = await worker.fetch(request("/api/admin/overview", { headers: { cookie: adminCookie } }), driveEnv);
     assert.equal(res.status, 200, "admin OAuth cookie authorizes admin APIs");
 
