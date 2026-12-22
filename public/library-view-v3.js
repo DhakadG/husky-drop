@@ -71,25 +71,31 @@ export function folderCard(folder) {
   return { el, folder, paint: (card) => paintCard(el, folder, card) };
 }
 
+function blind(el, f, state) {
+  const soon = state === "preparing";
+  el.classList.add(soon ? "is-preparing-preview" : "is-unsupported");
+  const text = soon ? "Preparing preview" : `.${extension(f.name) || "FILE"} · no preview`;
+  el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : "file"), h("span", "", text)));
+}
+
+function tileName(f) {
+  const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
+  return [name, f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
+}
+
 function tile(f) {
   const state = tileState(f);
-  const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
   const el = drive(f.link, `c-photo-tile ${f.raw ? "is-raw-jpg" : isVideo(f) ? "is-video" : ""}`);
-  el.title = name;
-  el.setAttribute("aria-label", `${name}${f.dur ? `, ${clock(f.dur)}` : ""}${f.link ? ", opens in Google Drive" : ""}`);
-  const blind = (kind) => {
-    el.classList.add(kind === "preparing" ? "is-preparing-preview" : "is-unsupported");
-    const text = kind === "preparing" ? "Preparing preview" : `.${extension(f.name) || "FILE"} · no preview`;
-    el.append(h("span", "c-photo-tile-message", i3(kind === "preparing" ? "hourglass" : "file"), h("span", "", text)));
-  };
+  el.title = f.name;
+  el.setAttribute("aria-label", tileName(f));
   if (state === "ready") {
     const img = set(document.createElement("img"), { alt: "", loading: "lazy", decoding: "async", src: thumb(f) });
     img.addEventListener("error", () => {
       img.remove();
-      blind("none");
+      blind(el, f, "none");
     });
     el.append(img);
-  } else blind(state);
+  } else blind(el, f, state);
   if (f.raw) el.append(h("span", "c-photo-tile-badge", "RAW + JPG"));
   else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
   return el;

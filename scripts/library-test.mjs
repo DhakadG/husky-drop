@@ -43,10 +43,8 @@ const get = async (path, method = "GET") => {
   return { status: r.status, ...(await r.json()) };
 };
 
-for (const path of ["list", "card?folder=day", "home", "thumb/photo/abc"]) {
-  const r = await worker.fetch(new Request(`https://x/api/library/${path}`), env, {});
-  assert.equal(r.status, 401, `${path} needs the owner`);
-}
+const closed = await Promise.all(["list", "card?folder=day", "home", "thumb/photo/abc"].map((path) => worker.fetch(new Request(`https://x/api/library/${path}`), env, {})));
+assert.deepEqual(closed.map((r) => r.status), [401, 401, 401, 401], "every route needs the owner");
 const owned = await worker.fetch(new Request("https://x/api/library/list?folder=day", { headers: { authorization: "Bearer owner" } }), env, {});
 assert.equal(owned.status, 200);
 assert.equal((await get("list", "POST")).status, 404);
@@ -64,7 +62,8 @@ assert.deepEqual([inner.folder.top, inner.folder.above], ["shared", [{ id: "offi
 assert.deepEqual([(await get("list?folder=inner")).folder.top, (await get("list?folder=inner")).folder.above], ["shared", []], "a parent we may not see ends the trail");
 assert.equal((await get("list?folder=root")).folder.id, "root");
 assert.equal((await get("list?folder=myroot")).folder.id, "root");
-for (const id of ["nosuch", "binned", "photo"]) assert.deepEqual([(await get(`list?folder=${id}`)).status, (await get(`list?folder=${id}`)).code], [404, "access"], id);
+const refused = await Promise.all(["nosuch", "binned", "photo"].map((id) => get(`list?folder=${id}`)));
+assert.deepEqual(refused.map((r) => [r.status, r.code]), Array(3).fill([404, "access"]));
 assert.equal((await get(`list?folder=${encodeURIComponent("a' or '1")}`)).status, 400, "an id cannot change the question");
 
 await get("list?folder=videos");
