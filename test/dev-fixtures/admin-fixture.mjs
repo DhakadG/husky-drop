@@ -75,14 +75,15 @@ const bodies = {
   "/api/admin/pipelines": (fx) => ({ shareIndex: { shares: ["first", "quiet"].includes(fx) ? [] : [{ slug: "wedding-album", label: "Wedding album", active: null, last: { status: "failed", error: "job cursor missing" } }] } }),
 };
 
+const BROKEN = { error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
+
 export function serveAdminFixture(request, response, path, sendJson) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx") || "";
   if (path === "/api/admin/login") return sendJson(response, 403, { error: "invalid token" });
   if (path === "/api/admin/logout") return sendJson(response, 200, { ok: true });
   if (fx === "signedout" || (fx === "expired" && path !== "/api/admin/me")) return sendJson(response, 401, { error: "unauthorized" });
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
-  if (path !== "/api/admin/me" && fx === "error") return sendJson(response, 500, { error: "internal error" });
-  if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
+  if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
   const run = rest ? KINDS[rest[1]] : WRITES[path];
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });

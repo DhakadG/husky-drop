@@ -73,7 +73,7 @@ export function dayText(day, now = Date.now()) {
 
 // What guests did last. The feed and the live list know the minute; for
 // anything older the server's per-day totals know the day (lastDay).
-const BY_OWNER = /^(link|share)(new|edit|del)$|^(filedel|lock|global-lock)$/;
+const BY_OWNER = /^(link|share)(new|edit|del)$|^(filedel|lock|global-lock|livedismiss)$/;
 export function lastActive(x, { events = [], live = [], share = false } = {}, now = Date.now()) {
   const seen = events.filter((e) => e.s === x.slug && !BY_OWNER.test(e.t) && e.t.startsWith("share") === share).map((e) => e.at);
   if (!share) seen.push(...live.filter((s) => s.slug === x.slug).map((s) => s.lastSeen));
@@ -176,13 +176,14 @@ const SENTENCES = {
 };
 
 // Newest first; page-tracking events have no sentence and are left out, and
-// the same sentence several times in a row becomes one with a count.
+// the same sentence several times in a row becomes one with a count. A drop and
+// a share can have the same slug, so `names` is keyed "drop:slug" and "share:slug".
 export function activity(events, names = new Map(), limit = 6) {
   const out = [];
   for (const e of events) {
     const say = SENTENCES[e.t];
     if (!say) continue;
-    const [icon, text] = say(e.u || e.e || "A guest", e.l || names.get(e.s) || e.s || "a link", e);
+    const [icon, text] = say(e.u || e.e || "A guest", e.l || names.get(`${e.t.startsWith("share") ? "share" : "drop"}:${e.s}`) || names.get(`share:${e.s}`) || e.s || "a link", e);
     const last = out.at(-1);
     if (last?.text === text) last.times += 1;
     else if (out.length === limit) break;

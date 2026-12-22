@@ -25,8 +25,11 @@ assert.equal(liveRow({ ...row, state: "stale" }, 121_000).status, "No update for
 assert.equal(liveRow(row, 0, true).status, "Paused until Drive reconnects · 28 of 40");
 assert.equal(liveRow({ ...row, paused: true }).pill, "Paused");
 
-const said = activity([{ t: "share-clicks" }, { t: "share-open", s: "w", u: "Rahul", at: 3 }, { t: "share-open", s: "w", u: "Rahul", at: 2 }, { t: "sessionclose", l: "Trip", n: 1, at: 1 }], new Map([["w", "Wedding"]]));
+const said = activity([{ t: "share-clicks" }, { t: "share-open", s: "w", u: "Rahul", at: 3 }, { t: "share-open", s: "w", u: "Rahul", at: 2 }, { t: "sessionclose", l: "Trip", n: 1, at: 1 }], new Map([["drop:w", "Wedding uploads"], ["share:w", "Wedding"]]));
 assert.deepEqual(said.map((e) => [e.text, e.times]), [["Rahul viewed Wedding", 2], ["A guest sent 1 file to Trip", 1]]);
+const twins = new Map([["drop:w", "Uploads"], ["share:w", "Gallery"]]);
+assert.deepEqual(activity([{ t: "sessionclose", s: "w", n: 1, at: 2 }, { t: "share-open", s: "w", at: 1 }], twins).map((e) => e.text), ["A guest sent 1 file to Uploads", "A guest viewed Gallery"], "a drop and a share can have the same slug");
+assert.deepEqual(activity([{ t: "livedismiss", s: "w", at: 1 }], twins), [], "tidying the live list is not something a guest did");
 assert.equal(failedJobs({ shareIndex: { shares: [{ last: { status: "failed" } }, { last: { status: "failed" }, active: {} }, { last: { status: "done" } }] } }).length, 1, "a job that is running again is not failed");
 assert.deepEqual(failedJobs(null), []);
 
@@ -98,6 +101,8 @@ assert.deepEqual(shareProblems(fromShare(share), share), {});
 assert.deepEqual(as({ showLocation: false }), { showLocation: false });
 assert.deepEqual(as({ access: "anyone" }), { requireAuth: false, pin: "" });
 assert.deepEqual(as({ drive: true, schedule: "weekly" }), { indexSchedule: "weekly", mode: "redirect" });
+assert.deepEqual(as({ schedule: "" }), { indexSchedule: null }, "back to the schedule of the whole site");
+assert.equal(shareBody({ ...blankShare(), schedule: "daily" }).indexSchedule, "daily", "every day is a choice of its own");
 assert.deepEqual(as({ folders: JSON.stringify([{ id: "f2", name: "Two" }]) }), { folders: ["f2"] });
 assert.deepEqual(Object.keys(shareProblems({ ...blankShare(), access: "pin" })), ["label", "folders", "pin"]);
 const shareNew = shareBody({ ...blankShare(), label: "Trip", folders: JSON.stringify([{ id: "f1", name: "One" }]), access: "anyone" });

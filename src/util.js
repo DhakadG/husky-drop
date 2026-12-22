@@ -331,7 +331,7 @@ export function normalizeEvent(event, request) {
 export function expiryFrom(b, now = Date.now()) {
   const latest = now + MAX_EXPIRY_DAYS * 86400_000;
   if ("expiresAt" in b) {
-    if (!b.expiresAt) return null;
+    if (b.expiresAt == null || b.expiresAt === "") return null;
     const at = Number(b.expiresAt);
     return at > now ? Math.min(at, latest) : NaN;
   }
@@ -408,6 +408,12 @@ export function normalizeShareStats(stats = {}) {
     // email -> { n: display name, at: last-seen ms }. Capped in bumpShareStats.
     viewers: stats.viewers && typeof stats.viewers === "object" ? stats.viewers : {},
   };
+}
+
+// The totals in KV plus what the Durable Object has counted since.
+export function addShareStats(base, delta) {
+  const [a, b] = [normalizeShareStats(base), normalizeShareStats(delta)];
+  return { opens: a.opens + b.opens, downloads: a.downloads + b.downloads, bytes: a.bytes + b.bytes, views: a.views + b.views, viewers: { ...a.viewers, ...b.viewers } };
 }
 
 export function normalizeLiveSession(input) {

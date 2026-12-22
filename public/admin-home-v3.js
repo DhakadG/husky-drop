@@ -1,5 +1,5 @@
 import { activity, ago, daily, liveRow, monthToDate } from "./admin-data-v3.js";
-import { $, h, i3, s } from "./admin-dom-v3.js";
+import { $, draw, h, i3, s } from "./admin-dom-v3.js";
 
 // Home: what is arriving now, how the month is going, and what needs a look.
 const DAYS = 30;
@@ -16,6 +16,7 @@ function pills({ live, failed, driveDown }) {
   if (failed?.length) {
     const link = h("a", "a3-pill is-err t-caption", i3("alert"), `${failed.length} job${failed.length === 1 ? "" : "s"} failed`, i3("chevron-right"));
     link.href = JOBS;
+    link.dataset.k = "jobs";
     out.push(link);
   }
   return out;
@@ -102,7 +103,7 @@ function chart(series) {
 }
 
 function activityList({ overview }) {
-  const names = new Map([...(overview.links || []), ...(overview.shares || [])].map((x) => [x.slug, x.label]));
+  const names = new Map([...(overview.links || []).map((x) => [`drop:${x.slug}`, x.label]), ...(overview.shares || []).map((x) => [`share:${x.slug}`, x.label])]);
   return activity(overview.events || [], names).map((e) => {
     const row = h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", e.times > 1 ? `${e.text} ×${e.times}` : e.text), h("time", "t-caption", ago(e.at)));
     row.lastChild.dateTime = new Date(e.at).toISOString();
@@ -113,7 +114,8 @@ function activityList({ overview }) {
 const fill = (id, kids, empty) => $(id).replaceChildren(...(kids.length ? kids : [h("p", "a3-empty t-body-small", empty)]));
 
 export function renderLive(state) {
-  $("home-pills").replaceChildren(...pills(state));
+  // Kept while nothing changed: the socket redraws every second, and a new link would lose the focus.
+  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown], () => pills(state));
   fill("home-live", liveList(state), "Nobody is sending files right now.");
 }
 

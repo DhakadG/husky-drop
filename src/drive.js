@@ -413,7 +413,7 @@ export async function driveRevokePermission(env, folderId, permissionId) {
 }
 
 export async function driveUploadsForLink(env, slug) {
-  if (!env.GOOGLE_CLIENT_ID) return [];
+  if (!env.GOOGLE_CLIENT_ID) return null;
   const tok = await accessToken(env);
   const q = `trashed=false and appProperties has { key='dropLink' and value='${driveQueryEscape(slug)}' }`;
   const url =
@@ -427,7 +427,7 @@ export async function driveUploadsForLink(env, slug) {
       includeItemsFromAllDrives: "true",
     });
   const r = await fetch(url, { headers: { authorization: `Bearer ${tok}` } });
-  if (!r.ok) return [];
+  if (!r.ok) return null; // not read, which is not the same as empty
   const d = await r.json();
   return (d.files || []).map((f) => ({
     n: cleanText(f.name || "file", 160),

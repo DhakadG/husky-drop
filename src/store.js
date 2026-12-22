@@ -219,17 +219,19 @@ export async function recentEvents(env, limit = 60) {
 
 // ---- Upload history ----
 
+// What Drive holds for a drop, kept as its history. null: Drive could not be read.
+export async function syncUploads(env, slug) {
+  const drive = await driveUploadsForLink(env, slug).catch(() => null);
+  if (drive?.length) await env.KV.put(`recent:${slug}`, JSON.stringify(drive.slice(0, RECENT_CAP)));
+  return drive;
+}
+
 export async function getUploads(env, slug, fresh = false) {
-  if (fresh) {
-    const drive = await driveUploadsForLink(env, slug);
-    if (drive.length) {
-      await env.KV.put(`recent:${slug}`, JSON.stringify(drive.slice(0, RECENT_CAP)));
-      return drive;
-    }
-  }
+  const drive = fresh ? await syncUploads(env, slug) : null;
+  if (drive?.length) return drive;
   const recent = await getRecentUploads(env, slug);
   if (recent.length) return recent;
-  return await driveUploadsForLink(env, slug);
+  return (await driveUploadsForLink(env, slug)) || [];
 }
 
 export async function getRecentUploads(env, slug) {

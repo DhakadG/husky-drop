@@ -1,7 +1,7 @@
 // One share for the v3 admin: what is in it and who looked. Read from the
 // stored index, never from Drive, so it shows what the last index run saw.
 
-import { json } from "./util.js";
+import { addShareStats, json } from "./util.js";
 import { liveShareStats } from "./store.js";
 import { TIER_VARIANT, mediaRev, serveMedia } from "./media-cache.js";
 import { fileState, previewIndex } from "./previews.js";
@@ -70,10 +70,11 @@ export async function shareDetail(env, slug) {
   const share = await load(env, slug);
   if (!share) return json({ error: "share not found" }, 404);
   const [folders, base, deltas, [index]] = await Promise.all([folderCards(env, share), env.KV.get(`sstats:${slug}`, "json"), liveShareStats(env), shareIndexStates(env, [share])]);
-  const viewers = Object.entries({ ...base?.viewers, ...deltas.get(slug)?.viewers })
+  const stats = addShareStats(base, deltas.get(slug));
+  const viewers = Object.entries(stats.viewers)
     .map(([email, v]) => ({ email, name: v.n || "", at: v.at || 0 }))
     .sort((a, b) => b.at - a.at);
-  return json({ share: adminShare(share, base || {}, index), folders, viewers });
+  return json({ share: adminShare(share, stats, index), folders, viewers });
 }
 
 // The picture on a row of the shares list: the newest folder cover.

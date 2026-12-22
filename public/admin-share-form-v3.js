@@ -57,7 +57,7 @@ function sections(ui, tools) {
       toggle("emailOnFirst", "Email me on first view", { icon: "mail", hint: "Once per guest who signs in with Google." })]],
     ["look", "Appearance", "image", [h("div", "a3-grid", url("logoUrl", "Logo address"), url("backgroundUrl", "Background image address"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"))]],
     ["advanced", "Advanced", "sliders", [ui.slug(),
-      ui.select("schedule", "Read the whole folder again", [["", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], "Changes in Drive are usually picked up sooner."),
+      ui.select("schedule", "Read the whole folder again", [["", "Default"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], "Changes in Drive are usually picked up sooner."),
       toggle("drive", "Open Google Drive instead of a gallery", { icon: "drive", hint: "Guests go to the folder itself." })]],
   ];
 }

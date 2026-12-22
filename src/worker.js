@@ -483,6 +483,6 @@ async function closeLiveSession(request, env) {
     body: JSON.stringify({ id, slug }),
   });
   const result = await res.json().catch(() => ({ ok: false, closed: 0 }));
-  if (result.closed) await logEvent(env, { type: "sessionclose", slug, message: id }, request);
+  if (result.closed) await logEvent(env, { type: "livedismiss", slug, message: id }, request);
   return json(result);
 }

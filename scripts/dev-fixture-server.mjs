@@ -656,7 +656,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   if (decodedPath === "/") {
     requestPath = "/index.html";
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
-    requestPath = "/admin-v3.html";
+    // As in production: without ui=3 it is the v2 page, where v3 sends what it has no screen for.
+    requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html";
   } else if (decodedPath === SHARE_PATH) {
     requestPath = "/share.html";
     isFixtureShare = true;

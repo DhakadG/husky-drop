@@ -42,15 +42,17 @@ export async function loadDrop(fresh = false) {
   failed = detail.status === "rejected" && !missing;
   if (detail.value) data = detail.value;
   if (all.value) sessions = all.value.sessions;
-  if (!view.sesQ && !view.sesType) listed = sessions;
+  const filtered = view.sesQ || view.sesType;
+  if (!filtered) listed = sessions;
   redraw();
+  if (filtered) await searchSessions(true);
 }
 
-async function searchSessions() {
+async function searchSessions(quiet = false) {
   const mine = JSON.stringify([slug, view]);
   const found = await api(sessionPath(view.sesType, view.sesQ.trim())).catch(() => null);
   if (mine !== JSON.stringify([slug, view])) return;
-  if (!found) return toast("Couldn’t load the sessions. Try again.", { kind: "error" });
+  if (!found) return quiet || toast("Couldn’t load the sessions. Try again.", { kind: "error" });
   listed = found.sessions;
   redraw();
 }
@@ -70,6 +72,7 @@ export function leaveDrop() {
   data = sessions = listed = null;
   missing = failed = false;
   opened.clear();
+  for (const id of ["up-list", "ses-list"]) draw($(id), null, () => []); // or the next drop opens on this one's rows
   Object.assign(view, { q: "", sort: "new", sesQ: "", sesType: "" });
   for (const id of ["up-q", "ses-q", "ses-type"]) $(id).value = "";
   $("up-sort").value = "new";
@@ -93,7 +96,8 @@ async function removeDrop() {
 async function sync() {
   toast("Reading the Drive folder…");
   await loadDrop(true);
-  toast(failed ? "Couldn’t read the folder. Try again." : "Up to date with Drive", { kind: failed ? "error" : "done" });
+  const read = !failed && data?.synced;
+  toast(read ? "Up to date with Drive" : "Couldn’t read the folder. Try again.", { kind: read ? "done" : "error" });
 }
 
 function topButtons(l) {
@@ -334,9 +338,11 @@ export function renderDrop() {
 
 const owner = () => state.overview?.ownerName || "";
 function settings() {
+  const of = slug;
   dropForm.mount($("panel-settings"), { link: link(), owner, saved: (answer) => {
-    Object.assign(link(), answer);
-    settings();
+    const row = state.overview?.links.find((l) => l.slug === of) || (of === slug && link());
+    if (row) Object.assign(row, answer);
+    if (of === slug) settings();
     redraw();
     toast("Saved");
   } });
