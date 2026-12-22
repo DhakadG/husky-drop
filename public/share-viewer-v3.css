@@ -150,7 +150,7 @@
   .vw3-info.is-comments { top: 0; }
 }
 @media (max-width: 640px) {
-  .vw3-top.has-talk .vw3-copy { display: none; } /* no room for six; the address bar has the same link */
+  .vw3-play, .vw3-top.has-talk .vw3-copy { display: none; } /* no room for six; the address bar has the same link */
   .vw3-info.is-comments { height: 60dvh; padding: 0 var(--space-16) calc(var(--space-20) + env(safe-area-inset-bottom)); }
   .m3-form { bottom: calc(-1 * var(--space-20) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * var(--space-20) - env(safe-area-inset-bottom)); margin-inline: calc(-1 * var(--space-16)); padding-inline: var(--space-16); }
 }

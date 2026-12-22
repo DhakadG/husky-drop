@@ -13,6 +13,7 @@ import { drive, h, i3 } from "./share-tools-v3.js";
 import { enabled, heart, showHeart } from "./share-favs-v3.js";
 import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
+import { startSlideshow } from "./share-slideshow-v3.js";
 import { until } from "./share-v3.js";
 
 const DRAWERS = { // the panels beside the photo; one is open at a time
@@ -135,11 +136,19 @@ function topBar(linked, file) {
     h("div", "c-viewer-top-file", name, count),
     ...(like ? [like] : []),
     ...(talk ? [talk] : []),
+    ...(lightboxItems.length > 1 ? [button("vw3-icon vw3-play", "Slideshow from here", () => play(), i3("play"))] : []),
     copy,
     info,
     button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
   );
   return { bar, name, count, info, comments: talk, like };
+}
+
+function play() {
+  startSlideshow(fileNow(), (file) => {
+    const at = lightboxItems.indexOf(file);
+    if (at >= 0) vs.pswp?.goTo(at);
+  });
 }
 
 async function copyLink(el) {
