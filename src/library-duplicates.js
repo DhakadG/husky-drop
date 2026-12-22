@@ -2,6 +2,7 @@
 // index; here nothing goes to the trash before Drive itself has said, just now,
 // that the copy that stays is there and holds the same bytes.
 import { driveMeta, driveTrash, FOLDER, refusal, validId } from "./library-drive.js";
+import { shareFavourite } from "./library-favourites.js";
 import { noteGone } from "./library-index.js";
 import { shareTags } from "./library-people.js";
 import { readJson, updateJson } from "./r2-json.js";
@@ -48,7 +49,8 @@ export async function trashCopies(request, env) {
   try {
     const [keep, ...copies] = await Promise.all([driveMeta(env, body.keep, FIELDS), ...ids.map((id) => driveMeta(env, id, FIELDS).catch((error) => ({ id, error })))]);
     if (!stays(keep)) return json({ error: "the copy to keep is not there any more", code: "changed" }, 409);
-    if (env.MEDIA_BUCKET) await shareTags(env, copies.filter((c) => !whyNot(c, keep)).map((c) => c.id), keep.id);
+    const going = copies.filter((c) => !whyNot(c, keep)).map((c) => c.id);
+    if (env.MEDIA_BUCKET) await Promise.all([shareTags(env, going, keep.id), shareFavourite(env, going, keep.id)]);
     const results = await trashNext(env, copies, keep, await foldersShowing(env, keep.id));
     const done = results.filter((r) => !r.why).map((r) => r.id);
     if (done.length) await noteGone(env, done, true).catch((error) => console.warn("The library index was not told.", error.message));

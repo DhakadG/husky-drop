@@ -37,7 +37,7 @@ assert.deepEqual(months(index.files).map((m) => m.name), ["November 2026", "Marc
 const typed = suggest(index, "hima");
 assert.deepEqual([typed.folders.length, typed.files.map((f) => f.id), typed.total], [1, ["himalaya"], 5]);
 
-assert.deepEqual(readAsk("from=2026-13-45&type=nope&in=../x&q=%20a%20"), { q: "a", from: "", to: "", cam: [], type: [], who: [], in: "" });
+assert.deepEqual(readAsk("from=2026-13-45&type=nope&in=../x&q=%20a%20"), { q: "a", from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
 const ask = readAsk("q=Sana&from=2026-11-01&to=2026-11-30&cam=A&cam=B&type=raw&in=trip");
 assert.deepEqual(readAsk(new URL(askAddress(ask), "https://x").search), ask);
 assert.equal(filterCount(ask), 5);

@@ -86,7 +86,14 @@ function cardFixture(id) {
 // p1 stays, as when Drive refuses one file.
 const moved = ({ ids }) => ({ done: ids.filter((id) => id !== "p1"), failed: ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) });
 
+let favourites = PAGES[1].files.filter((_, i) => i % 5 === 0).map((f) => f.id);
+function favouritesFixture(body) {
+  if (body) favourites = [...new Set([...favourites, ...(body.add || [])])].filter((id) => !body.remove?.includes(id));
+  return { files: favourites };
+}
+
 const ANSWERS = {
+  favourites: ({ body }) => favouritesFixture(body),
   people: ({ body }) => peopleFixture(body),
   duplicates: ({ body }) => apartFixture(body),
   "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),
@@ -103,7 +110,8 @@ const ANSWERS = {
 
 export function libraryFixture(url, request, body) {
   const id = url.searchParams.get("folder") || "root";
-  const answer = ANSWERS[url.pathname.slice("/api/library/".length)];
+  const path = url.pathname.slice("/api/library/".length);
+  const answer = ANSWERS[path.startsWith("index/") ? "index" : path];
   if (answer) return answer({ url, request, body, id });
   return { folders: [], files: [], next: "", ...(FOLDERS[id] || FOLDERS.gone)(url.searchParams.get("cursor")) };
 }

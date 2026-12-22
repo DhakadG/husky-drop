@@ -42,6 +42,7 @@
       <li><a class="c-rail-link" href="/library/timeline" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
       <li><a class="c-rail-link" href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
       <li><a class="c-rail-link" href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+      <li><a class="c-rail-link" href="/library/favourites" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
       <li><a class="c-rail-link" href="/library/people" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
       <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
     </ul>
@@ -111,6 +112,7 @@
       <button class="c-menu__item" id="pick-collect" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Collect more into this folder</button>
       <button class="c-menu__item" id="pick-tag" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Tag people</button>
       <button class="c-menu__item" id="pick-untag" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span id="pick-untag-text"></span></button>
+      <button class="c-menu__item" id="pick-fav" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="pick-fav-text">Add to favourites</span></button>
       <button class="c-menu__item is-destructive" id="pick-trash" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg>Move to Drive trash</button>
     </div>
   </div>
@@ -118,6 +120,7 @@
     <a href="/library/timeline" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
     <a href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
     <a href="/library/search" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+    <a href="/library/favourites" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
     <button type="button" id="more-open" aria-haspopup="dialog"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></button>
   </nav>
 </div>
@@ -137,6 +140,7 @@
     <fieldset><legend class="t-caption">Camera</legend><div class="b3-picks t-body-small" id="f-cams"></div></fieldset>
     <fieldset><legend class="t-caption">People</legend><div class="b3-picks t-body-small" id="f-who"></div></fieldset>
     <fieldset><legend class="t-caption">Type</legend><div class="b3-picks" id="f-types"></div></fieldset>
+    <label class="b3-switch t-caption">Favourites only<span class="c-switch"><input type="checkbox" role="switch" id="f-fav" /><span class="c-switch-track"></span></span></label>
     <div class="b3-filter-acts"><button class="c-button is-ghost is-s" type="button" id="f-clear">Clear</button><button class="c-button is-primary is-s" type="submit" value="show" id="f-show">Show photos</button></div>
   </form>
 </dialog>

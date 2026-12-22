@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: the owner's favourites
+
+- **The library has favourites**: a page of its own, a filter, an action on a selection, and a heart in the viewer.
+- They are the owner's own list and have nothing to do with the picks of guests. No share shows them.
+- A RAW file and its JPG go together. When a duplicate goes to the trash, the copy that stays becomes the favourite.
+
 ## 2026-12-22 — Arukura v3: guest favourites and picks (PR 14)
 
 - **Guests can heart photos in a v3 share.** They can open only their favourites and download those as a ZIP. The

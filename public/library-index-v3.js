@@ -7,7 +7,8 @@ export const index = { state: "off", status: { live: null, next: null }, data: n
 let run = "";
 let pages = [];
 let people = null; // null until the tags were read
-const build = (skip) => (index.data = withPeople(buildIndex(pages, skip, gone), people || []));
+export const favs = new Set(); // file ids
+const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone), people || []), favs });
 const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
@@ -23,6 +24,13 @@ export function setPeople(list) {
   if (index.data) index.data = withPeople(index.data, people);
   changed();
 }
+export function setFavs(ids) {
+  favs.known = true;
+  favs.clear();
+  for (const id of ids) favs.add(id);
+  changed();
+}
+export const readFavs = () => api("/api/library/favourites").then((r) => setFavs(r.files), (error) => console.warn("The favourites did not load.", error.message));
 // Search works without the tags, so their trouble stays out of its way.
 const readPeople = () => api("/api/library/people").then((r) => setPeople(r.people), (error) => console.warn("The people did not load.", error.message));
 let changed = () => {};
