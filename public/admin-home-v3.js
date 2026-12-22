@@ -13,7 +13,7 @@ export function initials(name) {
 function pills({ live, failed, driveDown }) {
   const running = live.filter((x) => x.state === "uploading").length;
   const out = [h("span", "a3-pill t-caption", h("i", "a3-dot"), driveDown ? "0 live · paused" : `${running} live`)];
-  if (failed.length) {
+  if (failed?.length) {
     const link = h("a", "a3-pill is-err t-caption", i3("alert"), `${failed.length} job${failed.length === 1 ? "" : "s"} failed`, i3("chevron-right"));
     link.href = JOBS;
     out.push(link);
@@ -31,16 +31,22 @@ function spark(points) {
   return s("svg", { class: "chart-svg", viewBox: "0 0 180 28", "aria-hidden": "true" }, s("polyline", { points: xy.join(" ") }));
 }
 
+const RETRY = "Couldn’t load. Trying again soon.";
+
 function tiles({ series, failed, driveDown }) {
+  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `Share index failed: ${x.label || x.slug}`)].filter(Boolean);
+  const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
+  attention.classList.add("a3-wide");
+  attention.classList.toggle("is-alert", problems.length > 0);
+  if (!series) {
+    const none = () => h("span", "c-kpi-tile-delta a3-wide is-quiet", RETRY);
+    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), attention];
+  }
   const month = monthToDate(series);
   const week = daily(series, "files", 7);
   const files = week.reduce((n, p) => n + p.v, 0);
   const today = week.at(-1).v;
   const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${month.change > 0 ? "+" : ""}${month.change}% vs ${month.name}`;
-  const problems = [driveDown && "Google Drive is disconnected", ...failed.map((x) => `Share index failed: ${x.label || x.slug}`)].filter(Boolean);
-  const attention = tile("Needs attention", "Needs attention", String(problems.length), h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : ["All clear"])));
-  attention.classList.add("a3-wide");
-  attention.classList.toggle("is-alert", problems.length > 0);
   const delta = h("span", "c-kpi-tile-delta a3-wide", change);
   delta.classList.toggle("is-quiet", !(month.change > 0));
   return [
@@ -83,6 +89,7 @@ function liveList({ live, driveDown }) {
 }
 
 function chart(series) {
+  if (!series) return [h("p", "a3-empty t-body-small", RETRY)];
   const points = daily(series, "bytes", DAYS);
   const max = Math.max(1, ...points.map((p) => p.v));
   const bars = points.map((p, i) => {
