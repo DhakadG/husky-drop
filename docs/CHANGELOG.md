@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Library: Videos shows the videos
+
+The Videos page asked Google Drive for "every video I own", and for a large Drive the answer came back empty, so the page said "No videos yet" beside a Timeline with thousands of them. It now reads the same index as Timeline, Search and Favourites. `GET /api/library/list?folder=videos` is gone.
+
+Three smaller library fixes: the two folders that Arukura fills with preview copies are no longer listed among the owner's folders, the viewer shows "9 / 200+" while more files are still to load, and folder cards are wider so names can be read.
 ## 2026-12-22 — The nightly preview runs stopped and nobody noticed
 
 GitHub stops the schedule of a public repository after 60 days without activity. On 7 December it did that to `transcode-previews` and `transcode-share-previews`: no new video, HEIC or RAW file got a preview after that, and "Run now" could not start them either. The Worker's nightly cron now looks at the workflows and switches on the ones GitHub put to sleep. A workflow that was switched off by hand stays off. `GET /api/admin/pipelines` lists what is off in `github.off`.
