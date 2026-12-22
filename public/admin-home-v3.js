@@ -113,17 +113,18 @@ function liveList({ live, driveDown }) {
 
 const label = (p) => new Date(`${p.day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export function chart(series) {
+export function chart(series, metric = "bytes") {
   if (!series) return [h("p", "a3-empty t-body-small", RETRY)];
-  const points = daily(series, "bytes", DAYS);
+  const points = daily(series, metric, DAYS);
+  const say = (n) => (metric === "bytes" ? fmtBytes(n) : n.toLocaleString());
   const max = Math.max(1, ...points.map((p) => p.v));
   const bars = points.map((p, i) => {
     const height = p.v ? Math.max(3, (108 * p.v) / max) : 2;
-    return s("rect", { x: (i * 11.3).toFixed(1), y: (108 - height).toFixed(1), width: 8, height: height.toFixed(1), rx: 1.5, class: i === DAYS - 1 ? "is-today" : "" }, s("title", {}, `${label(p)}: ${fmtBytes(p.v)}`));
+    return s("rect", { x: (i * 11.3).toFixed(1), y: (108 - height).toFixed(1), width: 8, height: height.toFixed(1), rx: 1.5, class: i === DAYS - 1 ? "is-today" : "" }, s("title", {}, `${label(p)}: ${say(p.v)}`));
   });
   const most = points.reduce((a, b) => (b.v > a.v ? b : a));
-  const text = `${fmtBytes(points.at(-1).v)} today · ${fmtBytes(monthToDate(series).bytes)} this month`;
-  return [s("svg", { viewBox: "0 0 336 108", role: "img", "aria-label": `Received per day, last ${DAYS} days. ${text}` }, ...bars), h("p", "a3-chart-days t-caption", h("span", "", label(points[0])), h("span", "", most.v ? `Most: ${fmtBytes(most.v)} on ${label(most)}` : ""), h("span", "", "Today")), h("p", "a3-chart-note", text)];
+  const text = metric === "bytes" ? `${say(points.at(-1).v)} today · ${say(monthToDate(series).bytes)} this month` : `${say(points.at(-1).v)} today · ${say(points.reduce((n, p) => n + p.v, 0))} in ${DAYS} days`;
+  return [s("svg", { viewBox: "0 0 336 108", role: "img", "aria-label": `Per day, last ${DAYS} days. ${text}` }, ...bars), h("p", "a3-chart-days t-caption", h("span", "", label(points[0])), h("span", "", most.v ? `Most: ${say(most.v)} on ${label(most)}` : ""), h("span", "", "Today")), h("p", "a3-chart-note", text)];
 }
 
 function activityList({ overview }) {
@@ -156,7 +157,7 @@ export function renderHome(state) {
   const list = storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices;
   draw($("home-notices"), list, () => notices(list));
   $("home-tiles").replaceChildren(...tiles(state));
-  $("home-chart").replaceChildren(...chart(series));
+  $("home-chart").replaceChildren(...chart(series, $("home-metric").value));
   fill("home-activity", activityList(state), "No activity yet.");
   renderLive(state);
 }
