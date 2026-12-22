@@ -139,10 +139,10 @@ function downloadSelection() {
   start({ files: picked.map((f) => ({ dl: f.dl, name: f.name, size: f.size, mime: f.mime })) });
 }
 
-// `origin` is the first request: a retry whose ticket has expired starts over from it.
-async function start(body, origin = body) {
+// `origin` is the first request, made from `listing`: a retry whose ticket has expired starts over from it.
+async function start(body, origin = body, listing = base()) {
   if (job) return;
-  const mine = { sent: 0, total: 0, seen: false, at: Date.now(), origin, listing: base(), ctrl: new AbortController() };
+  const mine = { sent: 0, total: 0, seen: false, at: Date.now(), origin, listing, ctrl: new AbortController() };
   job = mine;
   note = null;
   api.track("zip_requested", { selected: body.files?.length || 0 });
@@ -151,7 +151,7 @@ async function start(body, origin = body) {
   if (job !== mine) return; // cancelled
   if (status === 200) return run(mine, d);
   job = null;
-  if (body.retry && GONE.has(status)) return start(origin);
+  if (body.retry && GONE.has(status)) return start(origin, origin, listing);
   refused(status, d, body, mine);
   paint();
 }
@@ -171,7 +171,7 @@ function refused(status, d, body, { origin, listing }) {
   if (body.all && listing === base() && (status === 409 || status === 400)) return notCounted(body);
   api.track("zip_failed", { message: String(d.error || "offline").slice(0, 120) });
   if (d.error && status !== 500) api.toast(status === 451 ? "Download blocked" : "Could not make the ZIP", d.error, "err");
-  failed("The ZIP did not start.", () => start(body, origin));
+  failed("The ZIP did not start.", () => start(body, origin, listing));
 }
 
 function run(mine, d) {
@@ -208,7 +208,7 @@ async function poll(mine) {
 }
 
 function settle(mine, verdict, s) {
-  const again = () => start({ retry: mine.ticket }, mine.origin);
+  const again = () => start({ retry: mine.ticket }, mine.origin, mine.listing);
   if (verdict === "short") failed(`ZIP finished. ${files(s.missingCount)} missing.`, again);
   // A browser throws a broken ZIP away, so Retry sends every file and no count is shown.
   else if (verdict === "failed") failed(s && s.state !== "waiting" ? "ZIP stopped before the end." : "The ZIP did not start.", again);
