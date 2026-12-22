@@ -68,7 +68,7 @@ function tiles({ overview, series, failed, driveDown }) {
   const week = daily(series, "files", 7);
   const files = week.reduce((n, p) => n + p.v, 0);
   const today = week.at(-1).v;
-  const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${month.change > 0 ? "+" : ""}${month.change}% vs ${month.name}`;
+  const change = month.change === null ? `Nothing by this day in ${month.name}` : !month.change ? `Same as ${month.name}` : `${Math.abs(month.change)}% ${month.change > 0 ? "more" : "less"} than ${month.name}`;
   const delta = h("span", "c-kpi-tile-delta a3-wide", change);
   delta.classList.toggle("is-quiet", !(month.change > 0));
   return [
