@@ -105,3 +105,4 @@
     --color-accent-text: #ffffff; --color-focus-ring: #1d3f94; --color-selection: #1d3f9424;
   }
 }
+.st3 .s3-chip { background: var(--st-ink); color: var(--st-yellow); }
