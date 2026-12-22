@@ -55,17 +55,19 @@ const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Arra
 // `fx=moved`: what Drive says a moment later. Two photos trashed, one moved, one renamed, one copied, a folder renamed.
 PAGES.push({ folders: [{ id: "camera", name: "Phone uploads", in: "root" }], files: [{ ...indexed(6), in: "trip" }, { ...indexed(5), name: "Best of Spiti.jpg" }, { ...indexed(8), id: "copy8", in: "day3" }] });
 
+let polls = 0; // `fx=later`: the change comes with the second question
 function indexFixture(url, request) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx");
   const page = url.pathname.match(/\/index\/\w+\/(\d)$/)?.[1];
   if (page) return PAGES[page];
-  const moved = fx === "moved" && url.pathname.endsWith("/changes");
+  if (request.method === "POST" && url.pathname.endsWith("/changes")) polls += 1;
+  const moved = fx === "moved" || (fx === "later" && polls > 1);
   const live = { run: "fixture1", pages: fx === "none" ? 1 : 2, files: 700, at: Date.now() - (fx === "stale" ? 3.2 : 0.1) * DAY };
   const next = { run: "fixture1", pages: 2, files: 1420, phase: fx === "part" ? "shared" : "files", ...(fx === "build" && { of: 4800 }) };
   if (fx === "down") return { status: 503, error: "no", code: "disconnected" };
   if (request.method === "POST" && (fx === "part" || fx === "busy")) return { status: 429, error: "no", code: "slow" };
   if (request.method === "POST" && fx === "build") return { live: null, next, skip: [], wait: 60_000 };
-  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live: moved ? { ...live, pages: 3 } : live, next: null, old: { ...live, at: live.at - DAY }, skip: [], gone: moved ? ["p0", "p1"] : [] };
+  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live: moved && request.method === "POST" ? { ...live, pages: 3 } : live, next: null, old: { ...live, at: live.at - DAY }, skip: [], gone: moved && request.method === "POST" ? ["p0", "p1"] : [] };
 }
 
 let apart = [];

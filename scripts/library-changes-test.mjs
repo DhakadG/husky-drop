@@ -30,7 +30,7 @@ globalThis.fetch = async (input) => {
   return Response.json({ files: url.searchParams.get("q").startsWith("mimeType=") ? DRIVE.folders : DRIVE.files });
 };
 const now = (file) => ({ fileId: file.id, file });
-const trashed = (file) => now({ ...file, trashed: true });
+const trashed = (file, own = true) => now({ ...file, trashed: true, explicitlyTrashed: own });
 
 const r2 = new Map();
 let version = 0;
@@ -75,7 +75,7 @@ assert.equal(asked.length, 1, "a second tab does not ask again at once");
 // ---- Deleted, moved, renamed, copied, over two answers ----
 feed = {
   t1: { nextPageToken: "t1b", changes: [trashed(photo("b", "trip")), now(photo("c", "trip", "first.jpg")), { fileId: "s", removed: true }, trashed({ id: "doc", mimeType: "text/plain" })] },
-  t1b: { newStartPageToken: "t2", changes: [now(photo("c", "best")), now(photo("a", "trip", "sunset.jpg")), now(photo("d2", "best", "d.jpg", "d")), now(photo("n", "trip")), trashed(folder("day", "trip"))] },
+  t1b: { newStartPageToken: "t2", changes: [now(photo("c", "best")), now(photo("a", "trip", "sunset.jpg")), now(photo("d2", "best", "d.jpg", "d")), now(photo("n", "trip")), trashed(folder("day", "trip")), trashed(photo("e", "day"), false)] },
 };
 later();
 const moved = await follow();
@@ -124,5 +124,9 @@ start = "t9";
 feed = { t9: { newStartPageToken: "t10", changes: [trashed(photo("a", "trip"))] } };
 await call("index", "POST");
 assert.equal(ids(await load(await follow())), "bcde", "a file deleted during the read is gone after it");
-assert.equal((await call("index")).old.run, first.live.run, "the read before stays, to compare with");
+const { old } = await call("index");
+assert.deepEqual([old.run, old.base < old.pages], [first.live.run, true]);
+assert.match(headline(changes(await load({ live: { run: old.run, pages: old.base }, gone: [] }), after)), /1 file moved/, "what was followed during the day is still a change the next morning");
+state((s) => ({ ...s, askedAt: 0, live: { ...s.live, since: undefined } }));
+assert.equal((await follow()).read, true, "an index from before this existed is read again");
 console.log("library-changes-test: ok");
