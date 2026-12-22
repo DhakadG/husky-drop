@@ -20,21 +20,21 @@ const PAGES = {
   office: { "": { files: [folder("inner", "office", false), photo("c", "office")] } },
   inner: { "": { files: [photo("d", "inner")] } },
 };
-let fail = null; // (kind, token) => status
+let fail = null; // (kind, place) => status
 let during = null;
 const calls = [];
 globalThis.fetch = async (input) => {
   const url = new URL(input);
   if (url.hostname === "oauth2.googleapis.com") return Response.json({ access_token: "t", expires_in: 3600 });
   const q = url.searchParams.get("q");
-  const token = url.searchParams.get("pageToken") || "";
+  const place = url.searchParams.get("pageToken") || "";
   const parents = [...q.matchAll(/'([^']+)' in parents/g)].map((m) => m[1]);
   const kind = parents.join("+") || (q.startsWith("mimeType=") ? "folders" : "files");
-  calls.push(`${kind}:${token}`);
-  const status = fail?.(kind, token);
+  calls.push(`${kind}:${place}`);
+  const status = fail?.(kind, place);
   if (status) return new Response("no", { status });
-  await during?.(kind, token);
-  return Response.json(PAGES[kind][token]);
+  await during?.(kind, place);
+  return Response.json(PAGES[kind][place]);
 };
 
 const r2 = new Map();
@@ -66,7 +66,7 @@ assert.equal(await ask({ method: "POST", headers: { ...signed, origin: "https://
 await readNightly(env, {});
 assert.equal(calls.length, 0, "the nightly read waits until search was used once");
 assert.deepEqual(await call("index"), { status: 200, live: null, next: null, skip: ["prev1"] });
-fail = (kind, token) => (token === "f2" ? 429 : 0);
+fail = (kind, place) => (place === "f2" ? 429 : 0);
 assert.deepEqual([(await call("index", "POST")).code, (await call("index")).next.files], ["slow", 1], "what was read stays");
 fail = null;
 calls.length = 0;
@@ -87,11 +87,11 @@ assert.deepEqual([half.live.run, half.next.of], [first.live.run, 4]);
 assert.equal(await names(half.live), "abcd");
 
 // ---- Drive forgot the place in the list, and a folder is not shared any more ----
-fail = (kind, token) => (token === "f2" ? 429 : 0);
+fail = (kind, place) => (place === "f2" ? 429 : 0);
 await call("index", "POST");
 let forgot = true;
-fail = (kind, token) => {
-  if (token === "f2" && forgot) return ((forgot = false), 400);
+fail = (kind, place) => {
+  if (place === "f2" && forgot) return ((forgot = false), 400);
   return kind === "inner" ? 404 : 0;
 };
 const second = await call("index", "POST");

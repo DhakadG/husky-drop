@@ -93,7 +93,7 @@
       "public/library-view-v3.js",
       "public/library-data-v3.js",
       "public/library-v3.css",
-      "src/library.js"
+      "src/library.js", "src/library-drive.js", "src/library-index.js"
     ],
     "html": [
       "public/library-v3.html"
