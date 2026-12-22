@@ -23,7 +23,8 @@ import {
   setState,
 } from "./drop-queue.js";
 import { resumeKey, loadResumeRecords, maybeShowResumeBanner, hideResumeBanner } from "./drop-resume.js";
-import { crumb, installErrorReporting, reportProblem } from "./drop-report.js";
+import { crumb, installErrorReporting, reportDetail, reportProblem } from "./drop-report.js";
+import { openReport } from "./report-v3.js";
 import { schedulePaint, trayArrivals } from "./drop-render.js";
 import { connectLive, acquireWakeLock, startCountdown } from "./drop-live.js";
 import { toast, clamp, V3 } from "./drop-utils.js";
@@ -90,7 +91,7 @@ export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "e
     $("gate").classList.add("hidden");
     $("main").classList.add("hidden");
     setConnection("closed");
-    return showState(stateKind(status, st.link, error), st.link, { wait, report: reportProblem });
+    return showState(stateKind(status, st.link, error), st.link, { wait, report: () => openReport(reportDetail) });
   }
   showGate("closed", {
     icon, tone, eyebrow, title, sub,

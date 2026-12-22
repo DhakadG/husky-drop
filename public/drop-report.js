@@ -36,6 +36,9 @@ export function reportError(name, err, context = "") {
   autoReport(name, st.lastClientError);
 }
 
+// What the v3 report dialog sends besides the words of the guest.
+export const reportDetail = () => ({ uploader: $("who")?.value?.trim() || "", where: st.lastClientError || "", url: location.pathname + location.hash, state: snapshot(), crumbs });
+
 export function reportProblem() {
   sendErrorReport(
     "manual-report",

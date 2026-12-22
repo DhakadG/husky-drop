@@ -8,7 +8,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > adaptation pass; older sections below still apply unless noted:
 >
 > Public:
-> - `POST /api/client-error` `{linkId?, uploader?, name, message}` - rate
+> - `POST /api/client-error` `{linkId?, uploader?, name, message, details?}` - rate
 >   limited 5/min/IP via the Durable Object; logged as `clienterror` events.
 > - `POST /api/preflight` `{linkId, pin, files:[{name,size,lastModified}]}` -
 >   per file `{status:"new"|"duplicate", fileId?, at?, uploader?}` against the
