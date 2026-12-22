@@ -148,3 +148,9 @@ export const csv = (head, rows) => `\uFEFF${[head, ...rows].map((r) => r.map(cel
 
 const short = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(new Date(at).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
 export { ago, short };
+
+// The newest days, asked again, in front of what "Load earlier" already brought.
+export function joinDays(had, { days = [], oldest = "" }) {
+  const kept = had.days.filter((d) => d.day < oldest);
+  return { days: [...days, ...kept], oldest: kept.length ? had.oldest : oldest };
+}

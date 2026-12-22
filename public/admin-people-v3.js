@@ -1,7 +1,7 @@
 import { ask, fillMenu, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
-import { ago, blockedPeople, csv, feed, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
+import { ago, blockedPeople, csv, feed, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { initials } from "./admin-home-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -36,7 +36,7 @@ export function loadGuests(force = false) {
     guests.failed = people.status === "rejected";
     if (people.value) Object.assign(guests, { people: people.value.people || [], at: Date.now() });
     if (bans.value) guests.bans = bans.value.bans || [];
-    if (events.value) Object.assign(guests, { days: events.value.days || [], oldest: events.value.oldest });
+    if (events.value) Object.assign(guests, joinDays(guests, events.value));
   }));
   return mine;
 }
