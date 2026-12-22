@@ -1,5 +1,6 @@
 // The v3 System pages: what a job row says, which button it gets, and how log pages join.
 import assert from "node:assert/strict";
+import { albums, failedRows, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
 import { readFileSync } from "node:fs";
 import { albumRows, failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pageRows, pretty, runRows } from "../public/admin-jobs-data-v3.js";
 
@@ -61,4 +62,19 @@ assert.deepEqual([off.state, off.actions[0][1]], ["failed", "Run now"], "a workf
 assert.match(readFileSync(new URL("../public/admin-system-v3.css", import.meta.url), "utf8"), /\.j3-line \.a3-name::after \{ content: none; \}/);
 const ended = (over) => runRows(base({ github: { runs: [run({ status: "completed", conclusion: "success", startedAt: now - 180_000, event: "schedule", ...over })] } }))[0];
 assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · took 3 min", "Nightly", "Done", "failed"]);
+// ---- Video previews ----
+globalThis.fmtBytes ??= (n) => `${n} B`; // a page script in the browser
+const dir = (folderId, parentId, name, [videos, ready, bad = 0]) => ({ slug: "a", label: "Album", folderId, parentId, name, videos, ready, failed: bad, pending: videos - ready - bad });
+const dirs = [dir("r", null, "Root", [0, 0]), dir("x", "r", "Day 1", [3, 3]), dir("y", "r", "Day 2", [4, 1, 1]), dir("z", "y", "Night", [2, 0, 2])];
+assert.deepEqual(albums(dirs)[0].rows.map((r) => [r.name, r.status, r.state, r.open]), [["Day 1", "All 3 ready", "ok", false], ["Day 2", "1 of 4 ready · 1 failed", "idle", true], ["Day 2 / Night", "0 of 2 ready · 2 failed", "failed", true]]);
+assert.deepEqual(["waiting", "failed", "done"].map((view) => albums(dirs, { view }).flatMap((a) => a.rows.map((r) => r.id))), [["y"], ["y", "z"], ["x"]]);
+assert.equal(albums([dir("p", "q", "Loop", [1, 0]), dir("q", "p", "Loop", [1, 0])]).length, 1, "folders that point at each other do not hang the page");
+assert.deepEqual(videoTotals({ videos: null, ready: null, pending: null, failed: 0 }).map((x) => x[1]), ["–", "–", "–", "0"], "not read yet is not none");
+assert.equal(videoTotals({ videos: 200, ready: 199, pending: 1, failed: 0 })[1][1], "199 · 99%", "100% only when all are ready");
+assert.equal(liveView({ active: false }), null);
+assert.deepEqual([liveView({ active: true }).title, liveView({ active: true, total: 10, done: 4, skipped: 1, startedAt: now - 300_000 }, now).facts], ["Starting", "About 5 min left · 1 failed"]);
+assert.deepEqual(failedRows([{ id: "a", name: "a", tries: 3, at: now }]).map((f) => [f.name, f.note.split(" · ")[0]]), [["A video that is not in an open album", "Given up"]]);
+assert.equal(runs([{ id: "1", startedAt: now, finishedAt: now }])[0].status, "Nothing to do");
+assert.deepEqual([{ dispatched: true }, { dispatched: false, reason: "a run is already in progress" }, { reason: "GitHub refused: 502" }].map((d) => started(d).ok), [true, true, false]);
+
 console.log("admin-system-test: ok");

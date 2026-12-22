@@ -55,7 +55,7 @@ function thumbs(p) {
 function videos(p) {
   const { indexed = 0, failed = 0, runs = [] } = p.videoPreviews || {};
   const run = runs[0];
-  const row = runnerRow(p, { id: "videos", icon: "video", name: "Video previews" }, {
+  const row = runnerRow(p, { id: "videos", icon: "video", name: "Video previews", url: "/admin/previews?ui=3" }, {
     kind: "video-previews",
     path: "/api/admin/previews/run",
     idle: [plural(indexed, "video"), failed && `${failed} failed`].filter(Boolean).join(" · "),
