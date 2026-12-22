@@ -65,9 +65,9 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "error") return sendJson(response, 500, { error: "internal error" });
   if (fx === "partial" && /timeseries|pipelines/.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
-  if (rest) return serveLink(request, response, fx, rest[1], decodeURIComponent(rest[2]), sendJson);
-  if (path === "/api/admin/links") return request.method === "DELETE" ? removeLinks(request, response, fx, sendJson) : createLink(request, response, fx, sendJson);
-  if (path === "/api/admin/drive/folders") return folders(request, response, fx, sendJson);
+  const run = rest ? KINDS[rest[1]] : WRITES[path];
+  if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
+  if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), send: (status, body) => sendJson(response, status, body) });
   if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
   return sendJson(response, 200, bodies[path](fx));
 }
@@ -78,49 +78,54 @@ async function readBody(request) {
   return JSON.parse(body);
 }
 
-async function removeLinks(request, response, fx, sendJson) {
-  if (fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
-  return sendJson(response, 200, { ok: true, deleted: (await readBody(request)).slugs });
-}
-
-// The address "taken" is taken. The new drop is not kept: its page says it doesn't exist.
-async function createLink(request, response, fx, sendJson) {
-  if (fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
+// Changes are answered as if they were saved but not kept: the next poll brings the old rows back.
+// The address "taken" is taken.
+async function createLink({ request, send }) {
   const body = await readBody(request);
-  if (body.slug === "taken") return sendJson(response, 409, { error: 'slug "taken" already exists' });
+  if (body.slug === "taken") return send(409, { error: 'slug "taken" already exists' });
   const slug = body.slug || "k3f9x2";
-  return sendJson(response, 200, { ok: true, slug, folderPending: !body.folderId, url: `/d/${slug}`, share: body.createShare ? { slug, url: `/s/${slug}` } : null, shareError: "" });
+  return send(200, { ok: true, slug, folderPending: !body.folderId, url: `/d/${slug}`, share: body.createShare ? { slug, url: `/s/${slug}` } : null, shareError: "" });
 }
 
 const TREE = { root: ["Photos", "Work"], Photos: ["Himachal", "Diwali", "A folder with a very long name that does not fit on one line of the dialog"], Work: [] };
-async function folders(request, response, fx, sendJson) {
-  if (fx === "refuse") return sendJson(response, 502, { error: "Drive said no" });
+async function folders({ request, fx, send }) {
+  if (fx === "refuse") return send(502, { error: "Drive said no" });
   if (request.method === "POST") {
     const { name } = await readBody(request);
-    return sendJson(response, 201, { folder: { id: name, name } });
+    return send(201, { folder: { id: name, name } });
   }
   const parent = new URL(request.url, "http://x").searchParams.get("parent") || "root";
   const crumb = (id) => ({ id, name: id });
   const path = parent === "root" ? [] : TREE.root.includes(parent) ? [parent] : ["Photos", parent];
-  return sendJson(response, 200, { currentId: parent, folders: (TREE[parent] || []).map(crumb), breadcrumbs: [{ id: "root", name: "My Drive" }, ...path.map(crumb)] });
+  return send(200, { currentId: parent, folders: (TREE[parent] || []).map(crumb), breadcrumbs: [{ id: "root", name: "My Drive" }, ...path.map(crumb)] });
 }
 
-// Changes are answered as if they were saved but not kept: the next poll brings the old rows back.
-async function serveLink(request, response, fx, kind, slug, sendJson) {
-  if (kind === "thumb") return sendJson(response, 200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` });
-  if (request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
-  if (kind === "live" || kind === "uploads" || request.method === "DELETE") return sendJson(response, 200, { ok: true });
-  const found = links(fx).find((l) => l.slug === slug);
-  if (!found) return sendJson(response, 404, { error: "link not found" });
-  if (kind === "upload-sessions") {
-    const type = new URL(request.url, "http://x").searchParams.get("type");
-    return sendJson(response, 200, { sessions: slug === "himachal" ? sessions().filter((x) => !type || x.events.some((e) => e.t === type)) : [], batches: 2 });
-  }
-  if (kind === "link") return sendJson(response, 200, { link: found, uploads: slug === "himachal" ? uploads() : [], active: live().filter((x) => x.slug === slug) });
+async function changeLink(found, { request, send }) {
+  if (request.method === "DELETE") return send(200, { ok: true });
   const change = await readBody(request);
   const saved = { ...found, ...change };
   for (const k of ["settings", "theme", "notify"]) saved[k] = { ...found[k], ...change[k] };
   if ("pin" in change) saved.hasPin = !!change.pin;
   saved.state = saved.archived ? "archived" : saved.disabled ? "paused" : "active";
-  return sendJson(response, 200, saved);
+  return send(200, saved);
 }
+
+function uploadSessions(found, { request, send }) {
+  const type = new URL(request.url, "http://x").searchParams.get("type");
+  return send(200, { sessions: found.slug === "himachal" ? sessions().filter((x) => !type || x.events.some((e) => e.t === type)) : [], batches: 2 });
+}
+
+const detail = (found, { send }) => send(200, { link: found, uploads: found.slug === "himachal" ? uploads() : [], active: live().filter((x) => x.slug === found.slug) });
+const ok = ({ send }) => send(200, { ok: true });
+const known = (run) => (c) => {
+  const found = links(c.fx).find((l) => l.slug === c.slug);
+  return found ? run(found, c) : c.send(404, { error: "link not found" });
+};
+const KINDS = {
+  links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
+  thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
+};
+const WRITES = {
+  "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
+  "/api/admin/drive/folders": folders,
+};

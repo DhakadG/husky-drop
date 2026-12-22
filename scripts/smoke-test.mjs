@@ -734,7 +734,7 @@ async function main() {
 
   // Deleting several writes the shared index once; KV refuses a second write within a second.
   const bulk = makeEnv();
-  for (const slug of ["one", "two", "three"]) await bulk.KV.put(`link:${slug}`, JSON.stringify({ slug, label: slug }));
+  await Promise.all(["one", "two", "three"].map((slug) => bulk.KV.put(`link:${slug}`, JSON.stringify({ slug, label: slug }))));
   await bulk.KV.put("links:index", JSON.stringify(["one", "two", "three"]));
   let indexWrites = 0;
   const put = bulk.KV.put.bind(bulk.KV);
