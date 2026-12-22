@@ -140,9 +140,7 @@ function tile(f) {
   } else blind(el, f, state);
   const kind = kindOf(f);
   if (kind) {
-    const badge = h("span", "c-photo-tile-badge is-kind", i3(kind[0]));
-    badge.title = kind[1]; // the name of the tile says both formats already
-    el.append(badge);
+    el.append(h("span", "c-photo-tile-badge is-kind", i3(kind[0]), h("span", "", kind[1])));
   } else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
   playOnHover(el, f);
   return el;
