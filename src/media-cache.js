@@ -99,7 +99,7 @@ async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range,
 
   if (!range) {
     const hit = await cache.match(edgeKey);
-    if (hit?.body) return new Response(hit.body, { status: 200, headers: clientHeaders(hit.headers.get("content-type") || "application/octet-stream", tier, lengthOf(hit.headers)) });
+    if (hit?.body) return fromEdge(hit, tier);
   }
 
   // R2 is consulted for the two thumbnail tiers (always present) and for
@@ -128,6 +128,10 @@ async function serveMediaInner(request, ctx, env, { fileId, variant, rev, range,
   // watched previews - and only those - become the durable R2 copy.
   if (tier === "preview") return fromPreview(request, ctx, env, { fileId, r2Key, edgeKey, range, bucket, cache });
   return fromThumbnail(ctx, env, { fileId, tier, r2Key, edgeKey, bucket: keep, cache });
+}
+
+function fromEdge(hit, tier) {
+  return new Response(hit.body, { status: 200, headers: clientHeaders(hit.headers.get("content-type") || "application/octet-stream", tier, lengthOf(hit.headers)) });
 }
 
 function lengthOf(headers) {
