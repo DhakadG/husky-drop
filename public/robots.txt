@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arukura.losthusky.qzz.io/sitemap.xml

@@ -139,17 +139,15 @@ export default {
     const p = url.pathname;
     try {
       if (p.startsWith("/api/")) return await api(request, env, url, ctx);
-      if (p === "/") return servePage(env, url, "/index.html");
-      if (p === "/privacy") return servePage(env, url, "/privacy.html");
-      if (p === "/terms") return servePage(env, url, "/terms.html");
+      const v3 = url.searchParams.get("ui") === "3"; // ?ui=3 opts into the Arukura v3 pages while they are built
+      if (p === "/") return servePage(env, url, v3 ? "/landing-v3.html" : "/index.html");
+      if (p === "/privacy" || p === "/terms") return servePage(env, url, `${p}${v3 ? "-v3" : ""}.html`);
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
-        const v3 = url.searchParams.get("ui") === "3";
         if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
-        // ?ui=3 opts a link into the Arukura v3 page while it is built.
         const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
         return withDeviceId(request, await servePage(env, url, page));
       }
-      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, url.searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html");
+      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, v3 ? "/admin-v3.html" : "/admin.html");
       if (p === "/library" || p.startsWith("/library/")) return servePage(env, url, "/library-v3.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
@@ -175,7 +173,11 @@ function withDeviceId(request, response) {
 
 const withStatus = (res, status) => new Response(res.body, { status, headers: res.headers });
 
+// Search engines may list these; links, albums and the admin pages stay out.
+const PUBLIC_PAGE = /^\/(index|landing-v3|privacy|privacy-v3|terms|terms-v3)\.html$/;
+
 async function servePage(env, url, assetPath) {
+  const listed = PUBLIC_PAGE.test(assetPath);
   const res = await env.ASSETS.fetch(new Request(url.origin + assetPath));
   const type = res.headers.get("content-type") || "";
   if (type.includes("text/html") && (env.CF_BEACON_TOKEN || env.CLARITY_PROJECT_ID)) {
@@ -196,12 +198,12 @@ async function servePage(env, url, assetPath) {
     }
     const injection = scripts.join("");
     html = html.includes("</body>") ? html.replace("</body>", `${injection}</body>`) : html + injection;
-    return secureAsset(new Response(html, { status: res.status, headers: { "content-type": type } }), scriptNonce);
+    return secureAsset(new Response(html, { status: res.status, headers: { "content-type": type } }), scriptNonce, listed);
   }
-  return secureAsset(res);
+  return secureAsset(res, "", listed);
 }
 
-function secureAsset(response, scriptNonce) {
+function secureAsset(response, scriptNonce, listed = true) {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
   if (scriptNonce) {
@@ -210,6 +212,7 @@ function secureAsset(response, scriptNonce) {
       SECURITY_HEADERS["content-security-policy"].replace("script-src 'self'", `script-src 'self' 'nonce-${scriptNonce}'`),
     );
   }
+  if (!listed) headers.set("x-robots-tag", "noindex, nofollow");
   headers.set("cache-control", "no-store");
   return new Response(response.body, {
     status: response.status,

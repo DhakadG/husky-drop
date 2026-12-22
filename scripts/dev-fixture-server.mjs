@@ -1091,8 +1091,10 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
 
   let requestPath = decodedPath;
   let isFixtureShare = false;
-  if (decodedPath === "/") {
-    requestPath = "/index.html";
+  if (["/", "/privacy", "/terms"].includes(decodedPath)) {
+    const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
+    const name = decodedPath === "/" ? (v3 ? "/landing" : "/index") : decodedPath;
+    requestPath = `${name}${v3 ? "-v3" : ""}.html`;
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
     // As in production: without ui=3 it is the v2 page, where v3 sends what it has no screen for.
     requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html";
