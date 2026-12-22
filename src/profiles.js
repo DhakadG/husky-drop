@@ -23,10 +23,11 @@ const write = (env, id, p) => env.KV.put(key(id), JSON.stringify(p), { metadata:
 
 // Copied once and served from here: a Google address would tell Google who looks at the album.
 async function googlePhoto(url) {
-  const path = /^https:\/\/lh\d\.googleusercontent\.com(\/[\w./=-]+)$/.exec(url)?.[1];
+  const path = /^https:\/\/lh\d\.googleusercontent\.com\/([\w./=-]+)$/.exec(url)?.[1];
   if (!path) return "";
+  const photo = path.replace(/=s\d+(-c)?$/, "=s256-c");
   try {
-    const res = await fetch(`https://lh3.googleusercontent.com${path.replace(/=s\d+(-c)?$/, "=s256-c")}`, { redirect: "manual", signal: AbortSignal.timeout(4000) });
+    const res = await fetch(`https://lh3.googleusercontent.com/${photo}`, { redirect: "manual", signal: AbortSignal.timeout(4000) });
     const bytes = res.ok ? new Uint8Array(await res.arrayBuffer()) : [];
     const image = (bytes[0] === 0xff && bytes[1] === 0xd8) || (bytes[0] === 0x89 && bytes[1] === 0x50);
     if (!image || bytes.length > MAX_BYTES) return "";
