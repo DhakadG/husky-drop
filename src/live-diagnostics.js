@@ -4,7 +4,7 @@
 import { cleanText, clamp } from "./util.js";
 import { logInsert, logQuery } from "./applog.js";
 import { buildPeople, personEvents, rememberIdentity, setAlias } from "./people.js";
-import { banRows, isBanned, listSessions, sessionsFor, setBan, upsertSession } from "./identity.js";
+import { banRows, isBanned, listSessions, sessionsFor, setBans, upsertSession } from "./identity.js";
 import { dropSuggestion, replaceSuggestions, suggestionRows } from "./stitch.js";
 
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -27,7 +27,7 @@ export function diagnosticsRoute(state, path, url, body, isPost, method = "") {
     if (isPost && path === "/banned") return reply({ banned: isBanned(sql, body) });
     if (path === "/sessions") return reply({ sessions: listSessions(sql, clamp(Number(url.searchParams.get("limit")) || 200, 1, 500)) });
     if (path === "/bans" && !isPost) return reply({ bans: banRows(sql) });
-    if (path === "/bans" && isPost) return reply({ ok: setBan(sql, body.kind, body.value, body.reason, body.on !== false) });
+    if (path === "/bans" && isPost) return reply({ ok: setBans(sql, body) });
     if (path === "/suggestions") {
       if (method === "DELETE") dropSuggestion(sql, cleanText(body.key || "", 200));
       else if (isPost) replaceSuggestions(sql, body.rows || []);

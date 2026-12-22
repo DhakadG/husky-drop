@@ -4,6 +4,30 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: people, activity and blocking (PR 7c-3)
+
+`/admin/people?ui=3` (People, Activity, Blocked) and `/admin/people/<key>?ui=3`.
+
+- **Blocking a person is one step.** v2 has one button per account, cookie and
+  fingerprint. The new dialog lists the account and every device it covers, and
+  all of them are saved together or not at all.
+- **Somebody else's device is never blocked by accident.** The tracker also finds
+  devices by fingerprint, and two equal phones can share one. A device or
+  fingerprint that another account uses is left out, and the dialog says so.
+- **A block keeps the person's name** (new `who` column, added to the existing
+  table on the next start). A blocked guest makes no new events and old ones go
+  after 90 days, so the name could not be found later.
+- **Fixed: files count for the guest who sent them.** The tracker writes the
+  "files saved" event itself and only knew the typed name, so an upload showed up
+  as a second person without a device. It now takes the device and account from
+  the start of the same upload. The v2 People and Activity pages change with it.
+- Figma says that unblocking works at once. It can take 30 seconds, because each
+  Worker keeps the answer that long, so the page says that.
+- "Wrong passwords" is a lockout; single wrong tries are not recorded.
+- The CSV export puts `'` before cells that a spreadsheet would run as a formula:
+  guests type their own names.
+- Merging profiles stays on the v2 page.
+
 ## 2026-12-22 — Arukura v3 admin: new share and share settings (PR 7c-2)
 
 `/admin/create/share?ui=3`, and the Settings tab of a share.

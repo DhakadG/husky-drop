@@ -4,6 +4,8 @@ import { failedJobs, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
+import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
@@ -34,13 +36,17 @@ const VIEWS = {
   drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
   shares: { nav: "/admin/shares", title: "Shares", render: renderShares },
   share: { nav: "/admin/shares", title: "Share", render: renderShare },
+  people: { nav: "/admin/people", title: "People", render: renderPeople },
+  person: { nav: "/admin/people", title: "Person", render: renderPerson },
 };
-const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"] };
+const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"], people: ["people", "person"] };
+const OPEN = { drop: openDrop, share: openShare, person: openPerson };
+const LEAVE = { drop: leaveDrop, share: leaveShare, person: leavePerson };
 function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
-  const [, list, slug] = path.match(/^\/admin\/(links|shares)(?:\/([^/]+))?\/?$/) || [];
+  const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
   if (!list) return null;
   return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
 }
@@ -50,7 +56,7 @@ function show(focus) {
   const next = match(location.pathname);
   // No v3 screen yet: the same address without ui=3 is the v2 page.
   if (!next) return location.replace(location.pathname);
-  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) (route.view === "drop" ? leaveDrop : leaveShare)();
+  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) LEAVE[route.view]();
   if (next.view !== "drops") resetDrops();
   route = next;
   for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
@@ -60,7 +66,8 @@ function show(focus) {
   }
   document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
   if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
-  if (route.slug) (route.view === "drop" ? openDrop : openShare)(state, route.slug, redraw, go);
+  if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
+  if (route.view === "people") openPeople(state, go);
   render();
   if (!focus) return;
   scrollTo(0, 0);
@@ -161,6 +168,7 @@ async function refresh() {
     (slow || !state.failed) && api("/api/admin/pipelines"),
     route.view === "drop" && loadDrop(),
     route.view === "share" && loadShare(),
+    route.view === "people" && slow && loadGuests(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {

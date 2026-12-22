@@ -422,7 +422,11 @@ pixel work with sharp + libraw + libheif + exiftool.
   address is closed while a share is paused, ended or asks for a sign-in.
 - `GET /api/admin/people?days` — visitor profiles from the last N days
   (default 90). Key is `email:<addr>`, `device:<hd_did>`, or `name:<typed>`.
-- `GET /api/admin/people/:key` — that person's events, newest first.
+- `GET /api/admin/people/:key` — that person's events, newest first, and their
+  device rows (`sessions`). Devices are also matched by fingerprint, so a row
+  can belong to another account. `file` and `sessionclose` events take their
+  device and account from the `start` event of the same upload session. In the
+  list, `problem` is the newest lockout or error `{t, s, l, at}`.
 - `POST /api/admin/people/merge` `{key, email}` — fold a `device:`/`name:`
   profile into a Google account (empty `email` unlinks). Typed names that
   only one signed-in account has ever used are merged automatically.
@@ -453,8 +457,10 @@ pixel work with sharp + libraw + libheif + exiftool.
   (Google AI Studio, free tier; optional `GEMINI_MODEL`, default
   `gemini-3.6-flash`) or `ANTHROPIC_API_KEY` is set. Accepting = the normal
   merge call.
-- `GET|POST|DELETE /api/admin/bans` `{kind: email|device|fp, value, reason}` —
-  blocked accounts/devices. Banned visitors get 403 on `/d/`, `/s/`, session
+- `GET|POST|DELETE /api/admin/bans` `{kind: email|device|fp, value, reason}` or
+  `{items: [{kind, value}], reason, who}` (at most 300) — blocked accounts and
+  devices. `items` are saved together or not at all, with the same `at` and
+  `who`, so the list can show them as one person. Banned visitors get 403 on `/d/`, `/s/`, session
   creation and share listing/downloads (cached 30 s per isolate). Only
   `email` values are lowercased; device and fingerprint ids are matched exactly.
 - `POST /api/session` accepts `uploaderAlias`; per-uploader folders become

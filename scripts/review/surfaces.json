@@ -40,6 +40,27 @@
       "/api/admin/live"
     ]
   },
+  "admin-v3-people": {
+    "title": "Admin v3 — people",
+    "what": "/admin/people?ui=3: guests, what they did, and blocking an account with its devices.",
+    "files": [
+      "public/admin-people-v3.js",
+      "public/admin-people-data-v3.js",
+      "public/admin-person-v3.js",
+      "public/admin-block-v3.js",
+      "public/admin-people-v3.css",
+      "src/identity.js",
+      "src/people.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "endpoints": [
+      "/api/admin/people",
+      "/api/admin/bans",
+      "/api/admin/events"
+    ]
+  },
   "admin-v3-shares": {
     "title": "Admin v3 — shares",
     "what": "/admin/shares?ui=3: the shares list, and one share with its folders and viewers.",
