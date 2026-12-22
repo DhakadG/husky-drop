@@ -1,5 +1,6 @@
 // Loads the index of the whole Drive into the page, and has it read again.
 import { api } from "./admin-api-v3.js";
+import { withCopies } from "./library-copies-v3.js";
 import { buildIndex, withPeople } from "./library-search-data-v3.js";
 
 // state: "off" (not asked for yet), "loading", "reading" (Drive is being read) or "ready".
@@ -57,6 +58,7 @@ async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
   const kept = read.run === run ? pages : [];
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
   const more = await Promise.all(missing);
+  await withCopies(more.flatMap((page) => page.files));
   [run, pages] = [read.run, [...kept, ...more]];
   build(skip);
 }

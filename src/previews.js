@@ -49,7 +49,7 @@ export async function previewIndex(env) {
   const raw = (await env.KV.get(INDEX_KEY, "json")) || {};
   // First version stored the file map flat.
   const files = raw.files || (raw.runs || raw.failed ? {} : raw);
-  return { files, failed: raw.failed || {}, runs: raw.runs || [], queue: raw.queue || null };
+  return { files, failed: raw.failed || {}, runs: raw.runs || [], queue: raw.queue || null, asked: raw.asked || [] };
 }
 const saveIndex = (env, index) => env.KV.put(INDEX_KEY, JSON.stringify(index));
 
@@ -367,6 +367,7 @@ export async function listPendingPreviews(request, env) {
   const push = (v) => v && eligible(v.id) && !ordered.some((o) => o.id === v.id) && ordered.push(v);
   const queue = index.queue || {};
   for (const id of queue.fileIds || []) push(byId.get(id));
+  for (const v of index.asked) push(v); // from the library: these may be in no share
   for (const node of tree) if ((queue.folderIds || []).includes(node.folderId)) node.videos.forEach(push);
   for (const node of tree) node.videos.forEach(push);
   const wanted = Math.max(limit, Number(queue.limit) || 0);
@@ -579,11 +580,27 @@ export async function startPreviewRun(request, env) {
   if (b.retryFailed) index.failed = {};
   index.queue = { folderIds, fileIds, limit, at: Date.now() };
   await saveIndex(env, index);
-  if (!ghConfigured(env)) return json({ ok: true, queued: true, dispatched: false, reason: "GITHUB_TOKEN not set - the nightly run will pick the queue up" }, 202);
-  if (await activeRun(env)) return json({ ok: true, queued: true, dispatched: false, reason: "a run is already in progress" }, 202);
+  const answer = await dispatchRun(env, limit, shards);
+  return json(answer, answer.ok ? 202 : 502);
+}
+
+async function dispatchRun(env, limit, shards) {
+  if (!ghConfigured(env)) return { ok: true, queued: true, dispatched: false, reason: "GITHUB_TOKEN not set - the nightly run will pick the queue up" };
+  if (await activeRun(env)) return { ok: true, queued: true, dispatched: false, reason: "a run is already in progress" };
   const r = await startWorkflow(env, WORKFLOW, { limit: String(limit), shards: String(shards) });
-  if (r.status !== 204) return json({ ok: false, queued: true, dispatched: false, reason: `GitHub refused: ${r.status} ${(await r.text()).slice(0, 120)}` }, 502);
-  return json({ ok: true, queued: true, dispatched: true, limit, shards }, 202);
+  if (r.status !== 204) return { ok: false, queued: true, dispatched: false, reason: `GitHub refused: ${r.status} ${(await r.text()).slice(0, 120)}` };
+  return { ok: true, queued: true, dispatched: true, limit, shards };
+}
+
+// Videos the owner asked for in the library. They wait in the index, with what the
+// runner needs to know, because the scan of the shares does not see them.
+export async function askForPreviews(env, files) {
+  const index = await previewIndex(env);
+  const ids = new Set(files.map((f) => f.id));
+  index.asked = [...index.asked.filter((f) => !index.files[f.id] && !ids.has(f.id)), ...files.filter((f) => !index.files[f.id])];
+  for (const id of ids) delete index.failed[id];
+  await saveIndex(env, index);
+  return dispatchRun(env, files.length, defaultShards(files.length));
 }
 
 // Stop the workflow run that is going. GitHub has no pause, so this cancels;

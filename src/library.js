@@ -6,6 +6,7 @@ import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-f
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
 import { listPeople, tagPeople } from "./library-people.js";
+import { askForCopies, listCopies, playCopy } from "./library-videos.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
@@ -119,6 +120,8 @@ function libraryItem(request, env, ctx, [kind, ...parts]) {
   if (kind === "favourites") return listFavourites(env);
   if (kind === "duplicates") return listApart(env);
   if (kind === "file") return libraryFile(request, env, ctx, parts[0]);
+  if (kind === "videos") return listCopies(env);
+  if (kind === "video") return playCopy(request, env, ctx, parts);
   if (kind === "zip") return libraryZipFile(env, parts[0]);
   if (kind === "thumb") return libraryThumb(request, env, ctx, parts);
   return json({ error: "not found" }, 404);
@@ -132,6 +135,7 @@ function libraryPost(request, env, p) {
   if (p === "zip") return libraryZip(request, env);
   if (p === "people") return tagPeople(request, env);
   if (p === "favourites") return setFavourites(request, env);
+  if (p === "videos") return askForCopies(request, env);
   if (p === "album") return createAlbum(request, env).catch(refusal);
   if (p === "album/add") return addToAlbum(request, env).catch(refusal);
   return json({ error: "not found" }, 404);
