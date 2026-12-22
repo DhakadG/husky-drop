@@ -7,9 +7,11 @@ import * as zip from "./share-zip-v3.js";
 import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
+import * as live from "./share-live-v3.js";
 import * as comments from "./share-comments-v3.js";
 
-export { comments, favs, tools, zip };
+export { comments, favs, live, tools, zip };
+export { pairLive } from "./share-viewer-parts-v3.js";
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
 // module paints the v3 owner line, gate, album head, folder cards and the

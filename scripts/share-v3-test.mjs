@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
 import { judge, percent, totals } from "../public/share-zip-v3.js";
-import { cannotPlay, itemUrl, slideAfter, takenText, total, unseen } from "../public/share-viewer-parts-v3.js";
+import { cannotPlay, itemUrl, pairLive, slideAfter, takenText, total, unseen, withClips } from "../public/share-viewer-parts-v3.js";
 import { hintText, matchesName, nearestSize, updatedText } from "../public/share-tools-v3.js";
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
@@ -101,6 +101,16 @@ assert.equal(total(26, [{ nextPageToken: "" }], { images: 214, videos: 18 }), 26
 assert.match(takenText("2026:12:12 18:04:00"), /2026/);
 assert.equal(takenText("0000:00:00 00:00:00"), "");
 assert.equal(cannotPlay("codec", NaN, true), true);
+// Live Photos: only a short clip with the photo's name, place and day is hidden.
+const at = Date.UTC(2026, 11, 1);
+const shot = (name, more) => ({ id: name, name, at, dur: 0, size: 1, ...more });
+const live = [shot("IMG_1.HEIC"), shot("img_1.mov", { dur: 2800 }), shot("IMG_2.MOV", { dur: 2800 }), shot("IMG_3.HEIC"), shot("IMG_3.MOV", { dur: 42_000 }),
+  shot("IMG_4.JPG"), shot("IMG_4.MOV", { dur: 3000, at: at + 9 * 86_400_000 }), shot("IMG_5.JPG", { path: ["a"] }), shot("IMG_5.MOV", { dur: 3000, path: ["b"] }), shot("IMG_6.JPG"), shot("IMG_6.MOV")];
+assert.deepEqual(live.filter((f) => !pairLive(live).includes(f)).map((f) => f.name), ["img_1.mov"]);
+assert.deepEqual(withClips(live.slice(0, 1)).map((f) => f.name), ["IMG_1.HEIC", "img_1.mov"], "a download has both files");
+assert.equal(live[0]._clip._still, live[0]);
+assert.equal(pairLive(live.slice(0, 1)).length, 1);
+assert.equal(live[0]._clip, null, "pairs are found again for each listing");
 // The slideshow ends only when no page is left to read.
 const last = { at: 199, by: 1, length: 200, unread: false, loop: false };
 assert.equal(slideAfter({ ...last, at: 3 }), 4);
