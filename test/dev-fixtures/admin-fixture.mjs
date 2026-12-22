@@ -2,6 +2,7 @@
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 import { peopleFixture } from "./people-fixture.mjs";
+import { imagesFixture } from "./images-fixture.mjs";
 import { previewsFixture } from "./previews-fixture.mjs";
 import { logs, ownerSettings, pipelines, saveOwner } from "./system-fixture.mjs";
 
@@ -86,7 +87,7 @@ const bodies = {
   "/api/admin/pipelines": pipelines,
 };
 
-const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run|images\/jobs)/;
+const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run)/;
 const TB = 1024 ** 4;
 function quota(fx) {
   if (fx === "drive") return null;
@@ -113,6 +114,7 @@ export function serveAdminFixture(request, response, path, sendJson) {
     const answer = logs(new URL(request.url, "http://x"), fx);
     return sendJson(response, answer ? 200 : 503, answer || { error: "log store unavailable" });
   }
+  if (path.startsWith("/api/admin/images/")) return imagesFixture(request, response, path, fx, sendJson);
   if (JOBS.test(path)) {
     if (fx === "refuse") return sendJson(response, 502, { ok: false, reason: "GitHub refused: 502" });
     return sendJson(response, 202, path.endsWith("check-changes") ? { changes: 3, shares: 1 } : fx === "many" ? { ok: true, dispatched: false, reason: "a run is already in progress" } : { ok: true, queued: true, dispatched: true, started: true });
