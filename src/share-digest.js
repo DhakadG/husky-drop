@@ -21,7 +21,8 @@ const KEEP_S = 365 * 86400; // a guest who stays away for a year is forgotten
 const PER_NIGHT = 80;
 const PREFIX = "follow:";
 
-const keep = (env, key, follower) => env.KV.put(key, "", { metadata: follower, expirationTtl: KEEP_S });
+// The year counts from the last visit, so a mail does not make it longer.
+const keep = (env, key, follower) => env.KV.put(key, "", { metadata: follower, expiration: Math.floor(follower.seen / 1000) + KEEP_S });
 
 // The gates of the album are passed. `viewer` is null when it asks for no Google account.
 export async function noteFollower(env, share, viewer, site) {
@@ -34,14 +35,19 @@ export async function noteFollower(env, share, viewer, site) {
   await keep(env, key, { mail: viewer.email, seen: now, told: same ? was.told : now, made: share.createdAt, site });
 }
 
-async function allFollowers(env, cursor) {
-  const page = await env.KV.list({ prefix: PREFIX, cursor });
-  const here = page.keys.map(({ name, metadata }) => ({ key: name, slug: name.split(":")[1], id: name.split(":")[2], ...metadata }));
-  return page.list_complete ? here : [...here, ...(await allFollowers(env, page.cursor))];
+async function everyKey(env, prefix, cursor) {
+  const page = await env.KV.list({ prefix, cursor });
+  return page.list_complete ? page.keys : [...page.keys, ...(await everyKey(env, prefix, page.cursor))];
 }
 
-const mayHear = async (env, { id, mail }) => {
-  if (await env.KV.get(`nomail:${id}`)) return false;
+// Everybody to think of tonight. Who unsubscribed is left out here, before the limit of a night.
+async function allFollowers(env) {
+  const [rows, stopped] = await Promise.all([everyKey(env, PREFIX), everyKey(env, "nomail:")]);
+  const no = new Set(stopped.map(({ name }) => name.slice("nomail:".length)));
+  return rows.map(({ name, metadata }) => ({ key: name, slug: name.split(":")[1], id: name.split(":")[2], ...metadata })).filter((f) => !no.has(f.id));
+}
+
+const mayHear = async (env, { mail }) => {
   const r = await liveStub(env).fetch("https://live.internal/banned", { method: "POST", body: JSON.stringify({ email: mail.toLowerCase(), did: "", fp: "" }) });
   return r.ok && !(await r.json()).banned;
 };
@@ -86,6 +92,8 @@ export async function sendDigests(env, ctx) {
     .flat().sort((a, b) => a.told - b.told); // who waits longest comes first
   const allowed = await Promise.all(due.slice(0, PER_NIGHT).map((f) => mayHear(env, f)));
   const list = due.filter((f, i) => allowed[i]);
+  // A blocked guest would stay first in line for ever. An allowed visit remembers them again.
+  await Promise.all(due.filter((f, i) => allowed[i] === false).map((f) => env.KV.delete(f.key)));
   if (!list.length) return { sent: 0 };
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST",

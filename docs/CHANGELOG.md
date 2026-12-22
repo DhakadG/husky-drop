@@ -11,10 +11,11 @@ Settings has "Tell viewers about new photos". When it is on, a guest who opened 
 - **It starts off**, unlike in the design. These mails go to real people, so the owner turns them on. Only guests who visit after that are remembered, so nobody gets mail about old photos.
 - **A guest is remembered after the sign-in and the PIN**, not when the page opens. The older list of viewers also has people who never got in.
 - **The nightly run** sends one batch, 80 at most, because the free Resend plan has 100 a day and the owner's own mails need some. The rest waits. A batch that Resend refuses goes out the next night.
-- **Nothing twice, nothing lost**: what counts is the newest file that a mail told of, not the time of the mail. A file that the index finds a day later is still told.
+- **Nothing twice**: what counts is the newest file that a mail told of, not the time of the mail. A file that the index finds a day later is still told, unless a mail already told of a newer one.
 - Files that came after the last run of the index are told a night later.
 - **Unsubscribe** is for all albums. The link opens a page and changes nothing by itself, because mail programs open links to check them. The button in Gmail works too.
 - The mail has the album name and a number, no photos and no file names.
+- An address is forgotten a year after the last visit, mails or not.
 - Blocked guests and closed, paused or redirect shares get nothing.
 
 ## 2026-12-22 — Arukura v3: "New" since the last visit
