@@ -18,6 +18,7 @@ mentions.
 | [EMAIL.md](EMAIL.md) | Notification and digest email. |
 | [SECURITY.md](SECURITY.md) | Threat model and the controls that answer it. |
 | [v3/](v3/README.md) | The v3 audit and overhaul plan (2026-11-18): every file reviewed, fix-now list, target architecture, roadmap, UI/UX redesign. |
+| [v3/FEATURE-GAPS.md](v3/FEATURE-GAPS.md) | What the v3 pages lost from the old ones, row by row, and the order of putting it back. |
 | [superpowers/specs/](superpowers/specs) | Durable design specs, kept verbatim as received. Tracked in git. |
 
 `superpowers/plans/` holds per-task progress trackers. It is **gitignored on
