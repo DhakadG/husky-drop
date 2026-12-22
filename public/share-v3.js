@@ -5,8 +5,9 @@ import { h, i3 } from "./share-tools-v3.js";
 
 import * as zip from "./share-zip-v3.js";
 import * as favs from "./share-favs-v3.js";
+import * as comments from "./share-comments-v3.js";
 
-export { favs, tools, zip };
+export { comments, favs, tools, zip };
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
 // module paints the v3 owner line, gate, album head, folder cards and the

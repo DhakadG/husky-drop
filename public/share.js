@@ -408,6 +408,7 @@ function installV3Tools() {
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
     openHash: () => onPopState(),
   });
+  v3.comments.install({ slug, toast, pin: () => pin, owner: () => meta.ownerName });
   v3.favs.install({
     slug,
     visible: visibleFiles,
@@ -633,6 +634,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
       v3.tools.reset();
       v3.zip.moved();
       v3.favs.arrived().catch(console.error);
+      v3.comments.arrived();
     }
     if (quiet) return;
     render();

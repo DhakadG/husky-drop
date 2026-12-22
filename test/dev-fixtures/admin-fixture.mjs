@@ -49,6 +49,7 @@ const share = (slug, label, files, opens, over = {}) => ({
   index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
   stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
 });
+const talk = () => [["Rahul", "Can I get the original?", 41, {}], ["Best Offers", "buy 10k followers at cheap-likes dot com, DM me", 50, { flag: true, loc: "Mumbai, IN" }], ["Priya", "The light on this one!", 41, { hidden: true }]].map(([name, text, n, more], i) => ({ id: `comment-${i}`, name, text, at: back(40 + i * 50), file: `f${n}`, fileName: `IMG_20${n}.JPG`, picture: still(n), who: { email: "", did: "d-unknown", fp: "" }, ...more }));
 const picksOf = () => [["Sana", 42], ["Kabir’s mother", 18], ["Priya", 9]].map(([name, n]) => ({ name, covers: [1, 2, 3, 4].map((i) => still(i)), files: Array.from({ length: n }, (_, i) => ({ id: `pick-${i}`, name: `IMG_${2000 + i}.JPG` })) }));
 const shares = (fx) => [
   share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderIds: ["trip"] }),
@@ -170,6 +171,7 @@ const known = (run) => (c) => {
 const shareRoute = (c) => {
   const found = shares(c.fx).find((x) => x.slug === c.slug);
   if (!found) return c.send(404, { error: "share not found" });
+  if (c.path.endsWith("/comments")) return c.send(200, { ok: true, comments: c.slug === "wedding-album" ? talk() : [] });
   if (c.path.endsWith("/picks")) return c.send(200, { indexed: true, guests: c.slug === "wedding-album" ? picksOf() : [] });
   if (c.path.endsWith("/cover")) return c.send(200, { cover: found.index ? still(c.slug.length) : "" });
   if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);

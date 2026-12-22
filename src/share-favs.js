@@ -19,11 +19,11 @@ const EMPTY = { name: "", since: 0, ids: [] };
 const prefix = (slug) => `favs/${slug}/`;
 const idsFrom = (list) => (Array.isArray(list) ? list : []).slice(0, BATCH).filter((id) => typeof id === "string" && validId(id));
 
-async function guestOf(request, env, share, signedIn) {
+export async function guestOf(request, env, share, signedIn, typed = "") {
   const viewer = signedIn || (await getViewer(request, env));
   // Not whoever happens to be signed in: the list would vanish when that session ends.
   const id = signedIn ? `mail:${signedIn.email.toLowerCase()}` : deviceIdFrom(request);
-  return { key: id && `${prefix(share.slug)}${(await sha256(id)).slice(0, 40)}.json`, name: cleanText(viewer?.name || "", 80) };
+  return { key: id && `${prefix(share.slug)}${(await sha256(id)).slice(0, 40)}.json`, name: cleanText(viewer?.name || typed, 80) };
 }
 
 async function change(env, { key, name }, on, off) {
@@ -50,17 +50,22 @@ async function picked(env, share, ids, from) {
   return answer;
 }
 
-// POST /api/share/favs {slug, pin, on?, off?, from?}
+// The share a guest may use now, and the account it asked for.
+export async function openedShare(request, env, b) {
+  const { share, error } = await loadActiveShare(env, cleanText(b.slug || "", 60));
+  if (error) return { error };
+  const gate = await requireViewer(request, env, share);
+  if (gate.error) return gate;
+  return { share, viewer: gate.viewer, error: await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`) };
+}
+
+// POST /api/share/favs {slug, pin, name?, on?, off?, from?}
 export async function shareFavs(request, env) {
   const b = await request.json().catch(() => ({}));
-  const { share, error } = await loadActiveShare(env, cleanText(b.slug || "", 60));
+  const { share, viewer, error } = await openedShare(request, env, b);
   if (error) return error;
-  const gate = await requireViewer(request, env, share);
-  if (gate.error) return gate.error;
-  const failure = await gatePin(request, env, share, b.pin, "share:", `share-${share.slug}`);
-  if (failure) return failure;
   if (share.likes === false || share.mode === "redirect") return json({ on: false });
-  const guest = await guestOf(request, env, share, gate.viewer);
+  const guest = await guestOf(request, env, share, viewer, b.name);
   if (!guest.key) return json({ on: false }); // no cookies: nothing to keep a list under
   const [on, off] = [idsFrom(b.on), idsFrom(b.off)];
   if (!on.length && !off.length) return json(await picked(env, share, (await readJson(env, guest.key, EMPTY)).value.ids, Number.isInteger(b.from) ? b.from : -1));
@@ -69,12 +74,29 @@ export async function shareFavs(request, env) {
   return change(env, guest, on, off);
 }
 
+async function newestLists(env, slug) {
+  const { objects } = await env.MEDIA_BUCKET.list({ prefix: prefix(slug), limit: 1000 });
+  const last = objects.sort((x, y) => y.uploaded - x.uploaded).slice(0, GUESTS);
+  return Promise.all(last.map(async ({ key }) => ({ key, ...(await readJson(env, key, EMPTY)).value })));
+}
+
+// How many other guests picked a photo. The page adds the guest's own heart, which it knows sooner.
+const counted = new Map(); // ponytail: per-isolate, a minute old at most; a stored count if shares get very busy
+export async function otherLikes(env, slug, id, mine) {
+  let hit = counted.get(slug);
+  if (!hit || Date.now() - hit.at > 60_000) {
+    hit = { at: Date.now(), lists: newestLists(env, slug) };
+    if (counted.size > 50) counted.clear();
+    counted.set(slug, hit);
+    hit.lists.catch(() => counted.delete(slug));
+  }
+  return (await hit.lists).filter((guest) => guest.key !== mine && guest.ids.includes(id)).length;
+}
+
 // ---- The owner ----
 
 async function listsOf(env, slug) {
-  const { objects } = await env.MEDIA_BUCKET.list({ prefix: prefix(slug), limit: 1000 });
-  const last = objects.sort((x, y) => y.uploaded - x.uploaded).slice(0, GUESTS);
-  const lists = await Promise.all(last.map(async ({ key }) => (await readJson(env, key, EMPTY)).value));
+  const lists = await newestLists(env, slug);
   // Numbered in the order they came, so a guest without a name keeps the number.
   return lists.sort((x, y) => x.since - y.since).map((guest, i) => ({ ...guest, name: guest.name || `Guest ${i + 1}` }));
 }

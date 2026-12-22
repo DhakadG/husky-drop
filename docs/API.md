@@ -39,7 +39,15 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   `{on, ids, indexed}`, and with `from` also `files`, signed like a listing, 200
 >   from that place on. `on: false` means that the share takes no favourites or
 >   that the browser sends no cookies. IDs that are not in the share are left out.
-> - `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
+> - `POST /api/share/comments` `{slug, pin, file, add?: {id, name, text}}` - the comments of
+  one photo, oldest first: `{on, likes, name, comments: [{id, name, text, at, mine}]}`.
+  `likes` counts the other guests who picked the photo (`null` when favourites are off),
+  and `name` is the signed-in guest's name. `add` posts one: `id` is made by the browser,
+  so a comment that is sent twice is stored once. Text is cut at 500 characters. 400
+  without a name, text or cookies, 404 when the photo left the share, 409 at 1,000
+  comments in a share, 429 above 10 a minute, 503 when it was not stored.
+  `on: false` means that the share takes no comments.
+- `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
 >   (re-grants the anyone-reader permission if needed).
 > - `GET /api/share/dl/:token` - streams one file from Drive through the
 >   Worker; token is HMAC-signed, scope+slug+file+expiry bound. `?inline=1`
@@ -497,6 +505,10 @@ pixel work with sharp + libraw + libheif + exiftool.
 - `GET /api/admin/shares/:slug/picks` — `{indexed, guests: [{name, covers, files: [{id, name}]}]}`, most picks
   first, from the 200 guests who picked last. `likes` in `POST` and `PATCH` turns favourites on or off
   (missing = on).
+- `GET /api/admin/shares/:slug/comments` — `{comments}`, newest first: `{id, file, fileName, name,
+  text, at, flag, hidden, loc, picture, who: {email, did, fp}}`. `flag` means that the text has a link in it.
+- `POST /api/admin/shares/:slug/comments` `{id, do}` — `do` is `hide`, `show` or `delete`. `comments` in
+  `POST` and `PATCH /api/admin/shares` turns comments on or off (missing = off).
 - `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
   shares list, or `""`.
 - `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest
