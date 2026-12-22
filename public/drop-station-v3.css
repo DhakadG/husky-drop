@@ -118,9 +118,9 @@ body.drop4[data-phase="ready"] .d3-up { display: none; }
 .drop4 .d3-receipt-stack .d3-thumb.d3-thumb, .drop4 .d3-receipt-stack[data-n="0"]::before { position: static; width: auto; height: auto; aspect-ratio: 4 / 3; transform: none; border: 3px solid #14120c; border-radius: 8px; box-shadow: none; }
 .drop4 .d3-receipt-stack[data-n="0"]::before { background: #ffe173; }
 .drop4 .d3-receipt-stack { position: relative; }
-.drop4 .d3-receipt-badge { position: absolute; left: 0; bottom: -20px; width: 44px; height: 44px; color: #fff; }
+.drop4 .d3-receipt-badge { position: absolute; left: auto; right: -10px; bottom: -14px; width: 36px; height: 36px; color: #fff; }
 .drop4 .d3-receipt-badge.is-all { background: #14532d; } .drop4 .d3-receipt-badge.is-some { background: #6b3a00; } .drop4 .d3-receipt-badge.is-none { background: #a01a10; }
-.drop4 .d3-receipt-badge .ico3 { width: 26px; height: 26px; stroke-width: 2; }
+.drop4 .d3-receipt-badge .ico3 { width: 20px; height: 20px; stroke-width: 2; }
 .drop4 .d3-receipt-stack { margin-bottom: 22px; }
 .drop4 .d3-receipt-title { font: 700 clamp(36px, 10vw, 44px)/1 var(--font-sans); font-stretch: 108%; letter-spacing: -.025em; text-wrap: balance; }
 .drop4 .d3-receipt-sub { font-size: 18px; line-height: 26px; }
