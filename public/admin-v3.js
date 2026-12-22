@@ -7,7 +7,7 @@ import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { failedJobs } from "./admin-jobs-data-v3.js";
 import { openJobs, renderJobs } from "./admin-jobs-v3.js";
 import { loadLog, renderLog } from "./admin-log-v3.js";
-import { applySettings, loadSettings, renderSettings } from "./admin-settings-v3.js";
+import { applySettings, keepSaved, openSettings, renderSettings } from "./admin-settings-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
 import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
@@ -81,7 +81,7 @@ function show(focus) {
   if (route.view === "people") openPeople(state, go);
   if (route.view === "jobs") openJobs(state, redraw, go);
   if (route.view === "log") loadLog();
-  if (route.view === "settings") loadSettings();
+  if (route.view === "settings") openSettings(state, redraw);
   render();
   if (!focus) return;
   scrollTo(0, 0);
@@ -198,7 +198,7 @@ async function refresh() {
   if (!on) return;
   if (overview.status === "fulfilled") {
     if (!state.overview) firstLook(overview.value.settings);
-    state.overview = overview.value;
+    state.overview = keepSaved(overview.value);
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];
   }

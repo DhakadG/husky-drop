@@ -15,6 +15,16 @@ let photo = ""; // a new picture that is not saved yet
 let photoAt = 0;
 let trouble = false;
 let busy = false;
+let savedAt = 0;
+let shell = { state: null, redraw: () => {} };
+
+// ponytail: KV may serve the old record for a minute after a save, so the answer to
+// the save counts until then. A page reloaded inside that minute can still show the old one.
+const recent = () => Date.now() - savedAt < 75_000;
+export function keepSaved(overview) {
+  if (saved && recent()) Object.assign(overview, { ownerName: saved.name, settings: saved });
+  return overview;
+}
 
 const read = () => ({ ...Object.fromEntries(TEXT.map((k) => [k, form.elements[k].value.trim()])), ...Object.fromEntries(FLAGS.map((k) => [k, form.elements[k].checked])), photoAt });
 const shown = (s) => ({ ...s, contact: s.contact.replace(/^mailto:/, "") });
@@ -39,7 +49,12 @@ function fill(next) {
   for (const k of FLAGS) form.elements[k].checked = next[k];
 }
 
-export async function loadSettings() {
+export function openSettings(state, redraw) {
+  shell = { state, redraw };
+  if (!saved || !recent()) void loadSettings();
+}
+
+async function loadSettings() {
   try {
     const next = await api("/api/admin/settings");
     trouble = false;
@@ -96,6 +111,8 @@ async function save() {
     const next = await api("/api/admin/settings", "PUT", { ...read(), ...(photo && { photo }) });
     fill(next);
     applySettings(next);
+    savedAt = Date.now();
+    if (shell.state?.overview) keepSaved(shell.state.overview);
     toast("Saved. Guests see it within about a minute.");
   } catch (error) {
     if (error.status === 400 && /contact/.test(error.message)) setTimeout(() => wrong("Use an email address or a link that starts with https://."));
@@ -104,6 +121,7 @@ async function save() {
   busy = false;
   form.inert = false;
   renderSettings();
+  shell.redraw();
 }
 
 form.addEventListener("submit", (event) => {

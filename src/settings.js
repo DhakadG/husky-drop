@@ -13,8 +13,14 @@ const KEY = "settings:owner";
 const photoKey = (at) => `settings:photo:${at}`;
 const PHOTO_CHARS = 200_000; // the admin sends 256 x 256, about 30,000
 
-export async function ownerSettings(env) {
-  const saved = (await env.KV.get(KEY, "json").catch(() => null)) || {};
+const read = (env) => env.KV.get(KEY, "json").then((saved) => withDefaults(saved || {}, env));
+
+// Guests still get their page when KV fails. The settings page must not: it would
+// show the defaults, and the next save would write them over the real record.
+export const ownerSettings = (env) => read(env).catch(() => withDefaults({}, env));
+export const adminSettings = async (env) => json(await read(env));
+
+function withDefaults(saved, env) {
   return {
     name: saved.name || cleanText(env.OWNER_DISPLAY_NAME || "", 60),
     contact: saved.contact || "",

@@ -12,7 +12,7 @@
 //   admin-api.js - /api/admin drop-link management, overview, cleanup
 //   share*.js    - outbound Share Links (gallery + redirect modes)
 
-import { ownerPhoto, ownerSettings, saveSettings } from "./settings.js";
+import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -286,7 +286,7 @@ async function api(request, env, url, ctx) {
     if (!sameOriginOk(request, url)) return json({ error: "bad origin" }, 403);
     if (m === "GET" && p === "/api/admin/me") return json({ ok: true });
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
-    if (m === "GET" && p === "/api/admin/settings") return json(await ownerSettings(env));
+    if (m === "GET" && p === "/api/admin/settings") return adminSettings(env);
     if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
