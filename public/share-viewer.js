@@ -53,6 +53,8 @@ import { syncStrip, destroyStrip } from "./share-viewer-strip.js";
 // rotation. The rest of the viewer lives in share-viewer-*.js.
 // ---- PhotoSwipe viewer + Swiper thumbstrip ----
 
+const V3 = document.documentElement.dataset.ui === "3";
+
 export function saveViewerMotion() {
   localStorage.setItem(VIEWER_MOTION_KEY, JSON.stringify(vs.viewerMotion));
 }
@@ -112,7 +114,7 @@ export async function openViewer(index, sourceEl) {
   openingLease?.claim(openingOwner);
   let PhotoSwipe;
   try {
-    PhotoSwipe = await loadPswp();
+    [PhotoSwipe, vs.v3] = await Promise.all([loadPswp(), V3 ? import("./share-viewer-v3.js") : null]);
   } catch (error) {
     openingLease?.release(openingOwner);
     throw error;
@@ -167,12 +169,13 @@ export async function openViewer(index, sourceEl) {
     loop: false,
     paddingFn: () => ({ top: viewerChrome.top, bottom: viewerChrome.bottom, left: 0, right: 0 }),
     appendToEl: document.body,
+    ...vs.v3?.options,
   });
 
   installViewerNavigationTransitions(vs.pswp);
   registerProgressiveImageContent(vs.pswp);
   registerVideoContent(vs.pswp);
-  registerUi(vs.pswp);
+  if (!vs.v3) registerUi(vs.pswp);
   vs.pswp.on("change", () => {
     // PhotoSwipe can emit a late "change" while closing, after vs.pswp was
     // cleared - seen in the client error log as "currIndex of null".
@@ -184,6 +187,7 @@ export async function openViewer(index, sourceEl) {
     closeViewerPanels({ except: vs.viewerRefreshPanelException || (vs.fileInfoPinned ? "file-info" : "") });
     updateCaption(current);
     if (!vs.pswp) return;
+    vs.v3?.changed(current);
     syncStrip(vs.pswp.currIndex);
     refreshFileInfo(current);
     if (/^image\//.test(current?.mime || "")) {
@@ -199,6 +203,8 @@ export async function openViewer(index, sourceEl) {
   const goRelative = (amount) => vs.pswp?.goTo(Math.max(0, Math.min(lightboxItems.length - 1, vs.pswp.currIndex + amount)));
   const onViewerKeydown = (event) => {
     const key = event.key;
+    if (vs.v3?.keydown(event)) return;
+    if (vs.v3 && (event.ctrlKey || event.metaKey || event.altKey)) return;
     if (key === "Escape" && hasOpenViewerPanel()) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -230,6 +236,7 @@ export async function openViewer(index, sourceEl) {
       f: toggleViewerFullscreen,
       F: toggleViewerFullscreen,
       "?": () => toggleViewerGuide(vs.pswp),
+      ...vs.v3?.keys,
     }[key];
     if (action) {
       event.preventDefault();
@@ -271,8 +278,11 @@ export async function openViewer(index, sourceEl) {
 
   vs.pswp.init();
   openingLease?.release(openingOwner);
-  mountBottomBar(vs.pswp);
-  vs.mobileViewerControlsCleanup = mountMobileViewerControls(vs.pswp);
+  if (vs.v3) vs.v3.mount(vs.pswp, file);
+  else {
+    mountBottomBar(vs.pswp);
+    vs.mobileViewerControlsCleanup = mountMobileViewerControls(vs.pswp);
+  }
   vs.viewerChromeMetrics = mountViewerChromeMetrics(vs.pswp);
   updateCaption(file);
   bindRapidPointer(vs.pswp.element?.querySelector(".pswp__button--arrow--prev"), "previous");

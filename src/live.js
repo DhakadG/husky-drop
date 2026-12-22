@@ -27,6 +27,7 @@ import { diagnosticsRoute } from "./live-diagnostics.js";
 import { applyPreviewReports, serialBatches } from "./previews.js";
 import { applySharePreviewPuts } from "./share-previews.js";
 import { applyJobOps } from "./share-index.js";
+import { zipRoute } from "./share-zip-track.js";
 
 // Progress ticks from N uploaders inside this window become one admin patch.
 const BROADCAST_COALESCE_MS = 200;
@@ -54,6 +55,7 @@ export class LiveTracker {
     this.pendingOpens = new Map(); // slug -> count
     this.rateBuckets = new Map(); // key -> { count, reset }
     this.dismissed = new Map(); // session id -> hidden until (admin "dismiss")
+    this.zips = new Map(); // ZIP ticket -> download status, memory only
     this.digests = new DigestQueue(env, () => this.armAlarm().catch(() => {}));
     let sql = null;
     try {
@@ -170,6 +172,8 @@ export class LiveTracker {
     if (isPost && path === "/share-preview-put") return reply(await this.sharePreviewPuts(body));
     if (isPost && path === "/share-index-jobs") return reply(await this.shareIndexJobs(body));
     if (isPost && path === "/preflight") return reply({ matches: this.analytics.matchCompleted(cleanText(body.slug || "", 60), Array.isArray(body.files) ? body.files.slice(0, 500) : []) });
+
+    if (isPost && path.startsWith("/zip-")) return reply(zipRoute(this.zips, path, body));
 
     const diag = diagnosticsRoute(this.state, path, url, body, isPost, request.method);
     if (diag) return diag;
