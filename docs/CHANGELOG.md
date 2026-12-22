@@ -4,6 +4,19 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: profile names and photos
+
+A guest who signs in with Google gets a profile with the name and photo of the account. "Edit profile" changes both, on galleries and on drops. The photo is beside likes, comments and "Commenting as" for guests, and beside viewers, picks, comments and people for the owner.
+
+- **Changes stay.** Signing in again updates only what the guest never changed.
+- **The photo is copied** and served from here. A Google address in the page would tell Google who looks at which album, and would tie the comment to an account.
+- **Other guests never get the account.** The ID in a photo address is keyed with the signing secret. The owner still sees the e-mail address next to a changed name.
+- **Old comments follow**: they show the name and photo of today.
+- A sign-in from before this change gets its profile at the first visit.
+- Guests without a sign-in keep the typed name and their initials. The comment form offers the sign-in.
+
+Faces beside a like need comments to be on, because that is where guests are told that their name shows.
+
 ## 2026-12-22 — Arukura v3: likes and comments
 
 Guests can write under a photo and see how many people like it. The owner reads everything in a new "Comments" tab of the share, and can hide or delete a comment or block its writer.

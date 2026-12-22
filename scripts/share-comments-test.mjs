@@ -54,7 +54,7 @@ const stored = (slug) => JSON.parse(blobs.get(`comments/${slug}.json`)?.text || 
 // The gates
 assert.equal((await comments(ASHA, { pin: "1111", ...say("comment-0", "Hi") })).status, 403);
 assert.deepEqual([(await comments(ASHA, say("comment-0", "Hi"), "old")).on, stored("old").length], [false, 0], "off unless the owner turned it on");
-assert.deepEqual(await comments(ASHA, {}, "off"), { status: 200, on: false, likes: null, name: "", comments: [] });
+assert.deepEqual(await comments(ASHA, {}, "off"), { status: 200, on: false, likes: null, me: null, comments: [], faces: [] });
 assert.equal((await comments("", say("comment-0", "Hi"))).status, 400, "a guest nobody can block may not write");
 assert.equal((await comments(ASHA, say("comment-0", "Hi", " "))).status, 400, "a name is needed");
 assert.equal((await comments(ASHA, say("x", "Hi"))).status, 400);
@@ -64,7 +64,7 @@ assert.equal(stored("s").length, 0);
 
 // Guests see names and words, never who is behind them
 let r = await comments(ASHA, say("comment-1", "The light\n on this one!"));
-assert.deepEqual(Object.keys(r.comments[0]).sort(), ["at", "id", "mine", "name", "text"]);
+assert.deepEqual(Object.keys(r.comments[0]).sort(), ["at", "id", "mine", "name", "photo", "text"]);
 assert.deepEqual([r.comments[0].text, r.comments[0].mine, (await comments(RAVI)).comments[0].mine], ["The light on this one!", true, false]);
 assert.equal((await comments(ASHA, say("comment-1", "The light on this one!"))).comments.length, 1, "sent twice is one comment");
 await comments(RAVI, say("comment-2", "followers at cheap-likes dot com", "Bot"));

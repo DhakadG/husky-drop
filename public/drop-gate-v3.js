@@ -1,4 +1,5 @@
 import { paintAvatar } from "./owner-photo-v3.js";
+import { editProfile, letter, readProfile } from "./v3-profile.js";
 import { $, st } from "./drop-state.js";
 import { V3 } from "./drop-utils.js";
 import { ICON3 } from "./drop-icons-v3.js";
@@ -109,6 +110,22 @@ export function needName() {
   note.querySelector("span").textContent = `Add your name first, so ${who} knows who sent them.${kept}`;
   note.classList.remove("hidden");
   $("who").focus();
+}
+
+// A signed-in guest sends under the name and photo of their profile.
+function paintMe(mine) {
+  if (!mine) return;
+  st.link.viewer.name = mine.name;
+  $("who").value = mine.name;
+  $("who-hint").textContent = "";
+  $("who-me").classList.remove("hidden");
+  paintAvatar($("who-face"), letter(mine.name), mine.photo);
+}
+
+export function showMe() {
+  if (!st.link.viewer) return;
+  $("who-edit").onclick = () => void editProfile().then(paintMe);
+  void readProfile().then(paintMe);
 }
 
 // Owner strip, "until" chip and headline, for both the gate and the ready screen.

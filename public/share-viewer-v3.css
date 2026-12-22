@@ -115,7 +115,12 @@
 .vw3-info.is-comments [hidden] { display: none; }
 .vw3-info.is-comments .c-viewer-info-head { position: sticky; top: 0; z-index: 1; flex: none; margin: 0 -12px 0 0; padding-top: var(--space-16); background: inherit; }
 .vw3-info.is-comments .vw3-icon { color: var(--color-text); }
-.vw3-info .m3-like { align-self: flex-start; width: auto; }
+.m3-likes { display: flex; align-items: center; gap: var(--space-12); }
+.vw3-info .m3-like { width: auto; }
+.m3-faces { display: flex; }
+.m3-faces .c-avatar { border: 2px solid var(--color-surface); box-sizing: content-box; }
+.m3-faces .c-avatar + .c-avatar { margin-left: -8px; }
+.vw3-info .m3-google { width: auto; justify-self: center; }
 .m3-like[aria-pressed="true"] .ico3 { fill: currentColor; }
 .m3-note > div { display: flex; align-items: center; gap: var(--space-12); font: 400 14px/20px var(--font-sans); }
 .m3-note:empty { display: none; }

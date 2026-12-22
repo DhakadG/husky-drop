@@ -248,3 +248,18 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ico-spin, .d3-bone { animation: none; }
 }
+.d3-me { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-2); }
+.d3-me.hidden { display: none; }
+.d3-me .c-button { margin-left: auto; }
+
+/* The profile dialog (v3-profile.js), in galleries and drops. */
+.u3-form { display: grid; gap: var(--space-16); margin: 0; }
+.u3-form p { margin: 0; }
+.u3-photo { display: flex; align-items: center; gap: var(--space-16); }
+.u3-face { width: 72px; height: 72px; font: 600 24px/28px var(--font-sans); }
+.u3-photo-acts { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.u3-mail { color: var(--color-text-2); overflow-wrap: anywhere; }
+.u3-form [hidden], .u3-form .d3-field-err:empty { display: none; }
+dialog.u3-profile .d3-field .t-label { margin: 0; color: var(--color-text); font: 500 13px/18px var(--font-sans); letter-spacing: 0; text-transform: none; }
+dialog.u3-profile .d3-input input:focus-visible { outline: 0; }
+.u3-form .d3-input input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--color-text); font: 400 16px/24px var(--font-sans); }

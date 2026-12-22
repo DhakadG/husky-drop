@@ -2,6 +2,8 @@
 // owner turned them on. A guest gets names and words only; who wrote what
 // (account, device) is for the owner, who can hide, delete and block.
 import { cleanText, deviceIdFrom, extractClientInfo, fpFrom, json } from "./util.js";
+import { getViewer } from "./auth.js";
+import { guestProfile, peopleOf } from "./profiles.js";
 import { rateLimitRemote } from "./store.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { sharedIndex } from "./share-search.js";
@@ -12,6 +14,7 @@ import { validId } from "./library-drive.js";
 // ponytail: every comment of a share is in one object; split it by photo if a share ever needs more
 const MAX = 1000;
 const LENGTH = 500;
+const FACES = 5; // photos beside the like button
 const EMPTY = { list: [] };
 const keyOf = (slug) => `comments/${slug}.json`;
 const LINK = /https?:|www\.|\b[\w-]+(?:\.|\s+dot\s+)(?:com|net|org|info|ru|xyz|top|shop|site|online|biz|io|me|cc)\b/i;
@@ -19,8 +22,14 @@ const LINK = /https?:|www\.|\b[\w-]+(?:\.|\s+dot\s+)(?:com|net|org|info|ru|xyz|t
 const writer = (request, viewer) => ({ email: (viewer?.email || "").toLowerCase(), did: deviceIdFrom(request), fp: fpFrom(request) });
 const same = (a, b) => (a.email || b.email ? a.email === b.email : !!a.did && a.did === b.did);
 
-function forGuests(list, file, me) {
-  return list.filter((c) => c.file === file && !c.hidden).map(({ id, name, text, at, who }) => ({ id, name, text, at, mine: same(who, me) }));
+// Names and photos as they are now; the stored name is for guests without an account.
+async function forGuests(env, list, likers, me) {
+  const people = await peopleOf(env, [...likers.map((g) => g.mail), ...list.map((c) => c.who.email).reverse()]);
+  const person = (email, name) => ({ name, photo: "", ...people.get(email) });
+  return {
+    comments: list.map(({ id, name, text, at, who }) => ({ id, text, at, mine: same(who, me), ...person(who.email, name) })),
+    faces: likers.map((g) => person(g.mail, g.name)),
+  };
 }
 
 function draft(b, viewer) {
@@ -56,15 +65,18 @@ async function post(request, env, share, b, viewer) {
 // POST /api/share/comments {slug, pin, file, add?: {id, name, text}}
 export async function shareComments(request, env) {
   const b = await request.json().catch(() => ({}));
-  const { share, viewer, error } = await openedShare(request, env, b); // `viewer` only where the share asks for the account
+  const { share, viewer: asked, error } = await openedShare(request, env, b); // `asked` only where the share needs the account
   if (error) return error;
   if (typeof b.file !== "string" || !validId(b.file)) return json({ error: "file required" }, 400);
   const on = share.comments === true && share.mode !== "redirect";
+  const viewer = asked || (await getViewer(request, env));
   const refused = b.add && on && (await post(request, env, share, b, viewer));
   if (refused) return refused;
-  const guest = share.likes === false ? null : await guestOf(request, env, share, viewer);
-  const [likes, { value }] = await Promise.all([guest && otherLikes(env, share.slug, b.file, guest.key), on ? readJson(env, keyOf(share.slug), EMPTY) : { value: EMPTY }]);
-  return json({ on, likes, name: viewer?.name || "", comments: forGuests(value.list, b.file, writer(request, viewer)) });
+  const guest = share.likes === false ? null : await guestOf(request, env, share, asked);
+  const [others, { value }, me] = await Promise.all([guest && otherLikes(env, share.slug, b.file, guest.key), on ? readJson(env, keyOf(share.slug), EMPTY) : { value: EMPTY }, guestProfile(request, env)]);
+  const shown = value.list.filter((c) => c.file === b.file && !c.hidden);
+  const likers = on ? (others || []).filter((g) => g.name).slice(0, FACES) : [];
+  return json({ on, likes: others && others.length, me: me && { name: me.name, photo: me.photo }, ...(await forGuests(env, shown, likers, writer(request, viewer))) });
 }
 
 // ---- The owner ----

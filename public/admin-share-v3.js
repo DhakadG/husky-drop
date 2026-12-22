@@ -3,7 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { loadComments, renderComments } from "./admin-comments-v3.js";
 import { ago, linkStatus } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
-import { initials } from "./admin-home-v3.js";
+import { face } from "./admin-faces-v3.js";
 import { loadPicks, renderPicks } from "./admin-picks-v3.js";
 import { shareForm } from "./admin-share-form-v3.js";
 import { fileCount, forgetCover, inDrive, picture, shareAccess } from "./admin-shares-v3.js";
@@ -134,7 +134,7 @@ function empty(x) {
 
 function viewer(v) {
   const name = v.name || v.email;
-  return h("li", "a3-viewer", h("span", "c-avatar", initials(name)), h("span", "a3-who", h("b", "t-label", name), h("span", "t-body-small", v.name ? v.email : "")), h("time", "t-caption", v.at ? ago(v.at) : ""));
+  return h("li", "a3-viewer", face(name, v.email), h("span", "a3-who", h("b", "t-label", name), h("span", "t-body-small", v.name ? v.email : "")), h("time", "t-caption", v.at ? ago(v.at) : ""));
 }
 
 function viewers(x) {

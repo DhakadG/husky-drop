@@ -39,10 +39,18 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   `{on, ids, indexed}`, and with `from` also `files`, signed like a listing, 200
 >   from that place on. `on: false` means that the share takes no favourites or
 >   that the browser sends no cookies. IDs that are not in the share are left out.
-> - `POST /api/share/comments` `{slug, pin, file, add?: {id, name, text}}` - the comments of
-  one photo, oldest first: `{on, likes, name, comments: [{id, name, text, at, mine}]}`.
+> - `GET /api/profile` - `{email, name, photo, google}` of the signed-in guest, or `{email: ""}`.
+  `photo` is an address below or `""`; `google` tells whether the account has a photo.
+- `PUT /api/profile` `{name, photo?}` - changes both. `photo` is a small JPEG data URL,
+  `"google"` for the photo of the account, or `""` for none. Sets the sign-in cookie again,
+  because the name travels in it. 401 without a sign-in, 429 above 10 a minute, 502 when
+  Google does not send the photo.
+- `GET /api/face/:id?v=` - a profile photo. The ID does not tell the account.
+- `POST /api/share/comments` `{slug, pin, file, add?: {id, name, text}}` - the comments of
+  one photo, oldest first: `{on, likes, me, faces, comments: [{id, name, photo, text, at, mine}]}`.
   `likes` counts the other guests who picked the photo (`null` when favourites are off),
-  and `name` is the signed-in guest's name. `add` posts one: `id` is made by the browser,
+  `faces` has the name and photo of up to five of them, and `me` is the signed-in guest
+  or `null`. `add` posts one: `id` is made by the browser,
   so a comment that is sent twice is stored once. Text is cut at 500 characters. 400
   without a name, text or cookies, 404 when the photo left the share, 409 at 1,000
   comments in a share, 429 above 10 a minute, 503 when it was not stored.
@@ -502,7 +510,8 @@ pixel work with sharp + libraw + libheif + exiftool.
   `covers` (`{folderId: fileId}`, the entry of the shared folder is the album cover), `order` (folder IDs, first
   to last) and `sort` (`taken`, `taken-old`, `added`, `name`, `custom` or `""`). Each one replaces what was stored.
   A cover that is not in the share's index any more falls back to the automatic one.
-- `GET /api/admin/shares/:slug/picks` — `{indexed, guests: [{name, covers, files: [{id, name}]}]}`, most picks
+- `GET /api/admin/profiles` — `{people: {<email>: {name, photo}}}`, the profiles of all guests who signed in.
+- `GET /api/admin/shares/:slug/picks` — `{indexed, guests: [{name, email, covers, files: [{id, name}]}]}`, most picks
   first, from the 200 guests who picked last. `likes` in `POST` and `PATCH` turns favourites on or off
   (missing = on).
 - `GET /api/admin/shares/:slug/comments` — `{comments}`, newest first: `{id, file, fileName, name,

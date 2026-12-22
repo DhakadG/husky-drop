@@ -3,6 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { ago, blockTargets, feed, nameOf, short } from "./admin-people-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { face } from "./admin-faces-v3.js";
 import { allGuests, loadGuests, placeNames } from "./admin-people-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -108,6 +109,8 @@ function paint() {
   $("person-none").hidden = !bad;
   $("person-body").hidden = $("person-acts").hidden = !ready;
   $("person-title").textContent = p ? nameOf(p) : "Person";
+  if (p) draw($("person-face"), [key], () => [face(nameOf(p), p.emails[0], "is-40")]);
+  $("person-face").hidden = !p;
   if (bad) return draw($("person-none"), [key, trouble], lost);
   if (!ready) return;
   document.title = `${nameOf(p)} · Arukura`;

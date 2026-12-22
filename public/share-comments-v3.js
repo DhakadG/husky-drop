@@ -2,7 +2,9 @@
 // not be sent waits in this browser and goes out when the network is back.
 // Nothing here touches the DOM at import: the gallery loads it as well.
 import { meta } from "./share-state.js";
+import { paintAvatar } from "./owner-photo-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
+import { editProfile } from "./v3-profile.js";
 import { enabled as likesOn, flip, has } from "./share-favs-v3.js";
 
 const LENGTH = 500;
@@ -105,9 +107,15 @@ function since(at) {
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-function row({ name, text, at }, sent = true) {
+function face(name, photo, cls = "") {
+  const el = h("span", `c-avatar ${cls}`.trim());
+  paintAvatar(el, initials(name), photo);
+  return el;
+}
+
+function row({ name, text, at, photo }, sent = true) {
   const state = stuck || !navigator.onLine ? "waiting to send" : "sending…";
-  return h("li", `m3-row${sent ? "" : " is-waiting"}`, h("span", "c-avatar", initials(name)),
+  return h("li", `m3-row${sent ? "" : " is-waiting"}`, face(name, photo),
     h("div", "", h("p", "m3-who", h("b", "", name), h("span", "", sent ? since(at) : `· ${state}`)), h("p", "m3-text", text)));
 }
 
@@ -132,6 +140,7 @@ const plain = (cls, label, action, ...kids) => {
 function build(panel, close) {
   const title = h("h2", "c-viewer-info-title t-heading");
   const like = plain("c-button is-secondary is-s m3-like", "", () => flip(view.file), i3("heart"), h("span"));
+  const faces = h("span", "m3-faces");
   const list = h("ul", "m3-list");
   const note = h("div", "m3-note");
   note.setAttribute("role", "status");
@@ -144,15 +153,16 @@ function build(panel, close) {
   const words = field("", text);
   words.lastChild.append(send);
   const as = h("p", "m3-as");
-  const why = h("p", "m3-why", `Comments show your name. ${owner()} can hide or delete them.`);
+  const why = h("p", "m3-why", `Likes and comments show your name. ${owner()} can hide or delete comments.`);
   const who = field("Your name", name);
+  const google = plain("c-button is-ghost is-s m3-google", "", () => api.signIn(), i3("user"), "Sign in with Google to use your photo");
   const go = h("button", "c-button is-primary", "Post comment");
   go.type = "submit";
-  const form = h("form", "m3-form", why, who, as, words, go);
+  const form = h("form", "m3-form", why, who, as, words, go, google);
   form.noValidate = true;
   form.addEventListener("submit", post);
   panel.dataset.theme = "light";
-  panel.replaceChildren(h("div", "c-viewer-info-head", title, close), like, note, list, form);
+  panel.replaceChildren(h("div", "c-viewer-info-head", title, close), h("div", "m3-likes", like, faces), note, list, form);
   // The viewer takes arrow keys and the wheel for itself.
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Tab") return;
@@ -162,11 +172,15 @@ function build(panel, close) {
     close.click(); // the drawer first, the photo stays
   });
   panel.addEventListener("wheel", (event) => event.stopPropagation(), { passive: true });
-  view = { panel, title, like, note, list, form, why, who, as, words, go, send, name, text, file: null, answer: null, failed: false, naming: false };
+  view = { panel, title, like, faces, google, note, list, form, why, who, as, words, go, send, name, text, file: null, answer: null, failed: false, naming: false };
 }
 
 function paintLike() {
   const others = view.answer?.likes;
+  const near = view.answer?.faces || [];
+  view.faces.replaceChildren(...near.map((p) => face(p.name, p.photo, "is-24")));
+  view.faces.title = near.map((p) => p.name).join(", ");
+  view.faces.hidden = !near.length;
   const mine = has(view.file.id);
   view.like.hidden = !likesOn() || others == null;
   view.like.classList.toggle("is-primary", mine);
@@ -181,9 +195,14 @@ function paintForm(on, name) {
   view.form.hidden = !on;
   view.form.classList.toggle("is-naming", naming);
   view.why.hidden = view.who.hidden = view.go.hidden = !naming;
+  view.google.hidden = !naming || !!meta.viewer;
   view.as.hidden = view.send.hidden = naming;
   view.words.firstChild.textContent = naming ? "Comment" : "";
-  view.as.replaceChildren(`Commenting as ${name}`, ...(meta.viewer?.name ? [] : [plain("m3-change", "", rename, "Change")]));
+  view.as.replaceChildren(face(name, view.answer?.me?.photo, "is-24"), `Commenting as ${name}`, plain("m3-change", "", meta.viewer ? changeProfile : rename, "Change"));
+}
+
+async function changeProfile() {
+  if (await api.profile(editProfile)) void load();
 }
 
 function rename() {
@@ -212,7 +231,7 @@ export function paint() {
   const count = sent.length + mine.length;
   view.title.textContent = count ? `Comments · ${count.toLocaleString("en-GB")}` : "Comments";
   view.list.setAttribute("aria-busy", String(!answer && !view.failed));
-  view.list.replaceChildren(...sent.map((c) => row(c)), ...mine.map((c) => row(c, false)));
+  view.list.replaceChildren(...sent.map((c) => row(c)), ...mine.map((c) => row({ ...c, photo: answer?.me?.photo }, false)));
   const say = notice(on, count);
   view.note.replaceChildren(...(say ? [h("div", say[0], i3(say[1]), h("span", "", say[2]))] : []));
   paintLike();
@@ -228,7 +247,7 @@ async function load() {
   view.failed = !answer.ok;
   if (answer.ok) {
     view.answer = answer;
-    if (answer.name) meta.viewer = { ...meta.viewer, name: answer.name };
+    if (answer.me && meta.viewer) meta.viewer.name = answer.me.name;
   }
   paint();
 }

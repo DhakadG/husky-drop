@@ -1,5 +1,6 @@
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { face } from "./admin-faces-v3.js";
 import { picture } from "./admin-shares-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -39,7 +40,7 @@ function guest(g) {
   button.setAttribute("aria-label", `Download the picks of ${g.name}`);
   button.addEventListener("click", () => download(button, g).catch(console.error));
   return h("li", "a3-pick",
-    h("div", "a3-pick-head", h("span", "a3-who", h("b", "t-label", g.name), h("span", "t-caption", many(g.files.length))), button),
+    h("div", "a3-pick-head", face(g.name, g.email), h("span", "a3-who", h("b", "t-label", g.name), h("span", "t-caption", [many(g.files.length), g.email].filter(Boolean).join(" · "))), button),
     h("div", "a3-pick-row", ...g.covers.map((src) => h("span", "a3-pick-photo", picture(src), h("span", "a3-pick-heart", i3("heart"))))));
 }
 

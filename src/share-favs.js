@@ -1,5 +1,6 @@
 // Guest favourites: one small list per guest and share in R2. A guest is the
 // Google account where the share asks for one, and the device everywhere else.
+// `mail` is for the owner and for the photo beside a like; guests never get it.
 // File ids come from guests, so nothing is signed or shown before it is found in the share's own index.
 import { cleanText, deviceIdFrom, json, sha256 } from "./util.js";
 import { getViewer } from "./auth.js";
@@ -23,17 +24,17 @@ export async function guestOf(request, env, share, signedIn, typed = "") {
   const viewer = signedIn || (await getViewer(request, env));
   // Not whoever happens to be signed in: the list would vanish when that session ends.
   const id = signedIn ? `mail:${signedIn.email.toLowerCase()}` : deviceIdFrom(request);
-  return { key: id && `${prefix(share.slug)}${(await sha256(id)).slice(0, 40)}.json`, name: cleanText(viewer?.name || typed, 80) };
+  return { key: id && `${prefix(share.slug)}${(await sha256(id)).slice(0, 40)}.json`, name: cleanText(viewer?.name || typed, 80), mail: viewer?.email || "" };
 }
 
-async function change(env, { key, name }, on, off) {
+async function change(env, { key, name, mail }, on, off) {
   let full = false;
   const saved = await updateJson(env, key, EMPTY, (was) => {
     const ids = new Set(was.ids);
     for (const id of off) ids.delete(id);
     for (const id of on) ids.add(id);
     full = ids.size > MAX;
-    return full ? null : { name: name || was.name, since: was.since || Date.now(), ids: [...ids] };
+    return full ? null : { name: name || was.name, mail: mail || was.mail || "", since: was.since || Date.now(), ids: [...ids] };
   });
   if (full) return json({ error: `You can pick up to ${MAX.toLocaleString("en-GB")} favourites.` }, 409);
   return saved ? json({ on: true }) : json({ error: "The favourites were not saved. Tap the heart again." }, 503);
@@ -80,7 +81,7 @@ async function newestLists(env, slug) {
   return Promise.all(last.map(async ({ key }) => ({ key, ...(await readJson(env, key, EMPTY)).value })));
 }
 
-// How many other guests picked a photo. The page adds the guest's own heart, which it knows sooner.
+// The other guests who picked a photo, newest first. The page adds the guest's own heart, which it knows sooner.
 const counted = new Map(); // ponytail: per-isolate, a minute old at most; a stored count if shares get very busy
 export async function otherLikes(env, slug, id, mine) {
   let hit = counted.get(slug);
@@ -90,7 +91,7 @@ export async function otherLikes(env, slug, id, mine) {
     if (counted.size > 50) counted.clear();
     counted.set(slug, hit);
   }
-  return hit.lists.filter((guest) => guest.key !== mine && guest.ids.includes(id)).length;
+  return hit.lists.filter((guest) => guest.key !== mine && guest.ids.includes(id));
 }
 
 // ---- The owner ----
@@ -108,10 +109,10 @@ export async function sharePicks(env, slug) {
   const index = lists.length ? await sharedIndex(env, share) : null;
   if (!index) return json({ indexed: !lists.length, guests: [] });
   const rows = new Map(index.rows.filter((f) => index.shared.has(f.f)).map((f) => [f.id, f]));
-  const guests = lists.map(({ name, ids }) => {
+  const guests = lists.map(({ name, mail, ids }) => {
     const files = ids.map((id) => rows.get(id)).filter(Boolean);
     const covers = files.filter((f) => f.th).slice(-COVERS).map(thumb);
-    return { name, covers, files: files.map((f) => ({ id: f.id, name: f.n })) };
+    return { name, email: mail || "", covers, files: files.map((f) => ({ id: f.id, name: f.n })) };
   });
   return json({ indexed: true, guests: guests.filter((g) => g.files.length).sort((x, y) => y.files.length - x.files.length) });
 }

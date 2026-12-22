@@ -164,7 +164,9 @@ mark. **Only such a folder has its shortcuts followed; list shared folders throu
 `library-favourites-v3.js`. Guest favourites are
 `src/share-favs.js` with `share-favs-v3.js` (guests) and `admin-picks-v3.js` (owner). Comments are
 `src/share-comments.js` (one R2 object for each share, `scripts/share-comments-test.mjs`) with `share-comments-v3.js`
-(the viewer's drawer) and `admin-comments-v3.js` (owner). Covers and the order that guests see
+(the viewer's drawer) and `admin-comments-v3.js` (owner). A guest's name and photo are `src/profiles.js` (KV
+`profile:` and `face:`, `scripts/profiles-test.mjs`), edited in `v3-profile.js`; the admin shows them with `face()` of
+`admin-faces-v3.js`. **Never send a guest another guest's e-mail or Google photo address.** Covers and the order that guests see
 are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sorts for the library and the guests.
 Duplicates are `library-duplicates-v3.js` with
 `library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-viewer-v3.js` shows one photo or video

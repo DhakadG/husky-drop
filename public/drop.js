@@ -252,7 +252,7 @@ export function showMain() {
   // One quiet line of facts instead of a row of chips competing with the title.
   const facts = [
     st.link.requiresPin ? "password protected" : "private link",
-    st.link.viewer ? `signed in as ${st.link.viewer.name || st.link.viewer.email}` : "",
+    st.link.viewer && !V3 ? `signed in as ${st.link.viewer.name || st.link.viewer.email}` : "",
     `files up to ${fmtBytes(st.link.settings?.maxTransferBytes || 5 * 1024 ** 4)}`,
     st.link.settings?.perUploaderFolders ? "your own subfolder" : "",
   ];
@@ -378,6 +378,7 @@ function showMainRest() {
   });
   if (V3) {
     g3.paintOwner();
+    g3.showMe();
     g3.release();
   }
 }

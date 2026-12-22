@@ -53,7 +53,7 @@ export function contactLink(value) {
   return url.username || url.password ? null : url.href;
 }
 
-function photoData(value) {
+export function photoData(value) {
   const [, data] = /^data:image\/jpeg;base64,(\/9j\/[A-Za-z0-9+/]+={0,2})$/.exec(typeof value === "string" && value.length <= PHOTO_CHARS ? value : "") || [];
   return data && data.length % 4 === 0 ? data : null; // atob() refuses other lengths
 }

@@ -4,6 +4,7 @@ import * as tools from "./share-tools-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 
 import * as zip from "./share-zip-v3.js";
+import { editProfile, letter, readProfile } from "./v3-profile.js";
 import * as favs from "./share-favs-v3.js";
 import * as comments from "./share-comments-v3.js";
 
@@ -185,7 +186,21 @@ export function noPreview(file, kind) {
   );
 }
 
+// One edit at a time, and its result everywhere the guest's name stands.
+export async function profileOf(viewer, edit) {
+  const saved = await edit();
+  if (!saved) return null;
+  viewer.name = saved.name;
+  $("account-name").textContent = `Signed in as ${saved.name}`;
+  paintAvatar($("account-face"), letter(saved.name), saved.photo);
+  return saved;
+}
+
 export function paintAccount(viewer, switchAccount) {
+  const face = (mine) => paintAvatar($("account-face"), letter(mine.name || viewer.email), mine.photo);
+  face(viewer);
+  readProfile().then((mine) => mine && face(mine));
+  $("account-edit").onclick = () => profileOf(viewer, editProfile);
   $("account-line").hidden = false;
   $("account-name").textContent = `Signed in as ${viewer.name || viewer.email}`;
   $("account-switch").onclick = () => switchAccount($("account-switch"), $("account-err"));

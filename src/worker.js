@@ -104,6 +104,7 @@ import { imageSources, planImageJob, scanImages } from "./images.js";
 import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImageRule, upsertImageRule } from "./images-rules.js";
 import { adminLogs, appLog } from "./applog.js";
 import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
+import { adminProfiles, faceImage, profileApi } from "./profiles.js";
 import { shareFavs, sharePicks } from "./share-favs.js";
 import { adminComments, moderateComment, shareComments } from "./share-comments.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
@@ -227,7 +228,7 @@ async function api(request, env, url, ctx) {
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
-  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
+  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/(preflight|profile)$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
   if (m === "GET" && p.startsWith("/api/link/")) {
     return getPublicLink(request, env, p.slice("/api/link/".length));
   }
@@ -240,6 +241,8 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/client-error") return logClientError(request, env);
   if (m === "POST" && p === "/api/drop/track") return dropTrack(request, env, ctx);
 
+  if ((m === "GET" || m === "PUT") && p === "/api/profile") return profileApi(request, env);
+  if (m === "GET" && p.startsWith("/api/face/")) return faceImage(env, url);
   if (m === "GET" && p === "/api/owner/photo") return ownerPhoto(env, url);
 
   // Public share-link endpoints (gallery + redirect modes).
@@ -305,6 +308,7 @@ async function api(request, env, url, ctx) {
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);
     if (m === "GET" && p === "/api/admin/sessions") return adminSessions(env, url);
+    if (m === "GET" && p === "/api/admin/profiles") return adminProfiles(env);
     if (p === "/api/admin/bans") return adminBans(request, env);
     if (m === "GET" && p.startsWith("/api/admin/people/")) return adminPerson(env, decodeURIComponent(p.slice("/api/admin/people/".length)));
     if (m === "GET" && p === "/api/admin/overview") return adminOverview(env);
