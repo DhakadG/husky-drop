@@ -12,6 +12,9 @@
 //   admin-api.js - /api/admin drop-link management, overview, cleanup
 //   share*.js    - outbound Share Links (gallery + redirect modes)
 
+import { libraryApi } from "./library.js";
+import { readNightly } from "./library-index.js";
+import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -101,7 +104,11 @@ import { imageSources, planImageJob, scanImages } from "./images.js";
 import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImageRule, upsertImageRule } from "./images-rules.js";
 import { adminLogs, appLog } from "./applog.js";
 import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
+import { adminProfiles, faceImage, profileApi } from "./profiles.js";
+import { shareFavs, sharePicks } from "./share-favs.js";
+import { adminComments, moderateComment, shareComments } from "./share-comments.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
+import { sendDigests, unsubscribe } from "./share-digest.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
 import {
@@ -123,6 +130,8 @@ export default {
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
+    ctx.waitUntil(readNightly(env, ctx));
+    ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));
     ctx.waitUntil(runIdentityStitch(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "people", message: `identity stitch crashed: ${e.message}` })));
   },
   async fetch(request, env, ctx) {
@@ -130,17 +139,16 @@ export default {
     const p = url.pathname;
     try {
       if (p.startsWith("/api/")) return await api(request, env, url, ctx);
-      if (p === "/") return servePage(env, url, "/index.html");
-      if (p === "/privacy") return servePage(env, url, "/privacy.html");
-      if (p === "/terms") return servePage(env, url, "/terms.html");
+      const v3 = url.searchParams.get("ui") === "3"; // ?ui=3 opts into the Arukura v3 pages while they are built
+      if (p === "/") return servePage(env, url, v3 ? "/landing-v3.html" : "/index.html");
+      if (p === "/privacy" || p === "/terms") return servePage(env, url, `${p}${v3 ? "-v3" : ""}.html`);
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
-        const v3 = url.searchParams.get("ui") === "3";
         if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
-        // ?ui=3 opts a link into the Arukura v3 page while it is built.
         const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
         return withDeviceId(request, await servePage(env, url, page));
       }
-      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, url.searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html");
+      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, v3 ? "/admin-v3.html" : "/admin.html");
+      if (p === "/library" || p.startsWith("/library/")) return servePage(env, url, "/library-v3.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
       if (asset.status === 404 && (request.headers.get("accept") || "").includes("text/html")) return withStatus(await servePage(env, url, "/state-v3.html"), 404);
@@ -165,7 +173,11 @@ function withDeviceId(request, response) {
 
 const withStatus = (res, status) => new Response(res.body, { status, headers: res.headers });
 
+// Search engines may list these; links, albums and the admin pages stay out.
+const PUBLIC_PAGE = /^\/(index|landing-v3|privacy|privacy-v3|terms|terms-v3)\.html$/;
+
 async function servePage(env, url, assetPath) {
+  const listed = PUBLIC_PAGE.test(assetPath);
   const res = await env.ASSETS.fetch(new Request(url.origin + assetPath));
   const type = res.headers.get("content-type") || "";
   if (type.includes("text/html") && (env.CF_BEACON_TOKEN || env.CLARITY_PROJECT_ID)) {
@@ -186,12 +198,12 @@ async function servePage(env, url, assetPath) {
     }
     const injection = scripts.join("");
     html = html.includes("</body>") ? html.replace("</body>", `${injection}</body>`) : html + injection;
-    return secureAsset(new Response(html, { status: res.status, headers: { "content-type": type } }), scriptNonce);
+    return secureAsset(new Response(html, { status: res.status, headers: { "content-type": type } }), scriptNonce, listed);
   }
-  return secureAsset(res);
+  return secureAsset(res, "", listed);
 }
 
-function secureAsset(response, scriptNonce) {
+function secureAsset(response, scriptNonce, listed = true) {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
   if (scriptNonce) {
@@ -200,6 +212,7 @@ function secureAsset(response, scriptNonce) {
       SECURITY_HEADERS["content-security-policy"].replace("script-src 'self'", `script-src 'self' 'nonce-${scriptNonce}'`),
     );
   }
+  if (!listed) headers.set("x-robots-tag", "noindex, nofollow");
   headers.set("cache-control", "no-store");
   return new Response(response.body, {
     status: response.status,
@@ -220,7 +233,7 @@ async function api(request, env, url, ctx) {
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
-  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
+  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/(preflight|profile)$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
   if (m === "GET" && p.startsWith("/api/link/")) {
     return getPublicLink(request, env, p.slice("/api/link/".length));
   }
@@ -233,6 +246,11 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/client-error") return logClientError(request, env);
   if (m === "POST" && p === "/api/drop/track") return dropTrack(request, env, ctx);
 
+  if ((m === "GET" || m === "PUT") && p === "/api/profile") return profileApi(request, env);
+  if (p === "/api/unsubscribe") return m === "POST" ? unsubscribe(env, url) : servePage(env, url, "/unsubscribe-v3.html");
+  if (m === "GET" && p.startsWith("/api/face/")) return faceImage(env, url);
+  if (m === "GET" && p === "/api/owner/photo") return ownerPhoto(env, url);
+
   // Public share-link endpoints (gallery + redirect modes).
   if (m === "GET" && p.startsWith("/api/share/meta/")) {
     return getShareMeta(request, env, p.slice("/api/share/meta/".length));
@@ -243,6 +261,8 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/share/list") return listShareFiles(request, env, ctx);
   if (m === "POST" && p === "/api/share/summary") return shareSummary(request, env);
   if (m === "POST" && p === "/api/share/search") return searchShare(request, env);
+  if (m === "POST" && p === "/api/share/favs") return shareFavs(request, env);
+  if (m === "POST" && p === "/api/share/comments") return shareComments(request, env);
   if (m === "POST" && p === "/api/share/stats") return shareStats(request, env);
   if (m === "POST" && p === "/api/share/refresh-dl") return refreshShareDownload(request, env);
   if (m === "POST" && p === "/api/share/file-info") return shareFileInfo(request, env);
@@ -278,15 +298,23 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/admin/login") return adminLogin(request, env);
   if (m === "POST" && p === "/api/admin/logout") return adminLogout();
 
+  if (p.startsWith("/api/library/")) {
+    if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
+    return sameOriginOk(request, url) ? libraryApi(request, env, ctx, url) : json({ error: "bad origin" }, 403);
+  }
+
   if (p.startsWith("/api/admin/")) {
     if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
     if (!sameOriginOk(request, url)) return json({ error: "bad origin" }, 403);
     if (m === "GET" && p === "/api/admin/me") return json({ ok: true });
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
+    if (m === "GET" && p === "/api/admin/settings") return adminSettings(env);
+    if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);
     if (m === "GET" && p === "/api/admin/sessions") return adminSessions(env, url);
+    if (m === "GET" && p === "/api/admin/profiles") return adminProfiles(env);
     if (p === "/api/admin/bans") return adminBans(request, env);
     if (m === "GET" && p.startsWith("/api/admin/people/")) return adminPerson(env, decodeURIComponent(p.slice("/api/admin/people/".length)));
     if (m === "GET" && p === "/api/admin/overview") return adminOverview(env);
@@ -328,8 +356,11 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p.startsWith("/api/admin/media/")) return adminThumb(request, env, ctx, p.slice("/api/admin/media/".length).split("/"));
     if (m === "GET" && p.startsWith("/api/admin/shares/")) {
       const [slug, part] = p.slice("/api/admin/shares/".length).split("/");
+      if (part === "picks") return sharePicks(env, slug);
+      if (part === "comments") return adminComments(env, slug);
       return part === "cover" ? shareCover(env, slug) : shareDetail(env, slug);
     }
+    if (m === "POST" && /^\/api\/admin\/shares\/[^/]+\/comments$/.test(p)) return moderateComment(request, env, p.split("/")[4]);
     if (m === "PATCH" && p.startsWith("/api/admin/shares/")) {
       return patchShare(request, env, p.slice("/api/admin/shares/".length), ctx);
     }

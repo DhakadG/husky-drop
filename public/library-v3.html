@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-ui="3">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Library · Arukura</title>
+<link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png" />
+<script src="/public.js"></script>
+<script src="/admin-theme-v3.js"></script>
+<link rel="stylesheet" href="/tokens-v3.css" />
+<link rel="stylesheet" href="/v3-controls.css" />
+<link rel="stylesheet" href="/v3-inputs.css" />
+<link rel="stylesheet" href="/v3-display.css" />
+<link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-motion.css" />
+<link rel="stylesheet" href="/v3-nav.css" />
+<link rel="stylesheet" href="/v3-media.css" />
+<link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/vendor/photoswipe.css" />
+<link rel="stylesheet" href="/v3-viewer.css" />
+<link rel="stylesheet" href="/share-viewer-v3.css" />
+<link rel="stylesheet" href="/library-duplicates-v3.css" />
+<link rel="stylesheet" href="/library-arrange-v3.css" />
+<link rel="stylesheet" href="/library-v3.css" />
+</head>
+<!-- The owner's library, served for /library and /library/*. It holds no data:
+     everything comes from /api/library/, which asks for the admin session. -->
+<body class="v3-paper drop3 library3" data-screen="app">
+<main class="b3-out">
+  <section class="c-empty-block" aria-labelledby="out-title">
+    <span class="b3-art" aria-hidden="true"><svg class="ico3"><use href="/icons-v3.svg#lock"/></svg></span>
+    <h1 class="c-empty-block-title t-heading" id="out-title" tabindex="-1">Sign in to see your library</h1>
+    <p class="c-empty-block-body t-body-small">Only the owner can open it.</p>
+    <a class="c-button is-primary" href="/admin?ui=3">Go to sign-in</a>
+  </section>
+</main>
+<div class="b3-app">
+  <nav class="c-library-rail" aria-label="Library">
+    <div class="c-rail-brand"><a class="d3-brand" href="/library" data-go><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></div>
+    <ul class="c-rail-list">
+      <li><a class="c-rail-link" href="/library/timeline" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+      <li><a class="c-rail-link" href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+      <li><a class="c-rail-link" href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+      <li><a class="c-rail-link" href="/library/favourites" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+      <li><a class="c-rail-link" href="/library/people" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+      <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
+    </ul>
+    <div class="c-rail-section" id="rail-recent">
+      <h2 class="c-rail-section-label">MY DRIVE</h2>
+      <ul class="c-rail-list" id="rail-folders"></ul>
+      <ul class="c-rail-list">
+        <li><a class="c-rail-link" href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shared with me</span></a></li>
+      </ul>
+    </div>
+    <div class="c-rail-spacer"></div>
+    <div class="c-rail-storage" id="rail-storage" hidden></div>
+    <div class="c-rail-footer">
+      <span class="c-rail-avatar" id="rail-avatar" aria-hidden="true"></span>
+      <div class="c-rail-user"><span class="c-rail-user-name" id="rail-name"></span><a class="c-rail-user-link" href="/admin?ui=3">Admin ›</a></div>
+    </div>
+  </nav>
+  <main class="b3-main">
+    <header class="b3-bar">
+      <a class="d3-brand" href="/library" data-go><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a>
+      <form class="c-search-field b3-find" id="find" role="search">
+        <div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input class="c-search-field__input" id="q" type="search" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search your Drive" aria-label="Search your Drive" /><button class="c-search-field__clear" id="q-clear" type="button" aria-label="Clear search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg></button></div>
+        <p class="b3-sr" id="hits-count" role="status" hidden></p>
+        <div class="b3-hits" id="hits" hidden></div>
+      </form>
+      <span class="b3-gap"></span>
+      <a class="c-icon-button b3-to-find" href="/library/search" data-go aria-label="Search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg></a>
+      <button class="c-button is-ghost is-s" id="view" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
+      <button class="c-button is-secondary is-s" id="filters" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><span id="filters-text">Filters</span></button>
+      <button class="c-button is-secondary is-s" id="select" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>Select</span></button>
+      <button class="c-button is-ghost is-s" id="select-off" type="button" hidden>Cancel</button>
+      <a class="b3-cancel t-label" href="/library/timeline" data-go>Cancel</a>
+    </header>
+    <div id="banner" role="status"></div>
+    <nav class="c-breadcrumb" id="crumbs" aria-label="Breadcrumb" hidden></nav>
+    <header class="b3-head">
+      <div><h1 class="t-title" id="title" tabindex="-1"></h1><p class="t-caption" id="sum" role="status"></p></div>
+      <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
+        <select class="c-pick" id="sort"><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest</option></select></label>
+      <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
+      <a class="c-button is-ghost is-s" id="clear-all" href="/library/search" data-go hidden>Clear all</a>
+      <button class="c-button is-primary" id="order-done" type="button" hidden>Done</button>
+    </header>
+    <div class="b3-chips" id="chips" role="group" aria-label="Filters" hidden></div>
+    <nav class="b3-faces" id="faces" aria-label="People" hidden></nav>
+    <div class="b3-dupes" id="dupes" hidden></div>
+    <section class="b3-order" id="order" hidden><ol id="order-list"></ol><p class="b3-sr" id="order-say" role="status"></p></section>
+    <h2 class="t-label b3-part" id="cards-title" hidden>Folders</h2>
+    <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
+    <div id="notes" class="b3-notes"></div>
+    <h2 class="t-label b3-part" id="recent-title" hidden>Recent <span class="t-caption">Added this week</span></h2>
+    <section class="b3-grid" id="grid" aria-label="Photos and videos" hidden></section>
+    <div class="b3-months" id="months" hidden></div>
+    <ul class="b3-files" id="files" aria-label="Files" hidden></ul>
+    <div class="b3-bones" id="bones" role="status"><span class="b3-sr">Loading…</span></div>
+    <div id="stage"></div>
+    <div class="b3-more" id="more" hidden><button class="c-button is-secondary" id="more-go" type="button">Load more</button><p class="t-caption">Scrolling loads the next page on its own</p></div>
+  </main>
+  <div class="b3-pick" id="pick-bar" role="region" aria-label="Selection" hidden>
+    <button class="c-icon-button" id="pick-off" type="button" aria-label="Clear selection"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
+    <span class="t-label" id="pick-text" role="status"></span>
+    <button class="c-icon-button" id="pick-more" type="button" popovertarget="pick-menu" aria-label="More actions"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg></button>
+    <button class="c-button is-primary" id="pick-get" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button>
+    <div class="c-menu b3-menu" id="pick-menu" popover>
+      <button class="c-menu__item" id="pick-album" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share as album</button>
+      <button class="c-menu__item" id="pick-cover" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg><span></span></button>
+      <button class="c-menu__item" id="pick-folder-cover" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span></span></button>
+      <button class="c-menu__item" id="pick-collect" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Collect more into this folder</button>
+      <button class="c-menu__item" id="pick-tag" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Tag people</button>
+      <button class="c-menu__item" id="pick-untag" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span id="pick-untag-text"></span></button>
+      <button class="c-menu__item" id="pick-fav" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="pick-fav-text">Add to favourites</span></button>
+      <button class="c-menu__item is-destructive" id="pick-trash" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg>Move to Drive trash</button>
+    </div>
+  </div>
+  <nav class="c-library-tab-bar" aria-label="Library">
+    <a href="/library/timeline" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+    <a href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+    <a href="/library/search" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+    <a href="/library/favourites" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a>
+    <button type="button" id="more-open" aria-haspopup="dialog"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#more"/></svg><span>More</span></button>
+  </nav>
+</div>
+<dialog class="c-dialog b3-sheet" id="more-box" aria-labelledby="more-title">
+  <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="more-title">More</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
+  <a class="b3-file" href="/library/videos" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg></span><span class="b3-file-text"><span class="t-label">Videos</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/people" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">People</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <div class="b3-file"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span><span class="b3-file-text"><span class="t-label">Storage</span><span class="t-caption" id="more-storage">Not known yet</span></span></div>
+  <a class="b3-file" href="/admin?ui=3"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg></span><span class="b3-file-text"><span class="t-label">Admin</span><span class="t-caption">Drops, shares, people, system</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+</dialog>
+<dialog class="c-dialog b3-filters" id="filter-box" aria-labelledby="filter-title">
+  <form method="dialog" id="filter-form">
+    <div class="b3-sheet-head"><h2 class="t-label" id="filter-title">Filters</h2><button class="c-icon-button" type="submit" value="close" aria-label="Close" formnovalidate><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+    <fieldset><legend class="t-caption">Date taken</legend><div class="b3-dates"><div class="d3-input"><input type="date" id="f-from" aria-label="From" /></div><div class="d3-input"><input type="date" id="f-to" aria-label="To" /></div></div></fieldset>
+    <fieldset><legend class="t-caption">Camera</legend><div class="b3-picks t-body-small" id="f-cams"></div></fieldset>
+    <fieldset><legend class="t-caption">People</legend><div class="b3-picks t-body-small" id="f-who"></div></fieldset>
+    <fieldset><legend class="t-caption">Type</legend><div class="b3-picks" id="f-types"></div></fieldset>
+    <label class="b3-switch t-caption"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites only</span><span class="c-switch"><input type="checkbox" role="switch" id="f-fav" /><span class="c-switch-track"></span></span></label>
+    <div class="b3-filter-acts"><button class="c-button is-ghost is-s" type="button" id="f-clear">Clear</button><button class="c-button is-primary is-s" type="submit" value="show" id="f-show">Show photos</button></div>
+  </form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-arrange" id="arrange-box" aria-labelledby="arrange-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="arrange-title">Sort photos</h2><button class="c-icon-button" type="button" id="arrange-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form class="t-body-small">
+    <label><input type="radio" name="arrange-by" value="taken-old" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-up"/></svg>Date taken, oldest first</label>
+    <label><input type="radio" name="arrange-by" value="taken" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-down"/></svg>Date taken, newest first</label>
+    <label><input type="radio" name="arrange-by" value="added" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-plus"/></svg>Date added</label>
+    <label><input type="radio" name="arrange-by" value="name" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</label>
+    <label><input type="radio" name="arrange-by" value="custom" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grip-vertical"/></svg>Custom order (drag folders)</label>
+    <p class="t-caption">Guests see this order.</p>
+  </form>
+</dialog>
+<dialog class="c-dialog is-destructive" id="trash-box" aria-labelledby="trash-title" aria-describedby="trash-body">
+  <h2 class="c-dialog__title t-heading" id="trash-title"></h2>
+  <p class="c-dialog__body t-body-small" id="trash-body"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Move to trash</button></form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-collect b3-tag" id="tag-box" aria-labelledby="tag-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="tag-title">Tag photos</h2><button class="c-icon-button" type="button" id="tag-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form id="tag-form">
+    <div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input class="c-search-field__input" id="tag-q" type="search" maxlength="60" autocomplete="off" spellcheck="false" placeholder="A name" aria-label="Who is in these photos?" /><button class="c-search-field__clear" type="button" id="tag-clear" aria-label="Clear the name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg></button></div></div>
+    <p class="t-caption" id="tag-count" role="status"></p>
+    <div id="tag-list"></div>
+    <p class="d3-field-err t-caption" id="tag-err" role="alert"></p>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="tag-cancel">Cancel</button><button class="c-button is-primary" type="submit" id="tag-go">Tag</button></div>
+  </form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-collect" id="album-box" aria-labelledby="album-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="album-title">Share as an album</h2><button class="c-icon-button" type="button" id="album-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form id="album-form">
+    <div class="d3-field"><label class="t-label" for="album-name">Album name</label><div class="d3-input"><input type="text" id="album-name" required maxlength="80" autocomplete="off" /></div></div>
+    <fieldset class="b3-access t-body-small"><legend class="t-label">Access</legend>
+      <label><input type="radio" name="access" value="pin" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><span id="album-pin">PIN</span></label>
+      <label><input type="radio" name="access" value="google" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Google sign-in</label>
+      <label><input type="radio" name="access" value="anyone" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg>Anyone with the link</label>
+    </fieldset>
+    <label class="b3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Hide photo location</span><span class="c-switch"><input type="checkbox" role="switch" id="album-hide" checked /><span class="c-switch-track"></span></span></label>
+    <p class="d3-field-err t-caption" id="album-err" role="alert"></p>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-cancel">Cancel</button><button class="c-button is-primary" type="submit" id="album-go"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><span id="album-go-text">Create share link</span></button></div>
+  </form>
+  <div id="album-done" hidden>
+    <div class="d3-field"><label class="t-label" for="album-link">Share link</label><div class="d3-input"><input type="text" id="album-link" readonly /></div></div>
+    <p class="t-body-small" id="album-note"></p>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-end">Done</button><button class="c-button is-primary" type="button" id="album-copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy link</button></div>
+  </div>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-collect" id="collect-box" aria-labelledby="collect-title">
+  <div class="b3-sheet-head"><h2 class="t-label" id="collect-title"></h2><button class="c-icon-button" type="button" id="collect-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
+  <form id="collect-form">
+    <p class="t-body-small">Guests upload straight into this folder, one subfolder per person.</p>
+    <label class="d3-field"><span class="t-label">Link title</span><span class="d3-input"><input id="collect-name" type="text" maxlength="80" required autocomplete="off" /></span></label>
+    <label class="d3-field"><span class="t-label">Expires</span><span class="d3-input"><input id="collect-day" type="date" /></span></label>
+    <p class="d3-field-err t-caption" id="collect-err" role="alert"></p>
+    <div class="b3-filter-acts"><a class="c-button is-ghost" id="collect-options" href="/admin/create?ui=3">More options</a><button class="c-button is-primary" type="submit" id="collect-go"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Create drop link</button></div>
+  </form>
+  <div id="collect-done" hidden>
+    <label class="d3-field"><span class="t-label">Your drop link is ready</span><span class="d3-input"><input id="collect-link" type="text" readonly /></span></label>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="collect-end">Done</button><button class="c-button is-primary" type="button" id="collect-copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy link</button></div>
+  </div>
+</dialog>
+<script type="module" src="/library-v3.js"></script>
+</body>
+</html>

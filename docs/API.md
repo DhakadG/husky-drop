@@ -8,25 +8,54 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > adaptation pass; older sections below still apply unless noted:
 >
 > Public:
-> - `POST /api/client-error` `{linkId?, uploader?, name, message}` - rate
+> - `POST /api/client-error` `{linkId?, uploader?, name, message, details?}` - rate
 >   limited 5/min/IP via the Durable Object; logged as `clienterror` events.
 > - `POST /api/preflight` `{linkId, pin, files:[{name,size,lastModified}]}` -
 >   per file `{status:"new"|"duplicate", fileId?, at?, uploader?}` against the
 >   drop's completed uploads (name + size, + lastModified when recorded). At
 >   most 500 files per call (the client batches); matched against every
 >   verified completion in the Durable Object's index, plus the recent KV rows.
-> - `POST /api/share/list` accepts `order`: `new` | `old` | `size`, which lists
+> - `POST /api/share/list` accepts `order`: `new` | `old` | `size` | `added`, which lists
 >   the folder from Drive in that order (send it with every `pageToken` of the
->   same listing); default is by name.
+>   same listing); default is by name. A file has `taken` (the camera's clock, 0 when
+>   it has none) and `added`. A subfolder has `pos` when the owner gave it a place.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
->   `ownerName` is the display name from `OWNER_DISPLAY_NAME`, or "".
+>   `sort` is the order that the owner chose, or "".
+>   `ownerName` is the display name from the settings (`OWNER_DISPLAY_NAME` until
+>   one is saved), or "". `ownerPhoto` is there when a photo is set. `ownerContact`
+>   (`mailto:` or `https:`) is there only when the link is not active. Drop links
+>   carry the same three fields.
+> - `GET /api/owner/photo?v=:at` - the owner's photo as a JPEG, cacheable for good:
+>   a new photo has a new `v`. 404 when there is none.
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
 > - `POST /api/share/opened` `{slug, again?}` - share open counter (DO-batched).
 >   `again: true` is sent when a guest signed in after the visit was counted:
 >   it records the viewer and adds no second open.
 > - `POST /api/share/list` `{slug, pin, folderIndex?, pageToken?}` - lists
 >   files with 15-min signed download URLs + short-lived thumbnail URLs.
-> - `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
+> - `POST /api/share/favs` `{slug, pin, on?, off?, from?}` - the guest's favourites.
+>   `on` and `off` are file IDs to add and take out (200 of each at most, 2,000
+>   favourites in all) and the answer is `{on: true}`. Without them the answer is
+>   `{on, ids, indexed}`, and with `from` also `files`, signed like a listing, 200
+>   from that place on. `on: false` means that the share takes no favourites or
+>   that the browser sends no cookies. IDs that are not in the share are left out.
+> - `GET /api/profile` - `{email, name, photo, google}` of the signed-in guest, or `{email: ""}`.
+  `photo` is an address below or `""`; `google` tells whether the account has a photo.
+- `PUT /api/profile` `{name, photo?}` - changes both. `photo` is a small JPEG data URL,
+  `"google"` for the photo of the account, or `""` for none. Sets the sign-in cookie again,
+  because the name travels in it. 401 without a sign-in, 429 above 10 a minute, 502 when
+  Google does not send the photo.
+- `GET /api/face/:id?v=` - a profile photo. The ID does not tell the account.
+- `POST /api/share/comments` `{slug, pin, file, add?: {id, name, text}}` - the comments of
+  one photo, oldest first: `{on, likes, me, faces, comments: [{id, name, photo, text, at, mine}]}`.
+  `likes` counts the other guests who picked the photo (`null` when favourites are off),
+  `faces` has the name and photo of up to five of them, and `me` is the signed-in guest
+  or `null`. `add` posts one: `id` is made by the browser,
+  so a comment that is sent twice is stored once. Text is cut at 500 characters. 400
+  without a name, text or cookies, 404 when the photo left the share, 409 at 1,000
+  comments in a share, 429 above 10 a minute, 503 when it was not stored.
+  `on: false` means that the share takes no comments.
+- `POST /api/share/redirect` `{slug, pin}` - redirect-mode Drive URLs
 >   (re-grants the anyone-reader permission if needed).
 > - `GET /api/share/dl/:token` - streams one file from Drive through the
 >   Worker; token is HMAC-signed, scope+slug+file+expiry bound. `?inline=1`
@@ -51,6 +80,10 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   share-index blob in R2; `{indexed:false}` until the first index lands.
 > - `POST /api/share/summary` answers from the same blob when the share is
 >   indexed (`indexedAt` present) and only walks Drive otherwise.
+> - `POST /api/share/search` with `{slug, pin, since, from?}` instead of `q` gives
+>   what was added to the whole share after `since` (ms, Drive's `createdTime`),
+>   newest first: `{indexed, total, files}`, 200 `files` from number `from`. A
+>   listing carries the server's `now` for the next `since`.
 > - `POST /api/share/search` `{slug, pin, q, folderToken?}` - file and folder
 >   names below the share's current folders (or below `folderToken`), answered
 >   from the share-index blobs, never Drive. Every word of `q` must occur in
@@ -83,7 +116,8 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > - Admin live WebSocket `/api/admin/live` authenticates via the session
 >   cookie; the `?token=` query parameter is gone.
 > - `GET /api/link/:slug` additionally returns `paused`, `state`, and
->   `driveFreeGB`.
+>   `driveFreeGB`. `driveFull` is true when only the 5 GB reserve is left: the v3
+>   page then says that the drop takes no files.
 > - Events are stored in one rolling KV key (`events:recent`, cap 200) and
 >   all counters flush through the Durable Object in batches (KV free-tier
 >   safety); `ev:*` per-event keys are legacy and self-expire.
@@ -246,10 +280,75 @@ Returns:
 ```
 
 `active` comes from the Durable Object snapshot. Durable history remains in KV.
-`ownerName` is `OWNER_DISPLAY_NAME`. `driveDown` is `true` when Google rejects
+`settings` is the record of `GET /api/admin/settings`, `ownerName` its name. `driveDown` is `true` when Google rejects
 the stored refresh token, so uploads and galleries cannot work until it is
 replaced (see RUNBOOK). Each link and share has `lastDay`: the newest UTC day
 (`YYYY-MM-DD`) with any traffic, or `null`.
+
+`GET /api/unsubscribe?u=<id>` is the page behind the link in an album e-mail; it
+changes nothing. `POST` stops these e-mails for that guest, `&on=1` turns them on
+again. `<id>` is keyed with the signing secret and does not expire.
+
+`GET /api/admin/settings` returns `{name, contact, photoAt, allowZip, showLocation,
+dark, newBadges, albumMail}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
+under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
+`contact` takes an email address or an `https://` address, else 400. `allowZip`
+and `showLocation` only preset the v3 form for a new share. Changes reach every
+guest after about a minute (KV).
+
+### `/api/library/*` (admin session; POST from the same origin only)
+
+The owner's library at `/library`, read live from Drive (`src/library.js`).
+
+- `GET /api/library/list?folder=&cursor=&order=` returns `{folder?, folders, files, next}`,
+  200 items a page. `folder` is a Drive folder ID, `root`, `shared` (folders shared with
+  the owner), `videos` (all own videos) or `recent` (own photos and videos added in the
+  last 7 days, 24 at most). `order` is `name`, `new`, `old`, `size` or `added`, for real folders.
+  The first page of a real folder has `folder: {id, name, owner, link, top, above}`: `above` is the
+  trail, `top` is `drive` or `shared`. A folder row may have `shortcut`, `owner`
+  or `locked` (the owner cannot open it). A file has `rev` for its picture.
+- `GET /api/library/card?folder=` returns `{count, more, cover?: {id, rev}}`; `more` means
+  over 1,000 items. `{closed: true}` means deleted or not shared.
+- `GET /api/library/home` returns `{name, photo, quota, folders}` for the side bar.
+- `GET /api/library/thumb/:id/:rev` is a picture 512 px on its long side; with `/max` at the end it is
+  the large one for the viewer. Neither is stored in R2.
+
+- `POST /api/library/trash` `{ids}` moves 1 to 20 files to the Drive trash; `POST /api/library/restore`
+  takes them out again. Both answer `{done, failed: [{id, why}]}`. Each file is checked in Drive
+  first: `why` is `owner`, `folder`, `access`, `slow` or `drive`. A row with `self` is a shortcut,
+  and `self` is the id to send, so that the file it points to stays.
+- `GET /api/library/file/:id` downloads a file, with Range. `?inline=1` shows photos, videos and audio
+  in the page; every other type stays a download.
+- `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
+  download link that works for 10 minutes and only with the admin session.
+- `POST /api/library/album` `{name}` makes an empty album in the Drive folder "Arukura albums" and returns
+  `{folder}`. `POST /api/library/album/add` `{folder, files: [{id, name}]}` (up to 20) adds photos to it as
+  shortcuts and returns `{failed: [id]}`. Then share the folder with `POST /api/admin/shares`; an album can
+  only be shared as a gallery.
+- `GET /api/library/favourites` returns `{files: [fileId]}`, the owner's own favourites.
+  `POST` `{add, remove}` changes them (2,000 IDs a call, 20,000 in all) and returns the new list.
+- `GET /api/library/people` returns `{people: [{id, name, files: [id]}]}`, the owner's own tags. `POST` with
+  `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
+  `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person
+  without photos is not kept.
+- `POST /api/library/duplicates/trash` with `{keep, ids: [up to 4]}` moves copies of the file `keep` to the
+  Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
+  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
+  a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
+- `GET /api/library/duplicates` returns `{keys}`, the groups that the owner said are no duplicates; `POST` with
+  `{key, apart: true or false}` adds or removes one. The groups themselves are found in the page, from the index.
+- `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
+  `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
+  can be null. `skip` lists the folders the app fills with previews.
+- `POST /api/library/index` (same origin) reads Drive for up to 20 seconds, then answers like the
+  GET. Repeat it until `next` is null. It starts a new read when none is in progress.
+- `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files}`. A file row is
+  like in `list`, without `link` and without empty fields, plus `taken` (the camera's clock, as if in UTC),
+  `cam`, `gps` (1 when the photo has a place; the place itself is not stored) and `mine`.
+  404 `replaced` means that a newer read took its place.
+
+Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
+`disconnected` (503) or `drive` (502).
 
 `GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
 owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.
@@ -416,13 +515,29 @@ pixel work with sharp + libraw + libheif + exiftool.
   `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a
   guest who signed in with Google opens the share for the first time). `POST`
   takes `indexSchedule` too.
+- `PATCH /api/admin/shares/:slug` also takes how guests see the share, and every answer with a share has it:
+  `covers` (`{folderId: fileId}`, the entry of the shared folder is the album cover), `order` (folder IDs, first
+  to last) and `sort` (`taken`, `taken-old`, `added`, `name`, `custom` or `""`). Each one replaces what was stored.
+  A cover that is not in the share's index any more falls back to the automatic one.
+- `GET /api/admin/profiles` — `{people: {<email>: {name, photo}}}`, the profiles of all guests who signed in.
+- `GET /api/admin/shares/:slug/picks` — `{indexed, guests: [{name, email, covers, files: [{id, name}]}]}`, most picks
+  first, from the 200 guests who picked last. `likes` in `POST` and `PATCH` turns favourites on or off
+  (missing = on).
+- `GET /api/admin/shares/:slug/comments` — `{comments}`, newest first: `{id, file, fileName, name,
+  text, at, flag, hidden, loc, picture, who: {email, did, fp}}`. `flag` means that the text has a link in it.
+- `POST /api/admin/shares/:slug/comments` `{id, do}` — `do` is `hide`, `show` or `delete`. `comments` in
+  `POST` and `PATCH /api/admin/shares` turns comments on or off (missing = off).
 - `GET /api/admin/shares/:slug/cover` — `{cover}`, a picture address for the
   shares list, or `""`.
 - `GET /api/admin/media/:fileId/:rev` — a small thumbnail for the owner. The guest
   address is closed while a share is paused, ended or asks for a sign-in.
 - `GET /api/admin/people?days` — visitor profiles from the last N days
   (default 90). Key is `email:<addr>`, `device:<hd_did>`, or `name:<typed>`.
-- `GET /api/admin/people/:key` — that person's events, newest first.
+- `GET /api/admin/people/:key` — that person's events, newest first, and their
+  device rows (`sessions`). Devices are also matched by fingerprint, so a row
+  can belong to another account. `file` and `sessionclose` events take their
+  device and account from the `start` event of the same upload session. In the
+  list, `problem` is the newest lockout or error `{t, s, l, at}`.
 - `POST /api/admin/people/merge` `{key, email}` — fold a `device:`/`name:`
   profile into a Google account (empty `email` unlinks). Typed names that
   only one signed-in account has ever used are merged automatically.
@@ -453,8 +568,10 @@ pixel work with sharp + libraw + libheif + exiftool.
   (Google AI Studio, free tier; optional `GEMINI_MODEL`, default
   `gemini-3.6-flash`) or `ANTHROPIC_API_KEY` is set. Accepting = the normal
   merge call.
-- `GET|POST|DELETE /api/admin/bans` `{kind: email|device|fp, value, reason}` —
-  blocked accounts/devices. Banned visitors get 403 on `/d/`, `/s/`, session
+- `GET|POST|DELETE /api/admin/bans` `{kind: email|device|fp, value, reason}` or
+  `{items: [{kind, value}], reason, who}` (at most 300) — blocked accounts and
+  devices. `items` are saved together or not at all, with the same `at` and
+  `who`, so the list can show them as one person. Banned visitors get 403 on `/d/`, `/s/`, session
   creation and share listing/downloads (cached 30 s per isolate). Only
   `email` values are lowercased; device and fingerprint ids are matched exactly.
 - `POST /api/session` accepts `uploaderAlias`; per-uploader folders become

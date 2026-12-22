@@ -2,6 +2,7 @@ import { $, queue, st, totals } from "./drop-state.js";
 import { h, icon } from "./drop-utils.js";
 import { drawable, thumb, tooBig } from "./drop-up-v3.js";
 import { retryItem } from "./drop-queue.js";
+import { mountKura } from "./kura-v3.js";
 
 // The Arukura v3 receipt (drop-v3.html): once nothing is left to send, the
 // upload view gives way to "all arrived", "some arrived" or "none arrived".
@@ -45,6 +46,8 @@ export function paintReceipt(kind) {
   $("receipt-badge").replaceChildren(icon(kind === "all" ? "check" : kind === "some" ? "triangle-alert" : "x"));
   $("receipt-badge").className = `d3-receipt-badge is-${kind}`;
   paintStack();
+  const photos = [...$("receipt-stack").querySelectorAll("img")];
+  if (kind === "all" && photos.length && matchMedia("(min-width: 960px)").matches) mountKura($("receipt-stack"), { photos });
 
   let title;
   let sub;
@@ -99,6 +102,7 @@ function paintStack() {
   if (stack.dataset.key === key) return;
   stack.querySelectorAll(".d3-thumb").forEach((el) => el.remove());
   stack.dataset.key = key;
+  stack.classList.remove("is-3d"); // the scene shows one batch; the next one gets its own stack
   stack.dataset.n = String(pics.length);
   stack.prepend(...pics.map((it) => thumb(it)));
 }

@@ -1,8 +1,11 @@
+import { paintAvatar } from "./owner-photo-v3.js";
+import { editProfile, letter, readProfile } from "./v3-profile.js";
 import { $, st } from "./drop-state.js";
 import { V3 } from "./drop-utils.js";
 import { ICON3 } from "./drop-icons-v3.js";
 import { filesFromDrop } from "./drop-walk.js";
-import { reportProblem } from "./drop-report.js";
+import { reportDetail } from "./drop-report.js";
+import { installReport } from "./report-v3.js";
 import { addFiles, pickerGate } from "./drop.js";
 import { schedulePaint } from "./drop-render.js";
 import { moreV3 } from "./drop-up-v3.js";
@@ -58,7 +61,7 @@ function install() {
   // first keystroke: the name labels the Drive folder.
   $("who").addEventListener("change", release);
   $("who").addEventListener("keydown", (e) => e.key === "Enter" && release());
-  $("report-btn").addEventListener("click", reportProblem);
+  installReport(reportDetail);
   for (const id of ["log-more", "up-waiting"]) {
     $(id).addEventListener("click", () => {
       moreV3();
@@ -110,6 +113,22 @@ export function needName() {
   $("who").focus();
 }
 
+// A signed-in guest sends under the name and photo of their profile.
+function paintMe(mine) {
+  if (!mine) return;
+  st.link.viewer.name = mine.name;
+  $("who").value = mine.name;
+  $("who-hint").textContent = "";
+  $("who-me").classList.remove("hidden");
+  paintAvatar($("who-face"), letter(mine.name), mine.photo);
+}
+
+export function showMe() {
+  if (!st.link.viewer) return;
+  $("who-edit").onclick = () => void editProfile().then(paintMe);
+  void readProfile().then(paintMe);
+}
+
 // Owner strip, "until" chip and headline, for both the gate and the ready screen.
 export function paintOwner() {
   const l = st.link;
@@ -117,8 +136,7 @@ export function paintOwner() {
   const initial = (owner() || l.label || "?").trim().charAt(0).toUpperCase();
   $("gate-owner").classList.remove("hidden");
   $("gate-label").textContent = l.label;
-  $("gate-avatar").textContent = initial;
-  $("ready-avatar").textContent = initial;
+  for (const id of ["gate-avatar", "ready-avatar"]) paintAvatar($(id), initial, l.ownerPhoto);
   $("ready-avatar").classList.toggle("hidden", !!l.theme?.logoUrl);
   const until = l.expiresAt ? `until ${new Date(l.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
   for (const id of ["gate-until", "ready-until"]) {

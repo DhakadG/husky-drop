@@ -23,7 +23,8 @@ import {
   setState,
 } from "./drop-queue.js";
 import { resumeKey, loadResumeRecords, maybeShowResumeBanner, hideResumeBanner } from "./drop-resume.js";
-import { crumb, installErrorReporting, reportProblem } from "./drop-report.js";
+import { crumb, installErrorReporting, reportDetail, reportProblem } from "./drop-report.js";
+import { openReport } from "./report-v3.js";
 import { schedulePaint, trayArrivals } from "./drop-render.js";
 import { connectLive, acquireWakeLock, startCountdown } from "./drop-live.js";
 import { toast, clamp, V3 } from "./drop-utils.js";
@@ -51,7 +52,7 @@ async function init() {
   if (st.link.expired) return showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
   if (st.link.paused && st.link.budgetHit) return showGone("budget reached", "This drop reached its upload budget.", "Files already delivered are safe. Ask the collector to raise the limit or reopen the link.");
   if (st.link.paused) return showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
-  if (V3 && st.link.driveDown) return showGone(); // v3 only: the state page explains it
+  if (V3 && (st.link.driveDown || st.link.driveFull)) return showGone(); // v3 only: the state page explains it
   document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
   if (V3) g3.paintOwner();
   applyTheme(st.link.theme || {});
@@ -90,7 +91,7 @@ export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "e
     $("gate").classList.add("hidden");
     $("main").classList.add("hidden");
     setConnection("closed");
-    return showState(stateKind(status, st.link, error), st.link, { wait, report: reportProblem });
+    return showState(stateKind(status, st.link, error), st.link, { wait, report: () => openReport(reportDetail) });
   }
   showGate("closed", {
     icon, tone, eyebrow, title, sub,
@@ -252,7 +253,7 @@ export function showMain() {
   // One quiet line of facts instead of a row of chips competing with the title.
   const facts = [
     st.link.requiresPin ? "password protected" : "private link",
-    st.link.viewer ? `signed in as ${st.link.viewer.name || st.link.viewer.email}` : "",
+    st.link.viewer && !V3 ? `signed in as ${st.link.viewer.name || st.link.viewer.email}` : "",
     `files up to ${fmtBytes(st.link.settings?.maxTransferBytes || 5 * 1024 ** 4)}`,
     st.link.settings?.perUploaderFolders ? "your own subfolder" : "",
   ];
@@ -378,6 +379,7 @@ function showMainRest() {
   });
   if (V3) {
     g3.paintOwner();
+    g3.showMe();
     g3.release();
   }
 }

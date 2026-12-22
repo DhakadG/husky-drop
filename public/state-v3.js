@@ -15,7 +15,8 @@ export function stateKind(status, link, error = "", now = Date.now()) {
   if (link.state === "expired" || link.expired) return "expired";
   if (link.budgetHit) return "budget"; // a budget stop is also "paused"
   if (link.paused || link.state === "paused") return "paused";
-  return link.driveDown ? "drive" : "";
+  if (link.driveDown) return "drive";
+  return link.driveFull ? "full" : "";
 }
 
 const HOME = { icon: "arrow-right", label: "Go to Arukura", href: "/" };
@@ -23,8 +24,8 @@ const RETRY = { icon: "retry", label: "Try again" };
 const CHECK = { icon: "retry", label: "Check again" };
 const REPORT = { icon: "alert", label: "Report a problem", report: true };
 
-// The service has no way to reach the owner, so "Ask Lena" is a sentence here
-// and the button does something the page can really do.
+// Without a contact link the service cannot reach the owner, so "Ask Lena" is a
+// sentence here and the button does something the page can really do.
 export function stateCopy(kind, link, wait = 60, share = false) {
   const who = link?.ownerName || "";
   const Who = who || "The owner";
@@ -47,6 +48,7 @@ export function stateCopy(kind, link, wait = 60, share = false) {
     paused: { art: "paused", title: who ? `${who} paused this link` : "This link is paused", body: `Uploads are on hold for now. Files you already sent are safe in ${drive}. Ask ${ask} when it reopens.`, action: CHECK },
     budget: { art: "budget", title: "This link is full", body: `It reached the limit ${who || "the owner"} set. Files that arrived are safe. ${Who} can raise the limit.`, action: CHECK },
     drive: { art: "drive-off", title: "Uploads are paused", body: `${who ? `${who}’s Drive` : "The owner’s Drive"} is unavailable. Nothing was lost. Try again later, or tell ${ask}.`, action: RETRY },
+    full: { art: "budget", title: "Not accepting files right now", body: `${who ? `${who}’s Drive` : "The owner’s Drive"} is full. Files that arrived are safe. Tell ${ask}, then try again later.`, action: CHECK },
     banned: { art: "banned", title: "You can’t open this link", body: "Access from this account or device isn’t allowed. If you think this is a mistake, report it.", action: REPORT },
     ratelimit: { art: "paused", title: "Too many tries", body: "For safety, this device has to wait a moment.", action: { ...RETRY, quiet: true }, wait },
     offline: { art: "offline", title: "Can’t reach this link", body: "Check your connection, then try again.", action: RETRY },
@@ -86,7 +88,23 @@ export function showState(kind, link, { wait, report, share } = {}) {
   button.classList.add(c.action.report || c.action.quiet ? "is-secondary" : "is-primary");
   button.querySelector("use").setAttribute("href", `/icons-v3.svg#${c.action.icon}`);
   button.querySelector("span").textContent = c.action.label;
+  if (["expired", "closed", "paused", "budget"].includes(kind)) {
+    button.after(...contact(link));
+    // It stopped while the page was open, and an open link carries no contact address.
+    if (link?.state === "active" && link.slug) latest(link.slug, share).then((now) => button.isConnected && button.after(...contact(now)));
+  }
   if (c.wait) countdown(button, q(".s3-body"), c.wait);
+}
+
+const latest = (slug, share) => fetch(`/api/${share ? "share/meta" : "link"}/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+// The server only stores mailto: and https: links; anything else is not made clickable.
+function contact(link) {
+  if (!/^(mailto:|https:\/\/)/.test(link?.ownerContact || "")) return [];
+  const a = document.createElement("a");
+  Object.assign(a, { className: "c-button is-secondary s3-contact", href: link.ownerContact, rel: "noopener noreferrer", textContent: `Message ${link.ownerName || "the owner"}` });
+  if (!link.ownerContact.startsWith("mailto:")) a.target = "_blank";
+  return [a];
 }
 
 function countdown(button, text, wait) {

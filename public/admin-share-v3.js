@@ -1,8 +1,10 @@
 import { SHARE, actions, copyBox, linkItems, linkUrl, merge, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
+import { loadComments, renderComments } from "./admin-comments-v3.js";
 import { ago, linkStatus } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
-import { initials } from "./admin-home-v3.js";
+import { face } from "./admin-faces-v3.js";
+import { loadPicks, renderPicks } from "./admin-picks-v3.js";
 import { shareForm } from "./admin-share-form-v3.js";
 import { fileCount, forgetCover, inDrive, picture, shareAccess } from "./admin-shares-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -39,7 +41,7 @@ function options() {
 
 export async function loadShare() {
   const mine = slug;
-  const [found] = await Promise.allSettled([api(`/api/admin/shares/${encodeURIComponent(mine)}`)]);
+  const [found] = await Promise.allSettled([api(`/api/admin/shares/${encodeURIComponent(mine)}`), loadPicks(mine), loadComments(mine, () => redraw())]);
   if (mine !== slug) return; // moved on to another share meanwhile
   trouble = found.status === "fulfilled" ? "" : found.reason?.status === 404 ? "missing" : "failed";
   if (found.value) data = found.value;
@@ -132,7 +134,7 @@ function empty(x) {
 
 function viewer(v) {
   const name = v.name || v.email;
-  return h("li", "a3-viewer", h("span", "c-avatar", initials(name)), h("span", "a3-who", h("b", "t-label", name), h("span", "t-body-small", v.name ? v.email : "")), h("time", "t-caption", v.at ? ago(v.at) : ""));
+  return h("li", "a3-viewer", face(name, v.email), h("span", "a3-who", h("b", "t-label", name), h("span", "t-body-small", v.name ? v.email : "")), h("time", "t-caption", v.at ? ago(v.at) : ""));
 }
 
 function viewers(x) {
@@ -172,5 +174,7 @@ export function renderShare() {
   $("share-files").hidden = x.index?.files == null;
   const { folders } = data;
   draw($("panel-contents"), [slug, folders, x.mode, x.index?.last?.status, x.index?.active?.id], () => (x.mode === "gallery" && folders?.length ? [h("div", "a3-folder-cards", ...folders.map(card))] : empty(x)));
+  renderPicks(x);
+  renderComments(x);
   draw($("panel-viewers"), [slug, data.viewers.map((v) => [v.email, v.name, v.at && ago(v.at)]), x.requireAuth], () => viewers(x));
 }

@@ -1,6 +1,7 @@
 // Public drop-link endpoints: link metadata, PIN checks, Drive resumable
 // session minting, progress/completion relays and uploader telemetry. File
 // bytes never pass through here - the browser talks to Drive directly.
+import { ownerForGuests } from "./settings.js";
 import { appLog } from "./applog.js";
 
 import {
@@ -28,6 +29,7 @@ import {
   driveFileMeta,
   driveDisconnected,
   driveQuota,
+  quotaFull,
   ensureLinkFolderDirect,
   quotaFree,
   resolvePathFolderDirect,
@@ -122,7 +124,6 @@ function publicLink(link, quota, env) {
   return {
     slug: link.slug,
     label: link.label,
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
     requiresPin: !!link.pinHash,
     pinDigits: link.pinDigits !== false,
     requiresAuth: !!link.requireAuth && !!env.GOOGLE_CLIENT_ID,
@@ -135,6 +136,7 @@ function publicLink(link, quota, env) {
     theme: normalizeTheme(link.theme),
     appName: APP_NAME,
     // Rounded to whole GB so guests see headroom without precise account info.
+    driveFull: quotaFull(quota),
     driveFreeGB: free != null ? Math.floor(free / 1024 ** 3) : null,
   };
 }
@@ -146,6 +148,7 @@ export async function getPublicLink(request, env, slug) {
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
   const out = publicLink(link, quota, env);
   out.driveDown = await driveDisconnected(env);
+  Object.assign(out, await ownerForGuests(env, out.state !== "active"));
   out.viewer = env.GOOGLE_CLIENT_ID ? await getViewer(request, env) : null;
   return json(out);
 }
@@ -463,7 +466,10 @@ export async function logClientError(request, env) {
   const slug = cleanText(b.linkId || "", 60);
   const message = cleanText(`${b.name || ""} ${b.message || ""}`, 160);
   await logEvent(env, { type: "clienterror", slug, uploader: cleanText(b.uploader || "", 60), message }, request);
+  const note = cleanText(b.details || "", 1000); // what someone wrote in "Report a problem"
+  const byHand = b.name === "manual-report";
   const detail = {
+    note: note || undefined,
     stack: cleanText(b.stack || "", 1200),
     at: cleanText(b.where || "", 200),
     url: cleanText(b.url || "", 200),
@@ -479,13 +485,13 @@ export async function logClientError(request, env) {
   appLog(env, null, { level: networkOnly ? "warn" : "error", area: "client", message: `${b.url ? cleanText(b.url, 80) : "page"}: ${message}`, detail });
   if (networkOnly) return json({ ok: true });
   // One e-mail per page per 15 minutes so a crash loop cannot flood the inbox.
-  const mail = await rateLimitRemote(env, `cerr-mail:${slug || cleanText(b.url || "", 60)}`, 1, 15 * 60);
+  const mail = await rateLimitRemote(env, `${byHand ? "report" : "cerr"}-mail:${slug || cleanText(b.url || "", 60)}`, 1, 15 * 60);
   if (mail.allowed) {
     await sendNotify(env, {
-      subject: `Client error on ${slug ? `/d/${slug}` : cleanText(b.url || "a page", 60)}: ${message.slice(0, 80)}`,
+      subject: `${byHand ? "Problem reported" : "Client error"} on ${slug ? `/d/${slug}` : cleanText(b.url || "a page", 60)}: ${message.slice(0, 80)}`,
       category: "client-error",
-      html: `<p><b>${escapeHtml(message)}</b></p><p style="color:#4a5b70">${escapeHtml(detail.url)} · ${escapeHtml(detail.ua)}${detail.uploader ? ` · uploader ${escapeHtml(detail.uploader)}` : ""}${detail.client?.l ? ` · ${escapeHtml(detail.client.l)}` : ""}</p>${detail.at ? `<p>at ${escapeHtml(detail.at)}</p>` : ""}${detail.stack ? `<pre style="font-size:11px;white-space:pre-wrap;background:#f3f6fa;padding:8px;border-radius:6px">${escapeHtml(detail.stack)}</pre>` : ""}${detail.state ? `<p style="font-size:12px"><b>State</b> ${escapeHtml(JSON.stringify(detail.state))}</p>` : ""}${detail.crumbs.length ? `<p style="font-size:12px"><b>Last actions</b></p><ol style="font-size:12px;margin:0;padding-left:18px">${detail.crumbs.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ol>` : ""}<p style="font-size:12px;color:#8a97a8">Full entry in <a href="${env.SELF_ORIGIN}/admin/logs">System log</a>.</p>`,
-      text: `${message}\n${detail.url}\n${detail.at}\n${detail.stack}`,
+      html: `<p><b>${escapeHtml(message)}</b></p>${note ? `<p>${escapeHtml(note)}</p>` : ""}<p style="color:#4a5b70">${escapeHtml(detail.url)} · ${escapeHtml(detail.ua)}${detail.uploader ? ` · uploader ${escapeHtml(detail.uploader)}` : ""}${detail.client?.l ? ` · ${escapeHtml(detail.client.l)}` : ""}</p>${detail.at ? `<p>at ${escapeHtml(detail.at)}</p>` : ""}${detail.stack ? `<pre style="font-size:11px;white-space:pre-wrap;background:#f3f6fa;padding:8px;border-radius:6px">${escapeHtml(detail.stack)}</pre>` : ""}${detail.state ? `<p style="font-size:12px"><b>State</b> ${escapeHtml(JSON.stringify(detail.state))}</p>` : ""}${detail.crumbs.length ? `<p style="font-size:12px"><b>Last actions</b></p><ol style="font-size:12px;margin:0;padding-left:18px">${detail.crumbs.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ol>` : ""}<p style="font-size:12px;color:#8a97a8">Full entry in <a href="${env.SELF_ORIGIN}/admin/logs">System log</a>.</p>`,
+      text: `${message}\n${note}\n${detail.url}\n${detail.at}\n${detail.stack}`,
     });
   }
   return json({ ok: true });

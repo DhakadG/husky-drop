@@ -423,6 +423,13 @@ async function main() {
   assert.equal(policyRes.status, 200, "terms route serves a page");
   assert.equal(await policyRes.text(), "page:/terms.html");
   assert.deepEqual(policyAssetRequests, ["/privacy.html", "/terms.html"]);
+  await Promise.all([["/", "landing-v3"], ["/privacy", "privacy-v3"], ["/terms", "terms-v3"]].map(async ([path, file]) => {
+    const res = await worker.fetch(request(`${path}?ui=3`), policyEnv);
+    assert.equal(await res.text(), `page:/${file}.html`, `?ui=3 serves the v3 page at ${path}`);
+    assert.equal(res.headers.get("x-robots-tag"), null, `search engines may list ${path}`);
+  }));
+  await Promise.all(["/d/spiti", "/s/spiti", "/admin", "/admin/links?ui=3", "/library"].map(async (path) =>
+    assert.match((await worker.fetch(request(path), policyEnv)).headers.get("x-robots-tag") || "", /noindex/, `${path} stays out of search engines`)));
   // Drop links serve the current page unless ?ui=3 opts into the v3 one.
   assert.equal(await (await worker.fetch(request("/d/spiti"), policyEnv)).text(), "page:/drop.html");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
@@ -874,12 +881,17 @@ async function main() {
     for (const [i, message] of ["Failed to fetch", "TypeError: boom"].entries()) {
       await worker.fetch(request("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "unhandledrejection", message, url: `/s/album-${i}` }) }), env);
     }
+    // A report from a guest on the page that just crashed still reaches the owner, with their words.
+    await worker.fetch(request("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "manual-report", message: "Something else", details: "The <b>last</b> photo is black", url: "/s/album-1" }) }), env);
     console.log = log;
     globalThis.fetch = realFetch;
     delete env.RESEND_API_KEY;
     delete env.NOTIFY_TO;
     delete env.NOTIFY_FROM;
-    assert.deepEqual(logged.filter((e) => e.area === "client").map((e) => e.level), ["warn", "error"], "a network failure is a warning, a crash an error");
+    assert.deepEqual(logged.filter((e) => e.area === "client").map((e) => e.level), ["warn", "error", "error"], "a network failure is a warning, a crash an error");
+    const report = mails.pop();
+    assert.match(report.subject, /^Problem reported on/);
+    assert.ok(report.html.includes("The &lt;b&gt;last&lt;/b&gt; photo is black"), "the guest's words, escaped");
     assert.equal(mails.length, 1, "only the crash sends an alert e-mail");
     assert.match(mails[0].subject, /boom/);
   }

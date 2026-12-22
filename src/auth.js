@@ -12,6 +12,7 @@
 // see who viewed/downloaded what in their own admin dashboard.
 
 import { ADMIN_SESSION_TTL, b64url, b64urlDecode, cleanText, getCookie, json, safeUrl, timingSafeEqual } from "./util.js";
+import { syncProfile } from "./profiles.js";
 
 const VIEWER_COOKIE = "hd_viewer";
 const VIEWER_TTL = 30 * 86400; // seconds a signed-in viewer session lives
@@ -40,6 +41,17 @@ async function signPayload(env, obj) {
   const key = await authSigningKey(env);
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
   return `${body}.${b64url(new Uint8Array(mac))}`;
+}
+
+// A stable name for `text` that nobody can compute without the secret.
+export async function signedId(env, text) {
+  const mac = await crypto.subtle.sign("HMAC", await authSigningKey(env), new TextEncoder().encode(text));
+  return b64url(new Uint8Array(mac)).slice(0, 32);
+}
+
+export async function viewerCookie(env, { email, name, picture }) {
+  const value = await signPayload(env, { e: email, n: name, p: picture, exp: Date.now() + VIEWER_TTL * 1000 });
+  return `${VIEWER_COOKIE}=${value}; Path=/; Max-Age=${VIEWER_TTL}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 async function verifyPayload(env, token) {
@@ -131,18 +143,14 @@ export async function authCallback(request, env, url) {
     const info = await exchangeGoogleCode(env, code, `${url.origin}/api/auth/callback`);
     if (!info) return redirectWithError(url, slug, "Google sign-in failed", kind);
 
-    const viewer = {
-      e: cleanText(info.email, 160),
-      n: cleanText(info.name || info.email.split("@")[0], 100),
-      p: safeUrl(info.picture),
-      exp: Date.now() + VIEWER_TTL * 1000,
-    };
-    const cookie = await signPayload(env, viewer);
+    const viewer = { email: cleanText(info.email, 160), name: cleanText(info.name || info.email.split("@")[0], 100), picture: safeUrl(info.picture) };
+    // A name the guest chose here wins over Google's. Without storage they still get in.
+    const own = await syncProfile(env, viewer).catch((error) => console.error("The profile was not read.", error.message));
     return new Response(null, {
       status: 302,
       headers: {
         location: slug ? `/${kind === "drop" ? "d" : "s"}/${encodeURIComponent(slug)}` : "/",
-        "set-cookie": `${VIEWER_COOKIE}=${cookie}; Path=/; Max-Age=${VIEWER_TTL}; HttpOnly; Secure; SameSite=Lax`,
+        "set-cookie": await viewerCookie(env, { ...viewer, name: own?.profile.name || viewer.name }),
       },
     });
   } catch (err) {

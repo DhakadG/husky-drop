@@ -1,6 +1,9 @@
 // Fake admin API for the fixture server. The page's ?fx= picks the state:
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
+import { peopleFixture } from "./people-fixture.mjs";
+import { logs, ownerSettings, pipelines, saveOwner } from "./system-fixture.mjs";
+
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
 const GB = 1e9;
@@ -42,12 +45,14 @@ const sessions = () => [
 ];
 
 const share = (slug, label, files, opens, over = {}) => ({
-  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, emailOnFirst: false, theme: { welcome: "" }, indexSchedule: null,
+  slug, label, archived: false, disabled: false, state: "active", mode: "gallery", folderIds: [`folder-${slug}`], folderNames: [label], hasPin: false, requireAuth: false, allowZip: true, showLocation: true, likes: true, emailOnFirst: false, theme: { welcome: "" }, covers: {}, order: [], sort: "", indexSchedule: null,
   index: files == null ? null : { indexedAt: back(90), files, complete: true, active: null, last: { status: "done" } }, createdAt: back(60 * 24 * 30), expiresAt: null, lastDay: day(0),
   stats: { opens, downloads: 40, bytes: 3 * GB, views: opens * 9 }, viewerCount: 3, recentViewers: [], url: `/s/${slug}`, ...over,
 });
+const talk = () => [["Rahul", "Can I get the original?", 41, {}], ["Best Offers", "buy 10k followers at cheap-likes dot com, DM me", 50, { flag: true, loc: "Mumbai, IN" }], ["Priya", "The light on this one!", 41, { hidden: true }]].map(([name, text, n, more], i) => ({ id: `comment-${i}`, name, text, at: back(40 + i * 50), file: `f${n}`, fileName: `IMG_20${n}.JPG`, picture: still(n), who: { email: i ? "" : "rahul@example.com", did: "d-unknown", fp: "" }, ...more }));
+const picksOf = () => [["Sana", 42], ["Kabir’s mother", 18], ["Priya", 9]].map(([name, n]) => ({ name, covers: [1, 2, 3, 4].map((i) => still(i)), files: Array.from({ length: n }, (_, i) => ({ id: `pick-${i}`, name: `IMG_${2000 + i}.JPG` })) }));
 const shares = (fx) => [
-  share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7) }),
+  share("himachal-trip", "Himachal trip 2026", 214, 1204, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderIds: ["trip"] }),
   share("wedding-album", "Wedding · Sana & Kabir", 1402, 5890, { requireAuth: true, hasPin: true }),
   share("office-offsite", "Office offsite", 86, 320, { disabled: true, state: "paused" }),
   share("old-drive", "Raw files", null, 1, { mode: "redirect" }),
@@ -62,20 +67,34 @@ const WATCHED = [{ email: "priya@example.com", name: "Priya Sharma", at: back(12
 
 const bodies = {
   "/api/admin/me": () => ({ ok: true }),
+  "/api/admin/profiles": () => ({ people: { "priya@example.com": { name: "Priya Sharma", photo: still(1) }, "rahul@example.com": { name: "Rahul", photo: still(2) } } }),
+  "/api/admin/settings": ownerSettings,
+  "/api/admin/shares": (fx) => ({ shares: shares(fx) }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
+    settings: ownerSettings(fx),
     driveDown: fx === "drive",
+    quota: quota(fx),
     totals: {},
     links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
-  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
-  "/api/admin/pipelines": (fx) => ({ shareIndex: { shares: ["first", "quiet"].includes(fx) ? [] : [{ slug: "wedding-album", label: "Wedding album", active: null, last: { status: "failed", error: "job cursor missing" } }] } }),
+  "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17 })) }),
+  "/api/admin/pipelines": pipelines,
 };
 
-const BROKEN = { error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
+const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run|images\/jobs)/;
+const TB = 1024 ** 4;
+function quota(fx) {
+  if (fx === "drive") return null;
+  const usage = { nearfull: 1.88, fulldrive: 1.998 }[fx] || 1.41;
+  return { limit: 2 * TB, usage: usage * TB, free: (2 - usage) * TB, full: fx === "fulldrive" };
+}
+
+const BROKEN = {
+  nosettings: /admin\/settings/, error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
 
 export function serveAdminFixture(request, response, path, sendJson) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx") || "";
@@ -85,11 +104,27 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
-  const run = rest ? KINDS[rest[1]] : WRITES[path];
+  const handler = rest ? KINDS[rest[1]] : WRITES[path];
+  const run = request.method === "GET" && bodies[path] ? null : handler;
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
-  if (!bodies[path]) return sendJson(response, 404, { error: "not found" });
+  if (path === "/api/admin/logs") {
+    const answer = logs(new URL(request.url, "http://x"), fx);
+    return sendJson(response, answer ? 200 : 503, answer || { error: "log store unavailable" });
+  }
+  if (JOBS.test(path)) {
+    if (fx === "refuse") return sendJson(response, 502, { error: "GitHub refused: 502" });
+    return sendJson(response, 202, path.endsWith("check-changes") ? { changes: 3, shares: 1 } : fx === "many" ? { ok: true, dispatched: false, reason: "a run is already in progress" } : { ok: true, dispatched: true, started: true });
+  }
+  if (!bodies[path]) return guests(request, response, fx, sendJson);
   return sendJson(response, 200, bodies[path](fx));
+}
+
+async function guests(request, response, fx, sendJson) {
+  const change = request.method !== "GET";
+  if (change && fx === "refuse") return sendJson(response, 500, { error: "tracker unavailable" });
+  const answer = peopleFixture(request.method, new URL(request.url, "http://x"), fx, change ? await readBody(request) : null);
+  return answer ? sendJson(response, 200, answer) : sendJson(response, 404, { error: "not found" });
 }
 
 async function readBody(request) {
@@ -145,6 +180,8 @@ const known = (run) => (c) => {
 const shareRoute = (c) => {
   const found = shares(c.fx).find((x) => x.slug === c.slug);
   if (!found) return c.send(404, { error: "share not found" });
+  if (c.path.endsWith("/comments")) return c.send(200, { ok: true, comments: c.slug === "wedding-album" ? talk() : [] });
+  if (c.path.endsWith("/picks")) return c.send(200, { indexed: true, guests: c.slug === "wedding-album" ? picksOf() : [] });
   if (c.path.endsWith("/cover")) return c.send(200, { cover: found.index ? still(c.slug.length) : "" });
   if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);
   return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });
@@ -155,6 +192,7 @@ const KINDS = {
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
 const WRITES = {
+  "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
   "/api/admin/drive/folders": folders,
   "/api/admin/shares": createLink,

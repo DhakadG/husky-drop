@@ -4,6 +4,416 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: fixes from the last design review
+
+- **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
+- An album saved offline with files missing shows a warning. Before, it had a green check mark beside "could not be saved".
+- The QR dialog closes with an X in the corner, like the other panels.
+- On a phone the row of buttons under the album name starts at the left, also when the album has no favourites.
+
+## 2026-12-22 — Arukura v3: the library without a network
+
+The line at the top says how old the list is, and a picture that did not load before the connection went says "Not saved offline". It is asked for again when the network returns. The design shows a library saved for offline use ("Cached 3 hours ago"); the library saves nothing, so after a reload without a network the page does not open.
+
+## 2026-12-22 — Arukura v3: the storehouse in 3D
+
+One scene (`kura-v3.js`) on three pages: the landing page (turns with the scroll while photos fly into the slot), the receipt on a wide screen (the guest's own photos go in, once) and an empty admin home (follows the pointer).
+
+- **It is an extra.** The drawing, the stack of photos or the icon is in the page and stays when the visitor wants less motion, saves data, has less than 4 GB of memory, has no WebGL, or when the file does not load. It loads after the page and only when the place for it is on screen. It draws only while it is visible.
+- three.js is self-hosted, because the page policy allows no other source, and cut down to the parts in use: 136 KB compressed. `public/vendor/README.md` has the version and the command.
+- Phones show the stack on the receipt: there the scene would push the result down.
+
+## 2026-12-22 — Arukura v3: "Report a problem" asks what is wrong
+
+On every v3 page the link in the footer opens a dialog with a list and a text field, instead of sending an empty report at once. The words go to the System log and into the owner's e-mail.
+
+- **A failed report says so.** The drop page said "Report sent" whatever happened.
+- A report has its own e-mail limit of one per page in 15 minutes. Before, an automatic error report from the same page could use it up.
+- The design says "Nothing about you is shared except what you wrote". That is not true: the browser, the address and the state of the page go with it. The dialog says that instead.
+
+## 2026-12-22 — Arukura v3: landing page, privacy and terms
+
+`/`, `/privacy` and `/terms` have v3 pages behind `?ui=3`. The landing page has no scripts of its own.
+
+- **The legal text is complete.** The design shows a few short paragraphs. The new pages use its layout and its "In short" box, and keep every sentence of the current pages; `landing-test.mjs` fails when one is missing. Change both files until v2 is gone.
+- **Some claims are softer than in the design**, where the code or Google's behaviour does not support them: "720p preview made for every video", "Split 2 GB ZIPs that often fail", "No preview available". The design answers one of its six questions; the other five answers describe what the code does.
+- The photos are drawn. The design's photos have no recorded licence, and this repository is public.
+- **Search engines**: `/d/*`, `/s/*`, `/admin*` and `/library*` now send `X-Robots-Tag: noindex, nofollow`, in v2 too. They are not disallowed in `robots.txt`, unlike in the design, because a crawler that may not open a page never sees that header. `sitemap.xml` lists the three public pages under `arukura.losthusky.qzz.io`.
+- "Create a drop link" opens `/admin/create`. The design's `?next=` does not exist.
+
+## 2026-12-22 — Arukura v3: motion
+
+The movements from the "Behaviour v2" page of the design, in `v3-motion.css` and `motion-v3.js`.
+
+- A photo grows out of its tile and goes back into it. A copy of the picture moves over the page, so the viewer itself opens and closes at once, and nothing in it waits for an animation. Videos, turned photos and photos whose tile is not on screen only fade.
+- The View sheet on phones slides up and follows the finger down. It has one height, its content; the design has two.
+- Choosing a tile size moves the photos to their new places. Dialogs, menus, the download dock, the offline line, new upload rows, the photos on the receipt and changed numbers on Home come in with a short movement.
+- **The Undo message was wrong**: its bar stood still at 62%, and the five seconds went on while someone was reading it. Now the bar runs down, and both wait while the pointer or the focus is on the message.
+- A wrong PIN no longer shakes the page. The PIN is selected, so the next try replaces it.
+- With "reduce motion" on, nothing moves, and every page ends in the same state.
+- Not here: the three turning 3D scenes (landing page, receipt, first run of the admin page).
+
+## 2026-12-22 — Arukura v3: Drive storage and the daily limit
+
+Home has a tile with the space on Drive, and warns from 90% on.
+
+- **A full Drive closes the drops.** Before, a guest could open the page and then every file was refused. Now the v3 page says "Not accepting files right now". Full means that only the 5 GB reserve is left, the same rule that refuses files.
+- The number is an hour old at most. While Drive is full it is asked every five minutes, so drops open soon after there is space.
+- **The daily limit** is 750 GB for one Google account. Home warns from 675 GB on. It counts what came through drops, by UTC day; Google does not tell its own count, or when it starts again, so no time is named. The design shows one.
+- The design also has a page for preview jobs. The Jobs page already shows running, ready and failed video previews.
+
+## 2026-12-22 — Arukura v3: QR code as PNG and as a poster
+
+"Show QR code" on a drop or a share has the address, "Download PNG" and "Print poster". The poster is one A4 page for an event: what to do, the code, the PIN and the closing date.
+
+- **The owner types the PIN for the poster.** The server has only a hash of it. Right after a link is made, the field is already filled.
+- PNG instead of SVG, because chat apps and most printers' software do not take SVG.
+- The code has the empty edge of four modules that scanners need, and is black on white in the dark theme too.
+- The poster has its own print rules in `admin-drops-v3.css`. Other admin pages print as before.
+
+## 2026-12-22 — Arukura v3: e-mail about new photos
+
+Settings has "Tell viewers about new photos". When it is on, a guest who opened an album with their Google account gets one e-mail when it has new files, at most one a night for each album.
+
+- **It starts off**, unlike in the design. These mails go to real people, so the owner turns them on. Only guests who visit after that are remembered, so nobody gets mail about old photos.
+- **A guest is remembered after the sign-in and the PIN**, not when the page opens. The older list of viewers also has people who never got in.
+- **The nightly run** sends one batch, 80 at most, because the free Resend plan has 100 a day and the owner's own mails need some. The rest waits. A batch that Resend refuses goes out the next night.
+- **Nothing twice**: what counts is the newest file that a mail told of, not the time of the mail. A file that the index finds a day later is still told, unless a mail already told of a newer one.
+- Files that came after the last run of the index are told a night later.
+- **Unsubscribe** is for all albums. The link opens a page and changes nothing by itself, because mail programs open links to check them. The button in Gmail works too.
+- The mail has the album name and a number, no photos and no file names.
+- An address is forgotten a year after the last visit, mails or not.
+- Blocked guests and closed, paused or redirect shares get nothing.
+
+## 2026-12-22 — Arukura v3: "New" since the last visit
+
+A guest who comes back sees "New" on what arrived, and "26 new since your last visit on 8 Dec" above the album. "Show new" opens all of it, from every folder. Sorted by date added, a line divides the new files from the ones seen before.
+
+- **New means new on Drive**: the file was created there after the last visit. The date in the photo does not count, so old photos that are uploaded today are new. An old Drive file that is moved into the album is not.
+- **The last visit stays in the browser**, in the server's time. Another device has its own. Within half an hour it is still the same visit, so a reload keeps the badges.
+- **A visit counts from the first listing**, not from the page: somebody who stops at the PIN has seen nothing.
+- The number needs the share index. Until the album is read, only the badges show.
+- Settings has a switch for all of it. It starts on.
+- An offline copy that is out of date now says how many files were added.
+
+## 2026-12-22 — Arukura v3: save an album offline
+
+"Save offline" keeps an album on the device: every folder, two sizes of each photo, and the 720p previews of videos if the guest wants them. With no signal the same link opens the copy.
+
+- **The network always comes first** for pages, scripts and lists. The copy answers only when a request gets no answer at all, so a deploy is never hidden behind an old copy. Photos and videos come from the copy first, because one version of a file never changes.
+- **The service worker (`sw.js`) is there only for guests who save.** It covers `/s/` and nothing else. The RUNBOOK says how to take it back.
+- **The copy ends with the album.** It is deleted after the last day of the album, when the album is paused, closed or gone, when its PIN changes, and when the guest signs out or uses another account. A device that stays offline knows only the last day.
+- **Downloads off means no copy**, for an album and for a single photo.
+- A PIN album asks for its PIN offline too.
+- A save can pause and continue, and it skips what is already there. A full device keeps what it has and offers to save only the photos.
+- "About 1.2 GB" is an estimate from the number of photos and the length of the videos. The server does not know the size of a preview.
+- **"Videos only on Wi-Fi"** shows only on devices that tell the browser about their connection. Safari and Firefox do not. Without Wi-Fi the photos are saved and the videos wait for "Save videos".
+- When the album changes, the page says so and offers an update.
+
+## 2026-12-22 — Arukura v3: "Preparing a preview"
+
+A video that the browser cannot play, and that still waits for its 720p preview, now says that the preview is being made. Before, it said only that the format cannot play, as if nothing would change. A video whose preview failed keeps the old text. The text says "later" and not "in a few minutes" as in the design, because previews can wait for the nightly run.
+
+## 2026-12-22 — Arukura v3: Live Photos
+
+An iPhone saves a Live Photo as two files, a photo and a short clip. A gallery now shows them as one photo with a LIVE badge. Hold the photo in the viewer, or press the LIVE button, and the clip plays without sound.
+
+- **What counts as a pair**: one folder, one name, a `.MOV` of at most 5 seconds, saved within a day of the photo. Anything less certain stays a separate video, because hiding a real video is worse than showing a clip twice.
+- **Downloads keep both files**: a selection and a ZIP include the clip, and Info has a button for the clip alone. A link to the clip opens its photo.
+- **"Motion clip isn't in the album"** from the design is not built. Drive does not say that a photo was a Live Photo, so a photo without a clip looks the same as any other. A clip that is there but does not play says so.
+- With reduced motion the photo stays still.
+
+## 2026-12-22 — Arukura v3: slideshow
+
+"Slideshow" beside "View" plays the open folder over the whole screen, and the viewer can start it from the photo that is open. Settings: 3, 5 or 10 seconds, music, whole videos, shuffle and loop.
+
+- **Music is off** at every start. It is slow chords that the browser makes, so there is no file to load and no licence to keep.
+- **Videos** play to the end, with sound where the browser allows it. A clip that the browser cannot play shows its poster for as long as a photo.
+- **Reduced motion**: photos change without a fade and do not move.
+- One photo that does not load is skipped. After three in a row it pauses and says so.
+- The screen stays on while it plays, and it pauses when the tab is hidden.
+
+## 2026-12-22 — Arukura v3: profile names and photos
+
+A guest who signs in with Google gets a profile with the name and photo of the account. "Edit profile" changes both, on galleries and on drops. The photo is beside likes, comments and "Commenting as" for guests, and beside viewers, picks, comments and people for the owner.
+
+- **Changes stay.** Signing in again updates only what the guest never changed.
+- **The photo is copied** and served from here. A Google address in the page would tell Google who looks at which album, and would tie the comment to an account.
+- **Other guests never get the account.** The ID in a photo address is keyed with the signing secret. The owner still sees the e-mail address next to a changed name.
+- **Old comments follow**: they show the name and photo of today.
+- A sign-in from before this change gets its profile at the first visit.
+- Guests without a sign-in keep the typed name and their initials. The comment form offers the sign-in.
+
+Faces beside a like need comments to be on, because that is where guests are told that their name shows.
+
+## 2026-12-22 — Arukura v3: likes and comments
+
+Guests can write under a photo and see how many people like it. The owner reads everything in a new "Comments" tab of the share, and can hide or delete a comment or block its writer.
+
+- **Off until the owner turns it on**, for each share. Shares that never had it show no button. A share that had it and lost it says so in the drawer.
+- **Guests see names and words only.** The account and device behind a comment are stored for the owner, because a block needs them. A browser without cookies cannot comment.
+- **Spam** is only marked, never removed: a comment with a link in it gets a badge and a "Block" button in the owner's list.
+- **No network**: the comment waits in the browser and goes out later. The browser gives each comment its ID, so a comment that is sent twice is stored once.
+- A like is the same thing as a favourite. The count can be a minute old for other guests.
+
+One share takes 1,000 comments. They are one object in storage, removed with the share.
+
+## 2026-12-22 — Arukura v3: icons beside options
+
+People had to read every option before they could choose one. Options now have an icon where that is quicker than reading: the sort lists, the guest's View sheet, the filters of People and Log, the access choices, the switches and the look-alike fields of the drop and share forms. Tabs, tile sizes and number cards stay words only, because an icon there takes room and tells nothing new.
+
+Lists with many options stay native selects (`c-pick` in `v3-inputs.css`). A browser with a styleable select shows the icons; any other browser shows the same list with words only.
+
+Fifteen icons were added to `icons-v3.svg` from Lucide. They are not in Figma yet.
+
+## 2026-12-22 — Arukura v3 library: design fixes
+
+Duplicates, album order and favourites were compared with the design again. "Done" on the order screen is in the header, so a long list does not hide it. On a phone the copies of a photo are small tiles, and the tab "More" is marked when the open page is inside it.
+
+## 2026-12-22 — Arukura v3: second review round
+
+Fixes from the CodeRabbit review of #213.
+
+- **Nothing private in a shared cache**: originals from the library now say `private`. They said `public` before.
+- **Two tabs**: the first save of a list no longer replaces the one another tab just made, and only one tab at a time can clean up duplicates.
+- **Albums**: a filter inside an album finds its photos, sending a batch again adds nothing twice, "Date added" is the day a photo came into the album, and a page of lost photos no longer hides the pages after it. The first needs a new read of the library index.
+- **Search in a share** knows the date added and the date taken, after the share is indexed again.
+- **People**: undo brings back the same person, an upload is never given to a later visitor, and a block looks at every session of a shared browser.
+- **Library pages**: late answers no longer change another dialog or replace newer tags, the order screen waits for all folders, and the viewer follows a new order.
+- **Admin**: a cancelled run is not shown as running, and a double click on "Try again" does not list log lines twice.
+
+## 2026-12-22 — Arukura v3 library: the owner's favourites
+
+- **The library has favourites**: a page of its own, a filter, an action on a selection, and a heart in the viewer.
+- They are the owner's own list and have nothing to do with the picks of guests. No share shows them.
+- A RAW file and its JPG go together. When a duplicate goes to the trash, the copy that stays becomes the favourite.
+
+## 2026-12-22 — Arukura v3: guest favourites and picks (PR 14)
+
+- **Guests can heart photos in a v3 share.** They can open only their favourites and download those as a ZIP. The
+  owner sees the picks of every guest in a new tab of the share, and can download them.
+- A guest is the Google account when the share asks for one, and the device otherwise. A guest without a name is
+  "Guest 1", "Guest 2" and so on.
+- Each guest has a small list of their own in R2, so two guests never overwrite each other. Taps are collected and sent
+  once a second at most, because R2 takes about one write a second for one object.
+- **File IDs come from the guest, so they are not trusted.** Nothing is signed or shown before the ID is found in the
+  index of the share, below a folder that is still shared.
+- It is on for every share, as in the design. "Likes and favourites" in the settings of a share turns it off.
+- Deleting a share deletes its picks, so a new share at the same address starts empty.
+
+## 2026-12-22 — Arukura v3: album covers and order (PR 13)
+
+- **A shared folder in the library shows how guests see it.** The owner can choose the cover of the album or of a
+  folder, sort by date taken, date added or name, and drag the folders into an order (or move them with the arrow keys).
+- All of it is stored in the share, so two shares of one folder can differ. In the library a change goes to every
+  share that contains the folder.
+- **The owner's order comes first for guests.** A guest's own choice counts in that album only. Before, one choice
+  counted everywhere, and it would have hidden the owner's order.
+- Google Drive cannot sort by the time a photo was taken. The page loads the folder in the nearest order that Drive
+  has, then the rest of the folder, and puts each photo in its place. A very large folder takes a while to settle.
+- A chosen cover must be in the index of the share, so a deleted photo, or one from another folder, is never shown.
+- Drive folder IDs stay private: guests get a place number for each folder, not the list.
+
+## 2026-12-22 — Arukura v3 library: duplicates (PR 12)
+
+- **A Duplicates page lists files that are in Drive more than once**, by Drive's own checksum and the size. The
+  page finds them in the search index, so this costs no request to Drive.
+- **The last good copy never goes.** The index can be a day old, so the server asks Drive again: the copy that
+  stays must be there, belong to the owner, and have the same checksum as each copy that goes.
+- The oldest copy of the owner stays unless another is chosen. A copy of somebody else is never the one kept,
+  because that person can delete it.
+- Albums that show a trashed copy switch to the kept one first. If an album cannot switch, its photo stays.
+- Files with the same name and size but another checksum are shown last and are never offered for the trash.
+
+## 2026-12-22 — Arukura v3 library: closer to the design
+
+- Phone sheets have the design's larger title and a handle; pulling it down closes the sheet.
+- While photos are picked, Filters and sorting are out of the bar, and the selection bar hides behind an open dialog.
+- The actions menu follows the design's order, the link buttons have their icons, and the name field can be cleared.
+
+## 2026-12-22 — Arukura v3 library: tag people (PR 11d)
+
+- **The owner tags people by hand**; nothing looks at faces. Select photos, choose "Tag people", type a name.
+- **Tags never reach a guest.** They are in one R2 object that only the owner's routes read.
+- The People page shows everyone with their newest photo, and all photos below, so tagging can start there.
+  People is a filter of the search too; two people means photos with both.
+- A person exists as long as one photo has the tag, so a name typed wrong goes away with its last photo.
+- A tag is on the file's id: it stays when the file is renamed or moved, and a copy does not have it.
+
+## 2026-12-22 — Arukura v3: fixes from the review of the admin and library pages
+
+- **Trash and undo report what Drive did**, also when the search index could not be told.
+- An uploaded file is counted for the account of the start just before it. A browser can keep one session
+  id for days, and the oldest start won before.
+- Blocking looks at the newest 100 sessions of each device, not of all devices together, for other accounts
+  that use the same browser.
+- A shortcut and its target are two tiles. They share one id, so one of them vanished before.
+- Pages of an unfinished index read are deleted only after the new state is saved.
+- Search goes on by itself a minute after Drive asked for a pause, shows a file again that was put back in
+  Drive, and can show all matching folders.
+- Smaller ones: the log clears at once when a filter changes, the thumbnail job never shows the counts of an
+  earlier run, "Load earlier" leaves no hole after a tab slept for days, Save waits for the photo, and a new
+  link stays on the screen when the settings arrive late.
+
+## 2026-12-22 — Arukura v3 library: share picked photos as an album (PR 11c)
+
+- **An album is a Drive folder of shortcuts.** The photos are not copied or moved, and the owner can add or
+  remove some later in Drive. Albums are made in the folder "Arukura albums".
+- **Shortcuts are followed only in a folder that carries our mark** (`appProperties.arukuraAlbum`). In any
+  other shared folder they stay hidden, because a shortcut can point to something that was never meant to
+  be shared. The mark is read from Drive when a share is saved, never from the request.
+- **An album is indexed whole each time.** Drive reports a change with the photo's real folder, not with
+  the album, so the short path would have dropped the photo. Each photo also costs one request more.
+- A photo in the trash leaves the album. If Drive fails to answer for a photo, the index run fails and
+  is tried again later, instead of dropping the photo.
+- An album cannot be a redirect share (guests would see shortcuts they cannot open), and "remove
+  duplicates" refuses it, because it would trash photos in other folders.
+- The PIN has six digits and is shown once: only its hash is kept.
+
+## 2026-12-22 — Arukura v3 library: the photo viewer (PR 11b)
+
+- **A click opens the photo here instead of in Google Drive.** Ctrl-click still opens Drive.
+- **It has the look of the guest viewer but not its engine.** That one is built on share links, tokens
+  and visitor statistics, and the library has none of them.
+- **The address names the photo** (`?item=`), so Back closes the viewer and a reload opens it again.
+  A photo that is not among those loaded so far is not searched for: the page opens without it.
+- Photos show Drive's large picture; the original comes with Download. Videos play the original
+  file. One that the browser cannot play offers Drive and Download; PR 18 adds previews.
+- Info shows the camera, the day and the folder once the index was loaded in this tab.
+- Near the end the next page is loaded, as in the folder.
+
+## 2026-12-22 — Arukura v3 library: selecting photos, trash, download and error lines (PR 11a)
+
+- **Trash takes only the owner's own files,** and the server checks each one in Drive, whatever the
+  page says. Folders are refused. A shortcut goes to the trash itself, not the file it points to.
+- **A tile of a RAW and a JPG counts as two files** in the total, the ZIP and the trash question.
+- **Undo restores only what was moved.** Files that Drive refused are named in a second message.
+- **The index keeps a list of trashed files** until its next read. Without it they would come back
+  in search and the timeline after a reload.
+- **A ZIP starts from a link that works for ten minutes,** as on shares. A form post would need no
+  link, but the site's security policy forbids forms.
+- **"Collect more into this folder"** makes a drop link with one subfolder per guest. More options
+  opens the full form with the folder filled in. It is hidden where Drive does not let the owner add files, and in My Drive itself.
+- When Drive asks us to slow down, the page keeps what it has, counts down 40 seconds and tries again.
+- Reconnecting Drive still happens in the settings. "Cached 3 hours ago" and "Not saved offline"
+  need the offline work of PR 19.
+- PR 11 is four pull requests: this one, the photo viewer (11b), a selection shared as an album (11c)
+  and people tags (11d).
+
+## 2026-12-22 — Arukura v3 library: search, filters and timeline (PR 9)
+
+- **The page searches, not the server.** It loads the index once and answers each key press itself.
+  Names, folders, dates and cameras are searched. This suits tens of thousands of photos; a much
+  larger Drive needs a search on the server.
+- **The address holds the question** (`/library/search?q=&from=&to=&cam=&type=&in=`), so Back,
+  reload and bookmarks work. Past searches stay in the browser.
+- **The first visit starts the first read of Drive,** and results grow as it goes. The total is
+  shown only when an earlier read gives one.
+- **Filters opened inside a folder stay inside it.** The folder shows as a chip that can be removed.
+- The timeline is the same view without a question. It comes with search because both need the index.
+- A photo is dated by the camera's clock. Without one the time of the last change in Drive is used.
+- On phones, Videos, Shared with me, storage and Admin moved to a More sheet.
+- Not here yet: People and Favourites as filters (PR 11 and 14), and Live photos (PR 17).
+
+## 2026-12-22 — Arukura v3 library: the index (PR 10)
+
+Search, filters and the timeline need every photo of the Drive with its date and camera.
+
+- **A separate index, not new fields on the share index.** The plan said to extend the share
+  index, but that one only knows shared folders, and search covers the whole Drive.
+- **Drive lists the whole Drive flat,** 1,000 rows a call, so a Drive with 20,000 photos is about
+  20 calls. Every read starts from zero, and nothing is merged. The old index answers until the new one is complete.
+- **Pages go to R2 as Drive gave them,** under `library/`, which the orphan sweep does not touch.
+  The browser will search them; the Worker never holds the whole index.
+- **Folders that other people shared are walked last,** because the flat list may leave out files inside them.
+- **Two reads at once are safe.** The state is written only when nobody else changed it.
+- The nightly cron reads again, but only after the owner has used search once.
+- Only the fact that a photo has a place is stored, not the place.
+
+## 2026-12-22 — Arukura v3 library: browsing (PR 8)
+
+`/library`: the owner browses any folder of the connected Drive. It is a new page, so
+it needs no `?ui=3`. Without the admin session it shows a sign-in link and no data.
+
+- **Read live from Drive, nothing stored.** One listing for each page of 200 items.
+  Drive gives no totals, so the header counts only when the last page is loaded and
+  says "Showing the first 200 items" until then. Totals for a whole Drive, "12 new"
+  and the Timeline in Figma need the index of PR 10.
+- **Folder cards ask one by one, four at a time,** for a count and a picture. One
+  request for all cards could pass the Worker's limit of outgoing calls.
+- **Pictures are not written to R2.** The orphan sweep deletes what is in no share, so
+  storing them would only cost writes. The edge and the browser keep them.
+- **A RAW and a JPG with one name in one folder show as one photo.** With two of
+  either kind nothing is paired, because the match would be a guess.
+- **Drive answers 404 for "deleted" and for "not shared with you".** The page says
+  both, where Figma says only "deleted".
+- A photo opens in Google Drive until the library has its own viewer. Figma's Search,
+  Select, Share as album, Upload and Favourites are absent until they work (PRs 9 to 14).
+
+## 2026-12-22 — Arukura v3 admin: settings (PR 7d-2)
+
+`/admin/settings?ui=3`: what guests see of the owner, and how new shares start.
+
+- **The name no longer needs a deploy.** One KV record holds the name, contact link
+  and photo. `OWNER_DISPLAY_NAME` stays the fallback until a name is saved.
+- **"Message Lena" on pages of links that cannot open.** The contact link is sent
+  only with such a link, so an open link does not hand out an address. The server
+  accepts an email address or an `https://` address and nothing else.
+- **The photo is 256 x 256.** The browser cuts and shrinks it before it is sent, so
+  no original and no photo location reaches the server. Each photo has its own key,
+  so guests can cache it for good and still see a new one.
+- **Defaults only preset a new v3 share form.** Links that exist keep their setting.
+- **The admin can be dark** when the device is dark. It is off until switched on.
+- Drive disconnected: Figma draws a "Reconnect Drive" button. The refresh token is a
+  Worker secret, which the Worker cannot change itself, so the page shows the two
+  commands instead of a button that does nothing.
+- Figma also draws switches for likes and comments. They come with those features.
+
+## 2026-12-22 — Arukura v3 admin: jobs and log (PR 7d-1)
+
+`/admin/pipelines?ui=3` (Jobs) and `/admin/logs?ui=3` (Log).
+
+- **One list of jobs in words**, built in one place. The red dot, the Home tile and
+  the page read the same list, so they cannot disagree. Home now also counts a failed
+  thumbnail or video run; before, it only knew the share index.
+- **A button only where the server can do it.** Figma draws "Pause" for thumbnails.
+  They are made by a GitHub run, which can only be cancelled, so the button says
+  Cancel. A new image-archive job can replace originals and is planned first, so its
+  row links to the v2 page instead of "Run now".
+- **"Nothing was started" is said out loud.** Several endpoints answer 200 with
+  `dispatched: false` and a reason. The page shows the reason.
+- A thumbnail run that crashed never reports its end. After 15 minutes without a
+  report it no longer counts as running.
+- A new GitHub run shows up only after some seconds. The row says "Starting…"
+  meanwhile, so it is not started twice.
+- **Every failed share index is in the log now**, also one that failed before its
+  first step. "View in log" opens the log filtered on it.
+- The log keeps the loaded lines when older ones cannot be loaded.
+
+## 2026-12-22 — Arukura v3 admin: people, activity and blocking (PR 7c-3)
+
+`/admin/people?ui=3` (People, Activity, Blocked) and `/admin/people/<key>?ui=3`.
+
+- **Blocking a person is one step.** v2 has one button per account, cookie and
+  fingerprint. The new dialog lists the account and every device it covers, and
+  all of them are saved together or not at all.
+- **Somebody else's device is never blocked by accident.** The tracker also finds
+  devices by fingerprint, and two equal phones can share one. A device or
+  fingerprint that another account uses is left out, and the dialog says so.
+- **A block keeps the person's name** (new `who` column, added to the existing
+  table on the next start). A blocked guest makes no new events and old ones go
+  after 90 days, so the name could not be found later.
+- **Fixed: files count for the guest who sent them.** The tracker writes the
+  "files saved" event itself and only knew the typed name, so an upload showed up
+  as a second person without a device. It now takes the device and account from
+  the start of the same upload. The v2 People and Activity pages change with it.
+- Figma says that unblocking works at once. It can take 30 seconds, because each
+  Worker keeps the answer that long, so the page says that.
+- "Wrong passwords" is a lockout; single wrong tries are not recorded.
+- The CSV export puts `'` before cells that a spreadsheet would run as a formula:
+  guests type their own names.
+- Merging profiles stays on the v2 page.
+
 ## 2026-12-22 — Arukura v3 admin: new share and share settings (PR 7c-2)
 
 `/admin/create/share?ui=3`, and the Settings tab of a share.

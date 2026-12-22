@@ -1,6 +1,7 @@
 // One share for the v3 admin: what is in it and who looked. Read from the
 // stored index, never from Drive, so it shows what the last index run saw.
 
+import { chosenCovers, hasCovers } from "./share-arrange.js";
 import { addShareStats, json } from "./util.js";
 import { liveShareStats } from "./store.js";
 import { TIER_VARIANT, mediaRev, serveMedia } from "./media-cache.js";
@@ -10,7 +11,7 @@ import { loadFiles, loadStats } from "./share-index.js";
 import { sharePreviewIndex, wantsPreview } from "./share-previews.js";
 
 const COVERS = 3;
-const thumb = (f) => `/api/admin/media/${encodeURIComponent(f.id)}/${mediaRev({ rev: f.r })}`;
+export const thumb = (f) => `/api/admin/media/${encodeURIComponent(f.id)}/${mediaRev({ rev: f.r })}`;
 
 // The guest address for the same picture is closed while a share is paused or
 // ended, or asks for a Google sign-in. The owner still sees what is in it.
@@ -60,8 +61,12 @@ async function folderCards(env, share) {
     g[preview(f)] += 1;
     if (f.th) g.best = [...g.best, f].sort((a, b) => b.t - a.t).slice(0, COVERS);
   }
+  for (const [id, f] of chosenCovers(share, files)) {
+    const g = groups.get(id);
+    if (g) g.first = f;
+  }
   const shown = [...groups.values()].filter((g) => g.files || groups.size === 1).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return shown.map(({ best, ...g }) => ({ ...g, covers: best.map(thumb) }));
+  return shown.map(({ best, first, ...g }) => ({ ...g, covers: [...(first ? [first] : []), ...best.filter((f) => f.id !== first?.id)].slice(0, COVERS).map(thumb) }));
 }
 
 const load = (env, slug) => env.KV.get(`share:${slug}`, "json");
@@ -77,10 +82,13 @@ export async function shareDetail(env, slug) {
   return json({ share: adminShare(share, stats, index), folders, viewers });
 }
 
-// The picture on a row of the shares list: the newest folder cover.
+// The picture on a row of the shares list: the chosen cover, else the newest folder cover.
 export async function shareCover(env, slug) {
   const share = await load(env, slug);
   if (!share) return json({ error: "share not found" }, 404);
+  const chosen = hasCovers(share) ? chosenCovers(share, await loadFiles(env, slug)) : new Map();
+  const own = share.folderIds?.map((id) => chosen.get(id)).find(Boolean);
+  if (own) return json({ cover: thumb(own) });
   const { folders } = await loadStats(env, slug);
   const [newest] = Object.values(folders || {}).map((f) => f.cover).filter(Boolean).sort((a, b) => b.t - a.t);
   return json({ cover: newest ? thumb(newest) : "" });

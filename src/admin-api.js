@@ -2,6 +2,7 @@
 // activity feeds, Drive folder browsing and inactive-record cleanup. Every
 // route here sits behind isAdmin() in worker.js.
 
+import { savedSettings } from "./settings.js";
 import {
   APP_NAME,
   addShareStats,
@@ -20,7 +21,7 @@ import {
   sanitizeFolderName,
   slugify,
 } from "./util.js";
-import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree } from "./drive.js";
+import { driveBrowseFolders, driveCreateFolder, driveDisconnected, driveFileMeta, driveMergeFolders, driveQuota, driveTrashFile, quotaFree, quotaFull } from "./drive.js";
 import { forgetPreview } from "./previews.js";
 import {
   getUploads,
@@ -309,14 +310,16 @@ export async function adminOverview(env) {
   for (const row of rows) row.lastDay = lastDays[row.slug] || null;
   for (const row of shareRows) row.lastDay = lastDays[`share:${row.slug}`] || null;
   const quota = env.GOOGLE_CLIENT_ID ? await driveQuota(env) : null;
+  const settings = await savedSettings(env).catch(() => null); // defaults here would start new shares wrong
   return json({
     appName: APP_NAME,
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    ownerName: settings?.name || env.OWNER_DISPLAY_NAME || "",
+    settings,
     driveDown: await driveDisconnected(env),
     totals,
     links: rows,
     shares: shareRows,
-    quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota) } : null,
+    quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota), full: quotaFull(quota) } : null,
     active: await liveSnapshot(env),
     events: await recentEvents(env).catch(() => []),
   });

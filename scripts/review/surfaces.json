@@ -40,15 +40,91 @@
       "/api/admin/live"
     ]
   },
+  "admin-v3-people": {
+    "title": "Admin v3 — people",
+    "what": "/admin/people?ui=3: guests, what they did, and blocking an account with its devices.",
+    "files": [
+      "public/admin-people-v3.js",
+      "public/admin-people-data-v3.js",
+      "public/admin-person-v3.js",
+      "public/admin-block-v3.js",
+      "public/admin-people-v3.css",
+      "src/identity.js",
+      "src/people.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/people",
+      "/api/admin/bans",
+      "/api/admin/events"
+    ]
+  },
+  "admin-v3-system": {
+    "title": "Admin v3 — system",
+    "what": "/admin/pipelines?ui=3 (background jobs with their buttons) and /admin/logs?ui=3 (the app log).",
+    "files": [
+      "public/admin-jobs-v3.js",
+      "public/admin-jobs-data-v3.js",
+      "public/admin-log-v3.js",
+      "public/admin-settings-v3.js",
+      "public/admin-theme-v3.js",
+      "public/owner-photo-v3.js",
+      "public/admin-system-v3.css",
+      "src/pipelines.js",
+      "src/applog.js",
+      "src/settings.js"
+    ],
+    "html": [
+      "public/admin-v3.html"
+    ],
+    "api": [
+      "/api/admin/pipelines",
+      "/api/admin/logs",
+      "/api/admin/settings"
+    ]
+  },
+  "library-v3": {
+    "title": "Library v3 — browse",
+    "what": "/library: the owner browses any folder of the connected Drive, searches it, and sees it by month.",
+    "files": [
+      "public/library-v3.js",
+      "public/library-view-v3.js",
+      "public/library-data-v3.js",
+      "public/library-search-v3.js",
+      "public/library-search-data-v3.js",
+      "public/library-found-v3.js",
+      "public/library-index-v3.js",
+      "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/library-duplicates-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js",
+      "public/library-viewer-v3.js",
+      "public/library-v3.css",
+      "src/library.js", "src/library-drive.js", "src/library-index.js", "src/library-files.js", "src/share-album.js", "src/library-people.js", "src/library-favourites.js", "src/library-duplicates.js", "src/r2-json.js", "src/share-arrange.js"
+    ],
+    "html": [
+      "public/library-v3.html"
+    ],
+    "api": [
+      "/api/library/list",
+      "/api/library/card",
+      "/api/library/home",
+      "/api/library/thumb/",
+      "/api/library/index"
+    ]
+  },
   "admin-v3-shares": {
     "title": "Admin v3 — shares",
     "what": "/admin/shares?ui=3: the shares list, and one share with its folders and viewers.",
     "files": [
       "public/admin-shares-v3.js",
       "public/admin-share-v3.js",
+      "public/admin-picks-v3.js",
+      "public/admin-comments-v3.js",
+      "public/admin-faces-v3.js",
       "public/admin-share-form-v3.js",
       "public/admin-forms-v3.js",
       "public/admin-actions-v3.js",
+      "public/admin-qr-v3.js",
       "public/admin-shares-v3.css",
       "src/share-detail.js",
       "src/share-admin.js"
@@ -79,6 +155,7 @@
       "public/admin-drops-v3.js",
       "public/admin-drop-v3.js",
       "public/admin-actions-v3.js",
+      "public/admin-qr-v3.js",
       "public/admin-api-v3.js",
       "public/admin-data-v3.js",
       "public/admin-drops-v3.css",
@@ -233,13 +310,33 @@
       "public/share-select.js",
       "public/share-v3.js",
       "public/share-tools-v3.js",
+      "public/motion-v3.js",
+      "public/kura-v3.js",
+      "public/landing-v3.js",
+      "public/report-v3.js",
+      "public/report-v3-page.js",
       "public/share-zip-v3.js",
       "public/share-selection-engine.js",
       "public/share-smart-header.js",
       "public/share-cache.js",
       "public/share-download.js",
       "src/share.js",
-      "src/share-search.js"
+      "src/share-digest.js",
+      "src/share-search.js",
+      "src/share-favs.js",
+      "public/share-favs-v3.js",
+      "src/share-comments.js",
+      "public/share-comments-v3.js",
+      "public/share-slideshow-v3.js",
+      "public/share-live-v3.js",
+      "public/share-new-v3.js",
+      "public/share-offline-v3.js",
+      "public/share-offline-save-v3.js",
+      "public/sw.js",
+      "public/sw-keys.js",
+      "public/share-music-v3.js",
+      "src/profiles.js",
+      "public/v3-profile.js"
     ],
     "html": [
       "public/share.html"
@@ -341,6 +438,7 @@
       "public/drop-receipt-v3.js",
       "public/state-v3.js",
       "public/state-v3-page.js",
+      "public/state-v3-unsubscribe.js",
       "src/drop-api.js"
     ],
     "html": [

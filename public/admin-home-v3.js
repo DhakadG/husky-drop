@@ -1,9 +1,12 @@
-import { activity, ago, daily, liveRow, monthToDate } from "./admin-data-v3.js";
+import { activity, ago, daily, liveRow, monthToDate, storage } from "./admin-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
+import { mountKura } from "./kura-v3.js";
+import { roll } from "./motion-v3.js";
+import { jobName } from "./admin-jobs-data-v3.js";
 
 // Home: what is arriving now, how the month is going, and what needs a look.
 const DAYS = 30;
-const JOBS = "/admin/pipelines"; // v2 page until the System screens are built
+const JOBS = "/admin/pipelines?ui=3";
 
 export function initials(name) {
   const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
@@ -23,7 +26,9 @@ function pills({ live, failed, driveDown }) {
 }
 
 function tile(label, short, value, ...rest) {
-  return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), h("span", "c-kpi-tile-value", value), ...rest);
+  const number = h("span", "c-kpi-tile-value", value);
+  roll(number, label);
+  return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), number, ...rest);
 }
 
 function spark(points) {
@@ -34,14 +39,31 @@ function spark(points) {
 
 const RETRY = "Couldn’t load. Trying again soon.";
 
-function tiles({ series, failed, driveDown }) {
-  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `Share index failed: ${x.label || x.slug}`)].filter(Boolean);
+function storageTile(quota) {
+  const { value, note, level } = storage(quota);
+  const el = tile("Drive storage", "Drive storage", value, h("span", `c-kpi-tile-delta${level ? "" : " is-quiet"}`, ...(level ? [i3("alert")] : []), h("span", "", note)));
+  el.classList.add("a3-storage");
+  el.classList.toggle("is-alert", !!level);
+  return el;
+}
+
+function notices(list) {
+  return list.map((n) => {
+    const link = n.action && h("a", "c-notice__action", n.action);
+    if (link) Object.assign(link, { href: "/library/duplicates" }).dataset.k = "copies";
+    return h("div", `c-notice is-${n.kind}`, i3(n.icon, "c-notice__icon"), h("span", "c-notice__text", n.text), ...(link ? [link] : []));
+  });
+}
+
+function tiles({ overview, series, failed, driveDown }) {
+  const space = storageTile(overview.quota);
+  const problems = [driveDown && "Google Drive is disconnected", ...(failed || []).map((x) => `${jobName(x)} failed`)].filter(Boolean);
   const attention = tile("Needs attention", "Needs attention", problems.length || failed ? String(problems.length) : "–", h("span", "c-kpi-tile-delta", ...(problems.length ? [i3("alert"), h("span", "", problems[0])] : [failed ? "All clear" : "Couldn’t check the jobs"])));
   attention.classList.add("a3-wide");
   attention.classList.toggle("is-alert", problems.length > 0);
   if (!series) {
     const none = () => h("span", "c-kpi-tile-delta a3-wide is-quiet", RETRY);
-    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), attention];
+    return [tile("Delivered this month", "This month", "–", none()), tile("Files this week", "This week", "–", none()), space, attention];
   }
   const month = monthToDate(series);
   const week = daily(series, "files", 7);
@@ -53,6 +75,7 @@ function tiles({ series, failed, driveDown }) {
   return [
     tile("Delivered this month", "This month", fmtBytes(month.bytes), delta),
     tile("Files this week", "This week", files.toLocaleString(), spark(week), h("span", `c-kpi-tile-delta a3-wide${today ? "" : " is-quiet"}`, today ? `+${today.toLocaleString()} today` : "None today")),
+    space,
     attention,
   ];
 }
@@ -125,8 +148,10 @@ export function renderHome(state) {
   $("home-first").hidden = !first;
   $("home-body").hidden = first;
   $("home-date").hidden = first;
-  if (first) return;
+  if (first) return mountKura($("kura-stage"));
   $("home-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
+  const list = storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices;
+  draw($("home-notices"), list, () => notices(list));
   $("home-tiles").replaceChildren(...tiles(state));
   $("home-chart").replaceChildren(...chart(series));
   fill("home-activity", activityList(state), "No activity yet.");

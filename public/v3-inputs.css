@@ -341,3 +341,18 @@
   background-color: var(--color-ok-bg);
   color: var(--color-ok);
 }
+
+/* A select whose options have icons. Browsers without a styleable select show the words only. */
+@supports (appearance: base-select) {
+  select.c-pick.c-pick, .c-pick::picker(select) { appearance: base-select; }
+  select.c-pick { align-items: center; }
+  .c-pick::picker(select) { margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); color: var(--color-text); }
+  :is(.g3-row, .l3-pick) .c-pick::picker-icon { display: none; } /* these draw their own arrow */
+  .c-pick::picker-icon { content: ""; width: 7px; height: 7px; margin: -4px 2px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+  .c-pick option { display: flex; align-items: center; gap: var(--space-12); min-height: 36px; padding: 0 var(--space-12); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: 400 14px/20px var(--font-sans); text-align: left; }
+  .c-pick option:is(:hover, :focus-visible) { background: var(--color-surface-2); }
+  .c-pick option:checked { background: var(--color-selection); }
+  .c-pick option::checkmark { display: none; }
+  .c-pick option .ico3 { display: block; flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+  @media (max-width: 767px) { .c-pick option { min-height: 44px; } }
+}

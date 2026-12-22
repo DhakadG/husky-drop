@@ -33,10 +33,11 @@ for (const name of files) {
   }
   for (const m of source.matchAll(/return "([a-z0-9-]+)";/g)) if (name.startsWith("admin") && catalog.has(m[1])) used.set(m[1], name);
   // Hand-drawn glyphs are what let the icon set drift; only data
-  // visualisations (rings, sparklines, charts) may still carry <path>.
+  // visualisations (rings, sparklines, charts) and the landing page's
+  // drawn photos may still carry <path>.
   const svgs = [...source.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/g)].map((m) => m[0]);
   for (const svg of svgs) {
-    if (svg.includes("icons.svg#") || /class="(chart-svg|[^"]*live-ring)|preserveAspectRatio|viewBox="0 0 (44|62) /.test(svg)) continue;
+    if (svg.includes("icons.svg#") || /class="(chart-svg|l3-defs|[^"]*live-ring)|preserveAspectRatio|viewBox="0 0 (44|62) /.test(svg)) continue;
     if (/<(path|polygon|polyline|rect|circle|line)\b/.test(svg)) offenders.push(`${name}: ${svg.slice(0, 80)}…`);
   }
 }

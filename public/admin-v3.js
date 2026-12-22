@@ -1,19 +1,27 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
-import { openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
-import { failedJobs, mergeLive } from "./admin-data-v3.js";
+import { createDone, hasDraft, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
+import { mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
+import { failedJobs } from "./admin-jobs-data-v3.js";
+import { openJobs, renderJobs } from "./admin-jobs-v3.js";
+import { loadLog, renderLog } from "./admin-log-v3.js";
+import { applySettings, keepSaved, openSettings, renderSettings } from "./admin-settings-v3.js";
+import { paintAvatar } from "./owner-photo-v3.js";
+import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
+import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // The v3 admin shell (/admin?ui=3): sign-in, navigation, the live socket and
 // the polling. Each screen has its own module; sections without one yet open
 // their v2 pages.
 // series and failed stay null until loaded, so "could not check" never reads as "nothing".
-const state = { overview: null, series: null, live: [], failed: null, driveDown: false, failedLoad: false };
+const state = { overview: null, series: null, live: [], jobs: null, failed: null, driveDown: false, failedLoad: false };
 const POLL_MS = 60_000; // the overview walks every link in KV; live rows come over the socket
 const SLOW_EVERY = 5; // charts and jobs, in polls
 let on = false;
@@ -34,13 +42,23 @@ const VIEWS = {
   drop: { nav: "/admin/links", title: "Drop", render: renderDrop },
   shares: { nav: "/admin/shares", title: "Shares", render: renderShares },
   share: { nav: "/admin/shares", title: "Share", render: renderShare },
+  people: { nav: "/admin/people", title: "People", render: renderPeople },
+  person: { nav: "/admin/people", title: "Person", render: renderPerson },
+  jobs: { nav: "/admin/pipelines", title: "System", render: renderJobs },
+  log: { nav: "/admin/pipelines", title: "Log", render: renderLog },
+  settings: { nav: "/admin/pipelines", title: "Settings", render: renderSettings },
 };
-const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"] };
+const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"], people: ["people", "person"] };
+const OPEN = { drop: openDrop, share: openShare, person: openPerson };
+const LEAVE = { drop: leaveDrop, share: leaveShare, person: leavePerson };
 function match(path) {
   if (/^\/admin\/?$/.test(path)) return { view: "home" };
   if (/^\/admin\/create\/?$/.test(path)) return { view: "create", of: "drop" };
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
-  const [, list, slug] = path.match(/^\/admin\/(links|shares)(?:\/([^/]+))?\/?$/) || [];
+  if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
+  if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
+  if (/^\/admin\/settings\/?$/.test(path)) return { view: "settings" };
+  const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
   if (!list) return null;
   return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
 }
@@ -50,7 +68,7 @@ function show(focus) {
   const next = match(location.pathname);
   // No v3 screen yet: the same address without ui=3 is the v2 page.
   if (!next) return location.replace(location.pathname);
-  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) (route.view === "drop" ? leaveDrop : leaveShare)();
+  if (route.slug && (next.slug !== route.slug || next.view !== route.view)) LEAVE[route.view]();
   if (next.view !== "drops") resetDrops();
   route = next;
   for (const page of document.querySelectorAll("[data-view]")) page.hidden = page.dataset.view !== route.view;
@@ -60,7 +78,11 @@ function show(focus) {
   }
   document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
   if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
-  if (route.slug) (route.view === "drop" ? openDrop : openShare)(state, route.slug, redraw, go);
+  if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
+  if (route.view === "people") openPeople(state, go);
+  if (route.view === "jobs") openJobs(state, redraw, go);
+  if (route.view === "log") loadLog();
+  if (route.view === "settings") openSettings(state, redraw);
   render();
   if (!focus) return;
   scrollTo(0, 0);
@@ -131,7 +153,8 @@ function signinError() {
 function renderShell() {
   const { overview, driveDown, failed } = state;
   const who = overview.ownerName || "Owner";
-  $("rail-avatar").textContent = initials(who).slice(0, 1);
+  const { photoAt } = overview.settings || {};
+  paintAvatar($("rail-avatar"), initials(who).slice(0, 1), photoAt && `/api/owner/photo?v=${photoAt}`);
   $("rail-name").textContent = who;
   $("rail-drive").textContent = driveDown ? "Drive disconnected" : "Drive connected";
   $("rail-drive").parentElement.classList.toggle("is-err", driveDown);
@@ -146,12 +169,23 @@ function render() {
   const failed = !state.overview && state.failedLoad;
   $("load-error").hidden = !failed;
   document.body.classList.toggle("is-failed", failed); // no placeholders next to the message
+  if (state.jobs) state.failed = failedJobs(state.jobs);
   if (!state.overview) return;
   $("home-loading").hidden = true;
   renderShell();
   VIEWS[view].render(state, redraw);
 }
 const redraw = () => render();
+
+// Once per visit: KV may serve an older record for a minute after a save.
+let looked = false;
+function firstLook(settings) {
+  if (looked || !settings) return;
+  looked = true;
+  applySettings(settings);
+  // The form opened before its defaults were known. A draft keeps what was typed.
+  if (route.view === "create" && !createDone() && !hasDraft(route.of)) show();
+}
 
 async function refresh() {
   const slow = polls++ % SLOW_EVERY === 0;
@@ -161,15 +195,18 @@ async function refresh() {
     (slow || !state.failed) && api("/api/admin/pipelines"),
     route.view === "drop" && loadDrop(),
     route.view === "share" && loadShare(),
+    route.view === "people" && slow && loadGuests(),
+    route.view === "log" && loadLog(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
-    state.overview = overview.value;
+    state.overview = keepSaved(overview.value);
+    firstLook(state.overview.settings);
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];
   }
   if (series.value) state.series = series.value.rows || [];
-  if (pipelines.value) state.failed = failedJobs(pipelines.value);
+  if (pipelines.value) state.jobs = pipelines.value;
   state.failedLoad = overview.status === "rejected";
   render();
 }
@@ -225,13 +262,7 @@ for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", asy
   await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
   location.reload();
 });
-$("report-btn").addEventListener("click", (event) => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  fetch("/api/client-error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "manual-report", message: "Admin sign-in", url: location.pathname }) })
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); button.textContent = "Report sent"; })
-    .catch(() => { button.disabled = false; button.textContent = "Couldn’t send. Try again"; });
-});
+installReport();
 setInterval(() => on && !document.hidden && refresh(), POLL_MS);
 document.addEventListener("visibilitychange", () => on && !document.hidden && refresh());
 

@@ -3,6 +3,7 @@
 // job. The job lives here, not in a folder view, so browsing never stops it.
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
 import { h, i3, settle as settleSearch } from "./share-tools-v3.js";
+import { withClips } from "./share-viewer-parts-v3.js";
 
 const $ = (id) => document.getElementById(id);
 const GONE = new Set([404, 410]); // the ticket expired
@@ -29,9 +30,10 @@ export function judge(job, s, now) {
 export const percent = (job) => (job.total > 0 ? Math.min(100, Math.floor((job.sent / job.total) * 100)) : 0);
 
 export function totals(sel, selected, summary) {
-  const picked = [...(sel.all ? sel.except : selected).values()];
+  const chosen = [...(sel.all ? sel.except : selected).values()];
+  const picked = withClips(chosen);
   const bytes = picked.reduce((n, f) => n + f.size, 0);
-  if (!sel.all) return { n: picked.length, bytes };
+  if (!sel.all) return { n: chosen.length, bytes };
   return { n: Math.max(0, summary.files - picked.length), bytes: Math.max(0, summary.bytes - bytes) };
 }
 
@@ -49,8 +51,8 @@ const summary = () => base()?.summary;
 const count = (n) => n.toLocaleString("en-GB");
 const files = (n) => `${count(n)} file${n === 1 ? "" : "s"}`;
 
-// The server's "all" knows no filter and no search, so those select what is shown.
-const canAll = () => summary()?.files > 0 && api.filter() === "all" && !api.current().search;
+// The server's "all" knows no filter, search or favourites, so those select what is shown.
+const canAll = () => summary()?.files > 0 && api.filter() === "all" && !api.current().base;
 
 function button(cls, action, ...kids) {
   const el = h("button", cls, ...kids);
@@ -109,7 +111,7 @@ export function selectAll() {
     api.sel.all = true;
   } else {
     selectShown();
-    if (base()?.folders.some((f) => f.nextPageToken)) api.toast("Selected the files loaded so far", "This folder has more. Scroll to load them, then select all again.");
+    if (api.current()?.folders.some((f) => f.nextPageToken)) api.toast("Selected the files loaded so far", "This folder has more. Scroll to load them, then select all again.");
   }
   repaintTiles();
 }
@@ -133,8 +135,12 @@ export function moved() {
 const here = () => api.here()?.token || undefined;
 
 function downloadSelection() {
-  if (api.sel.all) return start({ all: true, folderToken: here(), except: [...api.sel.except.keys()] });
-  const picked = [...api.selected.values()].filter((f) => !f.downloadBlocked);
+  if (api.sel.all) return start({ all: true, folderToken: here(), except: withClips([...api.sel.except.values()]).map((f) => f.id) });
+  startFiles([...api.selected.values()]);
+}
+
+function startFiles(files) {
+  const picked = withClips(files).filter((f) => !f.downloadBlocked);
   if (!picked.length) return api.toast("Download blocked", "These files are not safe to share publicly.", "warn");
   start({ files: picked.map((f) => ({ dl: f.dl, name: f.name, size: f.size, mime: f.mime })) });
 }
@@ -321,9 +327,11 @@ function paintButtons(s) {
   $("select-title").textContent = $("label").textContent;
   const zip = api.allowZip() && !!base()?.folders.some((f) => f.files.length || f.subfolders?.length);
   $("select-toggle").hidden = !zip;
-  $("zip-all").hidden = !zip || !(s?.files > 0);
+  const picks = api.picks();
+  const all = picks ? { files: picks.length, bytes: picks.reduce((n, f) => n + f.size, 0) } : s;
+  $("zip-all").hidden = !zip || !(all?.files > 0);
   $("zip-all").disabled = !!job;
-  if (s) $("zip-all-text").textContent = `All · ${fmtBytes(s.bytes)}`;
+  if (all) $("zip-all-text").textContent = `All · ${fmtBytes(all.bytes)}`;
   const full = sel.all ? !sel.except.size : selected.size > 0 && selected.size >= (canAll() ? s.files : api.visible.size);
   $("select-all").hidden = full;
   $("select-none").hidden = !full;
@@ -359,7 +367,7 @@ export function install(engine) {
   document.body.classList.toggle("no-zip", !api.allowZip());
   $("select-toggle").addEventListener("click", enter);
   $("select-exit").addEventListener("click", leave);
-  $("zip-all").addEventListener("click", () => start({ all: true, folderToken: here() }));
+  $("zip-all").addEventListener("click", () => (api.picks() ? startFiles(api.picks()) : start({ all: true, folderToken: here() })));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && api.sel.on && !e.defaultPrevented) leave();
   });

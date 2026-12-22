@@ -63,17 +63,17 @@ export function fields(prefix) {
     return box;
   }
 
-  function select(name, label, options, hint) {
+  function select(name, label, options, more) {
     const el = control("select", name);
     for (const [value, words] of options) el.append(Object.assign(h("option", "", words), { value }));
-    return field(label, el, { hint });
+    return field(label, el, more);
   }
 
   return {
     control, field, text, toggle, access, password, select,
     closes: (word) => text("closes", "Closes on", { type: "date" }, { icon: "calendar", hint: `Open through this day, at most ${MAX_DAYS} days ahead. Leave it empty to keep the ${word} open.` }),
-    slug: () => text("slug", "Link address", { maxLength: 60, placeholder: "Made for you if empty" }, { hint: "The last part of the link. It can’t be changed later." }),
-    url: (name, label) => text(name, label, { type: "url", placeholder: "https://" }),
+    slug: () => text("slug", "Link address", { maxLength: 60, placeholder: "Made for you if empty" }, { icon: "link", hint: "The last part of the link. It can’t be changed later." }),
+    url: (name, label, icon) => text(name, label, { type: "url", placeholder: "https://" }, { icon }),
     colour: (name, label) => text(name, label, { type: "color" }, { after: [h("span", "a3-hex t-body-small")] }),
   };
 }

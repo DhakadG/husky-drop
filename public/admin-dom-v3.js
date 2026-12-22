@@ -39,6 +39,7 @@ export function tabs(list, opening = () => {}) {
       t.tabIndex = on ? 0 : -1;
       panel.hidden = !on;
       if (on && focus) t.focus();
+      if (on) t.scrollIntoView({ block: "nearest", inline: "nearest" }); // five tabs do not fit a phone
     }
   };
   list.addEventListener("click", (event) => {

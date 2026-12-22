@@ -55,6 +55,10 @@ body.admin3 { display: block; }
 .a3-pill .ico3 { width: 14px; height: 14px; }
 .a3-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .a3-tiles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-16); }
+.a3-notices { display: grid; gap: var(--space-8); }
+.a3-notices:empty { display: none; }
+.a3-notices .c-notice { max-width: none; }
+.a3-notices .c-notice__action { text-decoration: none; }
 .a3-tiles polyline { fill: none; stroke: var(--color-accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .a3-tiles .c-kpi-tile:not(.is-alert) .is-quiet, .a3-tiles .c-kpi-tile:not(.is-alert):last-child .c-kpi-tile-delta { color: var(--color-text-2); }
 .a3-tiles .c-kpi-tile-delta span { min-width: 0; overflow-wrap: anywhere; }
@@ -75,6 +79,8 @@ body.admin3 { display: block; }
 .a3-activity time { color: var(--color-text-2); white-space: nowrap; }
 .a3-first { width: 380px; max-width: 100%; padding-top: var(--space-24); display: flex; flex-direction: column; align-items: center; gap: var(--space-12); text-align: center; }
 .a3-first p { color: var(--color-text-2); }
+.a3-kura { display: grid; place-items: center; width: 100%; height: 220px; }
+.a3-kura img { width: 160px; height: 160px; }
 .a3-first-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-selection); color: var(--color-accent); }
 .a3-first-icon .ico3 { width: 28px; height: 28px; }
 
@@ -94,6 +100,10 @@ body.admin3 { display: block; }
   .a3-body { gap: var(--space-16); }
   .a3-panel:has(#home-chart) h2 { font: 500 14px/20px var(--font-sans); }
   .a3-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .a3-notices .c-notice { flex-wrap: wrap; }
+  .a3-notices .c-notice__text { flex: 1 1 200px; }
+  .a3-notices .c-notice__action { margin-left: auto; }
+  .a3-tiles .a3-storage { grid-column: 1 / -1; }
   .a3-tiles .c-kpi-tile { width: auto; padding: var(--space-12); gap: var(--space-4); }
   .a3-tiles .c-kpi-tile-value { font-size: 18px; line-height: 24px; }
   .a3-tiles .chart-svg, .a3-live .c-live-session:not(.is-stale) .c-live-session-pill { display: none; }

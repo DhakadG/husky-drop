@@ -20,8 +20,8 @@ import { Analytics } from "./live-analytics.js";
 import { DigestQueue } from "./live-digest.js";
 import { CompletionQueue } from "./live-completions.js";
 import { LOG_SCHEMA } from "./applog.js";
-import { IDENTITY_SCHEMA, identityMap, personKey, rememberIdentity } from "./people.js";
-import { SESSION_SCHEMA } from "./identity.js";
+import { IDENTITY_SCHEMA, identityMap, personKey, rememberIdentity, withVisitor } from "./people.js";
+import { SESSION_SCHEMA, upgradeBans } from "./identity.js";
 import { SUGGESTION_SCHEMA } from "./stitch.js";
 import { diagnosticsRoute } from "./live-diagnostics.js";
 import { applyPreviewReports, serialBatches } from "./previews.js";
@@ -101,6 +101,7 @@ export class LiveTracker {
       this.state.storage.sql?.exec(IDENTITY_SCHEMA);
       this.state.storage.sql?.exec(SESSION_SCHEMA);
       this.state.storage.sql?.exec(SUGGESTION_SCHEMA);
+      if (this.state.storage.sql) upgradeBans(this.state.storage.sql);
     } catch {}
     try {
       this.recentDone = (await this.state.storage.get(RECENT_DONE_KEY)) || [];
@@ -111,7 +112,7 @@ export class LiveTracker {
   }
 
   // Events that predate a device's Google sign-in get its e-mail on read.
-  withIdentity(events) {
+  withIdentity(events, among = events) {
     let ids;
     try {
       ids = identityMap(this.state.storage.sql);
@@ -120,7 +121,7 @@ export class LiveTracker {
     }
     // `k` is the person key the People tab uses (merges and aliases applied),
     // so an Activity card's "profile" finds the same person.
-    return events.map((e) => {
+    return withVisitor(events, among).map((e) => {
       if (!e) return e;
       const out = !e.e && e.d && ids.get(e.d) ? { ...e, e: ids.get(e.d).email, ei: 1 } : { ...e };
       out.k = personKey(e, ids);
@@ -163,7 +164,8 @@ export class LiveTracker {
       const before = /^\d{4}-\d{2}-\d{2}$/.test(beforeRaw) ? beforeRaw : dayKey(Date.now());
       const days = clamp(Number(url.searchParams.get("days")) || 3, 1, 14);
       const out = this.analytics.eventDays(before, days);
-      if (out?.days) for (const day of out.days) day.events = this.withIdentity(day.events || []);
+      const all = out?.days.flatMap((day) => day.events) || []; // an upload can run past midnight
+      if (out) for (const day of out.days) day.events = this.withIdentity(day.events, all);
       return out ? reply(out) : reply({ error: "bad before date" }, 400);
     }
 

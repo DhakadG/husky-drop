@@ -1,0 +1,443 @@
+// The owner's library (/library): addresses, loading and paging.
+import { api, whenSignedOut } from "./admin-api-v3.js";
+import { $, h, i3 } from "./admin-dom-v3.js";
+import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
+import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
+import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
+import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
+import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
+import { faces } from "./library-people-v3.js";
+import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
+import { readAsk, writeAsk } from "./library-search-data-v3.js";
+import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
+import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
+import { ago } from "./admin-data-v3.js";
+import { FILE_ORDER, needsAll } from "./share-order-v3.js";
+import { paintAvatar } from "./owner-photo-v3.js";
+
+const LISTS = {
+  shared: { name: "Shared with me", line: "Folders other people shared with you. Arukura can open them but not change them." },
+  videos: { name: "Videos", line: "" },
+  timeline: { name: "Timeline" },
+  search: { name: "Search" },
+  people: { name: "People" },
+  favourites: { name: "Favourites" },
+  duplicates: { name: "Duplicates" },
+};
+const isFound = (id) => ["timeline", "search", "people", "favourites", "duplicates"].includes(id); // answered from the index
+const CARDS_AT_ONCE = 4;
+const SIZES = ["S", "M", "L"];
+
+// One entry per address, so Back is instant and lands where the page was.
+const seen = new Map();
+let now = null;
+
+const store = {
+  get: (key, fallback) => {
+    try {
+      return localStorage.getItem(key) || fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set: (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      console.warn("The choice lasts until the page is closed.", error);
+    }
+  },
+};
+let size = SIZES.includes(store.get("b3-size")) ? store.get("b3-size") : "M";
+
+const isList = (id) => Object.hasOwn(LISTS, id);
+const listUrl = (view, cursor = "") => `/api/library/list?${new URLSearchParams({ folder: view.id, order: view.order, ...(cursor ? { cursor } : {}) })}`;
+
+// ---- Folder cards: a count and a picture each, a few at a time ----
+
+async function fillCards(view) {
+  const next = view.cards.find((c) => !c.asked && !c.folder.locked);
+  if (!next || view !== now) return;
+  next.asked = true;
+  try {
+    next.paint(await api(`/api/library/card?folder=${encodeURIComponent(next.folder.id)}`));
+  } catch (error) {
+    console.warn("No count for a folder card.", error.message);
+  }
+  return fillCards(view);
+}
+
+// ---- Drawing ----
+
+function draw(view) {
+  if (view !== now) return;
+  if (view.ask) drawIndexed(view);
+  else drawFolder(view);
+  $("select").hidden = $("view").hidden;
+  paintSelection();
+  for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
+}
+
+function drawFolder(view) {
+  $("bones").hidden = true;
+  $("stage").replaceChildren();
+  $("order").hidden = $("order-done").hidden = !ordering(view.head);
+  if (!$("order").hidden) return drawOrder(view.head, view.cards, !!view.next);
+  const files = view.files.filter(here);
+  if (view.sort) files.sort(FILE_ORDER[view.sort]);
+  const more = !!view.next;
+  contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size);
+  $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
+  $("more").hidden = !more;
+  sortButton(view.head, view.list ? "" : view.sort);
+  $("sort-box").hidden = view.list || !!view.sort || (!more && view.folders.length + files.length < 2);
+  $("view").hidden = $("grid").hidden;
+  if (!more && !view.folders.length && !files.length) empty(view);
+  else drawRecent(view);
+}
+const here = (f) => !gone.has(idForTrash(f));
+
+function drawIndexed(view) {
+  if (view.id === "duplicates") {
+    drawDuplicates(view, () => draw(view));
+    return countDuplicates();
+  }
+  drawFound(view, size, () => draw(view));
+  $("faces").hidden = view.id !== "people" || !index.data;
+  $("faces").replaceChildren(...($("faces").hidden ? [] : faces(view.ask, () => select(true))));
+  $("view").hidden = $("months").hidden;
+}
+
+function drawRecent(view) {
+  const show = view.id === "root" && !view.next && !!view.recent?.length && $("grid").hidden;
+  $("recent-title").hidden = !show;
+  $("cards-title").hidden = !show;
+  if (!show) return;
+  photos(pairUp(view.recent.filter(here)), size);
+  $("view").hidden = false;
+}
+
+const EMPTY = {
+  shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
+  videos: ["No videos yet", "Videos anywhere in your Drive show here."],
+};
+function empty(view) {
+  const [title, body] = EMPTY[view.id] || ["Nothing in this folder yet", "Add photos in Google Drive, or send a drop link to collect them."];
+  const up = !view.list && crumbs(view.head).at(-2);
+  const acts = [];
+  if (up) {
+    const a = Object.assign(h("a", "c-button is-secondary", `Back to ${up.name}`), { href: address(up.id) });
+    a.dataset.go = "";
+    acts.push(a);
+  }
+  if (view.head.canAdd) {
+    const ask = Object.assign(h("button", "c-button is-secondary", i3("inbox"), "Collect photos here"), { type: "button" });
+    ask.addEventListener("click", openCollect);
+    acts.push(ask);
+  }
+  if (view.head.link) acts.push(Object.assign(h("a", "c-button is-primary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
+  stage(view.id === "videos" ? "video" : "folder", title, body, acts);
+}
+
+function stage(icon, title, body, acts) {
+  $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
+}
+
+const FAILED = {
+  access: ["lock", "Can’t open this folder", "It was deleted, or it is not shared with you."],
+  slow: ["clock", "Google Drive is busy", "It asked us to slow down. Try again in a minute."],
+  disconnected: ["drive", "Arukura can’t reach your Drive", "Google took back Arukura’s access, or the sign-in ran out. Drop links and shares stop working until you connect it again."],
+};
+function failed(view, error) {
+  if (view !== now || error.status === 401) return;
+  const [icon, title, body] = FAILED[error.code] || ["alert", "Can’t load this folder", "Check your connection and try again."];
+  $("bones").hidden = true;
+  $("title").textContent = view.head?.name || "Library";
+  const again = Object.assign(h("button", "c-button is-secondary", i3("retry"), "Try again"), { type: "button" });
+  again.addEventListener("click", () => load(view));
+  const settings = Object.assign(h("a", "c-button is-primary", "Open settings"), { href: "/admin/settings?ui=3" });
+  stage(icon, title, body, error.code === "disconnected" ? [settings, again] : [again]);
+}
+
+// ---- The line at the top: Drive asked us to wait, or there is no network ----
+
+const WAIT_S = 40;
+let waiting = 0;
+function banner(tone, icon, text, ...acts) {
+  $("banner").replaceChildren(...(text ? [h("div", `c-notice is-${tone}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text t-body-small", text), ...acts)] : []));
+}
+
+function waitForDrive(again) {
+  clearInterval(waiting);
+  let left = WAIT_S;
+  const go = Object.assign(h("button", "c-button is-ghost is-s", "Retry now"), { type: "button" });
+  const askAgain = () => {
+    clearInterval(waiting);
+    banner();
+    again().catch(console.error); // both callers show their own errors
+  };
+  go.addEventListener("click", askAgain);
+  const say = () => `Google Drive is slowing Arukura down (too many requests). Trying again in ${left} s; what loaded stays.`;
+  banner("warn", "clock", say(), go);
+  waiting = setInterval(() => {
+    left -= 1;
+    if (left <= 0) return askAgain();
+    $("banner").querySelector(".c-notice__text").textContent = say();
+  }, 1000);
+}
+
+function network() {
+  clearInterval(waiting);
+  if (navigator.onLine) return banner();
+  banner("warn", "wifi-off", now?.at ? `You’re offline. Loaded ${ago(now.at)}; what you see stays here.` : "You’re offline. What is loaded stays here.");
+}
+addEventListener("online", network);
+addEventListener("offline", network);
+
+// ---- Loading ----
+
+function clear(view) {
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange"]) $(id).hidden = true;
+  $("notes").replaceChildren();
+  $("stage").replaceChildren();
+  $("title").textContent = view.head?.name || "";
+  $("sum").textContent = "";
+  trail(view.head);
+  bones(!isList(view.id));
+  $("bones").hidden = false;
+}
+
+// A shared folder has the order its guests see. Whether it is shared shows only with
+// the answer, so a long folder is asked for again when the order differs.
+async function firstPage(view) {
+  const page = await api(listUrl(view));
+  view.sort = view.list ? "" : await guestSort(page.folder);
+  if (!view.sort || !page.next || orderFor(view.sort) === view.order) return page;
+  view.order = orderFor(view.sort);
+  return api(listUrl(view));
+}
+
+async function load(view) {
+  clear(view);
+  try {
+    // The week's photos are an extra: without them the folders still show.
+    const recent = view.id === "root" ? api("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
+    const page = await firstPage(view);
+    Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(folderCard), loaded: true });
+    if (view === now) {
+      trail(view.head);
+      document.title = `${view.head.name} · Arukura`;
+    }
+    draw(view);
+    if (recent) view.recent = await recent;
+    if (recent) draw(view);
+  } catch (error) {
+    failed(view, error);
+    if (view === now && error.code === "slow") waitForDrive(() => load(view));
+  }
+}
+
+async function loadMore() {
+  const view = now;
+  if (!view?.next || view.busy) return;
+  if (view.ask) {
+    view.limit += PHOTOS_AT_ONCE;
+    draw(view);
+    return watch();
+  }
+  view.busy = true;
+  const button = $("more-go");
+  button.disabled = true;
+  button.textContent = "Loading…";
+  try {
+    const page = await api(listUrl(view, view.next));
+    view.folders.push(...page.folders);
+    view.files.push(...page.files);
+    view.cards.push(...page.folders.map(folderCard));
+    view.next = page.next;
+    view.stuck = false;
+    draw(view);
+  } catch (error) {
+    console.warn("The next page did not load.", error.message);
+    view.stuck = true; // scrolling must not ask again on its own
+    if (view === now && error.code === "slow") waitForDrive(loadMore);
+  }
+  view.busy = false;
+  if (view !== now) return;
+  button.disabled = false;
+  button.textContent = view.stuck ? "That didn’t load. Try again" : "Load more";
+  if (view.next && !view.stuck) watch(); // the button may still be on screen
+}
+
+const edge = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !now?.stuck && loadMore(), { rootMargin: "600px" });
+function watch() {
+  // The time taken and the order of the folders need the whole list.
+  if (now?.next && (needsAll(now.sort) || ordering(now.head)) && !now.stuck) return loadMore();
+  edge.unobserve($("more"));
+  edge.observe($("more"));
+}
+
+// ---- Addresses ----
+
+function mark(id) {
+  const top = now.head?.top === "shared" ? "shared" : "root";
+  const section = address(isList(id) ? id : top);
+  for (const a of document.querySelectorAll(".c-library-rail a, .c-library-tab-bar a")) {
+    const href = a.getAttribute("href");
+    if (!a.closest("li, .c-library-tab-bar")) continue; // the brand is not a section
+    if (href === section || href === address(id)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  // On a phone the other pages are inside More.
+  $("more-open").ariaCurrent = [...$("more-box").querySelectorAll("a")].some((a) => [section, address(id)].includes(a.getAttribute("href"))) ? "page" : null;
+}
+
+// The view of an address, made once and kept for Back.
+function viewOf(id) {
+  const order = $("sort").value;
+  const ask = isFound(id) ? readAsk({ timeline: "", favourites: "fav=1" }[id] ?? location.search) : null;
+  const list = isList(id);
+  const group = (id === "duplicates" && new URLSearchParams(location.search).get("group")) || "";
+  const key = `${id} ${group} ${ask ? writeAsk(ask) : list ? "" : order}`;
+  if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, group, limit: PHOTOS_AT_ONCE, loaded: true }) });
+  return seen.get(key);
+}
+
+function tellSearch({ id, ask }) {
+  document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
+  showAsk(ask || readAsk(""));
+  if (!ask) return;
+  if (id !== "favourites") remember(ask);
+  openIndex();
+}
+
+async function show({ focus = false } = {}) {
+  const id = route(location.pathname);
+  if (!id) return location.replace("/library");
+  if (now) now.scroll = now.top || 0;
+  select(false);
+  now = viewOf(id);
+  network();
+  tellSearch(now);
+  forgetTiles();
+  $("more-go").textContent = "Load more";
+  $("more-go").disabled = false;
+  mark(id);
+  if (now.loaded) {
+    clear(now);
+    document.title = `${now.head.name} · Arukura`;
+    draw(now);
+    scrollTo(0, focus ? 0 : now.scroll);
+  } else {
+    scrollTo(0, 0);
+    const view = now;
+    await load(view);
+    if (view !== now) return; // the owner has moved on
+    mark(id);
+  }
+  if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
+  viewerPage();
+  watch();
+}
+
+document.addEventListener("click", (event) => {
+  const a = event.target.closest("a[data-go]");
+  if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goTo(a.getAttribute("href"));
+});
+function goTo(href) {
+  if (href !== location.pathname + location.search) history.pushState(null, "", href);
+  $("more-box").close();
+  show({ focus: true });
+}
+history.scrollRestoration = "manual";
+addEventListener("popstate", () => viewerStep() || show());
+addEventListener("scroll", () => now && (now.top = scrollY), { passive: true });
+
+$("more-go").addEventListener("click", () => {
+  if (now) now.stuck = false;
+  loadMore();
+});
+$("sort").value = ["new", "old", "size"].includes(store.get("b3-sort")) ? store.get("b3-sort") : "name";
+$("sort").addEventListener("change", () => {
+  store.set("b3-sort", $("sort").value);
+  show();
+});
+function sizeLabel() {
+  $("view").lastElementChild.textContent = `View · ${size}`;
+  $("view").setAttribute("aria-label", `Photo size: ${{ S: "small", M: "medium", L: "large" }[size]}. Change it`);
+}
+$("view").addEventListener("click", () => {
+  size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length];
+  store.set("b3-size", size);
+  sizeLabel();
+  layout(size);
+});
+let wide = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  if (width === wide) return;
+  wide = width;
+  layout(size);
+  if (now?.loaded) trail(now.head);
+}).observe($("title").closest("main"));
+
+// ---- The rail ----
+
+function rail(d) {
+  $("rail-name").textContent = d.name || "Owner";
+  paintAvatar($("rail-avatar"), (d.name || "O")[0].toUpperCase(), d.photo);
+  $("rail-folders").replaceChildren(...d.folders.map((f) => {
+    const a = Object.assign(h("a", "c-rail-sublink", i3("folder"), h("span", "", f.name)), { href: address(f.id), title: f.name });
+    a.dataset.go = "";
+    return h("li", "", a);
+  }));
+  $("rail-storage").hidden = !d.quota;
+  if (!d.quota) return mark(now?.id);
+  const used = `${fmtBytes(d.quota.usage)}${d.quota.limit ? ` of ${fmtBytes(d.quota.limit)}` : ""} used`;
+  const bar = Object.assign(h("progress", "c-rail-storage-bar", used), { value: d.quota.usage, max: d.quota.limit });
+  bar.setAttribute("aria-label", "Drive storage");
+  $("more-storage").textContent = used;
+  $("rail-storage").replaceChildren(h("div", "c-rail-storage-head", i3("drive"), h("span", "", "Drive storage")), ...(d.quota.limit ? [bar] : []), h("span", "c-rail-storage-meta", used));
+  mark(now?.id);
+}
+
+$("more-open").addEventListener("click", () => $("more-box").showModal());
+$("more-box").addEventListener("click", (event) => event.target === $("more-box") && $("more-box").close());
+// On a phone a sheet also closes when its top is pulled down, by the same button.
+for (const head of document.querySelectorAll(".b3-sheet-head")) {
+  let from = Infinity;
+  head.addEventListener("pointerdown", (event) => (from = event.pointerType === "touch" ? event.clientY : Infinity));
+  head.addEventListener("touchend", (event) => event.changedTouches[0].clientY - from > 40 && head.querySelector("button").click());
+}
+startSelection({ redraw: () => draw(now), folder: () => (now?.head?.canAdd ? now.head : null), name: () => now?.head?.name || $("title").textContent, person: () => (now?.ask?.who.length === 1 && index.data?.people.find((p) => p.id === now.ask.who[0])) || null });
+startArrange({
+  head: () => (now && !now.list ? now.head : null),
+  folders: () => now.folders,
+  picked: onlyPicked,
+  go: goTo,
+  again(all, href) {
+    if (!all) return draw(now);
+    seen.clear();
+    if (href) history.replaceState(null, "", href);
+    return show();
+  },
+});
+startViewer({ title: () => $("title").textContent, more: loadMore });
+startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
+readFavs().catch(console.error);
+whenIndexed(() => {
+  indexChanged();
+  countDuplicates();
+  if (now?.ask && index.state !== "off") draw(now);
+});
+
+whenSignedOut(() => {
+  document.body.dataset.screen = "out";
+  $("out-title").focus();
+});
+sizeLabel();
+show();
+api("/api/library/home").then(rail, (error) => console.warn("The side bar stays short.", error.message));

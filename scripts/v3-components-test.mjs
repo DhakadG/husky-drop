@@ -35,5 +35,19 @@ const sprite = await read("public/icons-v3.svg");
 const ids = new Set([...sprite.matchAll(/<symbol id="([a-z0-9-]+)"/g)].map((m) => m[1]));
 const users = [...(await readdir(new URL("public/", root))).filter((f) => /\.(html|js)$/.test(f)).map((f) => `public/${f}`),
   ...(await readdir(new URL("test/dev-fixtures/v3/", root))).map((f) => `test/dev-fixtures/v3/${f}`)];
-for (const f of users) for (const [, n] of (await read(f)).matchAll(/icons-v3\.svg#([a-z0-9-]+)/g)) assert.ok(ids.has(n), `${f}: icons-v3.svg#${n} does not exist`);
+const texts = await Promise.all(users.map(async (f) => [f, await read(f)]));
+for (const [f, text] of texts) {
+  for (const [, n] of text.matchAll(/icons-v3\.svg#([a-z0-9-]+)/g)) assert.ok(ids.has(n), `${f}: icons-v3.svg#${n} does not exist`);
+  if (f.endsWith("-v3.js")) for (const [, n] of text.matchAll(/(?:\bi3\(|\bicon: )"([a-z0-9-]+)"/g)) assert.ok(ids.has(n), `${f}: icon ${n} does not exist`);
+}
+// Motion is an extra: every page with the shared messages has it, and it goes quiet when the system asks.
+for (const [f, text] of texts) if (/public\/(share|drop|admin|library)-v3\.html/.test(f)) assert.match(text, /v3-motion\.css/, `${f}: v3-motion.css is not linked`);
+const motion = await import(new URL("public/motion-v3.js", root));
+globalThis.matchMedia = () => ({ matches: true });
+let moved = 0;
+const node = { animate: () => { moved += 1; }, getBoundingClientRect: () => ({ width: 1, height: 1, left: 0, top: 0, bottom: 1 }) };
+motion.play(node, [{}, {}]);
+motion.glide([node])();
+motion.fly(null, null, null, { viewer: node });
+assert.equal(moved, 0, "reduced motion: nothing moves");
 console.log(`v3-components-test: ok (${files.length} files)`);

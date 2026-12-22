@@ -1,39 +1,44 @@
+import { paintAvatar } from "./owner-photo-v3.js";
 import { showState, stateKind } from "./state-v3.js";
 import * as tools from "./share-tools-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 
 import * as zip from "./share-zip-v3.js";
+import { editProfile, letter, readProfile } from "./v3-profile.js";
+import * as favs from "./share-favs-v3.js";
+import { installReport } from "./report-v3.js";
+import { startSlideshow } from "./share-slideshow-v3.js";
+import * as live from "./share-live-v3.js";
+import * as fresh from "./share-new-v3.js";
+import * as offline from "./share-offline-v3.js";
+import * as comments from "./share-comments-v3.js";
 
-export { tools, zip };
+export { comments, favs, fresh, live, offline, tools, zip };
+export { pairLive } from "./share-viewer-parts-v3.js";
 
 // The Arukura v3 gallery (share-v3.html). share.js still owns the flow; this
 // module paints the v3 owner line, gate, album head, folder cards and the
 // loading, empty and error blocks. share.js imports it on the v3 page only.
 
 const $ = (id) => document.getElementById(id);
+$("play-all").addEventListener("click", () => startSlideshow());
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
 export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
 
-function report(event) {
-  const button = event.currentTarget; // the footer link, or the button on a state page
-  const label = button.querySelector("span") || button;
-  button.disabled = true;
-  fetch("/api/client-error", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ linkId: location.pathname.split("/")[2] || "", name: "manual-report", message: document.title, url: location.pathname }),
-  })
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); label.textContent = "Report sent"; })
-    .catch(() => { button.disabled = false; label.textContent = "Couldn’t send. Try again"; });
-}
-$("report-btn").addEventListener("click", report);
+const report = installReport();
 
-const offline = (on) => $("offline-note").classList.toggle("hidden", !on);
-addEventListener("offline", () => offline(true));
-addEventListener("online", () => offline(false));
-offline(!navigator.onLine);
-$("offline-close").addEventListener("click", () => offline(false));
+const noNetwork = (on) => $("offline-note").classList.toggle("hidden", !on);
+addEventListener("offline", () => noNetwork(true));
+addEventListener("online", () => {
+  const text = $("offline-text");
+  const said = text.textContent;
+  if ($("offline-note").classList.contains("hidden") || said === "Back online") return;
+  text.textContent = "Back online";
+  setTimeout(() => { text.textContent = said; if (navigator.onLine) noNetwork(false); }, 2000);
+});
+noNetwork(!navigator.onLine);
+$("offline-close").addEventListener("click", () => noNetwork(false));
 
 let locked = 0;
 const syncUnlock = () => { $("pin-go").disabled = locked > 0 || !$("pin").value.trim(); };
@@ -52,8 +57,12 @@ export function showGone(status, meta) {
 }
 
 export function paintOwner(meta) {
+  if (meta.offline) { // sw.js answered from the copy on this device
+    $("offline-text").textContent = "You’re offline. This is your saved copy.";
+    noNetwork(true);
+  }
   const initial = (meta.ownerName || meta.label || "?").trim().charAt(0).toUpperCase();
-  for (const el of document.querySelectorAll(".g3-initial")) el.textContent = initial;
+  for (const el of document.querySelectorAll(".g3-initial")) paintAvatar(el, initial, meta.ownerPhoto);
   for (const el of document.querySelectorAll(".g3-album")) el.textContent = meta.label;
   for (const el of document.querySelectorAll(".g3-shared")) el.textContent = meta.ownerName ? `Shared by ${meta.ownerName}` : "Shared with you";
   paintHead(meta, [meta]); // so the album has its name while the first listing loads
@@ -173,6 +182,7 @@ export const SKELETON = `<div class="g3-skeleton"><div class="is-folders">${'<sp
 
 // A file with no thumbnail (or one that failed): icon, type and name.
 export function noPreview(file, kind) {
+  if (file.thumb && offline.away()) return h("div", "file-ico g3-nopreview o3-lost", i3("wifi-off"), h("span", "", "Not saved offline"));
   const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1].toUpperCase() || kind;
   return h(
     "div", "file-ico g3-nopreview",
@@ -182,7 +192,28 @@ export function noPreview(file, kind) {
   );
 }
 
+// After every drawing of a listing.
+export function painted(current) {
+  live.sync(current);
+  fresh.sync();
+  offline.sync();
+}
+
+// One edit at a time, and its result everywhere the guest's name stands.
+export async function profileOf(viewer, edit) {
+  const saved = await edit();
+  if (!saved) return null;
+  viewer.name = saved.name;
+  $("account-name").textContent = `Signed in as ${saved.name}`;
+  paintAvatar($("account-face"), letter(saved.name), saved.photo);
+  return saved;
+}
+
 export function paintAccount(viewer, switchAccount) {
+  const face = (mine) => paintAvatar($("account-face"), letter(mine.name || viewer.email), mine.photo);
+  face(viewer);
+  readProfile().then((mine) => mine && face(mine));
+  $("account-edit").onclick = () => profileOf(viewer, editProfile);
   $("account-line").hidden = false;
   $("account-name").textContent = `Signed in as ${viewer.name || viewer.email}`;
   $("account-switch").onclick = () => switchAccount($("account-switch"), $("account-err"));

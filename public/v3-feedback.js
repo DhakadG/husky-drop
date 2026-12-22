@@ -29,17 +29,35 @@ function makeIcon(name) {
   return svg;
 }
 
+// Runs `done` after `ms`, but not while the pointer or the focus is on `root`.
+function countdown(root, ms, done) {
+  const on = new Set();
+  let left = ms;
+  let since = 0;
+  let timer = 0;
+  const run = () => { since = Date.now(); timer = setTimeout(done, left); };
+  const hold = (e) => { if (!on.size) { clearTimeout(timer); left -= Date.now() - since; } on.add(e.type); root.classList.add("is-held"); };
+  const release = (type) => () => { if (on.delete(type) && !on.size) { root.classList.remove("is-held"); run(); } };
+  for (const [start, end] of [["pointerenter", "pointerleave"], ["focusin", "focusout"]]) {
+    root.addEventListener(start, hold);
+    root.addEventListener(end, release(start));
+  }
+  root.style.setProperty("--ms", `${ms}ms`);
+  run();
+  return () => { clearTimeout(timer); on.clear(); };
+}
+
 export function toast(message, { kind = "done", action, onAction, ms = 5000 } = {}) {
   const region = getRegion();
   const root = el("div", `c-toast is-${kind}`);
   const body = el("div", "c-toast__body");
   body.append(makeIcon(ICONS[kind] || ICONS.done), el("span", "c-toast__text", String(message ?? "")));
   let closed = false;
-  let timer = 0;
+  let stop = () => {};
   const dismiss = () => {
     if (closed) return;
     closed = true;
-    clearTimeout(timer);
+    stop();
     root.remove();
   };
   const label = action || (kind === "undo" ? "Undo" : "");
@@ -56,7 +74,7 @@ export function toast(message, { kind = "done", action, onAction, ms = 5000 } = 
     root.appendChild(progress);
   }
   region.appendChild(root);
-  if (ms > 0) timer = setTimeout(dismiss, ms);
+  if (ms > 0) stop = countdown(root, ms, dismiss);
   return dismiss;
 }
 

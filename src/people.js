@@ -78,19 +78,34 @@ export function personKey(record, ids) {
   return a ? `email:${a}` : raw;
 }
 
+// The tracker writes "file" and "sessionclose" itself, long after the guest's
+// request, so they only name the upload session. The "start" event of that
+// session came from the guest's browser and knows the device and account.
+export function withVisitor(records, among = records) {
+  const session = (r) => `${r.s} ${r.si}`; // the browser picks the id, so two links can have the same one
+  // A browser can use one id for days, under another account: the start that came last before the upload counts.
+  const starts = Map.groupBy(among.filter((r) => r?.t === "start" && r.si).sort((a, b) => b.at - a.at), session);
+  const startOf = (r) => starts.get(session(r))?.find((s) => s.at <= r.at);
+  return records.map((r) => {
+    const from = r && !r.d && !r.p && !r.e && r.si && startOf(r);
+    return from ? { ...r, d: from.d, p: from.p, e: from.e, c: r.c || from.c } : r;
+  });
+}
+const parsed = (rows) => withVisitor(rows.flatMap((row) => {
+  try {
+    return [JSON.parse(row.record_json)];
+  } catch {
+    return [];
+  }
+}));
+
 // Inside the DO: fold every event of the last `days` into profiles.
 export function buildPeople(sql, days = 90) {
   const ids = identityMap(sql);
   const since = Date.now() - days * 86400e3;
   const rows = sql.exec("SELECT record_json FROM activity_events WHERE at >= ? ORDER BY at DESC", since).toArray();
   const people = new Map();
-  for (const row of rows) {
-    let r;
-    try {
-      r = JSON.parse(row.record_json);
-    } catch {
-      continue;
-    }
+  for (const r of parsed(rows)) {
     const key = personKey(r, ids);
     if (!key) continue;
     const p = people.get(key) || { key, emails: new Set(), names: new Set(), devices: new Map(), places: new Set(), first: r.at, last: r.at, events: 0, dropOpens: 0, uploads: 0, bytes: 0, shareOpens: 0, views: 0, downloads: 0, errors: 0, links: new Map(), shares: new Map() };
@@ -113,6 +128,7 @@ export function buildPeople(sql, days = 90) {
       p.bytes += Number(r.b) || 0;
     }
     if (r.t === "clienterror") p.errors += 1;
+    if (r.t === "clienterror" || (r.t === "lock" && r.s)) p.problem ||= { t: r.t, s: r.s, l: r.l, at: r.at };
     if (r.s && kind !== "admin") {
       const bucket = kind === "share" ? p.shares : p.links;
       const entry = bucket.get(r.s) || { slug: r.s, label: r.l || r.s, events: 0, last: 0, files: 0, bytes: 0 };
@@ -136,13 +152,7 @@ export function personEvents(sql, key, limit = 300) {
   const ids = identityMap(sql);
   const rows = sql.exec("SELECT record_json FROM activity_events ORDER BY at DESC LIMIT 20000").toArray();
   const out = [];
-  for (const row of rows) {
-    let r;
-    try {
-      r = JSON.parse(row.record_json);
-    } catch {
-      continue;
-    }
+  for (const r of parsed(rows)) {
     if (personKey(r, ids) === key) {
       out.push(r);
       if (out.length >= limit) break;

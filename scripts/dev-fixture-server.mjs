@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serveAdminFixture } from "../test/dev-fixtures/admin-fixture.mjs";
+import { libraryFixture } from "../test/dev-fixtures/library-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, "public");
@@ -130,8 +131,19 @@ const GALLERY_META = {
   theme: {},
   appName: "LostHusky's DropBox",
 };
+const ASHA = { name: "Asha Rao", email: "asha@example.com", picture: "" };
 const GALLERY_STATES = {
   "fx-album": {},
+  "fx-favs": {}, // starts with 3 favourites, one of them inside a folder
+  "fx-talk": { comments: true }, // 4 comments on the first photo
+  "fx-me": { comments: true, viewer: { ...ASHA } }, // the same, signed in with Google
+  "fx-talkoff": { comments: false }, // the owner turned them off
+  "fx-talkfail": { comments: true }, // comments load but cannot be sent
+  "fx-favsfail": {}, // hearts cannot be saved
+  "fx-order": { sort: "custom" }, // the last folder comes first
+  "fx-live": {}, // Live Photos
+  "fx-new": {}, // every fourth photo came an hour ago; the last visit is what the browser keeps
+  "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
   "fx-pin": { requiresPin: true },
   "fx-locked": { requiresPin: true },
   "fx-signin": { requiresAuth: true },
@@ -145,7 +157,7 @@ const GALLERY_STATES = {
   "fx-offline": {},
   "fx-error": {},
   "fx-missing": {},
-  "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12) },
+  "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12), ownerContact: "https://example.com/lena" },
   "fx-paused": { state: "paused" },
   "fx-archived": { state: "archived" },
   "fx-redirect": { mode: "redirect" },
@@ -163,6 +175,8 @@ const SHARE_POST_PATHS = new Set([
   "/api/share/redirect",
   "/api/share/list",
   "/api/share/search",
+  "/api/share/favs",
+  "/api/share/comments",
   "/api/share/summary",
   "/api/share/refresh-dl",
   "/api/share/file-info",
@@ -366,6 +380,22 @@ function galleryRecord(n, videoSize, odd = {}) {
   };
 }
 
+// The clip of photo `n`, as an iPhone names it.
+const pairOf = (n, videoSize, dl) => {
+  const clip = galleryRecord(n + 500, videoSize, { name: `IMG_${2000 + n}.MOV`, ...(dl && { dl }) });
+  clip.type = clip.listing.mime = "video/quicktime";
+  return clip;
+};
+
+const ready = (record) => {
+  Object.assign(record.listing, { preview: fixtureMediaPath("h264-video"), previewExpiresAt: FAR_FUTURE, previewState: "ready" });
+  return record;
+};
+const waiting = (record) => {
+  record.listing.previewState = "queued";
+  return record;
+};
+
 // folderToken -> contents; "" is the root.
 function buildGallery(videoSize) {
   const photos = (from, count) => Array.from({ length: count }, (_, i) => galleryRecord(from + i));
@@ -382,14 +412,18 @@ function buildGallery(videoSize) {
   ];
   const videos = (from) => [galleryRecord(from, videoSize), galleryRecord(from + 1, videoSize)]; // ids >= 300: 16:9 thumbs
   return new Map([
-    ["", { fid: "", name: "Himachal trip 2026", files: [...named(photos(0, 24)), ...videos(302)], subfolders: ["day1", "day2", "day3", "videos"] }],
+    ["", { fid: "", name: "Himachal trip 2026", files: [...named(photos(0, 24)), ...videos(302).map(ready)], subfolders: ["day1", "day2", "day3", "videos"] }],
     ["fx:day1", { fid: "fx-day1", name: "Day 1 · Manali", files: named(photos(100, 8)), subfolders: ["oldtown"] }],
     ["fx:oldtown", { fid: "fx-oldtown", name: "Old town", files: photos(150, 4), subfolders: [] }],
     ["fx:day2", { fid: "fx-day2", name: "Day 2 · Solang", files: [...photos(200, 6), ...odd], subfolders: [] }],
     ["fx:day3", { fid: "fx-day3", name: "Day 3 · Kasol", files: [], subfolders: [] }],
+    ["fx:live", { fid: "", name: "Himachal trip 2026", files: [ // Live Photos: a still and its clip
+      ...photos(180, 7), pairOf(181, videoSize), pairOf(184, videoSize), pairOf(185, videoSize, `${THUMB_PREFIX}gone.svg`), // the last clip fails
+    ], subfolders: [] }],
     ["fx:videos", { fid: "fx-videos", name: "Videos", files: [
       ...videos(300),
       galleryRecord(304, videoSize, { name: "VID_0400.MKV", dl: `${THUMB_PREFIX}304.svg` }), // served, but not a video
+      waiting(galleryRecord(306, videoSize, { name: "VID_0322.MOV", dl: `${THUMB_PREFIX}306.svg` })), // its preview is still being made
       galleryRecord(305, videoSize, { name: "VID_0401.mp4", dl: `${THUMB_PREFIX}gone.svg` }), // the download fails
     ], subfolders: [] }],
   ]);
@@ -562,20 +596,71 @@ function galleryList(gallery, slug, folderToken) {
   if (slug === "fx-listslow") return null; // never answered
   const flaky = slug === (folderToken ? "fx-deeperr" : "fx-loadonce");
   if (slug === "fx-loaderr" || (flaky && failsThisTime(`${slug} ${folderToken}`))) return [500, { error: "internal error" }];
-  const folder = gallery.get(folderToken);
+  const folder = gallery.get(slug === "fx-live" ? "fx:live" : folderToken);
   if (!folder) return NO_FOLDER;
   const { files, subfolders } = slug === "fx-empty" ? { files: [], subfolders: [] } : folder;
   return [200, {
     folders: [{
       index: 0, fid: folder.fid, name: folder.name, nextPageToken: "", loadedCount: files.length, hasMore: false,
       files: files.map((file) => file.listing),
-      subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}` })),
+      subfolders: subfolders.map((key) => ({ fid: `fx-${key}`, name: gallery.get(`fx:${key}`).name, ls: `fx:${key}`, ...(slug === "fx-order" && { pos: subfolders.length - subfolders.indexOf(key) }) })),
     }],
     allowZip: true,
+    now: Date.now(),
   }];
 }
 
+const HOUR = 3_600_000;
+const isLate = (file) => Number(file.id.split("-")[1]) % 4 === 0;
+const withAdded = (file) => ({ ...file, added: Date.now() - (isLate(file) ? 1 : 24 * 30) * HOUR });
+function newList(gallery, token) {
+  const [, answer] = galleryList(gallery, "fx-new", token);
+  answer.folders[0].files = answer.folders[0].files.map(withAdded);
+  return [200, answer];
+}
+function newFiles(gallery, since, from = 0) {
+  const files = searchGallery(gallery, "").files.map(withAdded).filter((file) => file.added > since);
+  return [200, { indexed: true, total: files.length, files: files.slice(from, from + 200) }];
+}
+
+const PAGE = 3;
+function pagedList(gallery, from, token) {
+  const [, { folders: [folder], allowZip }] = galleryList(gallery, "fx-paged", token);
+  const files = folder.files.map((f, i) => ({ ...f, taken: Date.UTC(2026, 11, 1 + ((i * 5) % 11)) }));
+  const next = from + PAGE < files.length ? String(from + PAGE) : "";
+  return [200, { folders: [{ ...folder, files: files.slice(from, from + PAGE), subfolders: from ? [] : folder.subfolders, nextPageToken: next, hasMore: !!next }], allowZip }];
+}
+
 // Each handler returns [status, body], or null to leave the request open.
+// One list per gallery state, kept until the server stops. Every guest shares it.
+const favLists = new Map();
+function favsAnswer(gallery, { slug, on = [], off = [], from }) {
+  const all = searchGallery(gallery, "").files;
+  if (!favLists.has(slug)) favLists.set(slug, new Set(slug === "fx-album" ? [] : [all[0], all[2], all.at(-1)].map((f) => f.id)));
+  const ids = favLists.get(slug);
+  if (on.length || off.length) {
+    if (slug === "fx-favsfail") return [503, { error: "The favourites were not saved. Tap the heart again." }];
+    for (const id of on) ids.add(id);
+    for (const id of off) ids.delete(id);
+    return [200, { on: true }];
+  }
+  return [200, { on: true, indexed: true, ids: [...ids], ...(Number.isInteger(from) && { files: all.filter((f) => ids.has(f.id)).slice(from, from + 200) }) }];
+}
+
+const STILL = "/api/fixtures/media/portrait-image";
+const LAND = "/api/fixtures/media/landscape-image";
+let profile = { email: ASHA.email, name: ASHA.name, photo: STILL, google: true };
+const talks = new Map();
+function commentsAnswer(gallery, { slug, file, add }) {
+  const first = searchGallery(gallery, "").files[0].id;
+  const now = Date.now();
+  if (!talks.has(slug)) talks.set(slug, [["Priya Sharma", "The light on this one!", 120], ["Rahul Mehta", "Can I get the original?", 60], ["Lena", "Sent you the folder link", 40], ["Ananya N", "Best day of the trip <b>ever</b>", 5]].map(([name, text, ago], i) => ({ id: `seed-${i}`, file: first, name, text, at: now - ago * 60_000, mine: false, photo: [LAND, "", STILL, ""][i] })));
+  if (add && slug === "fx-talkfail") return [503, { error: "The comment was not saved." }];
+  if (add) talks.get(slug).push({ ...add, file, at: now, mine: true, photo: slug === "fx-me" ? profile.photo : "" });
+  const on = slug !== "fx-talkoff";
+  return [200, { on, likes: 12, me: slug === "fx-me" ? { name: profile.name, photo: profile.photo } : null, faces: on ? [{ name: "Priya Sharma", photo: LAND }, { name: "Rahul Mehta", photo: "" }, { name: "Lena", photo: STILL }] : [], comments: on ? talks.get(slug).filter((c) => c.file === file) : [] }];
+}
+
 const NO_FOLDER = [404, { error: "fixture folder not found" }];
 const GALLERY_POSTS = {
   verify(gallery, { slug, pin }) {
@@ -583,8 +668,10 @@ const GALLERY_POSTS = {
     return GALLERY_STATES[slug].requiresPin && pin !== "1234" ? [403, { error: "wrong PIN" }] : [200, { ok: true }];
   },
   redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
-  list: (gallery, { slug, folderToken = "" }) => galleryList(gallery, slug, folderToken),
-  search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
+  list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-new" ? newList(gallery, folderToken) : slug === "fx-paged" ? pagedList(gallery, Number(pageToken), folderToken) : galleryList(gallery, slug, folderToken)),
+  search: (gallery, { slug, q, since, from }) => since !== undefined ? newFiles(gallery, since, from) : [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
+  favs: (gallery, body) => favsAnswer(gallery, body),
+  comments: (gallery, body) => commentsAnswer(gallery, body),
   summary(gallery, { slug, folderToken = "" }) {
     if (slug === "fx-empty") return [200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true }];
     return gallery.has(folderToken) ? [200, gallerySummary(gallery, folderToken)] : NO_FOLDER;
@@ -902,9 +989,11 @@ const DROP_STATES = {
   "fx-code": { requiresPin: true },
   "fx-signin": { requiresAuth: true },
   "fx-open": {},
+  "fx-me": { requiresAuth: true, viewer: { ...ASHA } },
   "fx-expired": { state: "expired", expired: true, expiresAt: Date.UTC(2026, 0, 3, 12) },
   "fx-closed": { state: "archived", expired: true },
-  "fx-paused": { state: "paused", paused: true },
+  "fx-paused": { state: "paused", paused: true, ownerContact: "mailto:lena@example.com" },
+  "fx-full": { driveFull: true },
   "fx-budget": { state: "paused", paused: true, budgetHit: true },
   "fx-drive": { state: "active", driveDown: true },
 };
@@ -920,9 +1009,18 @@ async function serveDropApiRequest(request, response, requestPath) {
     else sendJson(response, 200, { ...DROP_FIXTURE, ...DROP_STATES[slug] });
     return true;
   }
+  if (requestPath === "/api/profile") {
+    if (request.method === "PUT") {
+      const { name, photo } = (await readJsonBody(request)).value;
+      profile = { ...profile, name, ...(photo !== undefined && { photo: photo === "google" ? STILL : photo }) };
+    }
+    sendJson(response, 200, profile);
+    return true;
+  }
   if (request.method !== "POST") return false;
   if (["/api/hello", "/api/client-error"].includes(requestPath)) sendNoContent(response);
   else if (requestPath === "/api/verify") sendJson(response, 403, { error: "wrong pin" });
+  else if (["/api/auth/logout", "/api/unsubscribe"].includes(requestPath)) sendJson(response, 200, { ok: true });
   else if (["/api/opened", "/api/preflight", "/api/identify"].includes(requestPath)) sendJson(response, 200, { results: [] });
   else return false;
   return true;
@@ -937,6 +1035,28 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
 
   if (decodedPath.startsWith(SHARE_API_PREFIX)) {
     await serveShareApiRequest(request, response, decodedPath, fixtureData);
+    return;
+  }
+
+  if (decodedPath.startsWith("/api/library/thumb/")) {
+    const body = thumbSvg(Number(decodedPath.split("/")[4].replace(/\D/g, "")) || 0);
+    response.writeHead(200, { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) });
+    response.end(body);
+    return;
+  }
+  if (decodedPath.startsWith("/api/library/zip/")) {
+    response.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="fixture.zip"' });
+    return response.end(Buffer.concat([Buffer.from("PK\x05\x06"), Buffer.alloc(18)])); // an empty ZIP
+  }
+  if (decodedPath.startsWith("/api/library/file/")) {
+    // Every fourth video has a format that browsers cannot play.
+    const n = Number(decodedPath.replace(/\D/g, ""));
+    const name = !decodedPath.includes("/v") ? "landscape-image" : n % 4 === 1 ? "unsupported-mov" : "h264-video";
+    return serveMediaRequest(request, response, mediaRoot, MEDIA_PATH_PREFIX + name, logger);
+  }
+  if (decodedPath.startsWith("/api/library/")) {
+    const { status = 200, wait = 0, ...body } = libraryFixture(new URL(request.url, `http://${HOST}`), request, request.method === "POST" ? JSON.parse((await Array.fromAsync(request)).join("") || "{}") : null);
+    setTimeout(() => sendJson(response, status, body), wait);
     return;
   }
 
@@ -971,11 +1091,15 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
 
   let requestPath = decodedPath;
   let isFixtureShare = false;
-  if (decodedPath === "/") {
-    requestPath = "/index.html";
+  if (["/", "/privacy", "/terms"].includes(decodedPath)) {
+    const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
+    const name = decodedPath === "/" ? (v3 ? "/landing" : "/index") : decodedPath;
+    requestPath = `${name}${v3 ? "-v3" : ""}.html`;
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
     // As in production: without ui=3 it is the v2 page, where v3 sends what it has no screen for.
     requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3" ? "/admin-v3.html" : "/admin.html";
+  } else if (decodedPath === "/library" || decodedPath.startsWith("/library/")) {
+    requestPath = "/library-v3.html";
   } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {
     const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") === "3";
     requestPath = !v3 ? "/share.html" : decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";

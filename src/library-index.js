@@ -1,0 +1,204 @@
+// The index behind search, filters and the timeline of the owner's library:
+// one row for every photo, video and folder that Drive shows the owner.
+//
+//   R2  library/state.json       { live, next, old }
+//         live  the finished read that search uses   { run, pages, files, at }
+//         next  the read in progress                 { run, pages, files, startedAt, phase, token, queue, asking, seen, batch }
+//         old   the read before `live`; a page may still be loading it
+//         gone  files moved to the trash since the last read began { id: time }
+//   R2  library/<run>/<n>.json   { folders, files, links: [[file, folder]] }: one answer of Drive
+//
+// Drive lists the whole Drive flat, 1,000 rows a call, so every read starts
+// from zero and nothing is merged. Files inside a folder that somebody else
+// shared may be missing from that list, so those folders are walked after it.
+// The browser searches: the Worker only stores the pages and hands them out.
+
+import { appLog } from "./applog.js";
+import { driveList, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, refusal } from "./library-drive.js";
+
+export { takenAt } from "./library-drive.js";
+import { unchanged } from "./r2-json.js";
+import { chunkBudget } from "./share-index.js";
+import { cleanText, json } from "./util.js";
+
+const STATE = "library/state.json";
+const pageKey = (run, n) => `library/${run}/${n}.json`;
+const SHORTCUT = "application/vnd.google-apps.shortcut";
+const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
+const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
+const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
+const CHUNK_MS = 20_000;
+
+async function loadState(env) {
+  const obj = await env.MEDIA_BUCKET.get(STATE);
+  return { etag: obj?.etag, state: (obj && (await obj.json().catch(() => null))) || {} };
+}
+// The nightly read and an open page may both work on one read. Only the one
+// that saw the latest state may write; the other gets null and stops.
+const saveState = (env, state, etag) => env.MEDIA_BUCKET.put(STATE, JSON.stringify(state), unchanged(etag));
+
+// ---- Rows ----
+
+// "SONY" + "ILCE-7M4", but not "Canon Canon EOS R5".
+export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
+  const [make, model] = [cleanText(cameraMake, 40), cleanText(cameraModel, 60)];
+  return model.toLowerCase().startsWith(make.toLowerCase().split(" ")[0]) ? model : cleanText(`${make} ${model}`, 80);
+}
+
+function mediaRow(f) {
+  const img = f.imageMediaMetadata || {};
+  const row = { ...fileRow(f), cam: cameraName(img), gps: img.location ? 1 : 0 };
+  delete row.link; // the page makes it from the id
+  return Object.fromEntries(Object.entries(row).filter(([k, v]) => v || k === "mine")); // thousands of rows: leave out what is empty
+}
+
+function treeRow(f) {
+  const { id, name, owner, locked } = folderRow(f);
+  return { id, name, in: f.parents?.[0] || "", ...(owner && { owner }), ...(locked && { locked }) };
+}
+
+// ---- Reading Drive ----
+
+const PHASES = {
+  folders: { q: () => `mimeType='${FOLDER}'`, then: "files" },
+  // With the shortcuts: a photo is also in the albums that point to it.
+  files: { q: () => `(${MEDIA} or mimeType='${SHORTCUT}')`, then: "shared" },
+  shared: { q: (next) => `(${next.asking.map((id) => `'${id}' in parents`).join(" or ")}) and (mimeType='${FOLDER}' or ${MEDIA})`, then: "" },
+};
+
+// Folders of other people, once each. They are walked in the last phase.
+function noteShared(next, folders) {
+  const known = new Set(next.seen);
+  const fresh = folders.filter((f) => f.owner && !f.locked && !known.has(f.id)).map((f) => f.id);
+  next.seen.push(...fresh);
+  next.queue.push(...fresh);
+}
+
+function advance(next, token) {
+  next.token = token || "";
+  if (token) return;
+  if (next.phase !== "shared") next.phase = PHASES[next.phase].then;
+  if (next.phase === "shared" && !next.queue.length) next.phase = "";
+}
+
+async function readPage(env, next) {
+  const { phase, token } = next;
+  // The question must stay the same while its list has more pages.
+  if (phase === "shared" && !token) next.asking = next.queue.splice(0, next.batch);
+  const answer = await driveList(env, { pageSize: "1000", q: `${PHASES[phase].q(next)} and trashed=false`, fields: `nextPageToken,files(${FIELDS})`, ...(token && { pageToken: token }) });
+  const rows = answer.files || [];
+  const folders = rows.filter((f) => f.mimeType === FOLDER).map(treeRow);
+  const files = rows.filter((f) => f.mimeType !== FOLDER && f.mimeType !== SHORTCUT).map(mediaRow);
+  const links = rows.filter((f) => f.mimeType === SHORTCUT && f.shortcutDetails?.targetId && f.parents?.[0]).map((f) => [f.shortcutDetails.targetId, f.parents[0]]);
+  await env.MEDIA_BUCKET.put(pageKey(next.run, next.pages), JSON.stringify({ folders, files, links }), { httpMetadata: { contentType: "application/json" } });
+  noteShared(next, folders);
+  next.pages += 1;
+  next.files += files.length;
+  advance(next, answer.nextPageToken);
+}
+
+const begin = () => ({ run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], asking: [], seen: [], batch: FOLDERS_AT_ONCE });
+
+function finish(state) {
+  const { run, pages, files, startedAt } = state.next;
+  const gone = Object.fromEntries(Object.entries(state.gone || {}).filter(([, at]) => at >= startedAt)); // this read may have seen those
+  return { live: { run, pages, files, at: Date.now() }, next: null, old: state.live || null, gone };
+}
+
+// The index lists a trashed file until the next read, so search has to be told.
+export async function noteGone(env, ids, isGone, tries = 4) {
+  if (!env.MEDIA_BUCKET) return;
+  const { state, etag } = await loadState(env);
+  if (!etag) return; // no index yet
+  const gone = { ...state.gone };
+  for (const id of ids) {
+    if (isGone) gone[id] = Date.now();
+    else delete gone[id];
+  }
+  if (await saveState(env, { ...state, gone }, etag)) return;
+  if (tries <= 1) throw new Error("the index changed four times in a row");
+  await noteGone(env, ids, isGone, tries - 1);
+}
+
+const dropPages = (env, read) => read && env.MEDIA_BUCKET.delete(Array.from({ length: Math.min(read.pages, 1000) }, (_, n) => pageKey(read.run, n))).catch((error) => console.warn("Old library pages stay in R2.", error));
+
+// What a refused page means for the read: true when it can go on.
+async function recover(env, state, error) {
+  const { next } = state;
+  if (next.phase === "shared" && !error.slow && [403, 404].includes(error.drive)) {
+    // One folder of the batch is not shared any more. Ask one by one and leave it out.
+    if (next.batch > 1) next.queue.unshift(...next.asking);
+    next.batch = 1;
+    advance(next, "");
+    return true;
+  }
+  if (error.drive !== 400 || !next.token) return false;
+  // Drive forgets where a list stopped after some hours. Start over then.
+  state.next = begin();
+  return true;
+}
+
+// One step: a page of Drive, stored and counted. Returns the new state, or null
+// when somebody else moved on meanwhile.
+async function step(env) {
+  const { state, etag } = await loadState(env);
+  state.next ||= begin();
+  const reading = state.next;
+  try {
+    await readPage(env, state.next);
+  } catch (error) {
+    if (!(await recover(env, state, error))) throw error;
+  }
+  if (state.next.phase) {
+    if (!(await saveState(env, state, etag))) return null;
+    if (state.next !== reading) await dropPages(env, reading); // only now: somebody else may have finished it
+    return state;
+  }
+  const done = finish(state);
+  if (!(await saveState(env, done, etag))) return null;
+  await dropPages(env, state.old);
+  return done;
+}
+
+async function steps(env, left, until) {
+  const state = await step(env);
+  if (!state?.next || left <= 1 || Date.now() > until) return;
+  await steps(env, left - 1, until);
+}
+
+// ---- Routes and the nightly read ----
+
+const publicRead = (read, before) => read && { run: read.run, pages: read.pages, files: read.files, ...(read.at && { at: read.at }), ...(read.phase && { phase: read.phase }), ...(before && { of: before }) };
+
+// `skip` names the folders the app itself fills with previews.
+export async function indexStatus(env) {
+  if (!env.MEDIA_BUCKET) return json({ error: "search needs the media bucket", code: "off" }, 503);
+  const [{ state }, ...skip] = await Promise.all([loadState(env), env.KV.get("previews:folder"), env.KV.get("share-previews:folder")]);
+  return json({ live: publicRead(state.live) || null, next: publicRead(state.next, state.live?.files) || null, skip: skip.filter(Boolean), gone: Object.keys(state.gone || {}) });
+}
+
+// Reads on for up to 20 seconds. The page repeats this until `next` is gone.
+export async function readOn(env) {
+  if (!env.MEDIA_BUCKET) return indexStatus(env);
+  try {
+    await steps(env, CHUNK_PAGES, Date.now() + CHUNK_MS);
+  } catch (error) {
+    return refusal(error);
+  }
+  return indexStatus(env);
+}
+
+export async function indexPage(env, [run, n]) {
+  if (!/^[a-z0-9]{6,20}$/.test(run || "") || !/^\d{1,4}$/.test(n || "")) return json({ error: "not found" }, 404);
+  const obj = await env.MEDIA_BUCKET?.get(pageKey(run, Number(n)));
+  if (!obj) return json({ error: "this read was replaced", code: "replaced" }, 404);
+  return new Response(obj.body, { headers: { "content-type": "application/json", "cache-control": "private, max-age=86400, immutable", "x-content-type-options": "nosniff" } });
+}
+
+// Only for an owner who has used search before.
+export async function readNightly(env, ctx) {
+  if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return;
+  const { state } = await loadState(env);
+  if (!state.live) return;
+  await steps(env, Math.floor(chunkBudget(env) / 5), Date.now() + 10 * 60_000).catch((error) => appLog(env, ctx, { level: "warn", area: "library", message: `The nightly library read stopped: ${error.message}` }));
+}
