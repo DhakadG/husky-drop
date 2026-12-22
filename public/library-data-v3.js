@@ -36,10 +36,10 @@ export const filesOf = (files) => files.flatMap((f) => (f.raw ? [f, f.raw] : [f]
 export const idForTrash = (f) => f.self || f.id;
 
 // How a tile looks. Drive makes a video's picture itself, some time after the
-// upload; an old video without one will not get it any more.
+// upload; an old video without one gets it only from our own copy (library-copies-v3.js).
 export function tileState(f, now = Date.now()) {
-  if (f.thumb) return "ready";
-  return isVideo(f) && now - f.added < DAY_MS ? "preparing" : "none";
+  if (f.thumb || f.pic) return "ready";
+  return isVideo(f) && !f.lost && (f.wait || now - f.added < DAY_MS) ? "preparing" : "none";
 }
 
 export const count = (n, one, many = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
@@ -61,10 +61,22 @@ export function summary({ folders, files, more }) {
 export function explain(files) {
   const media = files.filter(isMedia);
   if (files.length && !media.length) return { tone: "neutral", icon: "info", text: "These are not photos or videos, so they are listed. They open in Google Drive." };
-  const blind = [...new Set(media.filter((f) => tileState(f) === "none").map((f) => extension(f.name)).filter(Boolean))];
+  const blind = [...new Set(media.filter((f) => !isVideo(f) && tileState(f) === "none").map((f) => extension(f.name)).filter(Boolean))];
   if (blind.length) return { tone: "neutral", icon: "file", text: `Google Drive has no preview for some ${blind.slice(0, 3).join(", ")} files. They open in Drive as they are.` };
   if (media.some((f) => f.raw)) return { tone: "accent", icon: "images", text: "A RAW and a JPG with the same name show as one photo. It opens the JPG." };
   return null;
+}
+
+// Videos without a picture. `ask` are those the owner can have a copy made of.
+export function copyNote(files) {
+  const videos = files.filter(isVideo);
+  const ask = videos.filter((f) => tileState(f) === "none" && !f.lost);
+  const n = (list) => count(list.length, "video");
+  if (ask.length) return { tone: "neutral", icon: "video", ask, text: `${n(ask)} here ${ask.length === 1 ? "has" : "have"} no preview: Google Drive made none. Arukura can make a small copy that plays in every browser. The original stays as it is.` };
+  const waits = videos.filter((f) => f.wait && !f.pic);
+  if (waits.length) return { tone: "accent", icon: "hourglass", text: `Making previews for ${n(waits)}. This can take an hour; the photos and videos stay usable.` };
+  const lost = videos.filter((f) => f.lost && !f.thumb && !f.pic);
+  return lost.length ? { tone: "neutral", icon: "file", text: `No preview could be made of ${n(lost)}. The ${lost.length === 1 ? "file is" : "files are"} still in Drive as ${lost.length === 1 ? "it is" : "they are"}.` } : null;
 }
 
 const GOOGLE = { document: "Google Doc", spreadsheet: "Google Sheet", presentation: "Google Slides", form: "Google Form" };

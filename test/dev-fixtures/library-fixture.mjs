@@ -27,6 +27,8 @@ const FOLDERS = {
   long: () => ({ folder: head("long", "Himachal trip 2026 – final selects for the printed album (do not delete)", []), folders: [dir("a", "2026-12-02 Manali morning walk with everyone before the snow <b>started</b>"), dir("b", "Untitled folder (3)")], files: photos(4) }),
   pairs: () => ({ folder: head("pairs", "Day 2 · Solang"), files: photos(9).flatMap((f, i) => (i % 3 ? [f] : [f, { ...f, id: `r${i}`, name: f.name.replace("jpg", "NEF"), mime: "image/x-nikon-nef" }])) }),
   videos: () => ({ files: Array.from({ length: 10 }, (_, i) => video(i, i % 4 === 1 ? { thumb: false, dur: 0, added: Date.now() } : {})) }),
+  // Drive made no picture of the first four: one has our copy, one waits for it, one failed, one has nothing.
+  clips: () => ({ folder: head("clips", "Day 4 · Clips"), files: [401, 402, 403, 404].map((n) => video(n, { id: `v${n}`, thumb: false, dur: 0, w: 0, h: 0 })).concat(video(5), photos(6)) }),
   recent: () => ({ files: [file(0), video(1), ...photos(8, 2)] }),
   edits: () => ({ folder: head("edits", "Edits", [{ id: "wedding", name: "Wedding · Sana & Kabir" }]), files: photos(9).map((f, i) => (i % 4 === 1 ? { ...f, name: `cover-${i}.psd`, mime: "image/vnd.adobe.photoshop", thumb: false } : f)) }),
   wait: () => ({ ...FOLDERS.day3(), wait: 60_000 }),
@@ -92,8 +94,13 @@ function favouritesFixture(body) {
   return { files: favourites };
 }
 
+let asked = ["v402"];
 const ANSWERS = {
   favourites: ({ body }) => favouritesFixture(body),
+  videos: ({ body }) => {
+    if (body) asked = [...asked, ...body.files.map((f) => f.id)];
+    return { copies: { v401: ["copy-401_a", 12_000, 1280, 720], v305: ["copy-305_b", 42_000, 1920, 1080] }, failed: ["v403"], asked };
+  },
   people: ({ body }) => peopleFixture(body),
   duplicates: ({ body }) => apartFixture(body),
   "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),

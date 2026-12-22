@@ -1048,6 +1048,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     response.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="fixture.zip"' });
     return response.end(Buffer.concat([Buffer.from("PK\x05\x06"), Buffer.alloc(18)])); // an empty ZIP
   }
+  if (decodedPath.startsWith("/api/library/video/")) return serveMediaRequest(request, response, mediaRoot, `${MEDIA_PATH_PREFIX}h264-video`, logger);
   if (decodedPath.startsWith("/api/library/file/")) {
     // Every fourth video has a format that browsers cannot play.
     const n = Number(decodedPath.replace(/\D/g, ""));
