@@ -35,19 +35,23 @@ export async function join(key, name, email, after, undone = after) {
   }
   toast(`${name} is now part of ${email}`, { kind: "undo", onAction: () => void split(key, name, undone) });
   // The answer is saved, so a suggestion about this visit has no use any more.
-  await forgetGuess(key).catch(() => {});
+  list = list?.filter((x) => x.key !== key) ?? null;
+  api(PATH, "DELETE", { key }).catch(() => {});
   await after();
   return true;
 }
 
+// Resolves to whether it was saved; `after` runs only then.
 export async function split(key, name, after) {
   try {
     await setAccount(key, "");
-    toast(`${name} is on its own again`);
   } catch {
     toast(`Couldn’t separate ${name}. Try again.`, { kind: "error" });
+    return false;
   }
+  toast(`${name} is on its own again`);
   await after();
+  return true;
 }
 
 async function forgetGuess(key) {
@@ -116,7 +120,8 @@ export function matchesPanel(people, reload, repaint) {
   find.disabled = looking;
   find.dataset.k = "look";
   const top = h("div", "p3-look", h("p", "p3-note t-body-small", i3("info"), h("span", "", "Guests who didn’t sign in, but look like someone who did. This is a guess from devices, places and times, made every night. Nothing is joined until you say so, and you can separate them again.")), find);
-  if (!list) return [top, h("p", "a3-empty t-body-small", failed ? "Couldn’t load the matches. Trying again soon." : "Loading…")];
+  if (!list && failed) return [top, h("div", "a3-first", h("p", "t-body-small", "Couldn’t load the matches."), button("is-secondary", "refresh", "Try again", () => loadMatches().then(repaint)))];
+  if (!list) return [top, h("p", "a3-empty t-body-small", "Loading…")];
   if (!list.length) return [top, h("div", "a3-first", h("span", "a3-first-icon", i3("users")), h("h2", "t-heading", "No matches to check"), h("p", "t-body-small", "To join two profiles yourself, open the guest who didn’t sign in and choose their account."))];
   return [top, h("ul", "p3-matches", ...list.map((x) => card(x, people, reload, repaint)))];
 }
