@@ -25,6 +25,7 @@ globalThis.fetch = async (url, init) => {
 const kv = new Map();
 const blobs = new Map();
 let banned = "";
+let trackerDown = false;
 const env = {
   ADMIN_TOKEN: "test-admin", GOOGLE_CLIENT_ID: "google-client", RESEND_API_KEY: "test", NOTIFY_FROM: "Arukura <a@example.com>",
   KV: {
@@ -35,7 +36,7 @@ const env = {
     list: async ({ prefix = "" } = {}) => ({ keys: [...kv].filter(([k]) => k.startsWith(prefix)).map(([name, { metadata }]) => ({ name, metadata })), list_complete: true }),
   },
   MEDIA_BUCKET: { get: async (k) => (blobs.has(k) ? { json: async () => JSON.parse(blobs.get(k)) } : null) },
-  LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async (url, init) => Response.json({ banned: !!banned && JSON.parse(init?.body || "{}").email === banned }) }) },
+  LIVE_TRACKER: { idFromName: () => "global", get: () => ({ fetch: async (url, init) => trackerDown ? new Response("", { status: 500 }) : Response.json({ banned: !!banned && JSON.parse(init?.body || "{}").email === banned }) }) },
 };
 const set = (k, v) => env.KV.put(k, JSON.stringify(v));
 const settings = (digest) => set("settings:owner", { name: "Lena", albumMail: digest });
@@ -104,6 +105,10 @@ const posted = await worker.fetch(new Request(stop, { method: "POST", headers: {
 assert.equal(posted.status, 200);
 assert.equal((await night()).length, 0, "stopped");
 await unsubscribe(env, new URL(`${stop}&on=1`));
+trackerDown = true;
+await assert.rejects(night, /did not answer/);
+assert.equal(followers().length, 1, "an outage forgets nobody");
+trackerDown = false;
 banned = "asha@example.com";
 assert.equal((await night()).length, 0, "blocked");
 assert.deepEqual(followers(), [], "and not in the way of others");
