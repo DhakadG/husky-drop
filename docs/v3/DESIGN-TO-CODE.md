@@ -94,7 +94,7 @@ Debt from PR 2: `v3-nav.css` (623 lines) and `v3-feedback.css` (603) are over th
 | 8 | `/library` browse (done) | LIB-01, 02, 16–26, 30 | Owner-only, guarded by `isAdmin()`. Photos open in Drive: no row owns a library viewer yet, so PR 11 has to add one. Timeline and totals came with PR 9 |
 | 9 | `/library` search, filters, timeline (done) | LIB-03–12 | The page searches the index of PR 10. LIB-13 (tag people) and the People filter moved to PR 11, because tagging starts from a selection |
 | 10 | Library index (done) | none | An own index of the whole Drive in R2 (`src/library-index.js`), because the share index knows only shared folders. Date taken, camera, dimensions, GPS flag, checksum and owner |
-| 11 | Library actions and errors (done except LIB-29) | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns. 11a: selecting, download, trash, collect, error lines. 11b: photo viewer. 11c: share as an album (LIB-31). 11d: people tags (LIB-13) |
+| 11 | Library actions and errors (done) | LIB-14, 15, 15b, 27–29, 31, 32 | Trash only files the owner owns. 11a: selecting, download, trash, collect, error lines. 11b: photo viewer. 11c: share as an album (LIB-31). 11d: people tags (LIB-13) |
 | 12 | Duplicates (done) | DUP-01–08 | Reuse `dedupeShareFolder` across the whole Drive; add "not duplicates" |
 | 13 | Album cover and order (done) | ALB-01–03 | Stored per share |
 | 14 | Favourites and proofing (done) | FAV-01–04 | Per device (`hd_did`) or per Google viewer |

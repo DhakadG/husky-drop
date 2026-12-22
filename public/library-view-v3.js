@@ -78,6 +78,17 @@ function blind(el, f, state) {
   el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : "file"), h("span", "", text)));
 }
 
+// No network when the picture was asked for: say so, and ask again once there is one.
+function unsaved(el, img, f) {
+  const message = h("span", "c-photo-tile-message", i3("wifi-off"), h("span", "", "Not saved offline"));
+  el.append(message);
+  addEventListener("online", () => {
+    message.remove();
+    img.src = thumb(f);
+    el.prepend(img);
+  }, { once: true });
+}
+
 function tileName(f) {
   const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
   return [name, f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
@@ -92,6 +103,7 @@ function tile(f) {
     const img = set(document.createElement("img"), { alt: "", loading: "lazy", decoding: "async", src: thumb(f) });
     img.addEventListener("error", () => {
       img.remove();
+      if (!navigator.onLine) return unsaved(el, img, f);
       blind(el, f, "none");
     });
     el.append(img);

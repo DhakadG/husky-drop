@@ -12,6 +12,7 @@ import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
+import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 
@@ -189,7 +190,7 @@ function waitForDrive(again) {
 function network() {
   clearInterval(waiting);
   if (navigator.onLine) return banner();
-  banner("warn", "wifi-off", "You’re offline. What is loaded stays here.");
+  banner("warn", "wifi-off", now?.at ? `You’re offline. Loaded ${ago(now.at)}; what you see stays here.` : "You’re offline. What is loaded stays here.");
 }
 addEventListener("online", network);
 addEventListener("offline", network);
@@ -223,7 +224,7 @@ async function load(view) {
     // The week's photos are an extra: without them the folders still show.
     const recent = view.id === "root" ? api("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
     const page = await firstPage(view);
-    Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, next: page.next, cards: page.folders.map(folderCard), loaded: true });
+    Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(folderCard), loaded: true });
     if (view === now) {
       trail(view.head);
       document.title = `${view.head.name} · Arukura`;
@@ -312,13 +313,12 @@ function tellSearch({ id, ask }) {
 }
 
 async function show({ focus = false } = {}) {
-  clearInterval(waiting);
-  if (navigator.onLine) banner();
   const id = route(location.pathname);
   if (!id) return location.replace("/library");
   if (now) now.scroll = now.top || 0;
   select(false);
   now = viewOf(id);
+  network();
   tellSearch(now);
   forgetTiles();
   $("more-go").textContent = "Load more";
