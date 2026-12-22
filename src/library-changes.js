@@ -12,7 +12,7 @@ const ALONE_MS = 30_000; // one tab asks at a time
 const STALLED_MS = 60_000;
 const READ_AGAIN_MS = 3600_000; // no whole read after whole read when Drive keeps refusing
 const PAGES_MAX = 200; // then a whole read tidies up
-const ASK = { pageSize: "1000", supportsAllDrives: "true", includeItemsFromAllDrives: "true", includeRemoved: "true", fields: `nextPageToken,newStartPageToken,changes(fileId,removed,file(trashed,${FIELDS}))` };
+const ASK = { pageSize: "1000", supportsAllDrives: "true", includeItemsFromAllDrives: "true", includeRemoved: "true", fields: `nextPageToken,newStartPageToken,changes(fileId,removed,file(trashed,explicitlyTrashed,${FIELDS}))` };
 
 async function readChanges(env, since, left = PAGES_AT_ONCE) {
   const answer = await driveChanges(env, "", { ...ASK, pageToken: since });
@@ -29,7 +29,8 @@ const left = (c) => c.removed || !c.file || c.file.trashed;
 // The rows of the changes, and which ids left or came back. Exported for the test.
 export function sortChanges(changes, gone, now = Date.now()) {
   const last = [...new Map(changes.map((c) => [c.fileId, c])).values()];
-  const ours = last.filter((c) => !c.file || c.file.mimeType === FOLDER || c.file.mimeType === SHORTCUT || isMedia(c.file));
+  // Drive also names each file of a trashed folder. The folder is enough, and brings them back with it.
+  const ours = last.filter((c) => !(c.file?.trashed && !c.file.explicitlyTrashed)).filter((c) => !c.file || c.file.mimeType === FOLDER || c.file.mimeType === SHORTCUT || isMedia(c.file));
   const here = ours.filter((c) => !left(c)).map((c) => c.file);
   const back = new Set(here.map((f) => f.id));
   const kept = Object.entries(gone).filter(([id]) => !back.has(id));
@@ -68,13 +69,14 @@ export async function followDrive(env) {
   const now = Date.now();
   if (!live || now - askedAt < ALONE_MS || now - (next?.movedAt || 0) < STALLED_MS) return told(env, {});
   const read = now - live.at > READ_AGAIN_MS;
-  if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read });
+  if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read: true });
   const mine = { ...state, askedAt: now };
   const saved = await saveState(env, mine, etag);
   if (!saved) return told(env, {});
   try {
     return told(env, (await follow(env, mine, saved.etag)) ? { more: true } : {});
   } catch (error) {
+    if (lost(error)) console.warn("The library lost its place in Drive's changes.", error.message);
     return lost(error) ? told(env, { read }) : refusal(error);
   }
 }

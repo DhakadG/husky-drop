@@ -50,7 +50,7 @@ export function drawNotes() {
 function newsNote() {
   const see = Object.assign(h("a", "c-button is-ghost is-s", "See changes"), { href: "/library/changes" });
   see.dataset.go = "";
-  return h("div", "c-notice is-neutral", i3("activity", "c-notice__icon"), h("span", "c-notice__text t-body-small", `Changed in Google Drive just now: ${index.news}.`), see);
+  return h("div", "c-notice is-neutral", i3("activity", "c-notice__icon"), h("span", "c-notice__text t-body-small", `Updated from Google Drive: ${index.news}.`), see);
 }
 
 function note({ tone, icon, text, act }) {

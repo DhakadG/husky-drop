@@ -173,7 +173,7 @@ async function steps(env, left, until) {
 
 // ---- Routes and the nightly read ----
 
-const publicRead = (read, before) => read && { run: read.run, pages: read.pages, files: read.files, ...(read.at && { at: read.at }), ...(read.phase && { phase: read.phase }), ...(before && { of: before }) };
+const publicRead = (read, before) => read && { run: read.run, pages: read.pages, files: read.files, ...(read.at && { at: read.at }), ...(read.base && { base: read.base }), ...(read.phase && { phase: read.phase }), ...(before && { of: before }) };
 
 // `skip` names the folders the app itself fills with previews.
 export async function indexStatus(env) {

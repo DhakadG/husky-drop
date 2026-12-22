@@ -67,12 +67,12 @@ async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
   build(skip);
 }
 
-// The files as the read before this one had them, for the page of changes.
+// The files as the read before this one found them, for the page of changes. What was followed after it is a change.
 let before = {};
 export async function readBefore() {
   const { old, skip } = index.status;
   if (!old || before.run === old.run) return before.data || null;
-  const all = await Promise.all(Array.from({ length: old.pages }, (_, i) => api(`/api/library/index/${old.run}/${i}`)));
+  const all = await Promise.all(Array.from({ length: old.base || old.pages }, (_, i) => api(`/api/library/index/${old.run}/${i}`)));
   before = { run: old.run, data: buildIndex(all, skip) };
   return before.data;
 }
@@ -82,6 +82,7 @@ async function take(ask) {
   const status = await ask;
   index.status = status;
   await loadPages(status, asked);
+  return status;
 }
 
 async function readOn() {
@@ -125,16 +126,13 @@ export async function openIndex() {
 const EVERY_MS = 60_000;
 let asking = false;
 
-async function askDrive() {
-  const was = index.data;
-  const status = await api("/api/library/index/changes", "POST");
+async function askDrive(was = index.data) {
+  const status = await take(api("/api/library/index/changes", "POST"));
   if (status.read) return readDrive();
-  await take(status);
-  if (index.data !== was) {
-    index.news = headline(changes(was, index.data)) || index.news;
-    changed();
-  }
-  if (status.more) await askDrive();
+  if (status.more) return askDrive(was);
+  if (index.data === was) return;
+  index.news = headline(changes(was, index.data)) || index.news;
+  changed();
 }
 
 export async function follow() {
