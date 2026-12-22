@@ -71,13 +71,14 @@ function drawHits(q) {
   }
   const { folders, files, total } = suggest(index.data, q);
   const all = askAddress({ ...current().ask, q });
+  const n = folders.length + files.length;
+  const say = total ? `${n} ${n === 1 ? "suggestion" : "suggestions"}` : `No matches for “${q}”`;
   $("hits").replaceChildren(
     ...(folders.length ? [label("Folders"), ...folders.map((f) => row("folder", f.names.slice(-2).join(" / "), f.line, address(f.id)))] : []),
     ...(files.length ? [label("Files"), ...files.map((f) => row(isVideo(f) ? "video" : "image", f.name, isVideo(f) && f.dur ? clock(f.dur) : fileDay(f), askAddress({ ...NONE, q: f.name })))] : []),
     total ? row("search", `See all ${total.toLocaleString("en")} results for “${q}”`, "", all) : h("p", "b3-hit-label t-caption", `No matches for “${q}”`),
   );
-  const n = folders.length + files.length;
-  $("hits-count").textContent = total ? `${n} ${n === 1 ? "suggestion" : "suggestions"}` : `No matches for “${q}”`;
+  $("hits-count").textContent = say;
 }
 const fileDay = (f) => (f.when ? new Date(f.when).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "");
 
