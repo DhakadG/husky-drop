@@ -368,7 +368,6 @@ new ResizeObserver(([entry]) => {
 function rail(d) {
   $("rail-name").textContent = d.name || "Owner";
   paintAvatar($("rail-avatar"), (d.name || "O")[0].toUpperCase(), d.photo);
-  $("rail-recent").hidden = !d.folders.length;
   $("rail-folders").replaceChildren(...d.folders.map((f) => {
     const a = Object.assign(h("a", "c-rail-sublink", i3("folder"), h("span", "", f.name)), { href: address(f.id), title: f.name });
     a.dataset.go = "";

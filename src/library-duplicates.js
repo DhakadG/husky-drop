@@ -5,12 +5,12 @@ import { driveMeta, driveTrash, FOLDER, refusal, validId } from "./library-drive
 import { noteGone } from "./library-index.js";
 import { shareTags } from "./library-people.js";
 import { readJson, updateJson } from "./r2-json.js";
-import { switchInAlbums } from "./share-album.js";
+import { foldersShowing, switchInAlbums } from "./share-album.js";
 import { cleanText, json } from "./util.js";
 
 const APART = "library/apart.json"; // { keys: [] }: groups the owner said are no duplicates
 const APART_MAX = 5000;
-const AT_ONCE = 6; // up to seven requests to Drive for each copy
+const AT_ONCE = 4; // a copy in two albums takes eight requests to Drive, and one call may make 50
 const FIELDS = "id,name,size,mimeType,md5Checksum,trashed,ownedByMe";
 
 const stays = (f) => !!f.md5Checksum && !f.trashed && f.ownedByMe !== false;
@@ -21,18 +21,23 @@ function whyNot(copy, keep) {
   return copy.ownedByMe === false ? "owner" : "";
 }
 
-async function trashCopy(env, copy, keep) {
+async function trashCopy(env, copy, keep, has) {
   const why = whyNot(copy, keep);
   if (why) return { id: copy.id, why };
   try {
     // First the albums: a copy must not go while one of them still shows it.
-    await switchInAlbums(env, copy, keep);
+    await switchInAlbums(env, copy, keep, has);
     await driveTrash(env, copy.id, true);
     return { id: copy.id };
   } catch (error) {
     console.warn("library duplicates", error.message);
     return { id: copy.id, why: error.slow ? "slow" : "drive" };
   }
+}
+
+// One after the other: two copies in one album must not both add the kept one.
+async function trashNext(env, [copy, ...rest], keep, has) {
+  return copy ? [await trashCopy(env, copy, keep, has), ...(await trashNext(env, rest, keep, has))] : [];
 }
 
 // { keep: fileId, ids: [fileId] }
@@ -44,7 +49,7 @@ export async function trashCopies(request, env) {
     const [keep, ...copies] = await Promise.all([driveMeta(env, body.keep, FIELDS), ...ids.map((id) => driveMeta(env, id, FIELDS).catch((error) => ({ id, error })))]);
     if (!stays(keep)) return json({ error: "the copy to keep is not there any more", code: "changed" }, 409);
     if (env.MEDIA_BUCKET) await shareTags(env, copies.filter((c) => !whyNot(c, keep)).map((c) => c.id), keep.id);
-    const results = await Promise.all(copies.map((copy) => trashCopy(env, copy, keep)));
+    const results = await trashNext(env, copies, keep, await foldersShowing(env, keep.id));
     const done = results.filter((r) => !r.why).map((r) => r.id);
     if (done.length) await noteGone(env, done, true).catch((error) => console.warn("The library index was not told.", error.message));
     return json({ done, failed: results.filter((r) => r.why) });

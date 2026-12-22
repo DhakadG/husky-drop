@@ -54,20 +54,26 @@ export async function createAlbum(request, env) {
   return json({ folder: made.id });
 }
 
+const shortcutsTo = async (env, id) => (await driveList(env, { q: `shortcutDetails.targetId='${id}' and trashed=false`, fields: "files(id,name,parents)", pageSize: "50" })).files || [];
+export const foldersShowing = async (env, id) => new Set((await shortcutsTo(env, id)).map((s) => s.parents?.[0]));
+
 // Before `copy` goes to the trash: each album that shows it gets `keep` in its place.
-// Shortcuts that the owner made elsewhere in Drive are left alone.
-export async function switchInAlbums(env, copy, keep) {
-  const pointing = async (id) => (await driveList(env, { q: `shortcutDetails.targetId='${id}' and trashed=false`, fields: "files(id,name,parents)", pageSize: "50" })).files || [];
-  const old = await pointing(copy.id);
-  if (!old.length) return;
-  const has = new Set((await pointing(keep.id)).map((s) => s.parents?.[0]));
-  const tok = await accessToken(env);
-  await Promise.all(old.map(async (shortcut) => {
-    const album = shortcut.parents?.[0];
-    if (!album || !isAlbum(await driveMeta(env, album, "appProperties"))) return;
-    if (!has.has(album) && !(await addShortcut(env, tok, album, { id: keep.id, name: shortcut.name }))) throw new Error("an album did not take the kept copy");
+// Shortcuts that the owner made elsewhere in Drive are left alone. `has` is the
+// folders that show `keep` already. One shortcut after the other, so that an album
+// with two of the copies gets the kept one once.
+export async function switchInAlbums(env, copy, keep, has) {
+  await switchNext(env, await shortcutsTo(env, copy.id), keep, has);
+}
+
+async function switchNext(env, [shortcut, ...rest], keep, has) {
+  if (!shortcut) return;
+  const album = shortcut.parents?.[0];
+  if (album && isAlbum(await driveMeta(env, album, "appProperties"))) {
+    if (!has.has(album) && !(await addShortcut(env, await accessToken(env), album, { id: keep.id, name: shortcut.name }))) throw new Error("an album did not take the kept copy");
+    has.add(album);
     await driveTrash(env, shortcut.id, true);
-  }));
+  }
+  return switchNext(env, rest, keep, has);
 }
 
 async function addShortcut(env, tok, folder, { id, name }) {

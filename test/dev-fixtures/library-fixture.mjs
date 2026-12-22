@@ -72,22 +72,38 @@ function peopleFixture(body) {
   return next || { status: 404, error: "this person has no photos any more" };
 }
 
-export function libraryFixture(url, request, body) {
-  if (url.pathname.endsWith("/people")) return peopleFixture(body);
-  if (url.pathname.endsWith("/duplicates/trash")) return { done: body.ids, failed: [] };
-  if (url.pathname.endsWith("/duplicates")) {
-    if (body) apart = [...apart.filter((k) => k !== body.key), ...(body.apart ? [body.key] : [])];
-    return { keys: apart };
-  }
-  if (url.pathname.startsWith("/api/library/index")) return indexFixture(url, request);
-  // p1 stays, as when Drive refuses one file.
-  if (/\/(trash|restore)$/.test(url.pathname)) return { done: body.ids.filter((id) => id !== "p1"), failed: body.ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) };
-  if (url.pathname.endsWith("/album")) return { folder: "album1" };
+function apartFixture(body) {
+  if (body) apart = [...apart.filter((k) => k !== body.key), ...(body.apart ? [body.key] : [])];
+  return { keys: apart };
+}
+
+function cardFixture(id) {
+  if (id === "gone") return { closed: true };
+  const cover = id === "empty" ? {} : { cover: { id: `p${id.length + 1}`, rev: "r1" } };
+  return { count: id === "camera" ? 1000 : COUNTS[id] ?? 12, more: id === "camera", ...cover };
+}
+
+// p1 stays, as when Drive refuses one file.
+const moved = ({ ids }) => ({ done: ids.filter((id) => id !== "p1"), failed: ids.filter((id) => id === "p1").map((id) => ({ id, why: "drive" })) });
+
+const ANSWERS = {
+  people: ({ body }) => peopleFixture(body),
+  duplicates: ({ body }) => apartFixture(body),
+  "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),
+  index: ({ url, request }) => indexFixture(url, request),
+  trash: ({ body }) => moved(body),
+  restore: ({ body }) => moved(body),
+  album: () => ({ folder: "album1" }),
   // One photo named p3 is refused, as when it was just deleted.
-  if (url.pathname.endsWith("/album/add")) return { failed: body.files.filter((f) => f.id === "p3").map((f) => f.id) };
-  if (url.pathname.endsWith("/zip")) return { url: "/api/library/zip/fixture" };
-  if (url.pathname.endsWith("/home")) return { name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] };
+  "album/add": ({ body }) => ({ failed: body.files.filter((f) => f.id === "p3").map((f) => f.id) }),
+  zip: () => ({ url: "/api/library/zip/fixture" }),
+  home: () => ({ name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] }),
+  card: ({ id }) => cardFixture(id),
+};
+
+export function libraryFixture(url, request, body) {
   const id = url.searchParams.get("folder") || "root";
-  if (url.pathname.endsWith("/card")) return id === "gone" ? { closed: true } : { count: id === "camera" ? 1000 : COUNTS[id] ?? 12, more: id === "camera", ...(id === "empty" ? {} : { cover: { id: `p${id.length + 1}`, rev: "r1" } }) };
+  const answer = ANSWERS[url.pathname.slice("/api/library/".length)];
+  if (answer) return answer({ url, request, body, id });
   return { folders: [], files: [], next: "", ...(FOLDERS[id] || FOLDERS.gone)(url.searchParams.get("cursor")) };
 }
