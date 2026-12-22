@@ -35,7 +35,9 @@ const sprite = await read("public/icons-v3.svg");
 const ids = new Set([...sprite.matchAll(/<symbol id="([a-z0-9-]+)"/g)].map((m) => m[1]));
 const users = [...(await readdir(new URL("public/", root))).filter((f) => /\.(html|js)$/.test(f)).map((f) => `public/${f}`),
   ...(await readdir(new URL("test/dev-fixtures/v3/", root))).map((f) => `test/dev-fixtures/v3/${f}`)];
-for (const f of users) for (const [, n] of (await read(f)).matchAll(/icons-v3\.svg#([a-z0-9-]+)/g)) assert.ok(ids.has(n), `${f}: icons-v3.svg#${n} does not exist`);
+await Promise.all(users.map(async (f) => {
+  for (const [, n] of (await read(f)).matchAll(/icons-v3\.svg#([a-z0-9-]+)/g)) assert.ok(ids.has(n), `${f}: icons-v3.svg#${n} does not exist`);
+}));
 await Promise.all(users.filter((u) => u.endsWith("-v3.js")).map(async (f) => {
   for (const [, n] of (await read(f)).matchAll(/(?:\bi3\(|\bicon: )"([a-z0-9-]+)"/g)) assert.ok(ids.has(n), `${f}: icon ${n} does not exist`);
 }));

@@ -22,6 +22,40 @@ function press(cls, label, action, icon) {
   return button;
 }
 
+function frame(form, title) {
+  const dialog = h("dialog", "c-dialog u3-profile", form);
+  dialog.setAttribute("aria-labelledby", title.id);
+  // Inside the photo viewer when it is open: it pulls the focus back from anything outside.
+  const viewer = document.querySelector(".pswp");
+  if (viewer) dialog.dataset.theme = "light"; // like the comments it opens from
+  (viewer || document.body).append(dialog);
+  for (const type of ["keydown", "wheel", "pointerdown", "click"]) dialog.addEventListener(type, (event) => event.stopPropagation());
+  return dialog;
+}
+
+// Shows the dialog until it is saved or closed.
+function saving(dialog, { form, input, error, save }, chosen) {
+  dialog.showModal();
+  return new Promise((done) => {
+    let saved = null;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!input.value.trim()) return input.focus();
+      const photo = chosen();
+      save.disabled = true;
+      const answer = await send({ name: input.value.trim(), ...(photo !== undefined && { photo }) });
+      save.disabled = false;
+      if (!answer.ok) return void (error.textContent = answer.error || "Couldn’t save. Check your connection and try again.");
+      saved = answer;
+      dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      done(saved);
+    });
+  });
+}
+
 function parts(mine) {
   const input = Object.assign(h("input", "t-body"), { type: "text", maxLength: 60, autocomplete: "name", value: mine.name });
   const file = Object.assign(h("input"), { type: "file", accept: "image/*", hidden: true });
@@ -41,8 +75,6 @@ export async function editProfile() {
   if (!mine) return toast("Couldn’t load your profile. Try again.", { kind: "error" }), null;
   let photo; // undefined: as it was; "google"; "": none; or a new picture
   const { input, file, face, error, title } = parts(mine);
-  const dialog = h("dialog", "c-dialog u3-profile");
-  dialog.setAttribute("aria-labelledby", title.id);
   const paint = () => {
     const shown = photo === undefined ? mine.photo : photo;
     paintAvatar(face, shown === "google" ? "G" : letter(input.value || mine.name), shown === "google" ? "" : shown);
@@ -72,28 +104,7 @@ export async function editProfile() {
     h("p", "t-caption u3-mail", `Signed in as ${mine.email}. Only the owner sees this address.`), error,
     h("div", "c-dialog__actions", press("is-secondary", "Cancel", () => dialog.close()), save));
   form.noValidate = true;
-  dialog.append(form);
-  if (document.querySelector(".pswp")) dialog.dataset.theme = "light"; // like the comments it opens from
-  // Inside the photo viewer when it is open: it pulls the focus back from anything outside.
-  (document.querySelector(".pswp") || document.body).append(dialog);
-  for (const type of ["keydown", "wheel", "pointerdown", "click"]) dialog.addEventListener(type, (event) => event.stopPropagation());
+  const dialog = frame(form, title);
   paint();
-  dialog.showModal();
-  return new Promise((done) => {
-    let saved = null;
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!input.value.trim()) return input.focus();
-      save.disabled = true;
-      const answer = await send({ name: input.value.trim(), ...(photo !== undefined && { photo }) });
-      save.disabled = false;
-      if (!answer.ok) return void (error.textContent = answer.error || "Couldn’t save. Check your connection and try again.");
-      saved = answer;
-      dialog.close();
-    });
-    dialog.addEventListener("close", () => {
-      dialog.remove();
-      done(saved);
-    });
-  });
+  return saving(dialog, { form, input, error, save }, () => photo);
 }
