@@ -917,6 +917,7 @@ async function nextPage(folder, button) {
     const newIds = new Set((page.files || []).map((file) => file.id));
     addPage(folder, page);
     if (!appendPage(folder, button, page)) render(newIds);
+    return true;
   } catch {
     button.disabled = false;
     updateLoadMoreCopy(button, folder, "error");
@@ -975,11 +976,8 @@ export function loadNextPage(folder) {
 // and each photo goes to its place.
 async function loadWhole() {
   const folder = needsAll(sortMode) && (current?.folders || []).find((f) => f.nextPageToken);
-  const token = folder && folder.nextPageToken;
   const going = folder && loadNextPage(folder); // null once the visitor went to another folder
-  if (!going) return;
-  await going;
-  if (folder.nextPageToken !== token) await loadWhole();
+  if (going && (await going)) await loadWhole();
 }
 
 export async function prefetchMore(folder) {
