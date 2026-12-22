@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: "Preparing a preview"
+
+A video that the browser cannot play, and that still waits for its 720p preview, now says that the preview is being made. Before, it said only that the format cannot play, as if nothing would change. A video whose preview failed keeps the old text. The text says "later" and not "in a few minutes" as in the design, because previews can wait for the nightly run.
+
 ## 2026-12-22 — Arukura v3: Live Photos
 
 An iPhone saves a Live Photo as two files, a photo and a short clip. A gallery now shows them as one photo with a LIVE badge. Hold the photo in the viewer, or press the LIVE button, and the clip plays without sound.

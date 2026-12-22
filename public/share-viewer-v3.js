@@ -369,6 +369,11 @@ export async function videoError(panel, kind, file, video) {
   if (run === panel._run) paintVideoError(panel, cannotPlay(kind, video.duration, served), file);
 }
 
+// The server queues every video without a preview, so a copy that plays may still come.
+const formatWords = (file) => (file.previewState === "queued"
+  ? ["hourglass", "Preparing a preview you can play here", "The preview is still being made. Try again later, or download the original."]
+  : ["video", "This video can’t play here", `${file.name} uses a format your browser can’t play. The original is fine.`]);
+
 // Fills the shared video error panel; its own buttons keep their handlers.
 function paintVideoError(panel, codec, file) {
   const [retry, download] = panel.querySelectorAll("button");
@@ -377,7 +382,8 @@ function paintVideoError(panel, codec, file) {
   download.className = "c-button is-primary";
   retry.replaceChildren(i3("retry"), "Retry");
   download.replaceChildren(i3("download"), codec && file.size ? `Download original (${fmtBytes(file.size)})` : "Download original");
-  const el = failure(codec ? "video" : "alert", codec ? "This video can’t play here" : "The video didn’t load", codec ? `${file.name} uses a format your browser can’t play. The original is fine.` : safe(), retry, download);
+  const [icon, title, text] = codec ? formatWords(file) : ["alert", "The video didn’t load", safe()];
+  const el = failure(icon, title, text, retry, download);
   el.classList.add("is-video");
   panel.replaceChildren(el);
 }

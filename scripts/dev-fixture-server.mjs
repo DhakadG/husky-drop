@@ -386,6 +386,11 @@ const pairOf = (n, videoSize, dl) => {
   return clip;
 };
 
+const waiting = (record) => {
+  record.listing.previewState = "queued";
+  return record;
+};
+
 // folderToken -> contents; "" is the root.
 function buildGallery(videoSize) {
   const photos = (from, count) => Array.from({ length: count }, (_, i) => galleryRecord(from + i));
@@ -413,6 +418,7 @@ function buildGallery(videoSize) {
     ["fx:videos", { fid: "fx-videos", name: "Videos", files: [
       ...videos(300),
       galleryRecord(304, videoSize, { name: "VID_0400.MKV", dl: `${THUMB_PREFIX}304.svg` }), // served, but not a video
+      waiting(galleryRecord(306, videoSize, { name: "VID_0322.MOV", dl: `${THUMB_PREFIX}306.svg` })), // its preview is still being made
       galleryRecord(305, videoSize, { name: "VID_0401.mp4", dl: `${THUMB_PREFIX}gone.svg` }), // the download fails
     ], subfolders: [] }],
   ]);
