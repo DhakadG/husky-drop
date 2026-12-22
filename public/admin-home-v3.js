@@ -1,6 +1,5 @@
 import { activity, ago, daily, liveRow, monthToDate, storage } from "./admin-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
-import { mountKura } from "./kura-v3.js";
 import { roll } from "./motion-v3.js";
 import { jobName } from "./admin-jobs-data-v3.js";
 
@@ -148,7 +147,7 @@ export function renderHome(state) {
   $("home-first").hidden = !first;
   $("home-body").hidden = first;
   $("home-date").hidden = first;
-  if (first) return mountKura($("kura-stage"));
+  if (first) return;
   $("home-date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
   const list = storage(overview.quota, series && daily(series, "bytes", 1)[0].v).notices;
   draw($("home-notices"), list, () => notices(list));

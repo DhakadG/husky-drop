@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: the station, a new look for the landing and drop pages
+
+The house was generic: it said nothing about sending photos. The new idea is a railway station. The link is the engine, each coach is one person, each window one of their photos. The board is yellow, the coaches blue.
+
+- **Its own stylesheet.** `station-v3.css` gives the v3 tokens other values under `body.st3`, so buttons, fields and dialogs follow. The gallery, library and admin keep `tokens-v3.css`.
+- **Landing page.** A visitor can put a photo of their own in the train; it stays in the browser. The two pictures under "A chat app sends the small one" have areas of 40 to 1, like the files.
+- **Drop page.** The board says whose drop it is and how far it is, the coach takes the files. Password, sending, receipt and closed links use the same two halves. The progress ring is an engine on its line.
+- The scenes in `scenes-v3.svg` are drawings that stand in for real photos.
+- **The 3D storehouse is gone** from all three pages, with `kura-v3.js` and three.js (136 KB compressed).
+- Type: Anek Latin, self-hosted like Figtree. The two small font files hold only the letters of the name in Devanagari and Katakana.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
