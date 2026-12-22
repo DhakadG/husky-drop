@@ -223,3 +223,27 @@ body.share3::after { content: none; }
   .share3:not(.show-names) .g-card figcaption { opacity: 0; }
   .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }
+
+/* Favourites */
+.g3-favs { flex: none; margin-left: auto; }
+.share3 .g3-favs:not(.is-primary) { background-color: var(--color-surface-2); }
+.share3 .g3-favs:not(.is-primary):hover { background-color: var(--color-border); }
+.g3-favs[hidden], .g3-fav-chip[hidden] { display: none; }
+.g3-fav-chip { align-self: flex-start; }
+.g3-fav-hint { margin: 0; color: var(--color-text-2); }
+.share3.selecting :is(.g3-favs, .g3-fav-chip) { visibility: hidden; }
+.g-card .g3-heart { position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; display: none; place-items: center; width: 32px; height: 24px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); cursor: pointer; }
+.g-card .g3-heart::before { content: ""; position: absolute; inset: -10px -6px; } /* a 44px target */
+.g-card .g3-heart .ico3 { width: 14px; height: 14px; }
+.g3-heart[aria-pressed="true"] .ico3 { fill: currentColor; }
+.g3-heart:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
+.has-favs:not(.selecting) .g-card :is(.g3-heart[aria-pressed="true"], .g3-heart:focus-visible), .has-favs:not(.selecting) .g-card:is(:hover, :focus-visible) .g3-heart { display: grid; }
+.share3.has-favs:not(.selecting) .g-card .g-check { right: 48px; }
+.share3.has-favs:not(.selecting) .g-dur { right: 48px; }
+@media (hover: none) {
+  .has-favs:not(.selecting) .g-card .g3-heart { display: grid; }
+}
+@media (max-width: 640px) {
+  .g3-favs { margin-left: 0; }
+  .share3.has-favs .g3-view { width: 44px; padding: 0; gap: 0; font-size: 0; } /* the word stays for screen readers; three buttons fit one row */
+}

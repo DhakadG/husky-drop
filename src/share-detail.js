@@ -11,7 +11,7 @@ import { loadFiles, loadStats } from "./share-index.js";
 import { sharePreviewIndex, wantsPreview } from "./share-previews.js";
 
 const COVERS = 3;
-const thumb = (f) => `/api/admin/media/${encodeURIComponent(f.id)}/${mediaRev({ rev: f.r })}`;
+export const thumb = (f) => `/api/admin/media/${encodeURIComponent(f.id)}/${mediaRev({ rev: f.r })}`;
 
 // The guest address for the same picture is closed while a share is paused or
 // ended, or asks for a Google sign-in. The owner still sees what is in it.

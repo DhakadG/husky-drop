@@ -408,7 +408,21 @@ function installV3Tools() {
     reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
     openHash: () => onPopState(),
   });
+  v3.favs.install({
+    slug,
+    visible: visibleFiles,
+    toast,
+    pin: () => pin,
+    owner: () => meta.ownerName,
+    current: () => current,
+    setCurrent,
+    render: () => render(),
+    listOrder,
+    reload: () => navigate(crumbs[crumbs.length - 1], { push: false, fromHistory: true }),
+    leaveAll: () => v3.zip.moved(),
+  });
   v3.zip.install({
+    picks: () => v3.favs.shown(),
     slug,
     sel: sel3,
     selected,
@@ -618,6 +632,7 @@ export async function navigate(entry, { push = true, fromHistory = false, quiet 
     if (V3) {
       v3.tools.reset();
       v3.zip.moved();
+      v3.favs.arrived().catch(console.error);
     }
     if (quiet) return;
     render();
@@ -1028,6 +1043,7 @@ export function renderMeta() {
       ? folderStats?.[crumbs.at(-1).fid]?.newest
       : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
     v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    v3.favs.paint();
     return updateSelInfo(); // the summary sizes the "All" button
   }
   el.append(chip(summary ? `${count} file${count === 1 ? "" : "s"}` : `${loadedCount} shown - counting`));
@@ -1508,6 +1524,7 @@ export function card(file) {
     downloadFile(file);
   });
   if (V3) {
+    fig.append(v3.favs.heart("", file));
     fig.tabIndex = 0;
     fig.setAttribute("aria-label", `${file._lbIndex != null || media ? "Open" : "Download"} ${file.name}`);
     fig.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === fig) fig.click(); });

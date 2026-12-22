@@ -133,6 +133,8 @@ const GALLERY_META = {
 };
 const GALLERY_STATES = {
   "fx-album": {},
+  "fx-favs": {}, // starts with 3 favourites, one of them inside a folder
+  "fx-favsfail": {}, // hearts cannot be saved
   "fx-order": { sort: "custom" }, // the last folder comes first
   "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
   "fx-pin": { requiresPin: true },
@@ -166,6 +168,7 @@ const SHARE_POST_PATHS = new Set([
   "/api/share/redirect",
   "/api/share/list",
   "/api/share/search",
+  "/api/share/favs",
   "/api/share/summary",
   "/api/share/refresh-dl",
   "/api/share/file-info",
@@ -587,6 +590,21 @@ function pagedList(gallery, from) {
 }
 
 // Each handler returns [status, body], or null to leave the request open.
+// One list per gallery state, kept until the server stops. Every guest shares it.
+const favLists = new Map();
+function favsAnswer(gallery, { slug, on = [], off = [], from }) {
+  const all = searchGallery(gallery, "").files;
+  if (!favLists.has(slug)) favLists.set(slug, new Set(slug === "fx-album" ? [] : [all[0], all[2], all.at(-1)].map((f) => f.id)));
+  const ids = favLists.get(slug);
+  if (on.length || off.length) {
+    if (slug === "fx-favsfail") return [503, { error: "The favourites were not saved. Tap the heart again." }];
+    for (const id of on) ids.add(id);
+    for (const id of off) ids.delete(id);
+    return [200, { on: true }];
+  }
+  return [200, { on: true, indexed: true, ids: [...ids], ...(Number.isInteger(from) && { files: all.filter((f) => ids.has(f.id)).slice(from, from + 200) }) }];
+}
+
 const NO_FOLDER = [404, { error: "fixture folder not found" }];
 const GALLERY_POSTS = {
   verify(gallery, { slug, pin }) {
@@ -596,6 +614,7 @@ const GALLERY_POSTS = {
   redirect: () => [200, { urls: ["a", "b"].map((id) => `https://drive.google.com/drive/folders/${id}`) }],
   list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken)) : galleryList(gallery, slug, folderToken)),
   search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
+  favs: (gallery, body) => favsAnswer(gallery, body),
   summary(gallery, { slug, folderToken = "" }) {
     if (slug === "fx-empty") return [200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true }];
     return gallery.has(folderToken) ? [200, gallerySummary(gallery, folderToken)] : NO_FOLDER;

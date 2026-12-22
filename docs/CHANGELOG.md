@@ -4,6 +4,19 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: guest favourites and picks (PR 14)
+
+- **Guests can heart photos in a v3 share.** They can open only their favourites and download those as a ZIP. The
+  owner sees the picks of every guest in a new tab of the share, and can download them.
+- A guest is the Google account when the share asks for one, and the device otherwise. A guest without a name is
+  "Guest 1", "Guest 2" and so on.
+- Each guest has a small list of their own in R2, so two guests never overwrite each other. Taps are collected and sent
+  once a second at most, because R2 takes about one write a second for one object.
+- **File IDs come from the guest, so they are not trusted.** Nothing is signed or shown before the ID is found in the
+  index of the share, below a folder that is still shared.
+- It is on for every share, as in the design. "Likes and favourites" in the settings of a share turns it off.
+- Deleting a share deletes its picks, so a new share at the same address starts empty.
+
 ## 2026-12-22 — Arukura v3: album covers and order (PR 13)
 
 - **A shared folder in the library shows how guests see it.** The owner can choose the cover of the album or of a

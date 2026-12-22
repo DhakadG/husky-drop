@@ -104,6 +104,7 @@ import { imageSources, planImageJob, scanImages } from "./images.js";
 import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImageRule, upsertImageRule } from "./images-rules.js";
 import { adminLogs, appLog } from "./applog.js";
 import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
+import { shareFavs, sharePicks } from "./share-favs.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
@@ -250,6 +251,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/share/list") return listShareFiles(request, env, ctx);
   if (m === "POST" && p === "/api/share/summary") return shareSummary(request, env);
   if (m === "POST" && p === "/api/share/search") return searchShare(request, env);
+  if (m === "POST" && p === "/api/share/favs") return shareFavs(request, env);
   if (m === "POST" && p === "/api/share/stats") return shareStats(request, env);
   if (m === "POST" && p === "/api/share/refresh-dl") return refreshShareDownload(request, env);
   if (m === "POST" && p === "/api/share/file-info") return shareFileInfo(request, env);
@@ -342,6 +344,7 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p.startsWith("/api/admin/media/")) return adminThumb(request, env, ctx, p.slice("/api/admin/media/".length).split("/"));
     if (m === "GET" && p.startsWith("/api/admin/shares/")) {
       const [slug, part] = p.slice("/api/admin/shares/".length).split("/");
+      if (part === "picks") return sharePicks(env, slug);
       return part === "cover" ? shareCover(env, slug) : shareDetail(env, slug);
     }
     if (m === "PATCH" && p.startsWith("/api/admin/shares/")) {

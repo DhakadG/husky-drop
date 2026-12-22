@@ -106,6 +106,7 @@
         <h1 class="g3-title" id="label">Shared files</h1>
         <div class="g3-meta t-body-small" id="meta"></div>
       </div>
+      <button class="c-button is-s g3-favs" id="fav-toggle" type="button" aria-pressed="false" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-text"></span></button>
       <button class="c-button is-s g3-view" id="gallery-tools-toggle" type="button" aria-expanded="false" aria-controls="gallery-tools-sheet"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>View</button>
 
       <span class="g3-scrim" id="view-scrim" aria-hidden="true"></span>
@@ -142,7 +143,9 @@
       <span class="c-banner__text t-body-small">You’re offline. Photos on screen stay here; downloads need a connection.</span>
       <button type="button" class="c-banner__close" id="offline-close" aria-label="Dismiss"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     </div>
+    <button class="c-filter-chip is-removable g3-fav-chip" id="fav-chip" type="button" aria-pressed="true" aria-label="Close your favourites" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="fav-chip-text"></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button>
     <div id="folders"></div>
+    <p class="t-body-small g3-fav-hint" id="fav-hint" hidden></p>
   </section>
 </main>
 
