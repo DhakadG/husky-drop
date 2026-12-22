@@ -44,7 +44,7 @@ export function stateCopy(kind, link, wait = 60, share = false) {
     missing: { art: "no-results", title: "Page not found", body: "There is nothing at this address. Check it for a typo.", action: HOME },
     notfound: { art: "not-found", title: "Link not found", body: "Check the address for a typo, or ask the person who sent it.", action: HOME },
     expired: { art: "expired", title: "This link has expired", body: `${album} closed${on}. Files already sent are safe in ${drive}. Ask ${ask} for a new link.`, action: HOME },
-    closed: { art: "kura", title: "This link is closed", body: `${Who} stopped collecting files${link?.label ? ` for ${link.label}` : ""}. Everything sent before is safe. Ask ${ask} for a new link.`, action: HOME },
+    closed: { art: "expired", title: "This link is closed", body: `${Who} stopped collecting files${link?.label ? ` for ${link.label}` : ""}. Everything sent before is safe. Ask ${ask} for a new link.`, action: HOME },
     paused: { art: "paused", title: who ? `${who} paused this link` : "This link is paused", body: `Uploads are on hold for now. Files you already sent are safe in ${drive}. Ask ${ask} when it reopens.`, action: CHECK },
     budget: { art: "budget", title: "This link is full", body: `It reached the limit ${who || "the owner"} set. Files that arrived are safe. ${Who} can raise the limit.`, action: CHECK },
     drive: { art: "drive-off", title: "Uploads are paused", body: `${who ? `${who}’s Drive` : "The owner’s Drive"} is unavailable. Nothing was lost. Try again later, or tell ${ask}.`, action: RETRY },
