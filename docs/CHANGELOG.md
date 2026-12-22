@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — The new privacy and terms pages open
+
+- `/privacy?ui=3` and `/terms?ui=3` showed the old pages in production. Both paths are also files in `public/`, so Cloudflare served the file and the Worker never saw the request. `run_worker_first` now lists them, which also gives both pages the security headers of every other page.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
