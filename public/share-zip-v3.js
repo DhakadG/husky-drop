@@ -2,7 +2,7 @@
 // keeps the selection itself; this adds the "all" scope, the dock and the ZIP
 // job. The job lives here, not in a folder view, so browsing never stops it.
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
-import { h, i3 } from "./share-tools-v3.js";
+import { h, i3, settle as settleSearch } from "./share-tools-v3.js";
 
 const $ = (id) => document.getElementById(id);
 const GONE = new Set([404, 410]); // the ticket expired
@@ -80,6 +80,7 @@ function repaintTiles() {
 
 function enter() {
   api.closeView();
+  settleSearch();
   api.sel.on = true;
   note = null;
   repaintTiles();
@@ -141,7 +142,7 @@ function downloadSelection() {
 // `origin` is the first request: a retry whose ticket has expired starts over from it.
 async function start(body, origin = body) {
   if (job) return;
-  const mine = { sent: 0, total: 0, seen: false, at: Date.now(), origin, ctrl: new AbortController() };
+  const mine = { sent: 0, total: 0, seen: false, at: Date.now(), origin, listing: base(), ctrl: new AbortController() };
   job = mine;
   note = null;
   api.track("zip_requested", { selected: body.files?.length || 0 });
@@ -151,7 +152,7 @@ async function start(body, origin = body) {
   if (status === 200) return run(mine, d);
   job = null;
   if (body.retry && GONE.has(status)) return start(origin);
-  refused(status, d, body, origin);
+  refused(status, d, body, mine);
   paint();
 }
 
@@ -165,9 +166,9 @@ function ticket(body, signal) {
   }).then(async (r) => ({ status: r.status, d: await r.json().catch(() => ({})) }), () => ({ status: 0, d: {} }));
 }
 
-function refused(status, d, body, origin) {
-  if (status === 413) return overCap(body, d);
-  if (body.all && (status === 409 || status === 400)) return notCounted(body);
+function refused(status, d, body, { origin, listing }) {
+  if (status === 413) return overCap(body, d, listing);
+  if (body.all && listing === base() && (status === 409 || status === 400)) return notCounted(body);
   api.track("zip_failed", { message: String(d.error || "offline").slice(0, 120) });
   if (d.error && status !== 500) api.toast(status === 451 ? "Download blocked" : "Could not make the ZIP", d.error, "err");
   failed("The ZIP did not start.", () => start(body, origin));
@@ -192,7 +193,7 @@ function run(mine, d) {
 
 async function poll(mine) {
   // No answer is null: judge() gives up after a while.
-  const s = await fetch(`/api/share/zip-status/${mine.ticket}`)
+  const s = await fetch(`/api/share/zip-status/${mine.ticket}`, { signal: AbortSignal.timeout(10_000) })
     .then((r) => (r.ok ? r.json() : GONE.has(r.status) ? { state: "gone" } : null))
     .catch(() => null);
   if (job !== mine) return;
@@ -232,9 +233,10 @@ function failed(text, action) {
 
 // ---- Too many files, or no index ----
 
-function overCap(body, d) {
+// `listing` is the folder the request was made from: the visitor may have moved on.
+function overCap(body, d, listing) {
   const inside = pick?.items.find((i) => i.body === body);
-  const folders = base()?.folders || [];
+  const folders = listing?.folders || [];
   const subs = body.all && !inside ? folders.flatMap((f) => f.subfolders || []) : [];
   note = {
     cls: "is-over-cap",

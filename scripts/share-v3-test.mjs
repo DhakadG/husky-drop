@@ -103,6 +103,7 @@ assert.equal(takenText("0000:00:00 00:00:00"), "");
 assert.equal(cannotPlay("codec", NaN, true), true);
 assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
 assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
+assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
 assert.match(sources[engine.indexOf("share-viewer.js")], /V3 \? import\("\.\/share-viewer-v3\.js"\) : null/, "v2 keeps its own viewer chrome");
 
 console.log(`share-v3 test: ok (${pageIds.size} page ids, ${engine.length} modules)`);

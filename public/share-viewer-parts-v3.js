@@ -23,4 +23,4 @@ export function takenText(time) {
 
 // Browsers report a refused download and an unknown format the same way. A file
 // the server hands over, but that never gave a length, is a format problem.
-export const cannotPlay = (kind, duration, served) => (duration ? kind === "codec" : served);
+export const cannotPlay = (kind, duration, served) => kind !== "network" && (duration ? kind === "codec" : served);
