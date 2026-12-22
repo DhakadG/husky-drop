@@ -174,7 +174,7 @@ mark. **Only such a folder has its shortcuts followed; list shared folders throu
 `share-music-v3.js`. **Never send a guest another guest's e-mail or Google photo address.** Covers and the order that guests see
 are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sorts for the library and the guests.
 Duplicates are `library-duplicates-v3.js` with
-`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-viewer-v3.js` shows one photo or video
+`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-player-v3.js` lets the albums' player (`share-preview.js`, `share-viewer-video.js`, styles in `player.css`) play them: what that code needs from its page is in `share-urls.js`, so it never loads `share.js`. `library-viewer-v3.js` shows one photo or video
 (`?item=` in the address); it shares the look of the guest viewer, not its engine. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
 the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 
