@@ -18,14 +18,14 @@ import { paintAvatar } from "./owner-photo-v3.js";
 
 const LISTS = {
   shared: { name: "Shared with me", line: "Folders other people shared with you. Arukura can open them but not change them." },
-  videos: { name: "Videos", line: "" },
+  videos: { name: "Videos" },
   timeline: { name: "Timeline" },
   search: { name: "Search" },
   people: { name: "People" },
   favourites: { name: "Favourites" },
   duplicates: { name: "Duplicates" },
 };
-const isFound = (id) => ["timeline", "search", "people", "favourites", "duplicates"].includes(id); // answered from the index
+const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -120,7 +120,6 @@ function drawRecent(view) {
 
 const EMPTY = {
   shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
-  videos: ["No videos yet", "Videos anywhere in your Drive show here."],
 };
 function empty(view) {
   const [title, body] = EMPTY[view.id] || ["Nothing in this folder yet", "Add photos in Google Drive, or send a drop link to collect them."];
@@ -137,7 +136,7 @@ function empty(view) {
     acts.push(ask);
   }
   if (view.head.link) acts.push(Object.assign(h("a", "c-button is-primary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
-  stage(view.id === "videos" ? "video" : "folder", title, body, acts);
+  stage("folder", title, body, acts);
 }
 
 function stage(icon, title, body, acts) {
@@ -296,7 +295,7 @@ function mark(id) {
 // The view of an address, made once and kept for Back.
 function viewOf(id) {
   const order = $("sort").value;
-  const ask = isFound(id) ? readAsk({ timeline: "", favourites: "fav=1" }[id] ?? location.search) : null;
+  const ask = isFound(id) ? readAsk({ timeline: "", videos: "type=video", favourites: "fav=1" }[id] ?? location.search) : null;
   const list = isList(id);
   const group = (id === "duplicates" && new URLSearchParams(location.search).get("group")) || "";
   const key = `${id} ${group} ${ask ? writeAsk(ask) : list ? "" : order}`;
@@ -308,7 +307,7 @@ function tellSearch({ id, ask }) {
   document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
   showAsk(ask || readAsk(""));
   if (!ask) return;
-  if (id !== "favourites") remember(ask);
+  if (!["favourites", "videos"].includes(id)) remember(ask);
   openIndex();
 }
 
@@ -377,7 +376,7 @@ $("view").addEventListener("click", () => {
 });
 let wide = 0;
 new ResizeObserver(([entry]) => {
-  const width = Math.round(entry.contentRect.width);
+  const width = Math.floor(entry.contentRect.width);
   if (width === wide) return;
   wide = width;
   layout(size);
@@ -425,7 +424,7 @@ startArrange({
     return show();
   },
 });
-startViewer({ title: () => $("title").textContent, more: loadMore });
+startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 readFavs().catch(console.error);
 whenIndexed(() => {

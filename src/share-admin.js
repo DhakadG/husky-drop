@@ -172,7 +172,7 @@ export async function createShareRecord(env, ctx, request, b) {
   // Spec §4: index on creation so the first visitor never pays the cold cost.
   if (mode === "gallery" && env.MEDIA_BUCKET && env.GOOGLE_CLIENT_ID) {
     const { job, started } = await planShareIndex(env, ctx, share, { trigger: "create" });
-    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   }
   return { share };
 }
@@ -249,7 +249,7 @@ export async function patchShare(request, env, slug, ctx) {
   // New folders need counts, covers and warm previews now, not at the nightly run.
   if (destinationChanged && share.mode === "gallery" && env.MEDIA_BUCKET && env.GOOGLE_CLIENT_ID) {
     const { job, started } = await planShareIndex(env, ctx, share, { trigger: "edit" });
-    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request));
+    if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   }
   return json(adminShare(share, await env.KV.get(`sstats:${slug}`, "json")));
 }

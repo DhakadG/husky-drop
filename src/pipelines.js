@@ -5,6 +5,7 @@
 // writes are the thumbnail runner's progress reports (one KV key) and the
 // orphan sweep's last-result note.
 
+import { appLog } from "./applog.js";
 import { cleanText, json, shareState } from "./util.js";
 import { getAllShares } from "./share-admin.js";
 import { loadJobs as loadIndexJobs, loadFiles, statsPointerKey } from "./share-index.js";
@@ -26,12 +27,29 @@ async function gh(env, path, init = {}) {
   const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/actions/${path}`, { ...init, signal: ctrl.signal, headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "user-agent": "husky-drop-worker", ...(init.headers || {}) } });
-    return r.ok ? r.json() : null;
+    return r.ok ? (r.status === 204 ? {} : r.json()) : null;
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+// The workflows GitHub does not run at the moment: { kind, id, state }.
+async function runnersOff(env) {
+  const all = (await gh(env, "workflows?per_page=100"))?.workflows || [];
+  return all.map((w) => ({ kind: WORKFLOWS[String(w.path || "").split("/").pop()], id: w.id, state: w.state })).filter((w) => w.kind && w.state !== "active");
+}
+
+// GitHub stops the schedule of a public repo after 60 days without a push, and
+// then "Run now" fails too. The nightly cron starts those again. One that the
+// owner switched off by hand ("disabled_manually") stays off.
+export async function wakeRunners(env, ctx) {
+  const asleep = (await runnersOff(env)).filter((w) => w.state === "disabled_inactivity");
+  await Promise.all(asleep.map(async ({ kind, id }) => {
+    const ok = await gh(env, `workflows/${id}/enable`, { method: "PUT" });
+    appLog(env, ctx, { level: "warn", area: "previews", message: `GitHub had stopped the nightly ${kind} run; ${ok ? "it was switched on again" : "switch it on under Actions on GitHub"}` });
+  }));
 }
 
 // Recent runs of the three workflows, active ones with their per-shard jobs.
@@ -56,7 +74,7 @@ async function githubRuns(env) {
 
 export async function pipelinesOverview(env) {
   const shares = (await getAllShares(env)).filter((s) => s.mode === "gallery");
-  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs] = await Promise.all([
+  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs, off] = await Promise.all([
     loadIndexJobs(env),
     sharePreviewIndex(env),
     previewIndex(env),
@@ -65,6 +83,7 @@ export async function pipelinesOverview(env) {
     env.KV.get(ORPHANS_KEY, "json"),
     env.KV.get("changes:cursor", "json"),
     githubRuns(env),
+    runnersOff(env),
   ]);
   // Share index: pointer + live cursor per share.
   const shareRows = [];
@@ -114,7 +133,7 @@ export async function pipelinesOverview(env) {
   const skipped = Object.values(previewsIdx.files).filter((e) => e.skip).length;
   return json({
     now: Date.now(),
-    github: { configured: !!env.GITHUB_TOKEN, runs },
+    github: { configured: !!env.GITHUB_TOKEN, runs, off: off.map((w) => w.kind) },
     shareIndex: { shares: shareRows, jobs: indexJobs.slice(0, 15), chunk: Number(env.INDEX_CHUNK) || 40, chunkMs: Number(env.INDEX_CHUNK_MS) || 20000 },
     sharePreviews: { indexed: Object.keys(previewsIdx.files).length - skipped, keptOriginal: skipped, pending: pendingPreviews, runs: previewsIdx.runs.slice(0, 10) },
     shareThumbs: { runs: (thumbRuns?.runs || []).slice(0, 10), files: totalFiles, note: "pending is unknown until a run lists it; a run skips files already WebP (204)" },
