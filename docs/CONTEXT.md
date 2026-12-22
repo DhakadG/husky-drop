@@ -160,7 +160,8 @@ and `library-found-v3.js` (results). Selecting, trash, ZIP and "collect here" ar
 with `src/library-files.js` (`scripts/library-files-test.mjs`). "Share as album" is `library-album-v3.js` with
 `src/share-album.js` (`scripts/share-album-test.mjs`): an album is a Drive folder of shortcuts that carries our
 mark. **Only such a folder has its shortcuts followed; list shared folders through `listShareFolder`.** People tags are
-`library-people-v3.js` with `src/library-people.js` (one R2 object, `scripts/library-people-test.mjs`). Guest favourites are
+`library-people-v3.js` with `src/library-people.js` (one R2 object, `scripts/library-people-test.mjs`). The owner's own favourites are `src/library-favourites.js` with
+`library-favourites-v3.js`. Guest favourites are
 `src/share-favs.js` with `share-favs-v3.js` (guests) and `admin-picks-v3.js` (owner). Covers and the order that guests see
 are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sorts for the library and the guests.
 Duplicates are `library-duplicates-v3.js` with

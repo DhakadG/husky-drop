@@ -3,6 +3,7 @@
 // share links and tokens. The library reads its files with the admin session.
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { clock, isVideo } from "./library-data-v3.js";
+import { favButton, paintFav } from "./library-favourites-v3.js";
 import { index } from "./library-index-v3.js";
 import { follow, selecting } from "./library-select-v3.js";
 import { fileOfTile, shownFiles, thumb } from "./library-view-v3.js";
@@ -160,14 +161,15 @@ function frame(pswp) {
   const place = h("span", "c-viewer-top-count t-body-small");
   const info = button("vw3-icon", "Info", toggleInfo, i3("info"));
   info.setAttribute("aria-expanded", "false");
+  const fav = favButton(() => ui.file());
   const bar = h("header", "c-viewer-top vw3-top", button("vw3-icon", "Back to the library", () => pswp.close(), i3("arrow-left")),
-    h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", page.title())), h("div", "c-viewer-top-file", name, place), info,
+    h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", page.title())), h("div", "c-viewer-top-file", name, place), fav, info,
     button("vw3-icon", "Download", () => follow(original(ui.file()), ui.file().name), i3("download")));
   const keys = h("div", "vw3-keys", ...["←", "→", "I", "D", "Esc"].map((key) => h("kbd", "", key)));
   keys.setAttribute("aria-hidden", "true");
   pswp.element.dataset.theme = "dark";
   pswp.element.append(bar, keys);
-  return { name, place, info };
+  return { name, place, info, fav };
 }
 
 // Near the end the page loads more, and the viewer goes on with it.
@@ -189,6 +191,7 @@ function changed() {
   const f = ui.file();
   ui.name.textContent = f.name;
   count();
+  paintFav(ui.fav, f);
   if (ui.panel) fillInfo();
   clearTimeout(ui.timer);
   // Safari throws after 100 history calls in 30 s, and holding an arrow key gets there.

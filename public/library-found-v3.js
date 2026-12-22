@@ -1,6 +1,6 @@
 // Draws the timeline and search results: chips, notices, months of photos.
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { index, openIndex, readDrive } from "./library-index-v3.js";
+import { favs, index, openIndex, readDrive } from "./library-index-v3.js";
 import { count, join } from "./library-data-v3.js";
 import { askAddress, chips, filterCount, find, folderLine, indexNote, months, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
 import { bones, folderCard, monthGrids } from "./library-view-v3.js";
@@ -54,19 +54,22 @@ export function stage(icon, title, body, ...acts) {
   $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
 }
 
-function nothing(ask) {
+function nothing({ id, ask }) {
   if (index.state === "reading") return bones(false), ($("bones").hidden = false);
+  if (id === "favourites" && !favs.known) return stage("alert", "Can’t load your favourites", "Reload the page to try again.");
+  if (id === "favourites") return stage("heart", "No favourites yet", "Tap the heart on an open photo, or select photos and choose Add to favourites.");
   if (!writeAsk(ask)) return stage("images", "No photos yet", "Photos and videos anywhere in your Drive show here by month.");
   const filters = chips(ask, index.data).map((c) => c.text).join(", ");
   const body = ask.q && filters ? `Nothing named “${ask.q}” with the filters ${filters}. Try a shorter word or clear the filters.` : ask.q ? "File names, folders, dates and cameras are searched; text inside photos isn’t. Try a shorter word." : "Nothing in your Drive fits these filters.";
   const acts = [];
-  if (filters) acts.push(link("c-button is-secondary", { ...ask, from: "", to: "", cam: [], type: [], who: [], in: "" }, "Clear filters"));
+  if (filters) acts.push(link("c-button is-secondary", { ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" }, "Clear filters"));
   if (ask.q) acts.push(link("c-button is-secondary", { ...ask, q: "" }, "Clear search"));
   stage("search", ask.q ? `No matches for “${ask.q}”` : "No matches", body, ...acts);
 }
 
 function heading({ id, ask }, { folders, files }) {
   if (id === "people") return ["People", "Tags are yours only. Guests never see them."];
+  if (id === "favourites") return ["Favourites", files.length ? tally(files) : ""];
   if (!folders.length && !files.length) return [ask.q ? `Results for “${ask.q}”` : id === "timeline" ? "Timeline" : "Filters", ""];
   const all = join([folders.length ? count(folders.length, "folder") : "", tally(files)]);
   if (ask.q) return [`Results for “${ask.q}”`, all];
@@ -92,11 +95,12 @@ export function drawFound(view, size, redraw) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
   drawNotes();
-  drawChips(view.id === "people" ? readAsk("") : ask); // the faces are the filter there
-  $("clear-all").hidden = view.id === "people" || !filterCount(ask);
-  $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], in: "" });
+  const own = ["people", "favourites"].includes(view.id); // the page is the filter
+  drawChips(own ? readAsk("") : ask);
+  $("clear-all").hidden = own || !filterCount(ask);
+  $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
   if (!index.data) {
-    $("title").textContent = ask.q ? `Results for “${ask.q}”` : "Timeline";
+    $("title").textContent = ask.q ? `Results for “${ask.q}”` : view.id === "favourites" ? "Favourites" : "Timeline";
     if (index.error) return indexFailed();
     bones(false);
     $("bones").hidden = false;
@@ -116,7 +120,7 @@ export function drawFound(view, size, redraw) {
   monthGrids(months(files), size);
   $("months").hidden = !files.length;
   $("more").hidden = !view.next;
-  if (!found.files.length && !found.folders.length) return nothing(ask);
+  if (!found.files.length && !found.folders.length) return nothing(view);
   if (index.state !== "reading" || index.status.live) return;
   bones(false); // more photos are on their way
   $("bones").hidden = false;

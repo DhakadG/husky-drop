@@ -186,3 +186,4 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-cards { grid-template-columns: minmax(0, 1fr); }
   .c-breadcrumb a { min-height: 44px; }
 }
+.b3-heart[aria-pressed="true"] .ico3 { fill: currentColor; }

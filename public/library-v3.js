@@ -4,7 +4,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
-import { gone, index, openIndex, whenIndexed } from "./library-index-v3.js";
+import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
 import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
 import { faces } from "./library-people-v3.js";
@@ -21,9 +21,10 @@ const LISTS = {
   timeline: { name: "Timeline" },
   search: { name: "Search" },
   people: { name: "People" },
+  favourites: { name: "Favourites" },
   duplicates: { name: "Duplicates" },
 };
-const isFound = (id) => ["timeline", "search", "people", "duplicates"].includes(id); // answered from the index
+const isFound = (id) => ["timeline", "search", "people", "favourites", "duplicates"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 const SIZES = ["S", "M", "L"];
 
@@ -291,7 +292,7 @@ function mark(id) {
 // The view of an address, made once and kept for Back.
 function viewOf(id) {
   const order = $("sort").value;
-  const ask = isFound(id) ? readAsk(id === "timeline" ? "" : location.search) : null;
+  const ask = isFound(id) ? readAsk({ timeline: "", favourites: "fav=1" }[id] ?? location.search) : null;
   const list = isList(id);
   const group = (id === "duplicates" && new URLSearchParams(location.search).get("group")) || "";
   const key = `${id} ${group} ${ask ? writeAsk(ask) : list ? "" : order}`;
@@ -303,7 +304,7 @@ function tellSearch({ id, ask }) {
   document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
   showAsk(ask || readAsk(""));
   if (!ask) return;
-  remember(ask);
+  if (id !== "favourites") remember(ask);
   openIndex();
 }
 
@@ -423,6 +424,7 @@ startArrange({
 });
 startViewer({ title: () => $("title").textContent, more: loadMore });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
+readFavs().catch(console.error);
 whenIndexed(() => {
   indexChanged();
   countDuplicates();

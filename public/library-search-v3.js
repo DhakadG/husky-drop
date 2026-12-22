@@ -139,6 +139,7 @@ function change(over) {
 function drawFilters() {
   $("f-from").value = draft.from;
   $("f-to").value = draft.to;
+  $("f-fav").checked = !!draft.fav;
   const cameras = [...new Set([...draft.cam, ...(index.data?.cameras || [])])];
   const shown = allCameras ? cameras : cameras.slice(0, Math.max(CAMERAS_SHOWN, draft.cam.length));
   const rest = Object.assign(h("button", "c-button is-ghost is-s", `${cameras.length - shown.length} more`), { type: "button" });
@@ -211,6 +212,7 @@ export function startSearch(options) {
     if (chip) openFilters(chip.value);
   });
   for (const [id, key] of [["f-from", "from"], ["f-to", "to"]]) $(id).addEventListener("change", () => change({ [key]: $(id).value }));
+  $("f-fav").addEventListener("change", () => change({ fav: $("f-fav").checked ? "1" : "" }));
   $("f-clear").addEventListener("click", () => {
     draft = { ...NONE, q: draft.q };
     drawFilters();
