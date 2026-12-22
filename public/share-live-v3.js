@@ -64,9 +64,9 @@ async function playClip(hold) {
 }
 
 function press(event) {
-  if (!live.file?._clip || still.matches || !event.target.closest(".pswp__item")) return;
-  if (live.from) return letGo(); // a second finger zooms
   live.held = false;
+  if (event.button || !live.file?._clip || still.matches || !event.target.closest(".pswp__item")) return;
+  if (live.from) return letGo(); // a second finger zooms
   live.from = [event.clientX, event.clientY];
   live.timer = setTimeout(() => {
     live.held = true;
