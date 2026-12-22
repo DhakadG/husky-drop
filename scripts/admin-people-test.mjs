@@ -31,7 +31,7 @@ const call = (method, body) => adminBans(new Request("https://drop.test/api/admi
 await call("DELETE", { items });
 assert.deepEqual([sent[0].items, sent[0].on], [items, false]);
 assert.equal((await call("POST", { items: [] })).status, 400);
-assert.equal((await call("POST", { items: Array.from({ length: 301 }, () => items[0]) })).status, 400);
+assert.equal((await call("POST", { items: Array.from({ length: 1001 }, () => items[0]) })).status, 400);
 assert.equal(sent.length, 1, "nothing refused reaches the tracker");
 
 // ---- Who sent it ----
@@ -41,6 +41,7 @@ const now = Date.now();
 const insert = log.db.prepare("INSERT INTO activity_events VALUES (?, '', ?, ?)");
 const write = (r) => insert.run(r.at, r.s || "", JSON.stringify(r));
 write({ t: "start", at: now - 50, s: "trip", l: "Trip", u: "Rahul", si: "up1", d: "d1", p: "", c: { o: "iPhone", l: "Pune, IN" } });
+write({ t: "start", at: now - 40, s: "other", l: "Other", u: "Mia", si: "up1", d: "d9", p: "", c: { o: "Mac" } });
 write({ t: "file", at: now - 10, s: "trip", l: "Trip", u: "Rahul", si: "up1", n: 86, b: 5 });
 write({ t: "lock", at: now - 5, s: "", d: "d9" });
 write({ t: "lock", at: now - 4, s: "wed", d: "d8" });

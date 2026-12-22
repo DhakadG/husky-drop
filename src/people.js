@@ -82,9 +82,10 @@ export function personKey(record, ids) {
 // request, so they only name the upload session. The "start" event of that
 // session came from the guest's browser and knows the device and account.
 export function withVisitor(records, among = records) {
-  const starts = new Map(among.filter((r) => r?.t === "start" && r.si).map((r) => [r.si, r]));
+  const session = (r) => `${r.s} ${r.si}`; // the browser picks the id, so two links can have the same one
+  const starts = new Map(among.filter((r) => r?.t === "start" && r.si).map((r) => [session(r), r]));
   return records.map((r) => {
-    const from = r && !r.d && !r.p && !r.e && starts.get(r.si);
+    const from = r && !r.d && !r.p && !r.e && r.si && starts.get(session(r));
     return from ? { ...r, d: from.d, p: from.p, e: from.e, c: r.c || from.c } : r;
   });
 }

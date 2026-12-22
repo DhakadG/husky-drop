@@ -18,17 +18,20 @@ function left(startedAt, done, total, now) {
   return min < 90 ? `About ${min} min left` : `About ${Math.round(min / 60)} h left`;
 }
 
+// A runner that crashed leaves an unfinished report behind; the failure is the newer fact.
+const crashed = (last, progress) => FAILED.includes(last?.conclusion) && (progress.startedAt || 0) <= last.updatedAt;
+
 // Rows made by a GitHub workflow share everything but their numbers.
 function runnerRow(p, base, { kind, path, body = {}, progress, idle }) {
   const live = liveRun(p, kind);
-  if (live?.status === "in_progress" || (!live && progress)) {
+  const last = lastRun(p, kind);
+  if (live ? live.status === "in_progress" : progress && !crashed(last, progress)) {
     const { done = 0, total = 0, startedAt = 0 } = progress || {};
     const status = total ? `Running · ${done.toLocaleString()} of ${total.toLocaleString()}` : "Running";
     return { ...base, state: "running", status, detail: total ? left(startedAt, done, total, p.now) : idle, ...(total && { done: done / total }), actions: live ? [stop(live)] : [] };
   }
   if (live) return { ...base, state: "queued", status: "Queued", detail: "Waiting for a runner on GitHub", actions: [stop(live)] };
   if (!p.github?.configured) return { ...base, state: "idle", status: "Runs at night", detail: `${idle} · “Run now” needs a GitHub token`, actions: [] };
-  const last = lastRun(p, kind);
   if (FAILED.includes(last?.conclusion)) return { ...base, state: "failed", status: `Failed ${ago(last.updatedAt)}`, detail: "The runner on GitHub stopped with an error.", url: last.url, actions: [["refresh", "Retry now", path, body, true]] };
   return { ...base, state: "idle", status: `Idle${last ? ` · last run ${ago(last.updatedAt)}` : ""}`, detail: idle, actions: [["play", "Run now", path, body]] };
 }
@@ -51,10 +54,11 @@ function videos(p) {
     kind: "video-previews",
     path: "/api/admin/previews/run",
     idle: [plural(indexed, "video"), failed && `${failed} failed`].filter(Boolean).join(" · "),
-    progress: run && !run.finishedAt && p.now - (run.updatedAt || run.startedAt || 0) < QUIET_MS && {},
+    progress: run && !run.finishedAt && p.now - (run.updatedAt || run.startedAt || 0) < QUIET_MS && { startedAt: run.startedAt },
   });
   // Videos that failed stay out of the next run until they are asked for again.
   if (failed && row.state === "idle" && row.actions.length) row.actions = [["refresh", "Retry failed", "/api/admin/previews/run", { retryFailed: true }]];
+  if (failed && row.state === "failed") row.actions[0][3] = { retryFailed: true };
   return row;
 }
 

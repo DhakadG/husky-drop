@@ -155,7 +155,7 @@ const proxy = async (env, path, init) => {
   return json(await r.json().catch(() => ({ error: "unavailable" })), r.status);
 };
 export const adminSessions = (env, url) => proxy(env, `/sessions?limit=${Math.min(500, Number(url.searchParams.get("limit")) || 200)}`);
-const MAX_BANS = 300;
+const MAX_BANS = 1000; // one guest: 300 events with a device and a fingerprint each, and their sessions
 // Only e-mails are case-insensitive. Fingerprint Pro visitor ids are
 // mixed-case and matched exactly by isBanned(), so lowercasing them made
 // every fingerprint ban silently miss.
