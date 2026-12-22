@@ -52,11 +52,11 @@
 .a3-pick-row { display: flex; gap: var(--space-4); overflow: hidden; }
 .a3-pick-photo { position: relative; flex: none; height: 90px; }
 .a3-pick-photo:not(:has(img)) { display: none; }
-.a3-pick-photo img { display: block; width: auto; min-width: 60px; max-width: 200px; height: 90px; border-radius: var(--radius-thumb); background: var(--color-surface-2); object-fit: cover; }
+.a3-pick-photo img { display: block; width: auto; min-width: 90px; max-width: 200px; height: 90px; border-radius: var(--radius-thumb); background: var(--color-surface-2); object-fit: cover; }
 .a3-pick-heart { position: absolute; top: var(--space-8); right: var(--space-8); display: grid; place-items: center; width: 32px; height: 24px; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); }
 .a3-pick-heart .ico3 { width: 14px; height: 14px; fill: currentColor; }
 @media (max-width: 640px) {
-  .a3-pick-photo, .a3-pick-photo img { height: 60px; }
+  .a3-pick-photo, .a3-pick-photo img { height: 60px; min-width: 60px; }
   .a3-pick-photo:nth-child(n + 4) { display: none; }
 }
 
