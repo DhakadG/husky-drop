@@ -4,6 +4,25 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 admin: settings (PR 7d-2)
+
+`/admin/settings?ui=3`: what guests see of the owner, and how new shares start.
+
+- **The name no longer needs a deploy.** One KV record holds the name, contact link
+  and photo. `OWNER_DISPLAY_NAME` stays the fallback until a name is saved.
+- **"Message Lena" on pages of links that cannot open.** The contact link is sent
+  only with such a link, so an open link does not hand out an address. The server
+  accepts an email address or an `https://` address and nothing else.
+- **The photo is 256 x 256.** The browser cuts and shrinks it before it is sent, so
+  no original and no photo location reaches the server. Each photo has its own key,
+  so guests can cache it for good and still see a new one.
+- **Defaults only preset a new v3 share form.** Links that exist keep their setting.
+- **The admin can be dark** when the device is dark. It is off until switched on.
+- Drive disconnected: Figma draws a "Reconnect Drive" button. The refresh token is a
+  Worker secret, which the Worker cannot change itself, so the page shows the two
+  commands instead of a button that does nothing.
+- Figma also draws switches for likes and comments. They come with those features.
+
 ## 2026-12-22 — Arukura v3 admin: jobs and log (PR 7d-1)
 
 `/admin/pipelines?ui=3` (Jobs) and `/admin/logs?ui=3` (Log).

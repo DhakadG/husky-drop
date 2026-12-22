@@ -12,6 +12,7 @@
 //   admin-api.js - /api/admin drop-link management, overview, cleanup
 //   share*.js    - outbound Share Links (gallery + redirect modes)
 
+import { ownerPhoto, ownerSettings, saveSettings } from "./settings.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -233,6 +234,8 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/client-error") return logClientError(request, env);
   if (m === "POST" && p === "/api/drop/track") return dropTrack(request, env, ctx);
 
+  if (m === "GET" && p === "/api/owner/photo") return ownerPhoto(env, url);
+
   // Public share-link endpoints (gallery + redirect modes).
   if (m === "GET" && p.startsWith("/api/share/meta/")) {
     return getShareMeta(request, env, p.slice("/api/share/meta/".length));
@@ -283,6 +286,8 @@ async function api(request, env, url, ctx) {
     if (!sameOriginOk(request, url)) return json({ error: "bad origin" }, 403);
     if (m === "GET" && p === "/api/admin/me") return json({ ok: true });
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
+    if (m === "GET" && p === "/api/admin/settings") return json(await ownerSettings(env));
+    if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);

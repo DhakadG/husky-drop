@@ -7,6 +7,8 @@ import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { failedJobs } from "./admin-jobs-data-v3.js";
 import { openJobs, renderJobs } from "./admin-jobs-v3.js";
 import { loadLog, renderLog } from "./admin-log-v3.js";
+import { applySettings, loadSettings, renderSettings } from "./admin-settings-v3.js";
+import { paintAvatar } from "./owner-photo-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
 import { leavePerson, openPerson, renderPerson } from "./admin-person-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
@@ -43,6 +45,7 @@ const VIEWS = {
   person: { nav: "/admin/people", title: "Person", render: renderPerson },
   jobs: { nav: "/admin/pipelines", title: "System", render: renderJobs },
   log: { nav: "/admin/pipelines", title: "Log", render: renderLog },
+  settings: { nav: "/admin/pipelines", title: "Settings", render: renderSettings },
 };
 const LISTS = { links: ["drops", "drop"], shares: ["shares", "share"], people: ["people", "person"] };
 const OPEN = { drop: openDrop, share: openShare, person: openPerson };
@@ -53,6 +56,7 @@ function match(path) {
   if (/^\/admin\/create\/share\/?$/.test(path)) return { view: "create", of: "share", nav: "/admin/shares", title: "New share" };
   if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
   if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
+  if (/^\/admin\/settings\/?$/.test(path)) return { view: "settings" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
   if (!list) return null;
   return slug ? { view: LISTS[list][1], slug: decodeURIComponent(slug) } : { view: LISTS[list][0] };
@@ -77,6 +81,7 @@ function show(focus) {
   if (route.view === "people") openPeople(state, go);
   if (route.view === "jobs") openJobs(state, redraw, go);
   if (route.view === "log") loadLog();
+  if (route.view === "settings") loadSettings();
   render();
   if (!focus) return;
   scrollTo(0, 0);
@@ -147,7 +152,8 @@ function signinError() {
 function renderShell() {
   const { overview, driveDown, failed } = state;
   const who = overview.ownerName || "Owner";
-  $("rail-avatar").textContent = initials(who).slice(0, 1);
+  const { photoAt } = overview.settings || {};
+  paintAvatar($("rail-avatar"), initials(who).slice(0, 1), photoAt && `/api/owner/photo?v=${photoAt}`);
   $("rail-name").textContent = who;
   $("rail-drive").textContent = driveDown ? "Drive disconnected" : "Drive connected";
   $("rail-drive").parentElement.classList.toggle("is-err", driveDown);
@@ -170,6 +176,14 @@ function render() {
 }
 const redraw = () => render();
 
+// Once per visit: KV may serve an older record for a minute after a save.
+function firstLook(settings) {
+  if (!settings) return;
+  applySettings(settings);
+  // The form opened before its defaults were known. A draft keeps what was typed.
+  if (route.view === "create" && unfinished() !== route.of) show();
+}
+
 async function refresh() {
   const slow = polls++ % SLOW_EVERY === 0;
   const [overview, series, pipelines] = await Promise.allSettled([
@@ -183,6 +197,7 @@ async function refresh() {
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
+    if (!state.overview) firstLook(overview.value.settings);
     state.overview = overview.value;
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];

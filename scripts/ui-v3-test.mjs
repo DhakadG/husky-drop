@@ -20,7 +20,6 @@ const shareSource = await read("src/share-admin.js");
 const storeSource = await read("src/store.js");
 assert.match(workerSource, /\/api\/admin\/events/, "plan 09 registers activity pagination");
 assert.match(workerSource, /\/api\/admin\/drive\/folders/, "plan 09 registers Drive folder browsing");
-assert.match(workerSource, /ownerName:\s*cleanText\(env\.OWNER_DISPLAY_NAME/, "plan 09 returns a configured collector name");
 assert.match(liveSource, /speedHist/, "plan 09 retains live speed history");
 assert.match(liveSource, /recentDone/, "plan 09 retains recently completed transfers");
 assert.match(liveSource, /role === "admin"[\s\S]*?safeSend\(server,\s*\{[^}]*recent:\s*this\.recentDone/, "initial admin WebSocket snapshots include recent completed transfers");

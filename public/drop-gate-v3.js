@@ -1,3 +1,4 @@
+import { paintAvatar } from "./owner-photo-v3.js";
 import { $, st } from "./drop-state.js";
 import { V3 } from "./drop-utils.js";
 import { ICON3 } from "./drop-icons-v3.js";
@@ -117,8 +118,7 @@ export function paintOwner() {
   const initial = (owner() || l.label || "?").trim().charAt(0).toUpperCase();
   $("gate-owner").classList.remove("hidden");
   $("gate-label").textContent = l.label;
-  $("gate-avatar").textContent = initial;
-  $("ready-avatar").textContent = initial;
+  for (const id of ["gate-avatar", "ready-avatar"]) paintAvatar($(id), initial, l.ownerPhoto);
   $("ready-avatar").classList.toggle("hidden", !!l.theme?.logoUrl);
   const until = l.expiresAt ? `until ${new Date(l.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
   for (const id of ["gate-until", "ready-until"]) {

@@ -1,0 +1,128 @@
+import { api } from "./admin-api-v3.js";
+import { $ } from "./admin-dom-v3.js";
+import { setShareDefaults } from "./admin-share-form-v3.js";
+import { paintAvatar } from "./owner-photo-v3.js";
+import { toast } from "./v3-feedback.js";
+
+// System, Settings (/admin/settings?ui=3): what guests see of the owner, and how new shares start.
+
+const form = $("settings-form");
+const TEXT = ["name", "contact"];
+const FLAGS = ["allowZip", "showLocation", "dark"];
+const SIDE = 256;
+let saved = null;
+let photo = ""; // a new picture that is not saved yet
+let photoAt = 0;
+let trouble = false;
+let busy = false;
+
+const read = () => ({ ...Object.fromEntries(TEXT.map((k) => [k, form.elements[k].value.trim()])), ...Object.fromEntries(FLAGS.map((k) => [k, form.elements[k].checked])), photoAt });
+const shown = (s) => ({ ...s, contact: s.contact.replace(/^mailto:/, "") });
+const dirty = () => !!saved && (!!photo || Object.entries(read()).some(([k, v]) => v !== shown(saved)[k]));
+
+// The same record steers the look of the admin and new share forms.
+export function applySettings(s) {
+  setShareDefaults({ allowZip: s.allowZip, showLocation: s.showLocation });
+  try {
+    localStorage.setItem("a3-dark", s.dark ? "1" : "0");
+  } catch (error) {
+    console.warn("The dark choice lasts until this page closes.", error);
+  }
+  dispatchEvent(new Event("a3-theme"));
+}
+
+function fill(next) {
+  saved = next;
+  photo = "";
+  photoAt = next.photoAt;
+  for (const k of TEXT) form.elements[k].value = shown(next)[k];
+  for (const k of FLAGS) form.elements[k].checked = next[k];
+}
+
+export async function loadSettings() {
+  try {
+    const next = await api("/api/admin/settings");
+    trouble = false;
+    if (!dirty() && !busy) fill(next); // typed text wins over a refresh
+  } catch {
+    trouble = true;
+  }
+  renderSettings();
+}
+
+export function renderSettings(state) {
+  if (state) $("settings-drive").hidden = !state.driveDown;
+  $("settings-loading").hidden = !!saved || trouble;
+  $("settings-none").hidden = !!saved || !trouble;
+  form.hidden = !saved;
+  if (!saved) return;
+  const name = form.elements.name.value.trim();
+  paintAvatar($("settings-photo"), (name || "?").charAt(0).toUpperCase(), photo || (photoAt && `/api/owner/photo?v=${photoAt}`));
+  $("settings-photo-off").hidden = !photo && !photoAt;
+  $("settings-contact-hint").textContent = `Shown on expired and paused pages as “Message ${name || "the owner"}”.`;
+  $("settings-save").disabled = busy || !dirty();
+}
+
+function wrong(text = "") {
+  $("settings-contact-err").textContent = text;
+  form.elements.contact.toggleAttribute("aria-invalid", !!text);
+  if (text) form.elements.contact.focus();
+}
+
+async function pick(file) {
+  if (!file) return;
+  try {
+    const picture = await createImageBitmap(file);
+    const side = Math.min(picture.width, picture.height);
+    const canvas = Object.assign(document.createElement("canvas"), { width: SIDE, height: SIDE });
+    const ink = canvas.getContext("2d");
+    ink.fillStyle = "#fff"; // a JPEG has no transparent parts
+    ink.fillRect(0, 0, SIDE, SIDE);
+    ink.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, SIDE, SIDE);
+    picture.close();
+    photo = canvas.toDataURL("image/jpeg", 0.85);
+  } catch {
+    toast("This browser can’t read that picture. Try a JPEG or PNG.", { kind: "error" });
+  }
+  renderSettings();
+}
+
+async function save() {
+  wrong();
+  busy = true;
+  form.inert = true; // what is typed during a save would be lost
+  renderSettings();
+  try {
+    const next = await api("/api/admin/settings", "PUT", { ...read(), ...(photo && { photo }) });
+    fill(next);
+    applySettings(next);
+    toast("Saved. Guests see it within about a minute.");
+  } catch (error) {
+    if (error.status === 400 && /contact/.test(error.message)) setTimeout(() => wrong("Use an email address or a link that starts with https://."));
+    else toast(error.status === 400 ? `Not saved: ${error.message}` : "Couldn’t save. What you typed is still here.", { kind: "error" });
+  }
+  busy = false;
+  form.inert = false;
+  renderSettings();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (dirty() && !busy) void save();
+});
+form.addEventListener("input", (event) => {
+  if (event.target.name === "contact") wrong();
+  renderSettings();
+});
+$("settings-photo-pick").addEventListener("click", () => $("settings-file").click());
+$("settings-file").addEventListener("change", (event) => {
+  void pick(event.target.files[0]);
+  event.target.value = "";
+});
+$("settings-photo-off").addEventListener("click", () => {
+  photo = "";
+  photoAt = 0;
+  renderSettings();
+});
+$("settings-retry").addEventListener("click", () => void loadSettings());
+addEventListener("beforeunload", (event) => dirty() && event.preventDefault());

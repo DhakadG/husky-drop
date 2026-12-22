@@ -19,7 +19,12 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   the folder from Drive in that order (send it with every `pageToken` of the
 >   same listing); default is by name.
 > - `GET /api/share/meta/:slug` - public share-link metadata (no folder IDs).
->   `ownerName` is the display name from `OWNER_DISPLAY_NAME`, or "".
+>   `ownerName` is the display name from the settings (`OWNER_DISPLAY_NAME` until
+>   one is saved), or "". `ownerPhoto` is there when a photo is set. `ownerContact`
+>   (`mailto:` or `https:`) is there only when the link is not active. Drop links
+>   carry the same three fields.
+> - `GET /api/owner/photo?v=:at` - the owner's photo as a JPEG, cacheable for good:
+>   a new photo has a new `v`. 404 when there is none.
 > - `POST /api/share/verify` `{slug, pin}` - share PIN gate (same lockouts).
 > - `POST /api/share/opened` `{slug, again?}` - share open counter (DO-batched).
 >   `again: true` is sent when a guest signed in after the visit was counted:
@@ -246,10 +251,17 @@ Returns:
 ```
 
 `active` comes from the Durable Object snapshot. Durable history remains in KV.
-`ownerName` is `OWNER_DISPLAY_NAME`. `driveDown` is `true` when Google rejects
+`settings` is the record of `GET /api/admin/settings`, `ownerName` its name. `driveDown` is `true` when Google rejects
 the stored refresh token, so uploads and galleries cannot work until it is
 replaced (see RUNBOOK). Each link and share has `lastDay`: the newest UTC day
 (`YYYY-MM-DD`) with any traffic, or `null`.
+
+`GET /api/admin/settings` returns `{name, contact, photoAt, allowZip, showLocation,
+dark}`. `PUT` replaces all of it; add `photo` (a `data:image/jpeg;base64,` address
+under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
+`contact` takes an email address or an `https://` address, else 400. `allowZip`
+and `showLocation` only preset the v3 form for a new share. Changes reach every
+guest after about a minute (KV).
 
 `GET /api/admin/auth/login?ui=3` signs in from the v3 admin: Google returns the
 owner to `/admin?ui=3`, with `adminSigninError` added if sign-in failed.

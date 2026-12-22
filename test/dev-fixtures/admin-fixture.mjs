@@ -2,7 +2,7 @@
 // signedout, expired, first, drive, quiet, error, partial, slow, many, refuse (changes fail). The shapes copy
 // adminOverview, adminTimeseries and pipelinesOverview in src/.
 import { peopleFixture } from "./people-fixture.mjs";
-import { logs, pipelines } from "./system-fixture.mjs";
+import { logs, ownerSettings, pipelines, saveOwner } from "./system-fixture.mjs";
 
 const DAY = 86400_000;
 const day = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
@@ -65,8 +65,10 @@ const WATCHED = [{ email: "priya@example.com", name: "Priya Sharma", at: back(12
 
 const bodies = {
   "/api/admin/me": () => ({ ok: true }),
+  "/api/admin/settings": ownerSettings,
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
+    settings: ownerSettings(fx),
     driveDown: fx === "drive",
     totals: {},
     links: fx === "first" ? [] : links(fx),
@@ -79,7 +81,8 @@ const bodies = {
 };
 
 const JOBS = /\/admin\/(pipelines\/cancel|share-index\/|previews\/run|images\/jobs)/;
-const BROKEN = { error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
+const BROKEN = {
+  nosettings: /admin\/settings/, error: /admin\/(?!me$)/, partial: /timeseries|pipelines/ };
 
 export function serveAdminFixture(request, response, path, sendJson) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx") || "";
@@ -89,7 +92,8 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
-  const run = rest ? KINDS[rest[1]] : WRITES[path];
+  const handler = rest ? KINDS[rest[1]] : WRITES[path];
+  const run = request.method === "GET" && bodies[path] ? null : handler;
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
   if (path === "/api/admin/logs") {
@@ -174,6 +178,7 @@ const KINDS = {
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
 const WRITES = {
+  "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
   "/api/admin/drive/folders": folders,
   "/api/admin/shares": createLink,

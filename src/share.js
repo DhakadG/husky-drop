@@ -38,6 +38,7 @@ import { mediaThumbs } from "./media-cache.js";
 import { summaryFromStats } from "./share-index.js";
 import { sharePreviewFields, sharePreviewIndex } from "./share-previews.js";
 import { maybeCheckChanges } from "./share-changes.js";
+import { ownerForGuests } from "./settings.js";
 
 // Expired shares are revoked lazily the first time anyone touches them after
 // expiry (no cron needed on the free tier).
@@ -74,7 +75,7 @@ export async function getShareMeta(request, env, slug) {
     state: shareState(raw),
     expiresAt: raw.expiresAt || null,
     theme: normalizeTheme(raw.theme),
-    ownerName: cleanText(env.OWNER_DISPLAY_NAME || "", 60),
+    ...(await ownerForGuests(env, shareState(raw) !== "active")),
     appName: APP_NAME,
   });
 }

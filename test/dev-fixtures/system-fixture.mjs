@@ -1,4 +1,6 @@
 // Fake background jobs and log lines for the v3 System pages. The shapes copy src/pipelines.js and src/applog.js.
+import { contactLink } from "../../src/settings.js";
+
 const MIN = 60_000;
 const share = (slug, label, over) => ({ slug, label, state: "active", files: 214, indexedAt: Date.now() - 6 * 60 * MIN, active: null, last: { status: "done", finishedAt: Date.now() - 6 * 60 * MIN }, ...over });
 const failed = (ago, error) => ({ last: { status: "failed", finishedAt: Date.now() - ago * MIN, error } });
@@ -53,4 +55,13 @@ export function logs(url, fx) {
   if (fx === "first") return { rows: [] };
   const wanted = { warn: ["warn", "error"], error: ["error"] }[get("level")];
   return { rows: rows.filter((r) => r.id < before && (!wanted || wanted.includes(r.level)) && (!get("area") || r.area === get("area"))).slice(0, Number(get("limit")) || 200) };
+}
+
+const OWNER = { name: "Lena", contact: "mailto:lena@example.com", photoAt: 0, allowZip: true, showLocation: false, dark: false };
+export const ownerSettings = (fx) => ({ ...OWNER, ...(fx === "dark" && { dark: true, showLocation: true, allowZip: false }) });
+// PUT /api/admin/settings, with the server's own check of the contact link.
+export function saveOwner({ send }, { photo, ...body }) {
+  const contact = contactLink(body.contact);
+  if (contact === null) return send(400, { error: "the contact link must be an email address or start with https://" });
+  send(200, { ...OWNER, ...body, contact, photoAt: photo ? 1 : body.photoAt });
 }

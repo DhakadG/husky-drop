@@ -23,8 +23,8 @@ const RETRY = { icon: "retry", label: "Try again" };
 const CHECK = { icon: "retry", label: "Check again" };
 const REPORT = { icon: "alert", label: "Report a problem", report: true };
 
-// The service has no way to reach the owner, so "Ask Lena" is a sentence here
-// and the button does something the page can really do.
+// Without a contact link the service cannot reach the owner, so "Ask Lena" is a
+// sentence here and the button does something the page can really do.
 export function stateCopy(kind, link, wait = 60, share = false) {
   const who = link?.ownerName || "";
   const Who = who || "The owner";
@@ -86,7 +86,17 @@ export function showState(kind, link, { wait, report, share } = {}) {
   button.classList.add(c.action.report || c.action.quiet ? "is-secondary" : "is-primary");
   button.querySelector("use").setAttribute("href", `/icons-v3.svg#${c.action.icon}`);
   button.querySelector("span").textContent = c.action.label;
+  if (["expired", "closed", "paused", "budget"].includes(kind)) button.after(...contact(link));
   if (c.wait) countdown(button, q(".s3-body"), c.wait);
+}
+
+// The server only stores mailto: and https: links; anything else is not made clickable.
+function contact(link) {
+  if (!/^(mailto:|https:\/\/)/.test(link?.ownerContact || "")) return [];
+  const a = document.createElement("a");
+  Object.assign(a, { className: "c-button is-secondary s3-contact", href: link.ownerContact, rel: "noopener noreferrer", textContent: `Message ${link.ownerName || "the owner"}` });
+  if (!link.ownerContact.startsWith("mailto:")) a.target = "_blank";
+  return [a];
 }
 
 function countdown(button, text, wait) {

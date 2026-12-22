@@ -7,6 +7,8 @@
 <title>Admin · Arukura</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" href="/favicon.png" />
+<script src="/public.js"></script>
+<script src="/admin-theme-v3.js"></script>
 <link rel="stylesheet" href="/tokens-v3.css" />
 <link rel="stylesheet" href="/v3-controls.css" />
 <link rel="stylesheet" href="/v3-inputs.css" />
@@ -267,11 +269,11 @@
         <button type="button" class="c-icon-button" id="jobs-refresh" aria-label="Check again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="a3-table a3-wait" id="jobs-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="jobs-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t check the jobs</h2><p class="t-body-small">They keep running. Only this page couldn’t load.</p><button type="button" class="c-button is-secondary" id="jobs-retry">Try again</button></div>
         <ul class="j3-list" id="jobs-list" hidden></ul>
-        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a></nav>
+        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
         <p class="j3-foot t-caption" id="jobs-foot" hidden></p>
       </div>
     </div>
@@ -283,7 +285,7 @@
         <button type="button" class="c-button is-secondary is-s a3-wide" id="log-csv" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Export</button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="l3-tools"><div class="p3-chips" id="log-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-level="" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-level="warn" aria-pressed="false">Warnings</button><button type="button" class="c-filter-chip" data-level="error" aria-pressed="false">Errors</button></div>
           <select class="a3-select" id="log-area" aria-label="Show entries from"><option value="">Everything</option><option value="client">Guest devices</option><option value="drive">Drive</option><option value="email">Email</option><option value="images">Image archive</option><option value="people">People</option><option value="previews">Video previews</option><option value="rules">Image rules</option><option value="share-index">Share index</option><option value="share-previews">Thumbnails</option></select></div>
         <div class="a3-table a3-wait" id="log-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
@@ -291,6 +293,38 @@
         <ul class="l3-list" id="log-list" hidden></ul>
         <div class="l3-trouble t-body-small" id="log-trouble" role="status" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span id="log-trouble-text"></span><button type="button" class="c-button is-ghost is-s" id="log-again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Retry</button></div>
         <button type="button" class="c-button is-secondary" id="log-older" hidden>Load older</button>
+      </div>
+    </div>
+
+    <div class="a3-page" data-view="settings" id="settings-view" hidden>
+      <header class="a3-head">
+        <a class="c-icon-button a3-phone" href="/admin/pipelines?ui=3" aria-label="Back to System"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></a>
+        <div><h1 class="t-title" tabindex="-1"><span class="a3-wide">System <span class="a3-sr">settings</span></span><span class="a3-phone">Settings</span></h1></div>
+      </header>
+      <div class="s3-page">
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
+        <section class="a3-panel x3-drive" id="settings-drive" hidden>
+          <span class="j3-tile"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
+          <div><h2 class="t-heading">Google Drive is disconnected</h2><p class="t-body-small">Guests see “Uploads are paused” and galleries don’t load until you reconnect. Nothing has been lost.</p>
+          <p class="t-body-small">To reconnect, on the computer you deploy from: run <code>node scripts/get-refresh-token.mjs</code>, sign in to Google, then run <code>npx wrangler secret put GOOGLE_REFRESH_TOKEN</code> and paste the new token there.</p></div>
+        </section>
+        <div class="a3-table a3-wait" id="settings-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
+        <div class="a3-first" id="settings-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t load the settings</h2><p class="t-body-small">Nothing was changed.</p><button type="button" class="c-button is-secondary" id="settings-retry">Try again</button></div>
+        <form class="x3-form" id="settings-form" novalidate hidden>
+          <section class="a3-panel x3-part"><h2 class="t-heading">What guests see</h2>
+            <div class="x3-photo"><span class="c-avatar" id="settings-photo" aria-hidden="true"></span><button type="button" class="c-button is-secondary is-s" id="settings-photo-pick">Change photo</button><button type="button" class="c-button is-ghost is-s" id="settings-photo-off">Remove</button><input type="file" id="settings-file" accept="image/*" aria-label="Photo" hidden /></div>
+            <div class="d3-field"><label class="t-label" for="settings-name">Display name</label><div class="d3-input"><input class="t-body" id="settings-name" name="name" type="text" maxlength="60" autocomplete="off" /></div></div>
+            <div class="d3-field"><label class="t-label" for="settings-contact">Contact link (optional)</label><div class="d3-input"><input class="t-body" id="settings-contact" name="contact" type="text" inputmode="email" maxlength="300" autocomplete="off" autocapitalize="none" placeholder="you@example.com or https://…" aria-describedby="settings-contact-err settings-contact-hint" /></div><p class="a3-err t-caption" id="settings-contact-err"></p><p class="a3-hint t-caption" id="settings-contact-hint"></p></div>
+          </section>
+          <section class="a3-panel x3-part"><h2 class="t-heading">Defaults for new shares</h2>
+            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Show photo location</b><span>In a photo’s info panel.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="showLocation" /><span class="c-switch-track"></span></span></label>
+            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Allow ZIP downloads</b><span>Links you already made keep their own setting.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="allowZip" /><span class="c-switch-track"></span></span></label>
+          </section>
+          <section class="a3-panel x3-part"><h2 class="t-heading">This admin</h2>
+            <label class="a3-switch t-body-small"><span class="a3-switch-text"><b class="t-label">Dark when the device is dark</b><span>Guest pages follow their own setting.</span></span><span class="c-switch"><input type="checkbox" role="switch" name="dark" /><span class="c-switch-track"></span></span></label>
+          </section>
+          <button type="submit" class="c-button is-primary" id="settings-save" disabled>Save</button>
+        </form>
       </div>
     </div>
   </main>
@@ -331,7 +365,6 @@
   <p class="a3-err t-caption" id="folders-err" role="alert"></p>
   <form method="dialog" class="c-dialog__actions"><button type="submit" value="auto" class="c-button is-ghost is-s" id="folders-auto">Make one for me</button><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary" id="folders-ok" disabled>Choose</button></form>
 </dialog>
-<script src="/public.js"></script>
 <script src="/vendor/qrcode.min.js" defer></script>
 <script type="module" src="/admin-v3.js"></script>
 </body>

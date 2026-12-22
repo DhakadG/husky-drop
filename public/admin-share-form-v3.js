@@ -64,9 +64,12 @@ function sections(ui, tools) {
 
 const GUEST = { anyone: ["The photos are ready", "Open gallery"], pin: ["This gallery is locked", "Unlock gallery"], google: ["Sign in to see the photos", "Continue with Google"] };
 
+let defaults = {}; // from the settings, once they are known
+export const setShareDefaults = (next) => (defaults = next);
+
 export const shareForm = makeForm({
   id: "share-form", prefix: "s", word: "share", base: "/api/admin/shares", newOnly: ["slug"],
-  sections, blank: blankShare, from: fromShare, problems: shareProblems, toBody: shareBody,
+  sections, blank: () => ({ ...blankShare(), ...defaults }), from: fromShare, problems: shareProblems, toBody: shareBody,
   paint(v, { form, show }) {
     const list = chosen(form);
     form.querySelector(".a3-folder-list").replaceChildren(...list.map(folderRow));
