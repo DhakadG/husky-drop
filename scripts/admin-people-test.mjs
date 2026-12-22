@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { blockTargets, blockedPeople, csv, feed, joinDays, lastThing, nameOf, peopleRows, tomorrow } from "../public/admin-people-data-v3.js";
-import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans } from "../src/identity.js";
+import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
+import { sessionsOf } from "../src/live-diagnostics.js";
 import { IDENTITY_SCHEMA, buildPeople, personEvents, withVisitor } from "../src/people.js";
 
 const database = () => {
@@ -36,7 +37,7 @@ assert.equal(sent.length, 1, "nothing refused reaches the tracker");
 
 // ---- Who sent it ----
 const log = database();
-for (const s of [IDENTITY_SCHEMA, "CREATE TABLE activity_events (at INTEGER, day TEXT, slug TEXT, record_json TEXT)"]) log.db.exec(s);
+for (const s of [SESSION_SCHEMA, IDENTITY_SCHEMA, "CREATE TABLE activity_events (at INTEGER, day TEXT, slug TEXT, record_json TEXT)"]) log.db.exec(s);
 const now = Date.now();
 const insert = log.db.prepare("INSERT INTO activity_events VALUES (?, '', ?, ?)");
 const write = (r) => insert.run(r.at, r.s || "", JSON.stringify(r));
@@ -53,6 +54,11 @@ assert.equal(personEvents(log, "device:d1").length, 2);
 assert.deepEqual([people.find((p) => p.key === "device:d8").problem.t, people.find((p) => p.key === "device:d9").problem], ["lock", undefined], "a wrong admin token is not a guest's problem with a link");
 
 // ---- What a block covers ----
+const visit = (did, fp, email, at) => upsertSession(log, { did, fp, email, at });
+visit("laptop", "shared", "mia@x.com", 1); // the oldest of many
+for (let i = 0; i < 150; i++) visit(`d${i}-rahul`, i ? "" : "shared", "rahul@x.com", 10 + i);
+visit("phone", "shared", "rahul@x.com", 500);
+assert.ok(sessionsOf(log, "rahul@x.com", []).some((s) => s.email === "mia@x.com"), "another account on a shared browser is found behind 100 newer visits");
 const session = (did, fp, email = "") => ({ key: did || fp, did, fp, email, os: "iPhone", loc: "Pune, IN" });
 const mine = blockTargets("email:r@x.com", ["R@x.com"], { sessions: [session("d1", "f1", "r@x.com"), session("d2", "f2", "r@x.com"), session("d3", "f2", "other@x.com")], events: [{ d: "d1", p: "f1" }] });
 assert.deepEqual(mine.items, [{ kind: "email", value: "r@x.com" }, { kind: "device", value: "d1" }, { kind: "device", value: "d2" }, { kind: "fp", value: "f1" }], "a fingerprint another account has is left out");
