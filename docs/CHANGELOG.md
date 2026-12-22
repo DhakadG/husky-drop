@@ -6,9 +6,10 @@ the way they are. Goal-by-goal status for the September round lives in
 
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
-- **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin.
+- **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.
 - An album saved offline with files missing shows a warning. Before, it had a green check mark beside "could not be saved".
 - The QR dialog closes with an X in the corner, like the other panels.
+- On a phone the row of buttons under the album name starts at the left, also when the album has no favourites.
 
 ## 2026-12-22 — Arukura v3: the library without a network
 

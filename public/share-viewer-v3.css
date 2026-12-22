@@ -161,6 +161,10 @@
   .vw3.has-comments .vw3-top { right: var(--drawer); width: auto; }
   .vw3-info.is-comments { top: 0; }
 }
+@media (min-width: 641px) and (max-width: 960px) { /* a tablet: the bar beside the comments is as narrow as on a phone */
+  .vw3.has-comments :is(.c-viewer-top-meta, .vw3-play, .vw3-copy), .vw3.has-comments .vw3-top::after { display: none; }
+  .vw3.has-comments .c-viewer-top-file { flex: 1 1 0; margin-left: var(--space-4); }
+}
 @media (max-width: 640px) {
   .vw3-play, .vw3-top.has-talk .vw3-copy { display: none; } /* no room for six; the address bar has the same link */
   .vw3-info.is-comments { height: 60dvh; padding: 0 var(--space-16) calc(var(--space-20) + env(safe-area-inset-bottom)); }
