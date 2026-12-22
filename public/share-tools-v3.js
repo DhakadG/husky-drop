@@ -102,7 +102,7 @@ export function installView() {
   $("v3-zoom").addEventListener("change", () => drive("hover-zoom", $("v3-zoom").value));
 
   $("view-scrim").addEventListener("click", () => $("gallery-tools-close").click());
-  dragSheet($("gallery-tools-sheet"), $("gallery-tools-sheet").querySelector("header"), () => $("gallery-tools-close").click());
+  dragSheet($("gallery-tools-sheet"), () => $("gallery-tools-close").click());
   // The phone sheet covers the page, so Tab stays inside it.
   $("gallery-tools-sheet").addEventListener("keydown", (e) => {
     if (e.key !== "Tab" || !matchMedia(PHONE).matches) return;

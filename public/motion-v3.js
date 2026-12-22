@@ -61,17 +61,17 @@ export function fly(img, from, to, { viewer, slide, dim = 1 }) {
 
 export const onScreen = (r) => r.width > 0 && r.bottom > 0 && r.top < innerHeight;
 
-// A phone sheet follows the finger from its grip and closes when it is pulled down. Letting go
+// A phone sheet follows the finger from its handle and closes when it is pulled down. Letting go
 // earlier brings it back; the way there is the transition in v3-motion.css.
-export function dragSheet(sheet, grip, close) {
+export function dragSheet(sheet, close) {
   let start = null;
-  grip.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button") || !matchMedia("(max-width: 640px)").matches) return;
+  sheet.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || !e.target.closest("header, .g3-handle") || !matchMedia("(max-width: 640px)").matches) return;
     start = { y: e.clientY, at: e.timeStamp };
-    grip.setPointerCapture(e.pointerId);
+    sheet.setPointerCapture(e.pointerId);
     sheet.classList.add("is-dragged");
   });
-  grip.addEventListener("pointermove", (e) => {
+  sheet.addEventListener("pointermove", (e) => {
     if (!start) return;
     const d = e.clientY - start.y;
     sheet.style.translate = `0 ${d < 0 ? d / (4 - 0.02 * d) : d}px`; // upwards it only gives a little
@@ -85,5 +85,5 @@ export function dragSheet(sheet, grip, close) {
     sheet.style.translate = "";
     if (d > 96 || (d > 24 && speed > 0.5)) close();
   };
-  for (const type of ["pointerup", "pointercancel"]) grip.addEventListener(type, release);
+  for (const type of ["pointerup", "pointercancel"]) sheet.addEventListener(type, release);
 }
