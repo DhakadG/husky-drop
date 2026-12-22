@@ -1,17 +1,20 @@
 // The Duplicates page: groups of copies, one group side by side, and the trash.
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { clock, count, isVideo, thumb } from "./library-data-v3.js";
+import { count } from "./library-data-v3.js";
+import { added, label, picture } from "./library-dupe-parts-v3.js";
 import { arrange, duplicates, freeable } from "./library-duplicates-data-v3.js";
 import { button, drawNotes, indexFailed, stage } from "./library-found-v3.js";
 import { hide, index, readTagsAgain } from "./library-index-v3.js";
 import { putBack } from "./library-select-v3.js";
+import { spareBytes, versions } from "./library-versions-data-v3.js";
+import { drawCompare, drawVersions } from "./library-versions-v3.js";
 import { bones } from "./library-view-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 const AT_ONCE = 4; // as in src/library-duplicates.js
 const GROUPS_AT_ONCE = 40;
-const chosen = { sort: "size", type: "" };
+const chosen = { sort: "size", type: "", other: false }; // `other`: versions in place of exact copies
 const keepers = new Map(); // group -> the copy the owner chose to keep
 let apart = null; // groups that are no duplicates; null until they were read
 let memo = {};
@@ -21,6 +24,10 @@ let moving = false;
 function groupsNow() {
   if (memo.data !== index.data || memo.apart !== apart) memo = { data: index.data, apart, groups: duplicates(index.data, apart || new Set(), keepers) };
   return memo.groups;
+}
+function versionsNow() {
+  groupsNow(); // the two lists go stale together
+  return (memo.versions ||= versions(index.data, apart, keepers).sort((a, b) => spareBytes(b) - spareBytes(a)));
 }
 const fresh = () => {
   memo = {};
@@ -54,7 +61,7 @@ async function setApart(group, yes) {
     apart = new Set(keys);
     countDuplicates();
     fresh();
-    if (yes) toast(`${group.name} is not listed any more`, { action: "Undo", onAction: () => setApart(group, false) });
+    if (yes) toast(`${group.name} is ${group.folder ? "left out" : "not listed any more"}`, { action: "Undo", onAction: () => setApart(group, false) });
   } catch (error) {
     toast(`That was not saved: ${error.message}.`, { kind: "error" });
   }
@@ -64,21 +71,21 @@ async function setApart(group, yes) {
 
 async function trashGroups(jobs, done = [], stayed = 0) {
   if (!jobs.length) return { done, stayed };
-  const [{ keep, ids }, ...rest] = jobs;
+  const [job, ...rest] = jobs;
   $("sum").textContent = `Moving copies to the Drive trash. ${rest.length + 1} to go.`;
-  const r = await api("/api/library/duplicates/trash", "POST", { keep, ids }).catch((error) => {
+  const r = await api("/api/library/duplicates/trash", "POST", job).catch((error) => {
     console.warn("A group of copies stayed.", error.message);
-    return { done: [], failed: ids };
+    return { done: [], failed: job.ids };
   });
   return trashGroups(rest, [...done, ...r.done], stayed + r.failed.length);
 }
 
-async function trashExtra(groups) {
-  const jobs = groups.flatMap(({ keep, extra }) => Array.from({ length: Math.ceil(extra.length / AT_ONCE) }, (_, i) => ({ keep: keep.id, ids: extra.slice(i * AT_ONCE, (i + 1) * AT_ONCE).map((f) => f.id) })));
+async function trashExtra(groups, how = {}) {
+  const jobs = groups.flatMap(({ keep, extra }) => Array.from({ length: Math.ceil(extra.length / AT_ONCE) }, (_, i) => ({ keep: keep.id, ids: extra.slice(i * AT_ONCE, (i + 1) * AT_ONCE).map((f) => f.id), ...how })));
   const n = groups.reduce((sum, g) => sum + g.extra.length, 0);
   if (moving || !n) return;
   $("trash-title").textContent = `Move ${count(n, "copy", "copies")} to the Drive trash?`;
-  $("trash-body").textContent = "One copy of each file stays. Albums that show a trashed copy switch to the one that stays; other shared folders lose it. Google Drive deletes trash for good after 30 days.";
+  $("trash-body").textContent = `${how.version ? `${groups[0].keep.w} × ${groups[0].keep.h} stays, and these are not exact copies: what only they have is lost with them.` : "One copy of each file stays."} Albums that show a trashed copy switch to the one that stays; other shared folders lose it. Google Drive deletes trash for good after 30 days.`;
   if (!(await confirmDialog($("trash-box")))) return;
   moving = true;
   redraw();
@@ -94,19 +101,11 @@ async function trashExtra(groups) {
 
 // ---- Drawing ----
 
-const added = (f) => (f.added ? `Added ${new Date(f.added).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "");
-const label = (kind, icon, text) => h("span", `b3-dupe-label is-${kind} t-caption`, i3(icon), text);
 function role(group, f) {
   if (!group.keep) return label("other", "image", "Different file");
   if (!f.mine) return label("other", "lock", "Can’t trash");
   if (f !== group.keep) return label("trash", "trash", "Trash");
   return label("keep", "check", f === group.copies[0] ? "Keep (oldest)" : "Keep");
-}
-
-function picture(f) {
-  const box = h("span", "b3-dupe-picture", f.thumb || f.pic ? Object.assign(h("img"), { src: thumb(f), alt: "", loading: "lazy" }) : i3(isVideo(f) ? "video" : "image"));
-  if (f.dur) box.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
-  return box;
 }
 
 const trashButton = (group) => Object.assign(button("c-button is-secondary is-s", () => trashExtra([group]), i3("trash"), `Trash ${count(group.extra.length, "copy", "copies")}`), { disabled: moving });
@@ -147,6 +146,32 @@ function drawSides(group) {
   );
 }
 
+const leave = (id, yes) => setApart({ key: `in:${id}`, name: index.data.folders.find((f) => f.id === id)?.name || "The folder", folder: true }, yes);
+const COMPARE = {
+  redraw: () => redraw(),
+  keep(group, f) {
+    keepers.set(group.key, f.id);
+    fresh();
+  },
+  trash: (group) => trashExtra([{ keep: group.keep, extra: group.spare }], { version: true, picked: group.picked }),
+  apart: (group) => setApart(group, true),
+};
+
+function drawOthers(view) {
+  const groups = versionsNow().filter((g) => !chosen.type || g.video === (chosen.type === "video"));
+  if (!moving) $("sum").textContent = groups.length ? `${count(groups.length, "photo or video", "photos and videos")} in more than one size or format` : "No photo or video is there in two sizes";
+  drawVersions(groups, groups.slice(0, view.groups), { apart, places: new Map(index.data.folders.map((f) => [f.id, f])), leave });
+  drawMore(view, groups);
+}
+
+function drawMore(view, groups) {
+  if (groups.length <= view.groups) return;
+  $("dupes").append(button("c-button is-secondary", () => {
+    view.groups += GROUPS_AT_ONCE;
+    redraw();
+  }, `Show more of ${count(groups.length, "group")}`));
+}
+
 function drawKinds() {
   const chip = (icon, text, pressed, act) => {
     const b = button(`c-filter-chip ${pressed ? "is-on" : ""}`, act, i3(icon), h("span", "", text));
@@ -161,7 +186,12 @@ function drawKinds() {
     chosen.sort = chosen.sort === "size" ? "new" : "size";
     redraw();
   };
-  $("chips").replaceChildren(chip("sort", chosen.sort === "size" ? "Largest first" : "Newest first", null, order), chip("image", "Photos", chosen.type === "photo", type("photo")), chip("video", "Videos", chosen.type === "video", type("video")));
+  const kind = (other) => () => {
+    chosen.other = other;
+    redraw();
+  };
+  const sort = chosen.other ? [] : [chip("sort", chosen.sort === "size" ? "Largest first" : "Newest first", null, order)];
+  $("chips").replaceChildren(chip("copy", "Exact copies", !chosen.other, kind(false)), chip("images", "Other sizes and formats", chosen.other, kind(true)), ...sort, chip("image", "Photos", chosen.type === "photo", type("photo")), chip("video", "Videos", chosen.type === "video", type("video")));
   $("chips").hidden = false;
 }
 
@@ -169,6 +199,11 @@ function drawGroups(view, groups) {
   const { groups: open, bytes } = freeable(groups);
   const shown = arrange(groups, chosen);
   const files = index.data.all.length.toLocaleString("en");
+  if (chosen.other || (!groups.length && versionsNow().length)) {
+    chosen.other = true;
+    drawKinds();
+    return drawOthers(view);
+  }
   if (!groups.length) {
     const day = new Date(index.status.live?.at || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     $("sum").textContent = `Checked ${files} files on ${day}`;
@@ -178,10 +213,7 @@ function drawGroups(view, groups) {
   if (!moving) $("sum").textContent = open.length ? `${count(open.length, "group")} · ${fmtBytes(bytes)} you could free · exact copies only (same Drive checksum)` : "Nothing to free";
   const now = shown.slice(0, view.groups);
   $("dupes").replaceChildren(...now.map(card));
-  if (shown.length > now.length) $("dupes").append(button("c-button is-secondary", () => {
-    view.groups += GROUPS_AT_ONCE;
-    redraw();
-  }, `Show more of ${count(shown.length, "group")}`));
+  drawMore(view, shown);
   const extra = freeable(shown);
   if (extra.groups.length > 1) $("dupes").append(Object.assign(button("c-button is-danger", () => trashExtra(extra.groups), i3("trash"), `Trash all extra copies (${fmtBytes(extra.bytes)})`), { disabled: moving }));
   if (!shown.length) $("dupes").append(h("p", "t-body-small", `No ${chosen.type === "video" ? "videos" : "photos"} are there twice.`));
@@ -206,6 +238,8 @@ export function drawDuplicates(view, again) {
   }
   const groups = groupsNow();
   const group = groups.find((g) => g.keep && g.key === view.group);
+  const other = view.group.startsWith("v:") && versionsNow().find((g) => g.key === view.group);
   if (group) drawSides(group);
+  else if (other) drawCompare(other, { ...COMPARE, busy: moving });
   else drawGroups(view, groups);
 }

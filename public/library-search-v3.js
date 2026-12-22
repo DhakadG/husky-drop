@@ -209,7 +209,7 @@ export function startSearch(options) {
   $("filters").addEventListener("click", () => openFilters(""));
   $("chips").addEventListener("click", (event) => {
     const chip = event.target.closest("button");
-    if (chip) openFilters(chip.value);
+    if (chip?.value) openFilters(chip.value); // the Duplicates page has chips of its own here
   });
   for (const [id, key] of [["f-from", "from"], ["f-to", "to"]]) $(id).addEventListener("change", () => change({ [key]: $(id).value }));
   $("f-fav").addEventListener("change", () => change({ fav: $("f-fav").checked ? "1" : "" }));

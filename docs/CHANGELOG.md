@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Duplicates finds other sizes and formats, and Helium can say which to keep
+
+The Duplicates page knew only exact copies. Most doubles in a photographer's Drive are something else: a web export next to the original, or a HEIC next to its JPG.
+
+- **Other sizes and formats** lists files with one name, one shape and one moment. A RAW with its JPG, a crop, and photos of a burst are left alone.
+- These are never trashed from the list or all at once, because the smaller file can be the edited one. The owner compares them side by side, and the larger one goes only after "Keep this" on the smaller. The server asks Drive and checks with the same rule (`library-versions-data-v3.js`, used by both sides) before anything moves.
+- A folder of exports can be left out as a whole. That touches no file, and "Put back" undoes it.
+- **Ask Helium** compares the pictures of one group and marks the one to keep. It marks, it never moves. It gets small pictures, sizes and types, without names, and only after a click. No paid model takes over when the Gemini key is missing.
+- The chips of the Duplicates page also opened the search filters. They do not any more.
+
 ## 2026-12-23 — The library notices what changes in Drive
 
 Files deleted in Drive stayed in the timeline and in search until the next nightly read, as tiles that said "no preview".
