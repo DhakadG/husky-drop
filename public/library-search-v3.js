@@ -149,6 +149,8 @@ function drawFilters() {
   });
   $("f-cams").replaceChildren(...shown.map((c) => pick("cam", c, "camera", c)), ...(shown.length < cameras.length ? [rest] : []));
   if (!cameras.length) $("f-cams").textContent = index.data ? "No photo names its camera." : "The cameras show once Drive is read.";
+  $("f-who").replaceChildren(...(index.data?.people || []).map((p) => pick("who", p.id, "user", p.name)));
+  if (!index.data?.people.length) $("f-who").textContent = "Nobody is tagged yet. Select photos and choose Tag people.";
   $("f-types").replaceChildren(...Object.entries(TYPES).map(([value, [text, icon]]) => pick("type", value, icon, text)));
   change({});
 }
@@ -159,7 +161,7 @@ function openFilters(section) {
   allCameras = false;
   drawFilters();
   $("filter-box").showModal();
-  const first = { Camera: $("f-cams"), Type: $("f-types") }[section]?.querySelector("button");
+  const first = { Camera: $("f-cams"), People: $("f-who"), Type: $("f-types") }[section]?.querySelector("button");
   first?.focus();
   openIndex();
 }

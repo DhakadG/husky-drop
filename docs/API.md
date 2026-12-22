@@ -292,6 +292,10 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   `{folder}`. `POST /api/library/album/add` `{folder, files: [{id, name}]}` (up to 20) adds photos to it as
   shortcuts and returns `{failed: [id]}`. Then share the folder with `POST /api/admin/shares`; an album can
   only be shared as a gallery.
+- `GET /api/library/people` returns `{people: [{id, name, files: [id]}]}`, the owner's own tags. `POST` with
+  `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
+  `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person
+  without photos is not kept.
 - `GET /api/library/index` returns `{live, next, skip, gone}`. `gone` lists files trashed here since the last read. `live` is the finished index
   `{run, pages, files, at}`, `next` the read in progress `{run, pages, files, phase, of?}`; either
   can be null. `skip` lists the folders the app fills with previews.

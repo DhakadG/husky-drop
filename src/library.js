@@ -3,6 +3,7 @@
 import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
+import { listPeople, tagPeople } from "./library-people.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
 import { indexPage, indexStatus, readOn } from "./library-index.js";
 import { mediaRev, serveMedia, TIER_VARIANT } from "./media-cache.js";
@@ -112,6 +113,7 @@ export function libraryThumb(request, env, ctx, [id, rev, size = "base"]) {
 
 function libraryItem(request, env, ctx, [kind, ...parts]) {
   if (kind === "index") return indexPage(env, parts);
+  if (kind === "people") return listPeople(env);
   if (kind === "file") return libraryFile(request, env, ctx, parts[0]);
   if (kind === "zip") return libraryZipFile(env, parts[0]);
   if (kind === "thumb") return libraryThumb(request, env, ctx, parts);
@@ -122,6 +124,7 @@ function libraryPost(request, env, p) {
   if (p === "index") return readOn(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
   if (p === "zip") return libraryZip(request, env);
+  if (p === "people") return tagPeople(request, env);
   if (p === "album") return createAlbum(request, env).catch(refusal);
   if (p === "album/add") return addToAlbum(request, env).catch(refusal);
   return json({ error: "not found" }, 404);

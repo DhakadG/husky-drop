@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3 library: tag people (PR 11d)
+
+- **The owner tags people by hand**; nothing looks at faces. Select photos, choose "Tag people", type a name.
+- **Tags never reach a guest.** They are in one R2 object that only the owner's routes read.
+- The People page shows everyone with their newest photo, and all photos below, so tagging can start there.
+  People is a filter of the search too; two people means photos with both.
+- A person exists as long as one photo has the tag, so a name typed wrong goes away with its last photo.
+- A tag is on the file's id: it stays when the file is renamed or moved, and a copy does not have it.
+
 ## 2026-12-22 — Arukura v3: fixes from the review of the admin and library pages
 
 - **Trash and undo report what Drive did**, also when the search index could not be told.

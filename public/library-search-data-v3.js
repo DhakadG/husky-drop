@@ -47,6 +47,24 @@ export function buildIndex(pages, skip = [], gone = new Set()) {
   return { files, folders, cameras, byId };
 }
 
+// The people of the tags, with the photos that are in the index.
+export function withPeople(data, people) {
+  const known = people.map(({ id, name, files }) => {
+    const ids = new Set(files);
+    const theirs = data.files.filter((f) => ids.has(f.id));
+    return { id, name, ids, count: theirs.length, cover: theirs.find((f) => f.thumb) };
+  });
+  return { ...data, people: known.sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1)) };
+}
+
+// Who fits what is typed, and the name to create when nobody has exactly this one.
+export function matchPeople(people, text) {
+  const name = text.trim().replace(/\s+/g, " ").slice(0, 60);
+  const starts = (p) => (plain(p.name).startsWith(plain(name)) ? 0 : 1);
+  const found = people.filter((p) => plain(p.name).includes(plain(name))).sort((a, b) => starts(a) - starts(b));
+  return { found, fresh: name && !people.some((p) => p.name.toLowerCase() === name.toLowerCase()) ? name : "" };
+}
+
 // "38 photos · 6 videos"
 export function tally(files) {
   const videos = files.filter(isVideo).length;
@@ -54,7 +72,7 @@ export function tally(files) {
   return join([photos || !videos ? count(photos, "photo") : "", videos ? count(videos, "video") : ""]);
 }
 
-// ---- What is asked: q, from, to (days), cam and type (several each), in (a folder) ----
+// ---- What is asked: q, from, to (days), cam, type and who (several each), in (a folder) ----
 
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const dayOf = (text) => (DAY.test(text || "") && !Number.isNaN(Date.parse(text)) ? text : "");
@@ -68,20 +86,21 @@ export function readAsk(search) {
     to: dayOf(p.get("to")),
     cam: [...new Set(p.getAll("cam"))].slice(0, 20),
     type: [...new Set(p.getAll("type"))].filter((t) => Object.hasOwn(TYPES, t)),
+    who: [...new Set(p.getAll("who"))].filter((id) => /^[\w-]{1,20}$/.test(id)).slice(0, 20),
     in: /^[\w-]{1,120}$/.test(p.get("in") || "") ? p.get("in") : "",
   };
 }
 
 export function writeAsk(ask) {
   const p = new URLSearchParams();
-  for (const key of ["q", "from", "to", "cam", "type", "in"]) for (const value of [ask[key]].flat()) if (value) p.append(key, value);
+  for (const key of ["q", "from", "to", "cam", "type", "who", "in"]) for (const value of [ask[key]].flat()) if (value) p.append(key, value);
   return p.toString();
 }
 export const askAddress = (ask) => {
   const text = writeAsk(ask);
   return text ? `/library/search?${text}` : "/library/search";
 };
-export const filterCount = (ask) => ask.cam.length + ask.type.length + (ask.from || ask.to ? 1 : 0) + (ask.in ? 1 : 0);
+export const filterCount = (ask) => ask.cam.length + ask.type.length + ask.who.length + (ask.from || ask.to ? 1 : 0) + (ask.in ? 1 : 0);
 
 // ---- Looking ----
 
@@ -102,6 +121,7 @@ function tests(index, ask) {
     (ask.from || ask.to) && ((f) => f.when >= from && f.when < to),
     ask.cam.length && ((f) => ask.cam.includes(f.cam)),
     ask.type.length && ((f) => ask.type.some((t) => TYPE_TEST[t](f))),
+    ask.who.length && ((f) => ask.who.every((id) => index.people?.find((p) => p.id === id)?.ids.has(f.id))),
     ask.in && ((f) => within(index, f.in, ask.in)),
   ].filter(Boolean);
 }
@@ -153,6 +173,7 @@ export function chips(ask, index) {
   return [
     ...ask.cam.map((c) => ({ icon: "camera", text: c, without: less("cam", c) })),
     ...(ask.from || ask.to ? [{ icon: "calendar", text: dateName(ask), without: { ...ask, from: "", to: "" } }] : []),
+    ...ask.who.map((id) => ({ icon: "user", text: index?.people?.find((p) => p.id === id)?.name || "Somebody", without: less("who", id) })),
     ...ask.type.map((t) => ({ icon: TYPES[t][1], text: TYPES[t][0], without: less("type", t) })),
     ...(ask.in ? [{ icon: "folder", text: index?.byId.get(ask.in)?.name || "One folder", without: { ...ask, in: "" } }] : []),
   ];
