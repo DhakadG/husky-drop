@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Photo rows end at the edge
+
+- **Rows in the library stopped short of the right edge on scaled displays.** At 125% the grid is often a fraction of a pixel wide, and `clientWidth` rounds that up. Each row was then too wide by less than a pixel, so its last photo wrapped onto the next line. The width is now rounded down.
+- Albums lay their rows out again when the page changes width without a window resize, such as when a scrollbar appears.
 ## 2026-12-22 — Library: Videos shows the videos
 
 The Videos page asked Google Drive for "every video I own", and for a large Drive the answer came back empty, so the page said "No videos yet" beside a Timeline with thousands of them. It now reads the same index as Timeline, Search and Favourites. `GET /api/library/list?folder=videos` is gone.
