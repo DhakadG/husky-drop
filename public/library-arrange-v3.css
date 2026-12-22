@@ -3,6 +3,7 @@
 .b3-arrange label { display: flex; align-items: center; gap: var(--space-12); min-height: 36px; cursor: pointer; }
 .b3-arrange label:has(:disabled) { color: var(--color-text-3); cursor: default; }
 .b3-arrange input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
+.b3-arrange label > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
 .b3-arrange p { margin: var(--space-8) 0 0; color: var(--color-text-2); }
 #arrange { flex: none; }
 .b3-order[hidden], #order-done[hidden], #arrange[hidden] { display: none; }
@@ -18,7 +19,7 @@
 .b3-order-card .c-folder-card { width: 100%; border: 0; background: none; box-shadow: none; }
 .b3-order-card .c-folder-card-chevron { display: none; }
 @media (min-width: 768px) {
-  .library3 .b3-arrange { width: 280px; margin: 120px var(--space-32) auto auto; }
+  .library3 .b3-arrange { width: 312px; margin: 120px var(--space-32) auto auto; }
   .library3 .b3-arrange::backdrop { background: none; }
 }
 @media (max-width: 767px) {

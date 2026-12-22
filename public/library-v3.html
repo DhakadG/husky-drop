@@ -50,7 +50,7 @@
       <h2 class="c-rail-section-label">MY DRIVE</h2>
       <ul class="c-rail-list" id="rail-folders"></ul>
       <ul class="c-rail-list">
-        <li><a class="c-rail-link" href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared with me</span></a></li>
+        <li><a class="c-rail-link" href="/library/shared" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shared with me</span></a></li>
       </ul>
     </div>
     <div class="c-rail-spacer"></div>
@@ -81,7 +81,7 @@
     <header class="b3-head">
       <div><h1 class="t-title" id="title" tabindex="-1"></h1><p class="t-caption" id="sum" role="status"></p></div>
       <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
-        <select id="sort"><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option><option value="size">Largest</option></select></label>
+        <select class="c-pick" id="sort"><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest</option></select></label>
       <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
       <a class="c-button is-ghost is-s" id="clear-all" href="/library/search" data-go hidden>Clear all</a>
       <button class="c-button is-primary" id="order-done" type="button" hidden>Done</button>
@@ -130,7 +130,7 @@
   <a class="b3-file" href="/library/videos" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg></span><span class="b3-file-text"><span class="t-label">Videos</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/people" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">People</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
-  <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <div class="b3-file"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span><span class="b3-file-text"><span class="t-label">Storage</span><span class="t-caption" id="more-storage">Not known yet</span></span></div>
   <a class="b3-file" href="/admin?ui=3"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg></span><span class="b3-file-text"><span class="t-label">Admin</span><span class="t-caption">Drops, shares, people, system</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
 </dialog>
@@ -141,18 +141,18 @@
     <fieldset><legend class="t-caption">Camera</legend><div class="b3-picks t-body-small" id="f-cams"></div></fieldset>
     <fieldset><legend class="t-caption">People</legend><div class="b3-picks t-body-small" id="f-who"></div></fieldset>
     <fieldset><legend class="t-caption">Type</legend><div class="b3-picks" id="f-types"></div></fieldset>
-    <label class="b3-switch t-caption">Favourites only<span class="c-switch"><input type="checkbox" role="switch" id="f-fav" /><span class="c-switch-track"></span></span></label>
+    <label class="b3-switch t-caption"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites only</span><span class="c-switch"><input type="checkbox" role="switch" id="f-fav" /><span class="c-switch-track"></span></span></label>
     <div class="b3-filter-acts"><button class="c-button is-ghost is-s" type="button" id="f-clear">Clear</button><button class="c-button is-primary is-s" type="submit" value="show" id="f-show">Show photos</button></div>
   </form>
 </dialog>
 <dialog class="c-dialog b3-sheet b3-arrange" id="arrange-box" aria-labelledby="arrange-title">
   <div class="b3-sheet-head"><h2 class="t-label" id="arrange-title">Sort photos</h2><button class="c-icon-button" type="button" id="arrange-close" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
   <form class="t-body-small">
-    <label><input type="radio" name="arrange-by" value="taken-old" />Date taken, oldest first</label>
-    <label><input type="radio" name="arrange-by" value="taken" />Date taken, newest first</label>
-    <label><input type="radio" name="arrange-by" value="added" />Date added</label>
-    <label><input type="radio" name="arrange-by" value="name" />Name</label>
-    <label><input type="radio" name="arrange-by" value="custom" />Custom order (drag folders)</label>
+    <label><input type="radio" name="arrange-by" value="taken-old" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-up"/></svg>Date taken, oldest first</label>
+    <label><input type="radio" name="arrange-by" value="taken" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-arrow-down"/></svg>Date taken, newest first</label>
+    <label><input type="radio" name="arrange-by" value="added" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar-plus"/></svg>Date added</label>
+    <label><input type="radio" name="arrange-by" value="name" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</label>
+    <label><input type="radio" name="arrange-by" value="custom" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grip-vertical"/></svg>Custom order (drag folders)</label>
     <p class="t-caption">Guests see this order.</p>
   </form>
 </dialog>
@@ -176,11 +176,11 @@
   <form id="album-form">
     <div class="d3-field"><label class="t-label" for="album-name">Album name</label><div class="d3-input"><input type="text" id="album-name" required maxlength="80" autocomplete="off" /></div></div>
     <fieldset class="b3-access t-body-small"><legend class="t-label">Access</legend>
-      <label><input type="radio" name="access" value="pin" checked /><span id="album-pin">PIN</span></label>
-      <label><input type="radio" name="access" value="google" />Google sign-in</label>
-      <label><input type="radio" name="access" value="anyone" />Anyone with the link</label>
+      <label><input type="radio" name="access" value="pin" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><span id="album-pin">PIN</span></label>
+      <label><input type="radio" name="access" value="google" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Google sign-in</label>
+      <label><input type="radio" name="access" value="anyone" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg>Anyone with the link</label>
     </fieldset>
-    <label class="b3-switch t-body-small">Hide photo location<span class="c-switch"><input type="checkbox" role="switch" id="album-hide" checked /><span class="c-switch-track"></span></span></label>
+    <label class="b3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Hide photo location</span><span class="c-switch"><input type="checkbox" role="switch" id="album-hide" checked /><span class="c-switch-track"></span></span></label>
     <p class="d3-field-err t-caption" id="album-err" role="alert"></p>
     <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-cancel">Cancel</button><button class="c-button is-primary" type="submit" id="album-go"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><span id="album-go-text">Create share link</span></button></div>
   </form>

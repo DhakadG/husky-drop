@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: icons beside options
+
+People had to read every option before they could choose one. Options now have an icon where that is quicker than reading: the sort lists, the guest's View sheet, the filters of People and Log, the access choices, the switches and the look-alike fields of the drop and share forms. Tabs, tile sizes and number cards stay words only, because an icon there takes room and tells nothing new.
+
+Lists with many options stay native selects (`c-pick` in `v3-inputs.css`). A browser with a styleable select shows the icons; any other browser shows the same list with words only.
+
+Fifteen icons were added to `icons-v3.svg` from Lucide. They are not in Figma yet.
+
 ## 2026-12-22 — Arukura v3 library: design fixes
 
 Duplicates, album order and favourites were compared with the design again. "Done" on the order screen is in the header, so a long list does not hide it. On a phone the copies of a photo are small tiles, and the tab "More" is marked when the open page is inside it.

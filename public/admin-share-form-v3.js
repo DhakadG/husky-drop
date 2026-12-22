@@ -50,15 +50,15 @@ function sections(ui, tools) {
   const { text, toggle, url, colour } = ui;
   return [
     ["basics", "Basics", "file-text", [text("label", "Title", { maxLength: 80, placeholder: "What is in the gallery?" }), folders(ui, tools), ui.closes("share")]],
-    ["access", "Access", "lock", [ui.access("Who can open the share"), toggle("both", "Ask for a password too"), ui.password()]],
+    ["access", "Access", "lock", [ui.access("Who can open the share"), toggle("both", "Ask for a password too", { icon: "key" }), ui.password()]],
     ["privacy", "Guests", "users", [
       toggle("allowZip", "Allow ZIP downloads", { icon: "download", hint: "Guests can save the gallery, or a selection, as one ZIP. Single files can always be saved." }),
       toggle("likes", "Likes and favourites", { icon: "heart", hint: "Guests can heart photos; you see their picks." }),
       toggle("showLocation", "Show photo location", { icon: "map-pin", hint: "In a photo’s info panel. Originals that guests save still contain it." }),
       toggle("emailOnFirst", "Email me on first view", { icon: "mail", hint: "Once per guest who signs in with Google." })]],
-    ["look", "Appearance", "image", [h("div", "a3-grid", url("logoUrl", "Logo address"), url("backgroundUrl", "Background image address"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"))]],
+    ["look", "Appearance", "image", [h("div", "a3-grid", url("logoUrl", "Logo address", "image"), url("backgroundUrl", "Background image address", "wallpaper"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"))]],
     ["advanced", "Advanced", "sliders", [ui.slug(),
-      ui.select("schedule", "Read the whole folder again", [["", "Default"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], "Changes in Drive are usually picked up sooner."),
+      ui.select("schedule", "Read the whole folder again", [["", "Default"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], { icon: "refresh", hint: "Changes in Drive are usually picked up sooner." }),
       toggle("drive", "Open Google Drive instead of a gallery", { icon: "drive", hint: "Guests go to the folder itself." })]],
   ];
 }

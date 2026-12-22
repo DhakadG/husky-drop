@@ -336,8 +336,8 @@ async function doRedirect() {
 // The owner's order comes first. A choice made in this album replaces it, one made
 // in another album does not.
 function useOwnerSort(sortEl) {
+  if (meta.sort !== "custom") sortEl.querySelector("[value=custom]")?.remove();
   if (!V3 || !meta.sort) return;
-  if (meta.sort === "custom") sortEl.prepend(new Option("Album order", "custom"));
   const own = localStorage.getItem(`lhdb_sort:${slug}`);
   setSortMode([...sortEl.options].some((o) => o.value === own) ? own : meta.sort);
 }
