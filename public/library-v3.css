@@ -53,7 +53,7 @@
 .b3-head h1 { margin: 0; overflow-wrap: anywhere; }
 .b3-head p { margin: var(--space-2) 0 0; min-height: 16px; color: var(--color-text-2); }
 .b3-sort { position: relative; display: inline-flex; align-items: center; color: var(--color-text); }
-.b3-sort .ico3 { position: absolute; left: var(--space-12); width: 16px; height: 16px; pointer-events: none; }
+.b3-sort > .ico3 { position: absolute; left: var(--space-12); width: 16px; height: 16px; pointer-events: none; }
 .b3-sort select { appearance: none; min-height: 36px; padding: 0 var(--space-16) 0 36px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-surface); color: inherit; font: 500 14px/20px var(--font-sans); cursor: pointer; }
 .b3-sort select:hover { background: var(--color-surface-2); }
 .b3-sort select:focus-visible, .b3-file:focus-visible, .b3-ask:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
@@ -124,7 +124,9 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-access legend { padding: 0; }
 .b3-access label { display: flex; align-items: center; gap: var(--space-8); min-height: 32px; }
 .b3-access input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
-.b3-switch { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.b3-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: 44px; }
+.b3-switch > .ico3 + span { flex: 1; }
+:is(.b3-switch, .b3-access label) > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
 
 /* Selecting: the bar floats over the photos. */
 #banner:empty { display: none; }

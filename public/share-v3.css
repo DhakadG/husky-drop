@@ -53,8 +53,12 @@ body.share3::after { content: none; }
 .share3 .g3-row select { appearance: none; field-sizing: content; width: auto; min-height: 20px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-2); font: inherit; text-align: right; cursor: pointer; }
 .g3-row select:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .g3-tools option { background: var(--color-surface-raised); color: var(--color-text); }
-.g3-row .ico3 { width: 14px; height: 14px; color: var(--color-text-2); pointer-events: none; }
-.g3-row .ico3:last-child { display: none; }
+.g3-row > .ico3 { width: 14px; height: 14px; color: var(--color-text-2); pointer-events: none; }
+.g3-row > .ico3:last-child { display: none; }
+.g3-row > .ico3:first-child { width: 18px; height: 18px; margin-right: var(--space-4); }
+.share3 .g3-seg label:has(.ico3) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.g3-seg .ico3 { width: 16px; height: 16px; }
+@media (min-width: 768px) { .g3-seg:has(#v3-show-other:not([hidden])) .ico3 { display: none; } } /* four words fill the narrow panel */
 
 /* Search: in the top bar, or under the buttons on a phone. */
 .share3 .g3-find { gap: 0; width: 320px; margin-left: auto; }
@@ -203,8 +207,8 @@ body.share3::after { content: none; }
   .share3 .g3-seg label { padding: 8px 0; border-radius: 9px; }
   .share3 .g3-row { min-height: 44px; font: 400 16px/24px var(--font-sans); }
   .share3 .g3-row select { min-height: 44px; }
-  .g3-row .ico3 { display: none; width: 16px; height: 16px; }
-  .g3-row .ico3:last-child { display: block; }
+  .g3-row > .ico3 { display: none; width: 16px; height: 16px; }
+  .g3-row > .ico3:is(:first-child, :last-child) { display: block; }
   .share3 .g3-find-toggle { display: inline-flex; margin-left: auto; }
   .share3 .g3-find { display: none; width: 100%; margin: 0; }
   .share3 .g3-find.is-open { display: inline-flex; }
