@@ -58,6 +58,7 @@ function nothing({ id, ask }) {
   if (index.state === "reading") return bones(false), ($("bones").hidden = false);
   if (id === "favourites" && !favs.known) return stage("alert", "Can’t load your favourites", "Reload the page to try again.");
   if (id === "favourites") return stage("heart", "No favourites yet", "Tap the heart on an open photo, or select photos and choose Add to favourites.");
+  if (id === "videos") return stage("video", "No videos yet", "Videos anywhere in your Drive show here.");
   if (!writeAsk(ask)) return stage("images", "No photos yet", "Photos and videos anywhere in your Drive show here by month.");
   const filters = chips(ask, index.data).map((c) => c.text).join(", ");
   const body = ask.q && filters ? `Nothing named “${ask.q}” with the filters ${filters}. Try a shorter word or clear the filters.` : ask.q ? "File names, folders, dates and cameras are searched; text inside photos isn’t. Try a shorter word." : "Nothing in your Drive fits these filters.";
@@ -71,6 +72,7 @@ function nothing({ id, ask }) {
 const OWN = {
   people: () => ["People", "Tags are yours only. Guests never see them."],
   favourites: (files) => ["Favourites", files.length ? tally(files) : ""],
+  videos: (files) => ["Videos", files.length ? tally(files) : ""],
 };
 
 function heading({ id, ask }, { folders, files }) {
@@ -105,7 +107,7 @@ export function drawFound(view, size, redraw) {
   $("clear-all").hidden = own || !filterCount(ask);
   $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
   if (!index.data) {
-    $("title").textContent = ask.q ? `Results for “${ask.q}”` : view.id === "favourites" ? "Favourites" : "Timeline";
+    $("title").textContent = ask.q ? `Results for “${ask.q}”` : OWN[view.id]?.([])[0] || "Timeline";
     if (index.error) return indexFailed();
     bones(false);
     $("bones").hidden = false;

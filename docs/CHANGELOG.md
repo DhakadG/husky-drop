@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Library: Videos shows the videos
+
+The Videos page asked Google Drive for "every video I own", and for a large Drive the answer came back empty, so the page said "No videos yet" beside a Timeline with thousands of them. It now reads the same index as Timeline, Search and Favourites. `GET /api/library/list?folder=videos` is gone.
+
 ## 2026-12-22 — Arukura v3: fixes from the last design review
 
 - **The photo viewer kept its buttons under the open comments.** Like, slideshow, link, info and download were there but could not be seen or pressed on a wide screen. The bar now ends where the comments begin, and on a tablet it leaves out what a phone leaves out.

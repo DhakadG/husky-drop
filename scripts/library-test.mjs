@@ -66,7 +66,7 @@ const refused = await Promise.all(["nosuch", "binned", "photo"].map((id) => get(
 assert.deepEqual(refused.map((r) => [r.status, r.code]), Array(3).fill([404, "access"]));
 assert.equal((await get(`list?folder=${encodeURIComponent("a' or '1")}`)).status, 400, "an id cannot change the question");
 
-await get("list?folder=videos");
+await get("list?folder=recent");
 assert.match(asked.at(-1).get("q"), /not 'prev1' in parents/, "our own preview videos are not the owner's");
 await get("list?folder=day&order=size");
 assert.equal(asked.at(-1).get("orderBy"), "folder,quotaBytesUsed desc");
