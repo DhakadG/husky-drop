@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — v3 admin: join two profiles of one person
+
+People has a fourth tab, Matches: guests without a sign-in who look like someone with an account, how sure the nightly guess is, and why. "Same person" joins them and can be undone from the message; "Not the same" drops the guess. A guest's own page can join them with an account by hand, and an account's page lists what was joined, each with a button to separate it. The old page asked nobody before it threw a guess away when the join had failed; now the guess stays until the join is saved.
+
+A name that only one account ever typed is joined by the server itself, so separating it does nothing. The page says so now.
 ## 2026-12-23 — System, Jobs: every click opened an album
 
 - The name of an album in the lists on this page had the click area that a table row has, but its row was not the box for it. So the last album's link lay over the whole page, and every link and button on it opened that album. Only the name is the link now.

@@ -243,11 +243,13 @@
         <button type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="true">People <span class="c-tabs__count t-micro" id="people-count"></span></button>
         <button type="button" role="tab" id="tab-activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1">Activity</button>
         <button type="button" role="tab" id="tab-blocked" aria-controls="panel-blocked" aria-selected="false" tabindex="-1">Blocked</button>
+        <button type="button" role="tab" id="tab-matches" aria-controls="panel-matches" aria-selected="false" tabindex="-1">Matches <span class="c-tabs__count t-micro" id="people-matches"></span></button>
         </div>
         <div class="p3-chips" id="people-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-chip="all" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-chip="uploads" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Uploads</button><button type="button" class="c-filter-chip" data-chip="views" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg>Views</button><button type="button" class="c-filter-chip" data-chip="problems" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Problems</button></div>
         <section id="panel-people" role="tabpanel" aria-labelledby="tab-people"></section>
         <section id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden></section>
         <section id="panel-blocked" role="tabpanel" aria-labelledby="tab-blocked" hidden></section>
+        <section id="panel-matches" role="tabpanel" aria-labelledby="tab-matches" hidden></section>
       </div>
     </div>
 
@@ -263,6 +265,7 @@
       <div class="a3-drop" id="person-body" hidden>
         <div class="p3-sub" id="person-sub"></div>
         <div class="p3-tiles" id="person-tiles"></div>
+        <section class="a3-panel p3-same" id="person-same" aria-label="Same person" hidden></section>
         <section class="a3-panel a3-activity p3-events" aria-label="What they did"><ul id="person-events"></ul></section>
       </div>
       <div class="a3-drop-acts" id="person-acts"></div>
