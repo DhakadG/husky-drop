@@ -13,6 +13,7 @@ let state = null;
 let redraw = () => {};
 let go = null;
 let timer = 0;
+let asked = 0;
 
 const open = () => !$("jobs-view").hidden && document.body.dataset.screen !== "auth";
 
@@ -23,12 +24,11 @@ function again(ms) {
 // The other pages ask every few minutes. This one asks more often while it is open.
 export async function loadJobs() {
   clearTimeout(timer);
-  try {
-    state.jobs = await api("/api/admin/pipelines");
-    state.jobsFailed = false;
-  } catch {
-    state.jobsFailed = true;
-  }
+  const mine = ++asked;
+  const [got] = await Promise.allSettled([api("/api/admin/pipelines")]);
+  if (mine !== asked) return; // a newer request answers for this one
+  state.jobsFailed = got.status === "rejected";
+  if (got.value) state.jobs = got.value;
   if (!open()) return;
   redraw();
   clearTimeout(timer);

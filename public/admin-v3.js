@@ -177,8 +177,10 @@ function render() {
 const redraw = () => render();
 
 // Once per visit: KV may serve an older record for a minute after a save.
+let looked = false;
 function firstLook(settings) {
-  if (!settings) return;
+  if (looked || !settings) return;
+  looked = true;
   applySettings(settings);
   // The form opened before its defaults were known. A draft keeps what was typed.
   if (route.view === "create" && unfinished() !== route.of) show();
@@ -197,8 +199,8 @@ async function refresh() {
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
-    if (!state.overview) firstLook(overview.value.settings);
     state.overview = keepSaved(overview.value);
+    firstLook(state.overview.settings);
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];
   }

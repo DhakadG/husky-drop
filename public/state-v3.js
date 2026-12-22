@@ -86,9 +86,15 @@ export function showState(kind, link, { wait, report, share } = {}) {
   button.classList.add(c.action.report || c.action.quiet ? "is-secondary" : "is-primary");
   button.querySelector("use").setAttribute("href", `/icons-v3.svg#${c.action.icon}`);
   button.querySelector("span").textContent = c.action.label;
-  if (["expired", "closed", "paused", "budget"].includes(kind)) button.after(...contact(link));
+  if (["expired", "closed", "paused", "budget"].includes(kind)) {
+    button.after(...contact(link));
+    // It stopped while the page was open, and an open link carries no contact address.
+    if (link?.state === "active" && link.slug) latest(link.slug, share).then((now) => button.isConnected && button.after(...contact(now)));
+  }
   if (c.wait) countdown(button, q(".s3-body"), c.wait);
 }
+
+const latest = (slug, share) => fetch(`/api/${share ? "share/meta" : "link"}/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 // The server only stores mailto: and https: links; anything else is not made clickable.
 function contact(link) {

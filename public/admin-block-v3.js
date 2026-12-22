@@ -38,7 +38,7 @@ export async function blockPerson(p, done, detail) {
     await api("/api/admin/bans", "POST", { items: target.items, who: name, reason: $("block-reason").value.trim() });
     toast(`${name} is blocked. It can take up to 30 seconds.`);
   } catch {
-    return toast(`Couldn’t block ${name}. Nothing was changed.`, { kind: "error" });
+    toast(`Couldn’t confirm that ${name} is blocked. Check the page, then try again.`, { kind: "error" });
   }
   await done();
 }
