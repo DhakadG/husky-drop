@@ -78,6 +78,7 @@ export async function getShareMeta(request, env, slug) {
     expiresAt: raw.expiresAt || null,
     theme: normalizeTheme(raw.theme),
     sort: raw.sort || "",
+    comments: raw.comments ?? null,
     ...(await ownerForGuests(env, shareState(raw) !== "active")),
     appName: APP_NAME,
   });

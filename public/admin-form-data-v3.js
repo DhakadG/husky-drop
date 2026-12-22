@@ -103,11 +103,11 @@ export function toBody(v, link = null, old = link && fromLink(link)) {
 // ---- Shares ----
 
 const LOOK = ["logoUrl", "backgroundUrl", "accentColor", "backgroundColor"];
-const FLAGS = ["allowZip", "showLocation", "likes", "emailOnFirst"];
+const FLAGS = ["allowZip", "showLocation", "likes", "comments", "emailOnFirst"];
 
 export const blankShare = () => ({
   label: "", folders: "[]", closes: "", access: "google", both: false, pin: "",
-  allowZip: true, showLocation: false, likes: true, emailOnFirst: true, schedule: "", drive: false, slug: "",
+  allowZip: true, showLocation: false, likes: true, comments: false, emailOnFirst: true, schedule: "", drive: false, slug: "",
   logoUrl: "", backgroundUrl: "", accentColor: "#2f6bff", backgroundColor: "#eaf0f9",
 });
 

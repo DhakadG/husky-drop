@@ -20,6 +20,13 @@ const queue = new Map(); // file id -> picked, not sent yet
 
 export const enabled = () => on;
 export const has = (id) => mine.has(id);
+const guestName = () => {
+  try {
+    return localStorage.getItem("lhdb_name") || ""; // typed for a comment or a drop
+  } catch {
+    return "";
+  }
+};
 const viewing = () => !!api.current()?.favs;
 
 const post = (body) => fetch("/api/share/favs", {
@@ -44,7 +51,7 @@ export function heart(cls, file) {
   button.setAttribute("aria-label", `Favourite ${file.name}`);
   button.addEventListener("click", (event) => {
     event.stopPropagation();
-    toggle(button._file);
+    flip(button._file);
   });
   return showHeart(button, file);
 }
@@ -60,9 +67,10 @@ function mark(id, picked) {
   else mine.delete(id);
   for (const button of document.querySelectorAll(".g3-heart")) if (button._file.id === id) press(button, button._file);
   paint();
+  dispatchEvent(new Event("g3-fav")); // the comments drawer counts it
 }
 
-function toggle(file) {
+export function flip(file) {
   const picked = !mine.has(file.id);
   queue.set(file.id, picked);
   mark(file.id, picked);
@@ -81,7 +89,7 @@ async function flush() {
   const batch = [...queue].slice(0, BATCH);
   for (const [id] of batch) queue.delete(id);
   const of = (picked) => batch.filter((entry) => entry[1] === picked).map(([id]) => id);
-  const answer = await post({ on: of(true), off: of(false) }).catch(() => ({}));
+  const answer = await post({ on: of(true), off: of(false), name: guestName() }).catch(() => ({}));
   sending = false;
   settle(batch, answer);
   if (queue.size) schedule();

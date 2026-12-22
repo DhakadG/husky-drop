@@ -134,6 +134,9 @@ const GALLERY_META = {
 const GALLERY_STATES = {
   "fx-album": {},
   "fx-favs": {}, // starts with 3 favourites, one of them inside a folder
+  "fx-talk": { comments: true }, // 4 comments on the first photo
+  "fx-talkoff": { comments: false }, // the owner turned them off
+  "fx-talkfail": { comments: true }, // comments load but cannot be sent
   "fx-favsfail": {}, // hearts cannot be saved
   "fx-order": { sort: "custom" }, // the last folder comes first
   "fx-paged": { sort: "taken-old" }, // three files a page, taken in another order than they were changed
@@ -169,6 +172,7 @@ const SHARE_POST_PATHS = new Set([
   "/api/share/list",
   "/api/share/search",
   "/api/share/favs",
+  "/api/share/comments",
   "/api/share/summary",
   "/api/share/refresh-dl",
   "/api/share/file-info",
@@ -605,6 +609,17 @@ function favsAnswer(gallery, { slug, on = [], off = [], from }) {
   return [200, { on: true, indexed: true, ids: [...ids], ...(Number.isInteger(from) && { files: all.filter((f) => ids.has(f.id)).slice(from, from + 200) }) }];
 }
 
+const talks = new Map();
+function commentsAnswer(gallery, { slug, file, add }) {
+  const first = searchGallery(gallery, "").files[0].id;
+  const now = Date.now();
+  if (!talks.has(slug)) talks.set(slug, [["Priya Sharma", "The light on this one!", 120], ["Rahul Mehta", "Can I get the original?", 60], ["Lena", "Sent you the folder link", 40], ["Ananya N", "Best day of the trip <b>ever</b>", 5]].map(([name, text, ago], i) => ({ id: `seed-${i}`, file: first, name, text, at: now - ago * 60_000, mine: false })));
+  if (add && slug === "fx-talkfail") return [503, { error: "The comment was not saved." }];
+  if (add) talks.get(slug).push({ ...add, file, at: now, mine: true });
+  const on = slug !== "fx-talkoff";
+  return [200, { on, likes: 12, name: "", comments: on ? talks.get(slug).filter((c) => c.file === file) : [] }];
+}
+
 const NO_FOLDER = [404, { error: "fixture folder not found" }];
 const GALLERY_POSTS = {
   verify(gallery, { slug, pin }) {
@@ -615,6 +630,7 @@ const GALLERY_POSTS = {
   list: (gallery, { slug, folderToken = "", pageToken = "" }) => (slug === "fx-paged" ? pagedList(gallery, Number(pageToken), folderToken) : galleryList(gallery, slug, folderToken)),
   search: (gallery, { slug, q }) => [200, slug === "fx-noindex" ? { indexed: false } : searchGallery(gallery, q)],
   favs: (gallery, body) => favsAnswer(gallery, body),
+  comments: (gallery, body) => commentsAnswer(gallery, body),
   summary(gallery, { slug, folderToken = "" }) {
     if (slug === "fx-empty") return [200, { files: 0, folders: 0, bytes: 0, images: 0, videos: 0, allowZip: true }];
     return gallery.has(folderToken) ? [200, gallerySummary(gallery, folderToken)] : NO_FOLDER;

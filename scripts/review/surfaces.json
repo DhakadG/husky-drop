@@ -119,6 +119,7 @@
       "public/admin-shares-v3.js",
       "public/admin-share-v3.js",
       "public/admin-picks-v3.js",
+      "public/admin-comments-v3.js",
       "public/admin-share-form-v3.js",
       "public/admin-forms-v3.js",
       "public/admin-actions-v3.js",
@@ -314,7 +315,9 @@
       "src/share.js",
       "src/share-search.js",
       "src/share-favs.js",
-      "public/share-favs-v3.js"
+      "public/share-favs-v3.js",
+      "src/share-comments.js",
+      "public/share-comments-v3.js"
     ],
     "html": [
       "public/share.html"

@@ -16,6 +16,7 @@ import {
 import { driveGrantAnyoneReader, driveRevokePermission } from "./drive.js";
 import { describeRoots } from "./share-album.js";
 import { dropFavs } from "./share-favs.js";
+import { dropComments } from "./share-comments.js";
 import { liveShareStats, logEvent } from "./store.js";
 import { appLog } from "./applog.js";
 import { loadJobs, planShareIndex, runShareIndexChunk, statsPointerKey } from "./share-index.js";
@@ -57,6 +58,7 @@ export function adminShare(share, stats = {}, index = null) {
     allowZip: share.allowZip !== false,
     showLocation: share.showLocation !== false,
     likes: share.likes !== false,
+    comments: share.comments === true,
     emailOnFirst: share.emailOnFirst === true,
     requireAuth: share.requireAuth !== false,
     theme: normalizeTheme(share.theme),
@@ -141,6 +143,7 @@ export async function createShareRecord(env, ctx, request, b) {
     allowZip: b.allowZip !== false,
     showLocation: b.showLocation !== false,
     likes: b.likes !== false,
+    ...(b.comments === true && { comments: true }), // missing means never offered, false means turned off
     emailOnFirst: b.emailOnFirst === true,
     indexSchedule: scheduleFrom(b),
     requireAuth: b.requireAuth !== false,
@@ -214,7 +217,7 @@ export async function patchShare(request, env, slug, ctx) {
       share.pinAlgo = null;
     }
   }
-  for (const flag of ["allowZip", "showLocation", "likes", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
+  for (const flag of ["allowZip", "showLocation", "likes", "comments", "emailOnFirst"]) if (flag in b) share[flag] = !!b[flag];
   if ("requireAuth" in b) share.requireAuth = !!b.requireAuth;
   if ("theme" in b) share.theme = normalizeTheme({ ...share.theme, ...b.theme });
   Object.assign(share, arrangementFrom(b));
@@ -287,6 +290,7 @@ export async function deleteShare(request, env, slug) {
   if (share) await revokeSharePermissions(env, share);
   await env.KV.delete(`share:${slug}`);
   await env.KV.delete(`sstats:${slug}`);
+  await dropComments(env, slug).catch((error) => console.warn("The comments of a deleted share are still stored.", error.message));
   await dropFavs(env, slug).catch((error) => console.warn("The picks of a deleted share are still stored.", error.message));
   const index = (await getShareIndex(env)).filter((s) => s !== slug);
   await env.KV.put("shares:index", JSON.stringify(index));

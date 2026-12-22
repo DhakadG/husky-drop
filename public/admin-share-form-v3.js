@@ -54,6 +54,7 @@ function sections(ui, tools) {
     ["privacy", "Guests", "users", [
       toggle("allowZip", "Allow ZIP downloads", { icon: "download", hint: "Guests can save the gallery, or a selection, as one ZIP. Single files can always be saved." }),
       toggle("likes", "Likes and favourites", { icon: "heart", hint: "Guests can heart photos; you see their picks." }),
+      toggle("comments", "Comments", { icon: "message", hint: "Guests add their name to comment. You can hide or delete." }),
       toggle("showLocation", "Show photo location", { icon: "map-pin", hint: "In a photo’s info panel. Originals that guests save still contain it." }),
       toggle("emailOnFirst", "Email me on first view", { icon: "mail", hint: "Once per guest who signs in with Google." })]],
     ["look", "Appearance", "image", [h("div", "a3-grid", url("logoUrl", "Logo address", "image"), url("backgroundUrl", "Background image address", "wallpaper"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"))]],
@@ -75,7 +76,7 @@ export const shareForm = makeForm({
     const list = chosen(form);
     form.querySelector(".a3-folder-list").replaceChildren(...list.map(folderRow));
     form.querySelector("#s-folders").hidden = list.length >= MAX_FOLDERS;
-    for (const name of ["allowZip", "likes", "showLocation", "schedule"]) show(name, !v.drive);
+    for (const name of ["allowZip", "likes", "comments", "showLocation", "schedule"]) show(name, !v.drive);
   },
   guest(v, name) {
     const [title, action] = GUEST[v.access];

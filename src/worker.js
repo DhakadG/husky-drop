@@ -105,6 +105,7 @@ import { convertImageJob, deleteImageRule, listImageRules, runDueRules, runImage
 import { adminLogs, appLog } from "./applog.js";
 import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
 import { shareFavs, sharePicks } from "./share-favs.js";
+import { adminComments, moderateComment, shareComments } from "./share-comments.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
 import { adminSuggestions, runIdentityStitch } from "./stitch.js";
@@ -226,7 +227,7 @@ async function api(request, env, url, ctx) {
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
-  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
+  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/preflight$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
   if (m === "GET" && p.startsWith("/api/link/")) {
     return getPublicLink(request, env, p.slice("/api/link/".length));
   }
@@ -252,6 +253,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/share/summary") return shareSummary(request, env);
   if (m === "POST" && p === "/api/share/search") return searchShare(request, env);
   if (m === "POST" && p === "/api/share/favs") return shareFavs(request, env);
+  if (m === "POST" && p === "/api/share/comments") return shareComments(request, env);
   if (m === "POST" && p === "/api/share/stats") return shareStats(request, env);
   if (m === "POST" && p === "/api/share/refresh-dl") return refreshShareDownload(request, env);
   if (m === "POST" && p === "/api/share/file-info") return shareFileInfo(request, env);
@@ -345,8 +347,10 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p.startsWith("/api/admin/shares/")) {
       const [slug, part] = p.slice("/api/admin/shares/".length).split("/");
       if (part === "picks") return sharePicks(env, slug);
+      if (part === "comments") return adminComments(env, slug);
       return part === "cover" ? shareCover(env, slug) : shareDetail(env, slug);
     }
+    if (m === "POST" && /^\/api\/admin\/shares\/[^/]+\/comments$/.test(p)) return moderateComment(request, env, p.split("/")[4]);
     if (m === "PATCH" && p.startsWith("/api/admin/shares/")) {
       return patchShare(request, env, p.slice("/api/admin/shares/".length), ctx);
     }

@@ -11,10 +11,14 @@ import { formatVideoTime, openViewer } from "./share-viewer.js";
 import { loadNextPage } from "./share.js";
 import { drive, h, i3 } from "./share-tools-v3.js";
 import { enabled, heart, showHeart } from "./share-favs-v3.js";
+import { fill as fillComments, offered } from "./share-comments-v3.js";
 import { cannotPlay, itemUrl, takenText, total } from "./share-viewer-parts-v3.js";
 import { until } from "./share-v3.js";
 
-const DRAWER = 340;
+const DRAWERS = { // the panels beside the photo; one is open at a time
+  info: { label: "Info", width: 340, fill: (file) => void fillInfo(file) },
+  comments: { label: "Comments", width: 380, fill: (file) => fillComments(ui.panel, file, closeButton("Close comments")) },
+};
 const MAX_PAGES = 10; // ponytail: a linked item past 2,000 files is "not found"; look it up on the server if that ever matters
 const phone = matchMedia("(max-width: 640px)");
 
@@ -120,20 +124,22 @@ function topBar(linked, file) {
   const count = h("span", "c-viewer-top-count t-body-small");
   const by = linked && meta.ownerName && matchMedia("(max-width: 640px)").matches ? "Shared by " : "";
   const owner = by + [meta.ownerName, until(meta)].filter(Boolean).join(" · ");
-  const copy = button("vw3-icon", "Copy link", () => void copyLink(copy), i3("link"));
-  const info = button("vw3-icon", "Info", () => toggleInfo(), i3("info"));
-  info.setAttribute("aria-expanded", "false");
+  const copy = button("vw3-icon vw3-copy", "Copy link", () => void copyLink(copy), i3("link"));
+  const info = button("vw3-icon", "Info", () => togglePanel("info"), i3("info"));
+  const talk = offered() ? button("vw3-icon", "Comments", () => togglePanel("comments"), i3("message")) : null;
+  for (const opener of [info, talk]) opener?.setAttribute("aria-expanded", "false");
   const like = enabled() ? heart("vw3-icon", file) : null;
-  const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}`,
+  const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}${talk ? " has-talk" : ""}`,
     button("vw3-icon", "Back to the album", () => vs.pswp?.close(), i3("arrow-left")),
     h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
     h("div", "c-viewer-top-file", name, count),
     ...(like ? [like] : []),
+    ...(talk ? [talk] : []),
     copy,
     info,
     button("vw3-icon", "Download", () => void downloadFile(fileNow()), i3("download")),
   );
-  return { bar, name, count, info, like };
+  return { bar, name, count, info, comments: talk, like };
 }
 
 async function copyLink(el) {
@@ -156,7 +162,7 @@ export const options = {
   arrowPrevTitle: "Previous", arrowNextTitle: "Next",
   mainClass: "vw3", bgOpacity: 1,
   // Room for the drawer beside the photo, and for the controls below a video.
-  paddingFn: (_, item) => ({ top: viewerChrome.top, bottom: viewerChrome.bottom + (item.type === "video" ? 60 : 0), left: 0, right: ui?.panel && !phone.matches ? DRAWER : 0 }),
+  paddingFn: (_, item) => ({ top: viewerChrome.top, bottom: viewerChrome.bottom + (item.type === "video" ? 60 : 0), left: 0, right: ui?.panel && !phone.matches ? DRAWERS[ui.kind].width : 0 }),
 };
 
 export function mount(instance, file) {
@@ -181,7 +187,7 @@ export function mount(instance, file) {
       button("c-button is-ghost", "", () => instance.close(), i3("grid"), h("span", "vw3-wide", "See album"), h("span", "vw3-narrow", "See the whole album")));
     root.append(ui.linked);
   }
-  instance.scrollWrap?.addEventListener("pointerdown", () => phone.matches && closeInfo());
+  instance.scrollWrap?.addEventListener("pointerdown", () => phone.matches && closePanel());
   instance.on("zoomPanUpdate", ({ slide }) => {
     // Zooming in asks for the real pixels, except on originals heavy enough to need a tap in Info.
     const image = slide.data.file;
@@ -214,37 +220,44 @@ export function changed(file) {
     ui.linked = null;
     ui.bar.classList.remove("is-linked");
   }
-  if (ui.panel) void fillInfo(file);
+  if (ui.panel) DRAWERS[ui.kind].fill(file);
 }
 
-// ---- Info ----
+// ---- The drawer: info, or comments ----
 
-function toggleInfo() {
-  if (closeInfo()) return;
+const closeButton = (label) => button("vw3-icon vw3-info-close", label, closePanel, i3("close"));
+
+function togglePanel(kind) {
+  const was = ui.panel && ui.kind;
+  closePanel();
+  if (was === kind) return;
   const file = fileNow();
-  ui.panel = h("aside", "c-viewer-info vw3-info");
-  ui.panel.setAttribute("aria-label", "Info");
+  ui.kind = kind;
+  ui.panel = h("aside", `c-viewer-info vw3-info is-${kind}`);
+  ui.panel.setAttribute("aria-label", DRAWERS[kind].label);
   ui.root.append(ui.panel);
-  ui.info.setAttribute("aria-expanded", "true");
+  ui[kind].setAttribute("aria-expanded", "true");
   resized();
-  void fillInfo(file);
-  ui.panel.querySelector("button").focus({ preventScroll: true });
-  trackEvent("file_info_open", file.name);
+  DRAWERS[kind].fill(file);
+  ui.panel.querySelector(".vw3-info-close").focus({ preventScroll: true });
+  trackEvent(`file_${kind}_open`, file.name);
 }
 
-function closeInfo() {
+function closePanel() {
   if (!ui?.panel) return false;
+  infoSeq += 1; // an answer still on its way is not for the next panel
   const hadFocus = ui.panel.contains(document.activeElement);
   ui.panel.remove();
   ui.panel = null;
-  ui.info.setAttribute("aria-expanded", "false");
+  ui[ui.kind].setAttribute("aria-expanded", "false");
   resized();
-  if (hadFocus) ui.info.focus({ preventScroll: true });
+  if (hadFocus) ui[ui.kind].focus({ preventScroll: true });
   return true;
 }
 
 function resized() {
   ui.root.classList.toggle("has-info", !!ui.panel);
+  ui.root.classList.toggle("has-comments", !!ui.panel && ui.kind === "comments");
   ui.instance.updateSize(true);
 }
 
@@ -274,7 +287,7 @@ function paintInfo(file, data, note) {
   });
   const list = h("dl", "c-viewer-info-list", ...rows);
   list.setAttribute("aria-busy", String(!data && !note));
-  const close = ui.panel.querySelector(".vw3-info-close") || button("vw3-icon vw3-info-close", "Close info", closeInfo, i3("close"));
+  const close = ui.panel.querySelector(".vw3-info-close") || closeButton("Close info");
   const head = h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"));
   const kids = [list];
   if (note) kids.push(h("p", "c-viewer-info-notice t-caption", i3("info"), note));
@@ -357,14 +370,14 @@ function paintVideoError(panel, codec, file) {
 // ---- Keys ----
 
 export const keys = {
-  i: toggleInfo, I: toggleInfo,
+  i: () => togglePanel("info"), I: () => togglePanel("info"),
   d: () => void downloadFile(fileNow()), D: () => void downloadFile(fileNow()),
   p: null, P: null, "?": null, // v2 panels
 };
 
 // True when the key was used here.
 export function keydown(event) {
-  if (event.key !== "Escape" || !closeInfo()) return false;
+  if (event.key !== "Escape" || !closePanel()) return false;
   event.preventDefault();
   event.stopImmediatePropagation();
   return true;

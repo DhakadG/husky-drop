@@ -4,6 +4,18 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-22 — Arukura v3: likes and comments
+
+Guests can write under a photo and see how many people like it. The owner reads everything in a new "Comments" tab of the share, and can hide or delete a comment or block its writer.
+
+- **Off until the owner turns it on**, for each share. Shares that never had it show no button. A share that had it and lost it says so in the drawer.
+- **Guests see names and words only.** The account and device behind a comment are stored for the owner, because a block needs them. A browser without cookies cannot comment.
+- **Spam** is only marked, never removed: a comment with a link in it gets a badge and a "Block" button in the owner's list.
+- **No network**: the comment waits in the browser and goes out later. The browser gives each comment its ID, so a comment that is sent twice is stored once.
+- A like is the same thing as a favourite. The count can be a minute old for other guests.
+
+One share takes 1,000 comments. They are one object in storage, removed with the share.
+
 ## 2026-12-22 — Arukura v3: icons beside options
 
 People had to read every option before they could choose one. Options now have an icon where that is quicker than reading: the sort lists, the guest's View sheet, the filters of People and Log, the access choices, the switches and the look-alike fields of the drop and share forms. Tabs, tile sizes and number cards stay words only, because an icon there takes room and tells nothing new.
