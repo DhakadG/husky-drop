@@ -140,7 +140,7 @@ export async function pipelinesOverview(env) {
     sharePreviews: { indexed: Object.keys(previewsIdx.files).length - skipped, keptOriginal: skipped, pending: pendingPreviews, runs: previewsIdx.runs.slice(0, 10) },
     shareThumbs: { runs: (thumbRuns?.runs || []).slice(0, 10), files: totalFiles, note: "pending is unknown until a run lists it; a run skips files already WebP (204)" },
     videoPreviews: { indexed: Object.keys(videoIdx.files).length, failed: Object.keys(videoIdx.failed).length, runs: videoIdx.runs.slice(0, 5), queue: videoIdx.queue },
-    photos: photos.jobs[0] || null,
+    photos: photos.jobs.find((j) => ["running", "waiting"].includes(j.status)) || photos.jobs[0] || null,
     images: { active: publicJob(imageJobs.find((j) => ["running", "pausing", "paused", "queued"].includes(j.status)) || null), last: publicJob(imageJobs.find((j) => ["done", "cancelled", "undone"].includes(j.status)) || null) },
     changes: { checkedAt: changes?.checkedAt || 0, anchored: !!changes?.pageToken, windowSec: Number(env.CHANGE_WINDOW_SEC) || 300, reanchoredAt: changes?.reanchoredAt || 0 },
     orphans: orphans || null,

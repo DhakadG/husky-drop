@@ -114,7 +114,7 @@ async function batch(name) {
   const next = await (await route(`/api/admin/photos/jobs/${name}/next`)).json();
   if (next.status !== "running") return next.status;
   const files = await Promise.all(next.files.map((f) => send(name, f)));
-  return { place: next.place, asks: count.n, files };
+  return { place: next.place, run: count.run, asks: count.n, files };
 }
 async function run(name, tries = 12) {
   const ready = await batch(name);
@@ -156,6 +156,12 @@ assert.deepEqual([done.sent, done.had, done.failed, done.fails], [29, 0, { gone:
 assert.deepEqual([...photos.albums.values()].map((a) => [a.title, a.items.size]), [["Trip A", 24], ["Trip B", 5]], "the album of the lost answer was found again");
 assert.deepEqual([...photos.items.values()].map((i) => i.bytes).sort(), ids.filter((f) => f !== "f7").map((f) => bytesOf(f).toString()).sort(), "every byte arrived, once");
 assert.deepEqual([...photos.items.values()].filter((i) => i.description).map((i) => i.description), ["Photo taken by Asha"], "an address is nobody's name");
+
+const wrong = ids.filter((f) => f !== "f7").filter((f) => {
+  const { md5Checksum, size } = drive.get(f);
+  return photos.items.get(JSON.parse(shelf.get(`library/photos/sent/${md5Checksum}-${size}`).text).item).bytes !== bytesOf(f).toString();
+});
+assert.deepEqual(wrong, [], "photos of one name were not mixed up when the answer was lost");
 
 // ---- Again, and another album: what is there is not uploaded twice ----
 const { starts } = photos;
@@ -215,6 +221,32 @@ shelf.set("library/photos/jobs.json", { text: JSON.stringify(next), etag: "y" })
 await wakePhotoJobs(env);
 assert.deepEqual([(await job()).status, photos.dispatched], ["running", dispatched + 1]);
 assert.equal((await batch((await job()).id)).files.length, 20, "and it goes on");
+
+// ---- Stop in the middle of a batch, and a day that ends in the middle of one ----
+const inside = await job();
+const half = await batch(inside.id);
+const asked = async () => (await (await route("/api/admin/photos/jobs")).json()).asks;
+await post(`/${inside.id}/stop`);
+assert.equal((await post(`/${inside.id}/store`, half)).status, 409);
+assert.deepEqual([(await job()).at, (await job()).failed], [inside.at, {}], "Continue takes the same files again");
+drive.set("fresh", { ...drive.get("f0"), id: "fresh", name: "F.jpg", md5Checksum: "sumfresh", size: String(bytesOf("fresh").length) });
+const unsent = { id: "fresh", key: "k", name: "F.jpg", mime: "image/jpeg", size: bytesOf("fresh").length };
+await assert.rejects(send(inside.id, unsent), { code: "stopped" }, "not a failure of the file");
+await post(`/${inside.id}/end`, { trouble: "stopped", run: count.run, asks: count.n });
+const told = await asked();
+await post(`/${inside.id}/end`, { trouble: "stopped", run: count.run, asks: count.n });
+assert.equal(await asked(), told, "the same requests count once");
+await post(`/${inside.id}/continue`);
+const late = JSON.parse(shelf.get("library/photos/jobs.json").text);
+late.asks.n = 9700;
+shelf.set("library/photos/jobs.json", { text: JSON.stringify(late), etag: "z" });
+await assert.rejects(send(inside.id, unsent), { code: "day" });
+await post(`/${inside.id}/end`, { trouble: "day", run: count.run, asks: count.n });
+assert.equal((await job()).status, "waiting");
+await post(`/${inside.id}/stop`);
+await wakePhotoJobs(env);
+assert.equal((await job()).status, "stopped");
+await post(`/${inside.id}/continue`);
 await post(`/${(await job()).id}/end`, { trouble: "upload" });
 assert.deepEqual([(await job()).status, (await job()).trouble], ["stopped", "upload"]);
 assert.ok(!shelf.get("library/photos/jobs.json").text.includes("upload.example"));

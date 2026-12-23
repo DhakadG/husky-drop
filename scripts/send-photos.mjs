@@ -22,13 +22,13 @@ const { send, again, count } = sender({ api, sharp });
 
 const oops = (code) => Object.assign(new Error(code), { code });
 async function call(action, body) {
-  const r = await api(`/api/admin/photos/jobs/${job}/${action}`, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await api(`/api/admin/photos/jobs/${job}/${action}`, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ run: count.run, asks: count.n, ...body }) });
   const d = await r.json().catch(() => ({}));
   if (r.ok || d.code === "place") return d; // stored already: the next question tells where to go on
   if (action === "store") console.log(`the batch was not stored: ${r.status} ${Number(d.google) || ""}`);
   throw oops(d.code || (r.status < 500 ? "refused" : "away"));
 }
-const patient = (error) => !["refused", "permission", "off", "expired"].includes(error.code);
+const patient = (error) => !["stopped", "refused", "permission", "off", "expired"].includes(error.code);
 
 async function together(files, out = []) {
   if (!files.length) return out;
@@ -45,10 +45,8 @@ async function run(done = 0) {
   const files = await together(batch.files);
   const tried = files.filter((f, i) => !batch.files[i].fail && !batch.files[i].item);
   if (tried.length > 2 && tried.every((f) => f.fail)) throw oops(tried[0].fail); // not the files, something else
-  const asks = count.n;
   // A minute between tries: an answer that was lost has to be in the album before it is looked for.
-  await again(() => call("store", { place: batch.place, asks, files }), { tries: 5, pause: 60_000, keepOn: patient });
-  count.n -= asks;
+  await again(() => call("store", { place: batch.place, files }), { tries: 5, pause: 60_000, keepOn: patient });
   console.log(`${done + files.length} files, ${files.filter((f) => f.fail).length} of the last ${files.length} failed`);
   return run(done + files.length);
 }
@@ -59,5 +57,5 @@ try {
   const trouble = /^[a-z]{1,20}$/.test(error.code || "") ? error.code : "upload";
   console.log(`stopped: ${trouble}`);
   await call("end", { trouble }).catch(() => console.log("the Worker did not answer"));
-  process.exitCode = 1;
+  if (!["stopped", "day", "busy"].includes(trouble)) process.exitCode = 1;
 }
