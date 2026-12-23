@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Videos stand on the day they were taken
+
+Drive tells no recording date of a video, so the timeline and the albums used the day of its last change. A nightly job (`video-dates.yml`) now reads the date from the files themselves with ffprobe. Drive is only read.
+
+- Dates are kept by the content of a file (checksum and size) in `library/video-dates.json`. Copies share one, and a changed file is read again.
+- iPhones write the time zone, so the clock where the video was taken is used. Other files give a moment in UTC, shown in the time zone of the browser. Some cameras write their own clock there and call it UTC; those videos can be some hours off.
+- "Not read yet" and "has no date" are different. Only the second shows a video under *Without a date inside*.
+- `GET /api/admin/images/source/:fileId` now passes `content-range` on. Without it ffprobe reads a video from start to end to find the details at its end; with it, a file of 234 MB took two short requests more.
+
 ## 2026-12-23 — Several folders go to Google Photos together
 
 The page listed top folders only, one at a time. It is now a tree with a search field, and any number of folders and subfolders can be ticked. They go into one album, one for each folder or one for each camera. A file that two of them hold goes once.

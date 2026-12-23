@@ -245,6 +245,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `transcode-share-previews.yml` | 22:15 UTC + dispatch | RAW/HEIC → WebP previews **and** WebP thumbnails, 8 shards |
 | `transcode-previews.yml` | 21:30 UTC + dispatch | Video copies |
 | `transcode-images.yml` | dispatch | image-archive re-encode jobs |
+| `video-dates.yml` | 23:15 UTC + dispatch | reads when new videos of the library were taken (`scripts/video-dates.mjs`, `src/library-dates.js`); its log is public, so counts only |
 | `send-photos.yml` | dispatch | one job "To Google Photos" (`scripts/send-photos.mjs`); its log is public, so counts only |
 
 CodeRabbit also reviews every PR as a GitHub App (nothing in the repo

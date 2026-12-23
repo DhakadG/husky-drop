@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+// Reads when the videos of the library were taken and tells the Worker (src/library-dates.js).
+// ffprobe asks only for the parts of a file that it needs. Nothing in Drive changes.
+// The log is public, so it holds counts only.
+//   HUSKY_ORIGIN=... HUSKY_ADMIN_TOKEN=... LIMIT=5000 node scripts/video-dates.mjs
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { dateOf } from "./lib/video-date.mjs";
+
+const { HUSKY_ORIGIN: origin = "", HUSKY_ADMIN_TOKEN: token = "" } = process.env;
+if (!origin || !token) {
+  console.error("HUSKY_ORIGIN and HUSKY_ADMIN_TOKEN are required");
+  process.exit(2);
+}
+const limit = Number(process.env.LIMIT) || 5000;
+const until = Date.now() + (Number(process.env.TIME_BUDGET_MIN) || 60) * 60_000;
+const TOGETHER = 6;
+const BATCH = 60;
+const run = promisify(execFile);
+const auth = `Bearer ${token}`;
+
+async function api(path, body) {
+  const r = await fetch(`${origin}/api/library/${path}`, { headers: { authorization: auth, "content-type": "application/json" }, ...(body && { method: "POST", body: JSON.stringify(body) }) });
+  if (!r.ok) throw new Error(`${path.split("/")[0]} answered ${r.status}`);
+  return r.json();
+}
+
+// null: the file could not be read. That is not the same as no date, so the next run tries again.
+async function probe(id) {
+  try {
+    const { stdout } = await run("ffprobe", ["-v", "quiet", "-headers", `authorization: ${auth}\r\n`, "-show_entries", "format_tags:stream_tags", "-of", "json", `${origin}/api/admin/images/source/${id}`], { timeout: 60_000, maxBuffer: 4e6 });
+    const said = JSON.parse(stdout);
+    return said.format || said.streams ? dateOf(said) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function together(files, out = []) {
+  if (!files.length) return out;
+  const found = await Promise.all(files.slice(0, TOGETHER).map(async ([key, id]) => [key, await probe(id)]));
+  return together(files.slice(TOGETHER), [...out, ...found]);
+}
+
+const sum = { read: 0, dated: 0, failed: 0 };
+async function work(files) {
+  if (!files.length || Date.now() > until) return;
+  const found = await together(files.slice(0, BATCH));
+  const read = found.filter(([, date]) => date);
+  if (!read.length && found.length >= TOGETHER) throw new Error("no file of a whole batch could be read");
+  const of = (kind) => Object.fromEntries(read.filter(([, date]) => date[0] === kind).map(([key, date]) => [key, date[1]]));
+  if (read.length) await api("dates", { local: of("local"), utc: of("utc") });
+  sum.read += read.length;
+  sum.dated += read.filter(([, date]) => date[1]).length;
+  sum.failed += found.length - read.length;
+  console.log(`${sum.read} read, ${sum.dated} with a date, ${sum.failed} could not be read`);
+  await work(files.slice(BATCH));
+}
+
+try {
+  const [{ live }, dates] = await Promise.all([api("index"), api("dates")]);
+  const pages = live ? await Promise.all(Array.from({ length: live.pages }, (_, n) => api(`index/${live.run}/${n}`))) : [];
+  const videos = pages.flatMap((page) => page.files).filter((f) => f.mime?.startsWith("video/") && f.size && f.rev);
+  const wanted = [...new Map(videos.map((f) => [`${f.rev}-${f.size}`, f.id]))].filter(([key]) => !(key in dates.local) && !(key in dates.utc));
+  console.log(`${wanted.length} videos to read`);
+  await work(wanted.slice(0, limit));
+} catch (error) {
+  console.log(`stopped: ${error.message}`);
+  process.exitCode = 1;
+}

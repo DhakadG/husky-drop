@@ -349,6 +349,9 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   only be shared as a gallery.
 - `GET /api/library/favourites` returns `{files: [fileId]}`, the owner's own favourites.
   `POST` `{add, remove}` changes them (2,000 IDs a call, 20,000 in all) and returns the new list.
+- `GET /api/library/dates` returns `{local: {key: ms}, utc: {key: ms}}`: when videos were taken, by `<rev>-<size>`.
+  `local` is the clock where it was taken, and 0 means that the file has no date. `utc` is a moment without a
+  known time zone. `POST` adds up to 500 of them; the nightly runner does that.
 - `GET /api/library/people` returns `{people: [{id, name, files: [id]}]}`, the owner's own tags. `POST` with
   `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
   `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person

@@ -19,7 +19,7 @@ const THUMB_RUNS_KEY = "share-thumbs:runs";
 // each one writes its own key and readers merge them.
 const THUMB_DELTA = "share-thumbs:shard:";
 const ORPHANS_KEY = "media:orphans:last";
-const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive", "send-photos.yml": "google-photos" };
+const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive", "send-photos.yml": "google-photos", "video-dates.yml": "video-dates" };
 
 async function gh(env, path, init = {}) {
   if (!env.GITHUB_TOKEN) return null;
