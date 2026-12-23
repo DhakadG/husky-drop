@@ -12,6 +12,8 @@ if (!origin || !token) {
   console.error("HUSKY_ORIGIN and HUSKY_ADMIN_TOKEN are required");
   process.exit(2);
 }
+// The log is public: a code of our own, never the text of an error, which can quote a file.
+const oops = (code, cause) => Object.assign(new Error(code, { cause }), { code });
 const limit = Number(process.env.LIMIT) || 5000;
 const until = Date.now() + (Number(process.env.TIME_BUDGET_MIN) || 60) * 60_000;
 const TOGETHER = 6;
@@ -24,13 +26,13 @@ const auth = `Bearer ${token}`;
 async function broken(id) {
   const r = await fetch(`${origin}/api/admin/images/source/${id}`, { headers: { authorization: auth, range: "bytes=0-0" } });
   await r.body?.cancel();
-  if (!r.ok) throw new Error(`a file was not handed out: ${r.status}`);
+  if (!r.ok) throw oops(`file ${r.status}`);
   return ["local", 0];
 }
 
 async function api(path, body) {
   const r = await fetch(`${origin}/api/library/${path}`, { headers: { authorization: auth, "content-type": "application/json" }, ...(body && { method: "POST", body: JSON.stringify(body) }) });
-  if (!r.ok) throw new Error(`${path.split("/")[0]} answered ${r.status}`);
+  if (!r.ok) throw oops(`${path.split("/")[0]} ${r.status}`);
   return r.json();
 }
 
@@ -41,7 +43,7 @@ async function probe(id) {
     const said = JSON.parse(stdout);
     return said.format || said.streams ? dateOf(said) : broken(id);
   } catch (error) {
-    if (error.code === "ENOENT") throw new Error("ffprobe is missing", { cause: error });
+    if (error.code === "ENOENT") throw oops("ffprobe is missing", error);
     return error.killed ? null : broken(id);
   }
 }
@@ -74,6 +76,6 @@ try {
   console.log(`${wanted.length} videos to read`);
   await work(wanted.slice(0, limit));
 } catch (error) {
-  console.log(`stopped: ${error.message}`);
+  console.log(`stopped: ${error.code || "other"}`);
   process.exitCode = 1;
 }
