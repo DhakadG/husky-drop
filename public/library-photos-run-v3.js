@@ -105,13 +105,14 @@ async function start(folder, name, albums, open) {
 
 const connection = () => Object.assign(h("a", "c-button is-primary is-s", i3("images"), link.on ? "Look at the connection" : "Connect Google Photos"), { href: link.on ? "/admin/settings" : "/api/admin/photos/connect" });
 const more = (icon, text) => h("p", "t-body-small", i3(icon), " ", text);
+const everSent = () => known.jobs.some((j) => j.sent);
 export function startButtons(folder, name, albums, { tooLarge, open }) {
   if (!known || !link) return [];
   if (!link.on || link.problem) return [h("div", "b3-acts", connection())];
   if (isBusy()) return [more("hourglass", isDating() ? "Dates are being written into Drive. You can send when that is done." : "One folder is sent at a time. You can start this one when the other is done.")];
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
-  const first = n > TRIAL && !known.jobs.some((j) => j.sent);
+  const first = n > TRIAL && !everSent();
   const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums, open), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
   const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL), open), i3("upload"), `Try ${TRIAL} first`)] : [];
   return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again, also when you delete it there.")] : [])];
