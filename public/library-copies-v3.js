@@ -2,10 +2,15 @@
 // they have a picture and a length where Google Drive made none for the original.
 import { api } from "./admin-api-v3.js";
 import { isVideo } from "./library-data-v3.js";
+import { save, saved } from "./library-saved-v3.js";
 
 let known = null; // the answer, once
 const NONE = { copies: {}, failed: [], asked: [] };
-const read = () => (known ??= api("/api/library/videos").catch((error) => {
+let old = ""; // the answer of last time, which the first photos were drawn with
+const read = () => (known ??= api("/api/library/videos").then((answer) => {
+  save("videos", answer);
+  return answer;
+}).catch((error) => {
   console.warn("The list of video copies did not load.", error.message);
   known = null;
   return NONE;
@@ -30,6 +35,20 @@ export function join(files, { copies, failed, asked }) {
 }
 
 export const withCopies = async (files) => join(files, await read());
+
+export async function savedCopies(files) {
+  const answer = await saved("videos");
+  old = JSON.stringify(answer);
+  return join(files, answer || NONE);
+}
+// Joins again when the server knows more than last time. Says whether it did.
+export async function newerCopies(files) {
+  const answer = await read();
+  if (!old || answer === NONE || JSON.stringify(answer) === old) return false;
+  old = "";
+  join(files, answer);
+  return true;
+}
 
 // The nightly run makes copies only for shared albums. The owner asks for the others.
 export async function makeCopies(files) {

@@ -278,6 +278,7 @@ $("load-retry").addEventListener("click", () => {
 });
 for (const id of ["logout", "logout-phone"]) $(id).addEventListener("click", async () => {
   await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+  await globalThis.caches?.delete("arukura-library").catch(() => {}); // library-saved-v3.js
   location.reload();
 });
 installReport();
