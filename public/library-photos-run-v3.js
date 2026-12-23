@@ -105,11 +105,12 @@ async function start(folder, name, albums, open) {
 
 const connection = () => Object.assign(h("a", "c-button is-primary is-s", i3("images"), link.on ? "Look at the connection" : "Connect Google Photos"), { href: link.on ? "/admin/settings" : "/api/admin/photos/connect" });
 const more = (icon, text) => h("p", "t-body-small", i3(icon), " ", text);
+const busyWith = () => (isDating() ? "Dates are being written into Drive. You can send when that is done." : "One folder is sent at a time. You can start this one when the other is done.");
 const everSent = () => known.jobs.some((j) => j.sent);
 export function startButtons(folder, name, albums, { tooLarge, open }) {
   if (!known || !link) return [];
   if (!link.on || link.problem) return [h("div", "b3-acts", connection())];
-  if (isBusy()) return [more("hourglass", isDating() ? "Dates are being written into Drive. You can send when that is done." : "One folder is sent at a time. You can start this one when the other is done.")];
+  if (isBusy()) return [more("hourglass", busyWith())];
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
   const first = n > TRIAL && !everSent();
