@@ -49,6 +49,12 @@ async function made(env, { key, name }, item, albums) {
   await write(env, ITEM + item, { key });
 }
 
+// The same photo with other bytes, because its date was written: it was sent already.
+export async function sameItem(env, from, to) {
+  const was = await noted(env, from);
+  if (was?.state === "made") await write(env, SENT + to, was);
+}
+
 // ---- Albums ----
 
 // An album with this title that the app made and does not know: its answer was lost.

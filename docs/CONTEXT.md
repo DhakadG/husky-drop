@@ -78,6 +78,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `auth.js` | Google OAuth for *viewers* (attribution on share links), separate from admin auth |
 | `photos-auth.js` | The owner's Google Photos permission: connect, encrypted token, status. Plan in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md) |
 | `photos-jobs.js`, `photos-google.js` | Sending to Google Photos: the jobs and runner API; the calls to Google and the ledger that keeps anything from going twice |
+| `photos-dates.js` | Writing a confirmed date or camera into the owner's photos in Drive; never while something is sent |
 | `applog.js` | the app log (SQLite in the DO) that the admin Logs tab reads |
 
 **Drop side**
@@ -246,6 +247,8 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `transcode-previews.yml` | 21:30 UTC + dispatch | Video copies |
 | `transcode-images.yml` | dispatch | image-archive re-encode jobs |
 | `video-dates.yml` | 23:15 UTC + dispatch | reads when new videos of the library were taken (`scripts/video-dates.mjs`, `src/library-dates.js`); its log is public, so counts only |
+| `write-dates.yml` | dispatch | one job that writes confirmed dates into photos in Drive (`scripts/write-dates.mjs`, `scripts/lib/photo-date.mjs`) |
+| `photo-date-proof.yml` | PRs that change the writer | proves with exiftool that the picture stays the same |
 | `send-photos.yml` | dispatch | one job "To Google Photos" (`scripts/send-photos.mjs`); its log is public, so counts only |
 
 CodeRabbit also reviews every PR as a GitHub App (nothing in the repo

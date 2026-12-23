@@ -145,7 +145,7 @@ async function trashPriorCopies(env, tok, originalId, jobId) {
   if (!r.ok) return;
   for (const f of (await r.json()).files || []) await driveTrashFile(env, f.id).catch(() => {});
 }
-async function multipart(env, tok, url, method, meta, body, mime) {
+export async function multipart(env, tok, url, method, meta, body, mime) {
   const boundary = `hd-${crypto.randomUUID()}`;
   const head = `--${boundary}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\ncontent-type: ${mime}\r\n\r\n`;
   const r = await fetch(url, { method, headers: { authorization: `Bearer ${tok}`, "content-type": `multipart/related; boundary=${boundary}` }, body: new Blob([head, body, `\r\n--${boundary}--`]) });

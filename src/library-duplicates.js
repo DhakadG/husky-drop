@@ -97,6 +97,9 @@ async function cleanUp(env, keepId, ids, same) {
 const off = () => json({ error: "this needs the media bucket", code: "off" }, 503);
 export const listApart = async (env) => (env.MEDIA_BUCKET ? json((await readJson(env, APART, { keys: [] })).value) : off());
 
+// The same group with other bytes, because a date was written into all of its copies.
+export const moveApart = (env, from, to) => updateJson(env, APART, { keys: [] }, ({ keys }) => (keys.includes(from) && !keys.includes(to) ? { keys: [...keys, to].slice(-APART_MAX) } : null));
+
 // { key, apart: true or false }
 export async function setApart(request, env) {
   if (!env.MEDIA_BUCKET) return off();
