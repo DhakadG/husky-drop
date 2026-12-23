@@ -142,6 +142,35 @@ previews people actually watched.
 
 ---
 
+## Backup
+
+Each day at 08:10 UTC `src/backup.js` writes `My Drive/_backup/arukura-state.json.gz`:
+links, albums, people, favourites, comments, rules, settings and the Google Photos
+jobs. The log in the System tab has a line for each run. Do not share that folder:
+the backup stops when others can open it.
+
+**Put something back.** Download the file (or an older version: right-click in
+Drive, "File information", "Manage versions") and unpack it outside this
+repository, which is public:
+
+```bash
+node scripts/unpack-state.mjs arukura-state.json.gz ../restore
+```
+
+`../restore/kv.json` has one entry for each record. Keep only the entries you
+need, because every entry replaces what is there now. Then:
+
+```bash
+npx wrangler kv bulk put ../restore/kv.json --binding KV --remote
+npx wrangler r2 object put husky-drop-media/library/people.json --file ../restore/r2/library/people.json --remote
+```
+
+A link that had a PIN comes back paused: set the PIN again, then turn it on.
+Bans and the visitors' sessions are in the Durable Object, which Cloudflare can
+turn back by up to 30 days itself.
+
+---
+
 ## Uploads
 
 **Someone says an upload failed.** The per-drop session log has every state

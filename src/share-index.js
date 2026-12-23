@@ -31,7 +31,7 @@ import { liveStub } from "./store.js";
 export const JOBS_KEY = "share-index:jobs";
 const JOBS_KEPT = 20;
 const MAX_CHUNKS = 5000;
-const SKIP_FOLDERS = /^_(archive|compressed|previews)$/;
+const SKIP_FOLDERS = /^_(archive|compressed|previews|backup)$/;
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const isPhoto = (mime) => /^image\//.test(mime || "");
 const isVideo = (mime) => /^video\//.test(mime || "");
