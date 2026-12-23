@@ -217,9 +217,8 @@ const FAIL = /^[a-z]{1,20}$/;
 // { place, run, asks, files: [the rows of nextPhotos with `token` or `fail`] }. The same batch may come twice.
 export async function storePhotos(request, env, ctx, id) {
   const body = await request.json().catch(() => ({}));
-  const job = (await book(env)).jobs.find((j) => j.id === id);
-  if (!job) return json({ error: "job not found" }, 404);
-  if (job.status !== "running") return NOT_RUNNING(); // Stop broke files off: they are not failures
+  const job = (await book(env)).jobs.find((j) => j.id === id && j.status === "running");
+  if (!job) return NOT_RUNNING(); // Stop broke files off: they are not failures
   if (body.place !== placeOf(job)) return json({ error: "this batch is stored already", code: "place" }, 409);
   const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
   const album = albums[job.album];

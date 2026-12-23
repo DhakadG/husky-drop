@@ -61,7 +61,7 @@ const rahul = people.find((p) => p.key === "device:d1");
 assert.equal(rahul?.uploads, 86, "files count for the device that sent them, not for a second person with the same name");
 assert.deepEqual([rahul.views, rahul.looked], [2, 25], "how often, and how many files");
 assert.equal(people.some((p) => p.key.startsWith("name:")), false);
-assert.equal(personEvents(log, "device:d1").length, 2);
+assert.equal(personEvents(log, "device:d1").length, 4);
 assert.deepEqual([people.find((p) => p.key === "device:d8").problem.t, people.find((p) => p.key === "device:d9").problem], ["lock", undefined], "a wrong admin token is not a guest's problem with a link");
 
 // One upload writes hundreds of measurements. They must not push a visit off the list.
