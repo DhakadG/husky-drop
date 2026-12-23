@@ -252,27 +252,24 @@ async function mustBeFolder(env, meta) {
   if (!meta.parents?.length && (await driveFileMeta(env, "root"))?.id === meta.id) throw no("My Drive itself can’t be chosen. Pick a folder in it.");
 }
 
+const crumbOf = (meta) => ({ id: meta.id, name: cleanText(meta.name || "Folder", 120) });
+// The folders above, top first. The real "My Drive" has no parents; the
+// synthetic root crumb already stands for it, so it is not listed twice.
+async function foldersAbove(env, id, left = 24) {
+  const meta = id === "root" || !left ? null : await driveFileMeta(env, id);
+  if (!meta?.parents?.length) return [];
+  return [...(await foldersAbove(env, meta.parents[0], left - 1)), crumbOf(meta)];
+}
+
 export async function driveBrowseFolders(env, parentId) {
   const currentId = String(parentId || "root").replace(/[^a-zA-Z0-9_-]/g, "") || "root";
-  const folders = await driveListFolders(env, currentId);
-  const ancestors = [];
-  const seen = new Set();
-  let cursor = currentId;
-  for (let depth = 0; cursor !== "root" && depth < 24 && !seen.has(cursor); depth++) {
-    seen.add(cursor);
-    const meta = await driveFileMeta(env, cursor, { strict: !depth });
-    if (!depth) await mustBeFolder(env, meta);
-    // The real "My Drive" folder has no parents; the synthetic root crumb
-    // below already stands for it, so stop here instead of listing it twice.
-    if (!meta?.id || (depth && !meta.parents?.length)) break;
-    ancestors.unshift({ id: meta.id, name: cleanText(meta.name || "Folder", 120) });
-    cursor = meta.parents?.[0] || "root";
+  const path = [{ id: "root", name: "My Drive" }];
+  if (currentId !== "root") {
+    const meta = await driveFileMeta(env, currentId, { strict: true });
+    await mustBeFolder(env, meta);
+    path.push(...(await foldersAbove(env, meta.parents?.[0] || "root")), crumbOf(meta));
   }
-  return {
-    currentId,
-    folders,
-    breadcrumbs: [{ id: "root", name: "My Drive" }, ...ancestors],
-  };
+  return { currentId, folders: await driveListFolders(env, currentId), breadcrumbs: path };
 }
 
 // null: no such file, or Drive did not answer. With `strict` the second one throws.
