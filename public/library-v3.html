@@ -55,6 +55,7 @@
 <link rel="modulepreload" href="/share-viewer-engine.js" />
 <link rel="modulepreload" href="/library-search-v3.js" />
 <link rel="modulepreload" href="/library-bar-v3.js" />
+<link rel="modulepreload" href="/library-refresh-v3.js" />
 <link rel="modulepreload" href="/admin-data-v3.js" />
 <link rel="modulepreload" href="/owner-photo-v3.js" />
 <link rel="stylesheet" href="/tokens-v3.css" />
@@ -122,6 +123,8 @@
       </form>
       <span class="b3-gap t-label" id="bar-month" aria-hidden="true"></span>
       <a class="c-icon-button b3-to-find" href="/library/search" data-go aria-label="Search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg></a>
+      <button class="c-icon-button" id="refresh" type="button" popovertarget="refresh-menu" aria-label="Refresh from Google Drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
+      <div class="c-menu b3-menu" id="refresh-menu" popover><p id="refresh-say" role="status"></p><div id="refresh-acts"></div></div>
       <button class="c-button is-ghost is-s" id="view" type="button" popovertarget="sizes" aria-haspopup="menu"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
       <div class="c-menu b3-menu" id="sizes" role="menu" aria-label="Photo size" popover></div>
       <button class="c-button is-secondary is-s" id="filters" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><span id="filters-text">Filters</span></button>

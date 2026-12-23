@@ -140,6 +140,20 @@ for (const how of ["retry", "follow"]) {
   await tick();
 }
 
+// What the Refresh button says.
+{
+  const { refreshLine } = await import("../public/library-search-data-v3.js");
+  const at = Date.now() - 120_000;
+  const line = (more, asking, online) => refreshLine({ state: "ready", status, checked: { at, error: null, news: "" }, ...more }, asking, online);
+  assert.deepEqual(line().slice(1, 3), ["Everything is up to date", "Google Drive was checked 2 min ago."]);
+  assert.equal(line({ checked: { at, error: null, news: "3 added" } })[2], "3 added.");
+  assert.equal(line({}, true)[1], "Checking Google Drive");
+  assert.match(line({ checked: { at, error: { code: "slow" } } })[2], /slow down.*2 min ago/);
+  assert.match(line({ checked: { at: 0, error: {} } }, false, false)[2], /^You’re offline\.$/);
+  assert.equal(line({ status: { ...status, next: { files: 1, phase: "files" } } })[1], "Not finished yet", "a read under way is not up to date");
+  assert.equal(line({ state: "reading", status: { ...status, next: { files: 1, phase: "files" } } }, true)[1], "Reading your whole Drive");
+}
+
 // Signed out: nothing is kept, and a late answer brings nothing back.
 {
   const { save, forget } = await import("../public/library-saved-v3.js");

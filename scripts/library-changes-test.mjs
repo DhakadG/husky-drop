@@ -71,6 +71,15 @@ const quiet = await follow();
 assert.deepEqual([quiet.live.pages, quiet.gone, asked], [first.live.pages, [], ["t1"]], "no page is added, from the place before the read");
 assert.equal((await follow()).status, 200);
 assert.equal(asked.length, 1, "a second tab does not ask again at once");
+const press = () => call("index/changes?now=1", "POST");
+await press();
+assert.equal(asked.length, 1, "nor does a second press");
+state((s) => ({ ...s, askedAt: Date.now() - 12_000 }));
+await follow();
+assert.equal(asked.length, 1, "the page itself waits half a minute");
+await press();
+assert.equal(asked.length, 2, "the Refresh button does not");
+asked.length = 1;
 
 // ---- Deleted, moved, renamed, copied, over two answers ----
 feed = {
