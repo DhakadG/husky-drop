@@ -165,7 +165,7 @@ function toPhotos({ photos: j }) {
   if (j.status === "done") return { ...base, state: "idle", status: `Idle · last run ${ago(j.finishedAt)}`, detail: plural(j.sent, "file"), actions: [] };
   if (j.status === "stopped") return { ...base, done: done / j.total, state: j.trouble ? "failed" : "paused", status: `Stopped · ${count}`, detail: "", actions: act("play", "Continue", "continue") };
   const waits = j.status === "waiting";
-  return { ...base, done: done / j.total, state: waits ? "queued" : "running", status: `${waits ? "Waiting" : "Sending"} · ${count}`, detail: waits ? "Google’s limit for today is reached. Goes on at night" : "", actions: act("pause", "Stop", "stop") };
+  return { ...base, done: done / j.total, state: waits ? "queued" : "running", status: `${waits ? "Waiting" : "Sending"} · ${count}`, detail: waits ? "Google’s limit for today is reached. Goes on tomorrow" : "", actions: act("pause", "Stop", "stop") };
 }
 
 export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p), toPhotos(p)] : []);

@@ -126,15 +126,18 @@ import {
 
 export { LiveTracker } from "./live.js";
 
+const PHOTOS_CRON = "10 8 * * *"; // just after midnight in California, when Google counts requests anew
+
 export default {
   // Nightly cron (wrangler triggers.crons): recurring image-archive rules.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
+    if (event.cron === PHOTOS_CRON) return;
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
     ctx.waitUntil(readNightly(env, ctx));
-    ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
     ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));
     ctx.waitUntil(runIdentityStitch(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "people", message: `identity stitch crashed: ${e.message}` })));
   },

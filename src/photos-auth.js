@@ -79,7 +79,7 @@ export async function photosStatus(env) {
 }
 
 export async function photosConnect(env, url) {
-  if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID || !env.ADMIN_EMAIL) return json({ error: "Google sign-in is not configured" }, 503);
+  if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.ADMIN_EMAIL) return json({ error: "Google sign-in is not configured" }, 503);
   const state = await signPayload(env, { purpose: PURPOSE, exp: now() + STATE_TTL });
   return googleAuthRedirect(env, back(url), state, { scope: `openid email ${SCOPES.join(" ")}`, prompt: "consent", access_type: "offline", login_hint: env.ADMIN_EMAIL });
 }
@@ -98,8 +98,7 @@ export async function photosCallback(env, url) {
   if (info.email.toLowerCase() !== String(env.ADMIN_EMAIL || "").trim().toLowerCase()) return answer("account");
   const given = String(info.grant.scope || "").split(" ");
   if (!SCOPES.every((s) => given.includes(s))) return answer("part"); // a box was left empty
-  await keep(env, info.grant.refresh_token);
-  return answer("on");
+  return keep(env, info.grant.refresh_token).then(() => answer("on"), () => answer("failed"));
 }
 
 // Only our copy goes. Asking Google to revoke it could end the Drive permission of the same client.

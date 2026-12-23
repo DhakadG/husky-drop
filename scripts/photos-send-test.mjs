@@ -50,13 +50,17 @@ function google(url, init, body) {
   }
   if (url.pathname.endsWith(":batchCreate")) return create(body);
   if (url.pathname.endsWith(":search")) return answer({ mediaItems: [...photos.albums.get(body.albumId).items].map((key) => ({ id: key, filename: photos.items.get(key).name })) });
+  return inAlbum(url, body);
+}
+function inAlbum(url, body) {
+  if (url.pathname.startsWith("/v1/mediaItems/")) return photos.items.has(url.pathname.split("/").pop()) ? answer({ id: "x" }) : answer({}, 404);
   const [, key, act] = url.pathname.match(/^\/v1\/albums\/(\w+)(:\w+)?$/) || [];
   const album = photos.albums.get(key);
   if (!album) return answer({}, 404);
   if (!act) return answer({ id: key });
-  if (!body.mediaItemIds.every((i) => photos.items.has(i))) return answer({}, 400);
+  if (!body.mediaItemIds.every((i) => photos.items.has(i) && !album.items.has(i))) return answer({}, 400);
   body.mediaItemIds.forEach((i) => album.items.add(i));
-  return answer({});
+  return once("add lost") ? answer("", 502) : answer({});
 }
 function create({ albumId, newMediaItems }) {
   assert.equal(photos.creating++, 0, "one call at a time");
@@ -104,7 +108,7 @@ const route = async (path, init = {}) => {
 };
 const post = (path, body) => route(`/api/admin/photos/jobs${path}`, { method: "POST", body: JSON.stringify(body || {}) });
 const job = async () => (await (await route("/api/admin/photos/jobs")).json()).jobs[0];
-const { send, count } = sender({ api: route, wait: async () => {}, piece: 48 });
+const { send, count } = sender({ api: route, wait: async () => {}, piece: 48, say() {} });
 
 async function batch(name) {
   const next = await (await route(`/api/admin/photos/jobs/${name}/next`)).json();
@@ -125,7 +129,8 @@ const ids = [...drive.keys()];
 const plan = (albums, folder = "trip") => ({ folder, name: "Trip", albums });
 const two = plan([{ key: "a", name: "Trip A", files: ids.slice(0, 25) }, { key: "b", name: "Trip B", files: ids.slice(25) }]);
 
-for (const bad of [{}, plan([]), { ...two, folder: "a/b" }, plan([{ key: "", name: "", files: ["f1"] }])]) assert.equal((await post("", bad)).status, 400);
+const refusals = await Promise.all([{}, plan([]), { ...two, folder: "a/b" }, plan([{ key: "", name: "", files: ["f1"] }])].map((bad) => post("", bad)));
+assert.ok(refusals.every((r) => r.status === 400));
 assert.equal((await post("", two)).status, 200);
 assert.equal((await post("", two)).status, 409, "one job at a time");
 assert.equal(photos.dispatched, 1);
@@ -163,10 +168,18 @@ photos.items.delete(deleted);
 drive.set("new", { ...drive.get("f0"), id: "new", name: "New.jpg", md5Checksum: "sumnew", size: String(bytesOf("new").length) });
 drive.set("bad", { ...drive.get("f0"), id: "bad", name: "Bad.jpg", md5Checksum: "sumbad", size: String(bytesOf("bad").length) });
 await post("", plan([{ key: "", name: "Best", files: ["f0", "f1", "f2", "bad", "new"] }], "best"));
-trip = "one refused";
+trip = "add lost";
+assert.equal((await post(`/${(await job()).id}/store`, await batch((await job()).id))).status, 502);
 assert.equal(await run((await job()).id), "done");
 const best = await job();
-assert.deepEqual([best.sent, best.had, best.failed], [1, 2, { deleted: 1, refused: 1 }], "what the owner deleted stays deleted");
+assert.deepEqual([best.had, best.failed], [4, { deleted: 1 }], "what the owner deleted stays deleted, and the lost answer cost nothing");
+assert.equal([...photos.albums.values()].at(-1).items.size, 4);
+
+drive.set("odd", { ...drive.get("f0"), id: "odd", name: "Odd.jpg", md5Checksum: "sumodd", size: String(bytesOf("odd").length) });
+await post("", plan([{ key: "", name: "Best", files: ["f1", "odd"] }], "best"));
+trip = "one refused";
+assert.equal(await run((await job()).id), "done");
+assert.deepEqual([(await job()).sent, (await job()).had, (await job()).failed], [0, 1, { refused: 1 }]);
 
 // ---- An answer lost in one album, then the same photo for another one ----
 drive.set("late", { ...drive.get("new"), id: "late", name: "Late.jpg", md5Checksum: "sumlate", size: String(bytesOf("late").length) });
@@ -195,7 +208,13 @@ await post("", two);
 assert.equal(await run((await job()).id), "waiting");
 const { dispatched } = photos;
 await wakePhotoJobs(env);
+assert.deepEqual([(await job()).status, photos.dispatched], ["waiting", dispatched], "not on the same day");
+const next = JSON.parse(shelf.get("library/photos/jobs.json").text);
+next.asks.day = "yesterday";
+shelf.set("library/photos/jobs.json", { text: JSON.stringify(next), etag: "y" });
+await wakePhotoJobs(env);
 assert.deepEqual([(await job()).status, photos.dispatched], ["running", dispatched + 1]);
+assert.equal((await batch((await job()).id)).files.length, 20, "and it goes on");
 await post(`/${(await job()).id}/end`, { trouble: "upload" });
 assert.deepEqual([(await job()).status, (await job()).trouble], ["stopped", "upload"]);
 assert.ok(!shelf.get("library/photos/jobs.json").text.includes("upload.example"));

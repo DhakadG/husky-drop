@@ -12,7 +12,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - **Nothing twice:** each file is noted by checksum before Google is asked to make it. When an answer is lost, the album is read before trying again. Sending the same folder later adds only what is new.
 - **No Google key on GitHub:** the Worker opens an upload address for each file and makes the items itself. The runner only moves bytes, in pieces, so long videos need no disk. Its log is public and holds counts and codes only.
 - **Originals:** everything goes as it is, except JPEGs of 10 MB and more, which become 16 megapixels when that saves at least a fifth. Date, place, camera and colours stay. HDR and motion photos are never touched.
-- **Google's limits:** at 9,000 requests a day the job waits and goes on at night. One job at a time, because Google wants one caller for each account.
+- **Google's limits:** at 9,000 requests a day the job waits and goes on when Google counts anew, at 08:10 UTC. That is a second cron of the Worker, which does only this. One job at a time, because Google wants one caller for each account.
 
 ## 2026-12-23 — See what of a folder would go to Google Photos
 
