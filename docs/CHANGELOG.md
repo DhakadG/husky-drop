@@ -12,6 +12,18 @@ The index of the library missed the files of most folders that other people shar
 
 Most folders in the list said "0 photos". The number counted only the files directly in a folder, and photos of a trip are often one level down. It now counts the subfolders too, and folders with nothing to send are not in the list.
 
+## 2026-12-23 — A daily backup of what only Arukura knows
+
+Links, albums, people, favourites, comments, rules, settings and the list of Google Photos jobs were in Cloudflare only. A mistake there could not be undone. They now go into one file in the owner's Drive each day at 08:10 UTC: `_backup/arukura-state.json.gz`. It is the same file each time, and Drive keeps its versions of the last 30 days.
+
+- When a part is suddenly less than half as large, the older file stays and a new one starts beside it. The log in the System tab says so.
+- A read that fails stops the backup, so a half-read copy never replaces a whole one.
+- PINs and account keys are left out. A link that had a PIN comes back paused.
+- The file holds names and e-mail addresses, so nothing is written when the folder is shared with others.
+- The mark for each photo that was sent to Google Photos is not in it yet: that is one object per photo and needs a job of its own.
+
+`scripts/backup-test.mjs` fails when the app saves a new kind of key in KV and nobody decided whether it belongs in the backup. How to put things back is in the runbook.
+
 ## 2026-12-23 — A design check of the new screens
 
 Sixteen screens were judged from pictures of sample data. What scored low is changed:
