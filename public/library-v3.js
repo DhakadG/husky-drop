@@ -245,7 +245,7 @@ function take(view, page) {
 }
 
 // The open folder once more, as far as it was loaded, while the old one stays on the page.
-async function reload() {
+async function loadAgain() {
   const view = now;
   for (const [key, other] of seen) if (other !== view && !other.ask) seen.delete(key);
   if (!view || view.ask || ordering(view.head)) return;
@@ -255,7 +255,14 @@ async function reload() {
     const more = await list(listUrl(view, page.next));
     return rest({ ...page, folders: [...page.folders, ...more.folders], files: [...page.files, ...more.files], next: more.next });
   };
-  const [page, recent] = await Promise.all([firstPage(view).then(rest), view.recent && list("/api/library/list?folder=recent")]);
+  let page = null;
+  try {
+    page = await firstPage(view).then(rest);
+  } catch (error) {
+    if (error.code === "access") return load(view); // deleted: its own page says so
+    throw Object.assign(error, { seen: view.at });
+  }
+  const recent = view.recent && (await list("/api/library/list?folder=recent").catch(() => null));
   take(view, page);
   if (recent) view.recent = recent.files;
   if (view === now) steady(() => draw(view));
@@ -280,6 +287,13 @@ async function load(view) {
   }
 }
 
+function more(view, page) {
+  view.folders.push(...page.folders);
+  view.files.push(...page.files);
+  view.cards.push(...page.folders.map(folderCard));
+  view.next = page.next;
+}
+
 async function loadMore() {
   const view = now;
   if (!view?.next || view.busy) return;
@@ -293,11 +307,9 @@ async function loadMore() {
   button.disabled = true;
   button.textContent = "Loading…";
   try {
-    const page = await list(listUrl(view, view.next));
-    view.folders.push(...page.folders);
-    view.files.push(...page.files);
-    view.cards.push(...page.folders.map(folderCard));
-    view.next = page.next;
+    const from = view.next;
+    const page = await list(listUrl(view, from));
+    if (view.next === from) more(view, page); // or Refresh made a new list meanwhile
     view.stuck = false;
     draw(view);
   } catch (error) {
@@ -415,7 +427,7 @@ startSizes(size, (next) => {
   resize(size);
 });
 startBar();
-startRefresh(reload);
+startRefresh(loadAgain);
 whenChecked(paintRefresh);
 let wide = 0;
 new ResizeObserver(([entry]) => {

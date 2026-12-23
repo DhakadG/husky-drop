@@ -235,6 +235,7 @@ function why(error, online, at) {
   const from = at ? ` You see what was there ${ago(at)}.` : "";
   if (!online) return `You’re offline.${from}`;
   if (error.code === "slow") return `Google Drive asked us to slow down. Try again in a minute.${from}`;
+  if (error.code === "lost") return "Google Drive no longer knows what changed since last time. Read the whole Drive again to catch up.";
   if (error.code === "disconnected") return "Google took back Arukura’s access to your Drive. Connect it again in Settings.";
   return `Google Drive did not answer.${from}`;
 }

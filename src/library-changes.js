@@ -57,7 +57,8 @@ async function follow(env, state, etag) {
 }
 
 // Answers like the index status, with `more` when it should be called again at
-// once, and `read` when only a whole read can help.
+// once, `read` when only a whole read can help, `lost` when that has to wait, and
+// `waited` when Drive was not asked, so nobody takes it for news.
 async function told(env, extra) {
   const answer = await indexStatus(env);
   return json({ ...(await answer.json()), ...extra }, answer.status);
@@ -68,16 +69,17 @@ export async function followDrive(env, pressed = false) {
   const { state, etag } = await loadState(env);
   const { live, next, askedAt = 0 } = state;
   const now = Date.now();
-  if (!live || now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS) return told(env, {});
+  if (!live) return told(env, {});
+  if (now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS) return told(env, { waited: true });
   const read = now - live.at > READ_AGAIN_MS;
   if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read: true });
   const mine = { ...state, askedAt: now };
   const saved = await saveState(env, mine, etag);
-  if (!saved) return told(env, {});
+  if (!saved) return told(env, { waited: true });
   try {
     return told(env, (await follow(env, mine, saved.etag)) ? { more: true } : {});
   } catch (error) {
     if (lost(error)) console.warn("The library lost its place in Drive's changes.", error.message);
-    return lost(error) ? told(env, { read }) : refusal(error);
+    return lost(error) ? told(env, read ? { read } : { lost: true }) : refusal(error);
   }
 }

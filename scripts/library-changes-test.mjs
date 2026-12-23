@@ -110,6 +110,7 @@ assert.equal(ids(await load(await follow())), "abcdd2en", "the folder comes back
 feed = { t3: 429 };
 later();
 assert.deepEqual([(await follow()).code, state().live.since], ["slow", "t3"]);
+assert.equal((await press()).waited, true, "Try again at once: Drive was not asked, and the answer says so");
 feed = { t3: { newStartPageToken: "t4", changes: [now(photo("x", "trip"))] } };
 later();
 during = async () => { during = null; state((s) => ({ ...s, gone: { a: Date.now() } })); };
@@ -119,7 +120,8 @@ later();
 assert.ok(ids(await load(await follow())).includes("x"));
 feed = { t4: 410 };
 later();
-assert.equal((await follow()).read, false, "no whole read right after a whole read");
+const nowhere = await follow();
+assert.deepEqual([nowhere.read, nowhere.lost], [undefined, true], "no whole read right after a whole read, but it says so");
 state((s) => ({ ...s, askedAt: 0, live: { ...s.live, at: 1 } }));
 assert.equal((await follow()).read, true);
 

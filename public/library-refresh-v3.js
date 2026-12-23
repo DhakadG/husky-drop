@@ -30,20 +30,20 @@ export function paintRefresh() {
   $("refresh-acts").replaceChildren(...(checked.news && !spin ? [see] : []), ...(checked.error && !spin ? [act("retry", "Try again", "Ask Google Drive once more", refresh)] : []), act("drive", ...whole, readDrive));
 }
 
-let reload = async () => {};
+let folderAgain = async () => {};
 async function refresh() {
   if (busy) return;
   busy = true;
   paintRefresh();
   await openIndex(); // when even the first answer failed
-  const [error] = await Promise.all([reload().then(() => null, (e) => e), index.state === "reading" ? null : checkDrive("?now=1")]);
-  if (error) index.checked = { ...index.checked, error, news: "" };
+  const [error] = await Promise.all([folderAgain().then(() => null, (e) => e), index.state === "reading" ? null : checkDrive("?now=1")]);
+  if (error) index.checked = { at: error.seen, error, news: "" };
   busy = false;
   paintRefresh();
 }
 
 export function startRefresh(again) {
-  reload = again;
+  folderAgain = again;
   box.addEventListener("toggle", () => box.matches(":popover-open") && (index.state === "reading" ? paintRefresh() : refresh()));
   box.addEventListener("click", (event) => event.target.closest("a") && box.hidePopover());
   paintRefresh();
