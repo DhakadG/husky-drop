@@ -130,7 +130,15 @@ function buttonsPart() {
 }
 
 // The panel beside the photo always stays while browsing here, so nothing is pinned.
-const keysHere = [...SHORTCUTS.filter(([key]) => key !== "P"), ["D", "Download the original"]];
+const keysHere = [...SHORTCUTS.filter(([key]) => key !== "P"), ["Space", "Play or pause a video"], ["D", "Download the original"]];
+
+// Below the filmstrip, so it never lies on the photo. What a key does stands beside it.
+export function keyRow() {
+  const does = [["←", "→", "Browse"], ["Space", "Play"], ["I", "Info"], ["D", "Download"], ["F", "Fullscreen"], ["?", "All shortcuts"], ["Esc", "Close"]];
+  const row = h("div", "vw3-keys", ...does.map((part) => h("span", part[0] === "Space" ? "is-video" : "", ...part.slice(0, -1).map((key) => h("kbd", "", key)), part.at(-1))));
+  row.setAttribute("aria-hidden", "true"); // the buttons above have names, and "?" lists the keys
+  return row;
+}
 
 function guidePart() {
   const keys = h("dl", "vw3-guide-keys", ...keysHere.filter(([key]) => !tools.lacks.includes(key)).map(([key, does]) => h("div", "", h("dt", "", h("kbd", "", key)), h("dd", "t-body-small", does))));
@@ -209,6 +217,15 @@ export const toolKeys = {
   a: shown(toggleViewerMotion), A: shown(toggleViewerMotion),
   "?": () => toggleTools(true),
 };
+
+// Space plays and pauses, unless it presses the button that has the focus.
+export function playKey(event) {
+  const play = event.key === " " && !event.target.closest?.("button, input, textarea, a") && vs.pswp?.currSlide?.container?.querySelector("[data-video-play]");
+  if (!play) return false;
+  event.preventDefault();
+  play.click();
+  return true;
+}
 
 // ---- Which quality is on the screen ----
 

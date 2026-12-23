@@ -15,7 +15,8 @@ import { faces } from "./library-people-v3.js";
 import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
-import { bones, contents, folderCard, forgetTiles, layout, photos, trail } from "./library-view-v3.js";
+import { SIZES, startBar, startSizes } from "./library-bar-v3.js";
+import { bones, contents, folderCard, forgetTiles, layout, photos, resize, trail } from "./library-view-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
@@ -33,7 +34,6 @@ const LISTS = {
 };
 const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes", "hidden"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
-const SIZES = ["S", "M", "L"];
 
 // One entry per address, so Back is instant and lands where the page was.
 const seen = new Map();
@@ -55,7 +55,7 @@ const store = {
     }
   },
 };
-let size = SIZES.includes(store.get("b3-size")) ? store.get("b3-size") : "M";
+let size = Object.hasOwn(SIZES, store.get("b3-size", "")) ? store.get("b3-size") : "M";
 
 const isList = (id) => Object.hasOwn(LISTS, id);
 const listUrl = (view, cursor = "") => `/api/library/list?${new URLSearchParams({ folder: view.id, order: view.order, ...(cursor ? { cursor } : {}) })}`;
@@ -386,16 +386,12 @@ $("sort").addEventListener("change", () => {
   store.set("b3-sort", $("sort").value);
   show();
 });
-function sizeLabel() {
-  $("view").lastElementChild.textContent = `View · ${size}`;
-  $("view").setAttribute("aria-label", `Photo size: ${{ S: "small", M: "medium", L: "large" }[size]}. Change it`);
-}
-$("view").addEventListener("click", () => {
-  size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length];
+startSizes(size, (next) => {
+  size = next;
   store.set("b3-size", size);
-  sizeLabel();
-  layout(size);
+  resize(size);
 });
+startBar();
 let wide = 0;
 new ResizeObserver(([entry]) => {
   const width = Math.floor(entry.contentRect.width);
@@ -463,6 +459,5 @@ whenSignedOut(() => {
   document.body.dataset.screen = "out";
   $("out-title").focus();
 });
-sizeLabel();
 show();
 api("/api/library/home").then(rail, (error) => console.warn("The side bar stays short.", error.message));

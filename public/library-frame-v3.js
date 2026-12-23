@@ -16,7 +16,7 @@ import { toggleViewerFullscreen } from "./share-viewer-panels.js";
 import { takenText } from "./share-viewer-parts-v3.js";
 import { viewerChrome, vs } from "./share-viewer-state.js";
 import { mountStrip } from "./share-viewer-strip.js";
-import { closeTools, mountTools, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
+import { closeTools, keyRow, mountTools, playKey, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
 
 const DRAWER = 340;
 const phone = matchMedia("(max-width: 640px)");
@@ -153,17 +153,15 @@ export function mount(instance, file) {
   const info = button("vw3-icon", "Info", toggleInfo, i3("info"));
   for (const opener of [more, info]) opener.setAttribute("aria-expanded", "false");
   const fav = favButton(() => now().row);
-  const bar = h("header", "c-viewer-top vw3-top", button("vw3-icon", "Back to the library", () => instance.close(), i3("arrow-left")),
-    h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", page.title())), h("div", "c-viewer-top-file", name, place, qualityMark(file)), fav,
+  const bar = h("header", "c-viewer-top vw3-top", h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", page.title())), h("div", "c-viewer-top-file", name, place, qualityMark(file)), fav,
     button("vw3-icon vw3-turn", "Turn right", () => rotateCurrentMedia(90), i3("rotate-right")),
     button("vw3-icon vw3-full", "Fullscreen", () => void toggleViewerFullscreen(), i3("maximize")),
-    more, info, button("vw3-icon", "Download", save, i3("download")));
+    more, info, button("vw3-icon", "Download", save, i3("download")), button("vw3-icon vw3-close", "Close", () => instance.close(), i3("close")));
   const bottom = h("div", "pswp-bottom-bar vw3-bottom");
-  const keyHints = h("div", "vw3-keys", ...["←", "→", "I", "D", "F", "?", "Esc"].map((key) => h("kbd", "", key)));
-  keyHints.setAttribute("aria-hidden", "true");
-  root.append(bar, bottom, keyHints);
+  root.append(bar, bottom);
   ui = { root, name, place, info, fav, panel: null, busy: false };
   mountStrip(instance, bottom);
+  bottom.append(keyRow());
   mountTools(instance, more, [], ["Touch + hold a tile"]);
   instance.on("zoomPanUpdate", ({ slide }) => {
     // Zooming in asks for the real pixels, except on originals heavy enough to need a tap in Info.
@@ -222,6 +220,7 @@ export const keys = {
 
 // True when the key was used here. Escape closes the tools, then the info, then the viewer.
 export function keydown(event) {
+  if (playKey(event)) return true;
   if (event.key !== "Escape") return false;
   if (!closeTools()) {
     if (!ui?.panel) return false;

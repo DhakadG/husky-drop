@@ -1,6 +1,7 @@
 // What the owner's library shows, worked out from Drive's listing. No DOM.
 export const RAW = /\.(cr2|cr3|crw|nef|nrw|arw|dng|raf|orf|rw2|pef|srw)$/i;
 const JPG = /\.jpe?g$/i;
+const DEVELOPED = /\.(jpe?g|hei[cf])$/i;
 const DESIGN = /\.(psd|psb|ai|eps|xcf|afphoto|indd)$/i;
 const DAY_MS = 86400_000;
 
@@ -10,12 +11,18 @@ export const thumb = (f) => `/api/library/thumb/${f.thumb || !f.pic ? `${encodeU
 export const isMedia = (f) => /^(image|video)\//.test(f.mime) || RAW.test(f.name) || DESIGN.test(f.name);
 export const extension = (name) => (name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || "").toUpperCase();
 
-// A RAW and a JPG with one name in one folder are one photo. More than one of
+// The icon and the words for a tile with a RAW file in it, alone or with the photo made from it.
+export function kindOf(f) {
+  if (f.raw) return JPG.test(f.name) ? ["raw-jpg", "RAW + JPG"] : ["raw-heic", "RAW + HEIC"];
+  return RAW.test(f.name) ? ["raw", "RAW"] : null;
+}
+
+// A RAW and a JPG (or HEIC) with one name in one folder are one photo. More than one of
 // either kind is left alone: which two belong together would be a guess.
 export function pairUp(files) {
   const groups = new Map();
   for (const f of files) {
-    const kind = RAW.test(f.name) ? "raw" : JPG.test(f.name) ? "jpg" : "";
+    const kind = RAW.test(f.name) ? "raw" : DEVELOPED.test(f.name) ? "jpg" : "";
     if (!kind) continue;
     const key = `${f.in}/${f.name.replace(/\.[^.]+$/, "").toLowerCase()}`;
     const g = groups.get(key) || { raw: [], jpg: [] };
@@ -65,7 +72,7 @@ export function explain(files) {
   if (files.length && !media.length) return { tone: "neutral", icon: "info", text: "These are not photos or videos, so they are listed. They open in Google Drive." };
   const blind = [...new Set(media.filter((f) => !isVideo(f) && tileState(f) === "none").map((f) => extension(f.name)).filter(Boolean))];
   if (blind.length) return { tone: "neutral", icon: "file", text: `Google Drive has no preview for some ${blind.slice(0, 3).join(", ")} files. They open in Drive as they are.` };
-  if (media.some((f) => f.raw)) return { tone: "accent", icon: "images", text: "A RAW and a JPG with the same name show as one photo. It opens the JPG." };
+  if (media.some((f) => f.raw)) return { tone: "accent", icon: "images", text: "A RAW and a JPG or HEIC with the same name show as one photo. It opens the JPG or HEIC." };
   return null;
 }
 

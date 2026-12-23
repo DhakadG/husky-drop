@@ -14,7 +14,11 @@
 .b3-app .c-rail-sublink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .b3-app .c-library-tab-bar, .b3-bar .d3-brand, .b3-to-find, .b3-cancel { display: none; }
 .b3-bar { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; }
-.b3-gap { flex: 1; }
+.b3-bar { position: sticky; top: 0; z-index: 4; margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-32)) 0; padding: var(--space-12) var(--space-32); background: var(--color-bg); transition: translate 260ms var(--ease-shared), box-shadow 260ms; }
+.b3-bar.is-stuck { box-shadow: 0 1px 0 var(--color-border); }
+.b3-bar.is-away:not(:focus-within:has(:focus-visible)) { translate: 0 -110%; transition-timing-function: ease-in; }
+.library3 { scroll-padding-top: 80px; }
+.b3-gap { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .b3-find { position: relative; width: 480px; flex: 0 1 480px; z-index: 5; }
 .b3-hits { position: absolute; top: calc(100% + var(--space-8)); left: 0; right: 0; max-height: 70vh; overflow-y: auto; padding: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
 .b3-hit-label { display: flex; justify-content: space-between; margin: 0; padding: var(--space-8); color: var(--color-text-2); }
@@ -61,6 +65,17 @@
 .b3-sort select:hover { background: var(--color-surface-2); }
 .b3-sort select:focus-visible, .b3-file:focus-visible, .b3-ask:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 #view { color: var(--color-accent); white-space: nowrap; }
+#sizes { width: 200px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
+.b3-size > .ico3 { margin-left: auto; color: var(--color-accent); opacity: 0; }
+.b3-size[aria-checked="true"] { color: var(--color-accent); }
+.b3-size[aria-checked="true"] > .ico3 { opacity: 1; }
+/* The same square with fewer and larger photos in it. */
+.b3-size-art { --n: 5; flex: none; width: 20px; height: 20px; border-radius: 4px; background: linear-gradient(var(--color-surface-raised) 1px, transparent 0) 0 0 / 100% calc(100% / var(--n)), linear-gradient(90deg, var(--color-surface-raised) 1px, currentColor 0) 0 0 / calc(100% / var(--n)) 100%; }
+.b3-size-art.is-s { --n: 4; }
+.b3-size-art.is-m { --n: 3; }
+.b3-size-art.is-l { --n: 2; }
+.b3-size-art.is-xl { --n: 1; }
+.b3-grid { overflow-anchor: none; }
 
 .b3-notes { display: flex; flex-direction: column; gap: var(--space-8); }
 .b3-notes:empty, #stage:empty { display: none; }
@@ -100,7 +115,6 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-more { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-16) 0; color: var(--color-text-2); }
 .b3-more p { margin: 0; }
 
-.vw3:has(.pswp__item[aria-hidden="false"] .pswp-video-wrap) .vw3-keys { display: none; } /* they would cover the video's controls */
 .library3 .vw3-info .c-viewer-info-head { margin-top: 0; padding-top: var(--space-4); }
 
 .b3-faces { display: flex; gap: var(--space-16); margin-bottom: var(--space-16); padding: var(--space-4); overflow-x: auto; }
@@ -151,6 +165,7 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-app .c-library-rail { display: none; }
   .b3-app .c-library-tab-bar { display: flex; position: fixed; inset: auto 0 0; z-index: 2; width: auto; }
   .b3-bar .d3-brand { display: flex; }
+  .b3-bar:has(#bar-month:not(:empty)) .d3-brand .t-label { display: none; } /* room for the month */
   .b3-find { display: none; }
   .b3-to-find { display: inline-flex; }
   #filters { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
@@ -167,6 +182,8 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-sheet-head h2 { font: 600 18px/24px var(--font-sans); letter-spacing: -.27px; }
   .library3:has(.b3-pick:not([hidden])) #view { display: none; }
   .b3-sheet .b3-file { border-bottom: 1px solid var(--color-border); }
+  .b3-bar { margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-16)) 0; padding: var(--space-8) var(--space-16); }
+  #sizes .c-menu__item { height: 44px; }
   .b3-main { padding: var(--space-8) var(--space-16) calc(88px + env(safe-area-inset-bottom)); gap: var(--space-12); }
   .b3-head { gap: var(--space-4); }
   /* Icons only: the picker of the phone shows the choices. */
