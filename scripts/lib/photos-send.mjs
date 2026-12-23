@@ -21,7 +21,7 @@ export async function shrink(sharp, bytes) {
   return info.width && data.length < bytes.length * WORTH ? data : null;
 }
 
-// ---- One upload. `x`: { api, sharp, wait, count, piece, say } ----
+// ---- One upload. `x`: { api, sharp, stamp, wait, count, piece, say } ----
 
 async function again(x, run, { tries, pause, keepOn = () => true }) {
   try {
@@ -77,11 +77,22 @@ async function put(x, up, from = 0, broken = 0) {
   return put(x, up, to);
 }
 
+// What the owner filled in for a photo that Arukura may not change in Drive goes into the copy that is sent.
+async function filled(x, f) {
+  const whole = await source(x, f.id, 0, f.size);
+  if (!f.set) return whole;
+  return x.stamp(whole, f.set, f.mime).catch((error) => {
+    if (error.code === "nothing") return whole;
+    throw oops("date");
+  });
+}
+
 // A large JPEG is held in memory and made smaller. Everything else is read piece by piece.
 async function content(x, f) {
-  if (f.mime !== "image/jpeg" || f.size < LARGE) return { size: f.size, read: (from, to) => source(x, f.id, from, to) };
-  const whole = await source(x, f.id, 0, f.size);
-  const bytes = (x.sharp && (await shrink(x.sharp, whole).catch(() => null))) || whole;
+  if (!f.set && (f.mime !== "image/jpeg" || f.size < LARGE)) return { size: f.size, read: (from, to) => source(x, f.id, from, to) };
+  const whole = await filled(x, f);
+  const small = x.sharp && f.mime === "image/jpeg" && f.size >= LARGE;
+  const bytes = (small && (await shrink(x.sharp, whole).catch(() => null))) || whole;
   return { size: bytes.length, read: async (from, to) => bytes.subarray(from, to) };
 }
 
@@ -105,7 +116,7 @@ async function send(x, job, f) {
 }
 
 // `api(path, init)` asks the Worker. `count.n` adds up the requests to Google of this `count.run`.
-export function sender({ api, sharp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), piece = PIECE, say = console.log, run = crypto.randomUUID() }) {
-  const x = { api, sharp, wait, piece, say, count: { n: 0, run } };
+export function sender({ api, sharp, stamp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), piece = PIECE, say = console.log, run = crypto.randomUUID() }) {
+  const x = { api, sharp, stamp, wait, piece, say, count: { n: 0, run } };
   return { count: x.count, send: (job, f) => send(x, job, f), again: (run, how) => again(x, run, how) };
 }

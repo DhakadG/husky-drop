@@ -1,0 +1,37 @@
+name: write-dates
+
+# Writes the dates and cameras that the owner filled in into photos in Drive.
+# Started by the Worker, only for photos that the owner confirmed.
+# The log is public: the script prints counts and codes, never a name.
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job id (dt-…)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: write-dates
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libimage-exiftool-perl
+      - run: node scripts/write-dates.mjs
+        env:
+          HUSKY_ORIGIN: https://dropbox.losthusky.qzz.io
+          HUSKY_ADMIN_TOKEN: ${{ secrets.HUSKY_ADMIN_TOKEN }}
+          JOB_ID: ${{ inputs.job }}

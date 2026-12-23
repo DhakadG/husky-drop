@@ -304,16 +304,24 @@ Google, which comes back through `/api/admin/auth/callback` to
 `/admin/settings?photos=on|cancelled|late|account|part|failed`. `DELETE /api/admin/photos`
 forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
 
-`GET /api/admin/photos/jobs` returns `{jobs, asks, of}`: the last 30 jobs, newest first, and
-how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
+`GET /api/admin/photos/jobs` returns `{jobs, albums, asks, of}`: the last 30 jobs, newest first, the
+names of the albums that the app made, and how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
 `stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
 `{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
+An album can name its own `folder`. With `own: true` the owner chose the name: the files go into the album of that name if the app made one, else into a new one.
 409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
 `GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, files}`
 (409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`. Each also takes `run` and
 `asks`, the requests to Google since that run began, so a repeated call counts once. `open` and `store` answer
 409 `stopped` after Stop, and `open` 429 `day` when the file does not fit into the day any more.
 `GET /api/admin/images/source/:fileId` answers a `Range`.
+
+`POST /api/admin/photos/dates` `{edits: [{ids: [a file and its exact copies], taken?, make?, model?}]}` writes
+missing details into up to 500 photos in Drive. `taken` is the clock where it was taken, `2026-09-14T18:20:11`.
+409 while something is sent or written. The jobs are `dates` in the answer of `GET /api/admin/photos/jobs`:
+`status`, `total`, `done` (written in Drive), `kept` (only for the copy that is sent) `failed: {code: n}` and
+`fails: [[fileId, code]]`. For the runner: `GET …/:id/next`, `PUT …/:id/file?place=&from=&to=` with the new bytes and both checksums,
+`POST …/:id/fail` `{place, why}` and `POST …/:id/end` `{trouble}`.
 
 ### `/api/library/*` (admin session; POST from the same origin only)
 
@@ -348,13 +356,17 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   only be shared as a gallery.
 - `GET /api/library/favourites` returns `{files: [fileId]}`, the owner's own favourites.
   `POST` `{add, remove}` changes them (2,000 IDs a call, 20,000 in all) and returns the new list.
+- `GET /api/library/dates` returns `{local: {key: ms}, utc: {key: ms}}`: when videos were taken, by `<rev>-<size>`.
+  `local` is the clock where it was taken, and 0 means that the file has no date. `utc` is a moment without a
+  known time zone. `POST` adds up to 500 of them; the nightly runner does that.
 - `GET /api/library/people` returns `{people: [{id, name, files: [id]}]}`, the owner's own tags. `POST` with
   `{id or name, add: [id], remove: [id]}` (up to 2,000 files) tags or untags and returns
   `{id, added, removed, people}`, where `added` and `removed` are the files that really changed. A person
   without photos is not kept.
 - `POST /api/library/duplicates/trash` with `{keep, ids: [up to 4]}` moves copies of the file `keep` to the
   Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
-  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
+  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone, or that a
+  copy waits in a Google Photos job (code `sending`). Albums that show
   a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
   With `version: true` the files are other sizes or formats of `keep`: one name, shape and moment, and clearly
   fewer pixels. `picked: true` says that the owner chose `keep` by hand, and then the number of pixels does not matter.

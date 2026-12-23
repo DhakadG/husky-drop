@@ -219,13 +219,22 @@ const photoJob = (over) => ({ id: "gp-1", folder: "trip", name: "Himachal trip 2
 const PHOTO_JOBS = { photosrun: [{}], photoswait: [{ status: "waiting" }], photosdone: [{ status: "done", sent: 1190, failed: { gone: 2 } }, { id: "gp-0", name: "Office offsite", status: "stopped", trouble: "github" }] };
 const jobsOf = (fx) => (sending[fx] ||= (PHOTO_JOBS[fx] || []).map(photoJob));
 let photosOff = null; // the fixture whose Google Photos was disconnected
+// The date jobs of the fixture: written at once, all but the last one.
+const dating = {};
+const datesOf = (fx) => (dating[fx] ||= fx === "photosdating" ? [{ id: "dt-1", status: "running", startedAt: back(2), movedAt: back(0), total: 12, at: 5, done: 5, kept: 0, failed: {}, fails: [] }] : []);
 const WRITES = {
+  "/api/admin/photos/dates": async ({ request, fx, send }) => {
+    const { edits } = await readBody(request);
+    const bad = edits.length > 1 ? [[edits.at(-1).ids[0], "special"]] : [];
+    dating[fx] = [{ id: `dt-${datesOf(fx).length + 2}`, status: "done", startedAt: back(0), finishedAt: back(0), total: edits.length, at: edits.length, done: edits.length - bad.length, kept: 0, failed: bad.length ? { special: 1 } : {}, fails: bad }, ...datesOf(fx)];
+    send(200, { jobs: jobsOf(fx), dates: datesOf(fx), albums: [], asks: 0, of: 9000 });
+  },
   "/api/admin/photos/jobs": async ({ request, fx, send }) => {
     if (request.method === "POST") {
       const { name, albums } = await readBody(request);
       sending[fx] = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
     }
-    send(200, { jobs: jobsOf(fx), asks: 0, of: 9000 });
+    send(200, { jobs: jobsOf(fx), dates: datesOf(fx), albums: ["Himachal trip 2026", "Summer"], asks: 0, of: 9000 });
   },
   "/api/admin/photos": ({ fx, send }) => { photosOff = fx; send(200, { on: false }); },
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),

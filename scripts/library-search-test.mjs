@@ -1,7 +1,7 @@
 // Search, filters and months over a small index.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { askAddress, askName, buildIndex, chips, dateName, filterCount, find, folderLine, indexNote, months, readAsk, suggest, tally, thisMonth } from "../public/library-search-data-v3.js";
+import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, readAsk, suggest, tally, thisMonth } from "../public/library-search-data-v3.js";
 
 const at = (text) => Date.parse(`${text}Z`);
 const photo = (id, parent, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", in: parent, ...over });
@@ -33,6 +33,10 @@ assert.deepEqual(find(index, readAsk("q=himachal")).folders.map((f) => f.id), ["
 assert.deepEqual(find(index, readAsk("q=himachal&type=raw")).folders, [], "a filter on photos leaves folders out");
 assert.deepEqual(index.cameras.sort(), ["Canon R5", "Sony ILCE-7M4"]);
 assert.deepEqual(months(index.files).map((m) => m.name), ["November 2026", "March 2026", "March 2024"], "no shift to the next month");
+
+assert.deepEqual(days(index.files).map((d) => d.files.length).reduce((a, b) => a + b), index.files.length);
+const shotAt = (id, when) => ({ id, when });
+assert.deepEqual(days([shotAt("a", Date.UTC(2026, 9, 14, 23, 59)), shotAt("b", Date.UTC(2026, 9, 14)), shotAt("c", Date.UTC(2026, 9, 13, 23, 59)), shotAt("d", 0)]).map((d) => [d.name.replace(",", ""), d.files.length]), [["Wed 14 October 2026", 2], ["Tue 13 October 2026", 1], ["No date", 1]], "a day ends at midnight on the camera's clock");
 
 const typed = suggest(index, "hima");
 assert.deepEqual([typed.folders.length, typed.files.map((f) => f.id), typed.total], [1, ["himalaya"], 5]);

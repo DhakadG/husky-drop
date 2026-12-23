@@ -206,6 +206,22 @@ await post("", plan([{ key: "", name: "Two", files: ["late"] }], "two"));
 assert.equal(await run((await job()).id), "done");
 assert.equal([...photos.albums.values()].filter((a) => a.title === "Two").length, 1);
 
+// ---- An album that the owner names: a new one, or one that is there ----
+const books = () => JSON.parse(shelf.get("library/photos/jobs.json").text);
+const older = books();
+for (const a of Object.values(older.albums)) delete a.name; // as it was stored before
+shelf.set("library/photos/jobs.json", { text: JSON.stringify(older), etag: "old" });
+const names = async () => (await (await route("/api/admin/photos/jobs")).json()).albums;
+assert.deepEqual(await names(), ["Best", "One", "Trip A", "Trip B", "Two"], "names of older albums come from their plans");
+await post("", plan([{ key: "a", name: "best", own: true, files: ["f3"] }, { key: "b", name: "Summer", own: true, files: ["f4"] }, { key: "c", name: "Summer", own: true, files: ["f4", "f5"] }], "elsewhere"));
+assert.deepEqual([(await job()).albums, (await job()).total], [2, 3], "two albums of one name are one");
+assert.equal(await run((await job()).id), "done");
+const holds = (title) => [...photos.albums.values()].filter((a) => a.title === title).map((a) => a.items.size);
+assert.deepEqual([holds("Best"), holds("best"), holds("Summer")], [[5], [], [2]]);
+await post("", plan([{ key: "", name: "Summer", own: true, files: ["f6"] }], "third"));
+assert.equal(await run((await job()).id), "done");
+assert.deepEqual(holds("Summer"), [3], "another folder adds to the same album");
+
 // ---- The day's limit, and the night ----
 const list = JSON.parse(shelf.get("library/photos/jobs.json").text);
 list.asks.n = 9000;
