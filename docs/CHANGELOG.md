@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The owner chooses the Google Photos album
+
+An album was always named after its folder. *Album* on the review page now takes any name, and offers the albums that Arukura made before. A folder can so be added to the album of a trip, and folders that belong together end in one album.
+
+- `jobs.json` keeps the name of each album. Names of older albums are read once from the plans of their jobs.
+- An album with a chosen name is known by that name and not by its folder, so sending another folder there adds to it.
+- Google lets an app add only to albums that the app made itself.
+
 ## 2026-12-23 — Copies can go to the trash where you see them
 
 - The review for Google Photos trashes the skipped copies of a folder, one or all. The file that goes is the one that stays in Drive, so the two pages cannot disagree. It is the same question, trash and *Undo* as on the page of duplicates.
