@@ -52,6 +52,9 @@ const indexed = (i) => {
 };
 const INDEX_FOLDERS = [["trip", "Himachal trip 2026", "root"], ["day3", "Day 3 · Spiti", "trip"], ["wedding", "Wedding · Sana & Kabir", "root"], ["camera", "Camera uploads", "root"]].map(([id, name, up]) => ({ id, name, in: up }));
 const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Array.from({ length: 700 }, (_, i) => indexed(i)) }];
+// Web exports of 100 to 107, and one HEIC that is as large as its JPG.
+PAGES[1].files.push(...PAGES[1].files.slice(100, 108).filter((f) => f.w && !f.dur).map((f) => ({ ...f, id: `web-${f.id}`, rev: `w${f.rev}`, size: Math.round(f.size / 9), w: Math.round(f.w * 0.4), h: Math.round(f.h * 0.4), in: "camera" })));
+PAGES[1].files.push({ ...PAGES[1].files[120], id: "heic120", rev: "h120", name: PAGES[1].files[120].name.replace(".jpg", ".heic"), mime: "image/heic", size: 1.9e6 });
 // `fx=moved`: what Drive says a moment later. Two photos trashed, one moved, one renamed, one copied, a folder renamed.
 PAGES.push({ folders: [{ id: "camera", name: "Phone uploads", in: "root" }], files: [{ ...indexed(6), in: "trip" }, { ...indexed(5), name: "Best of Spiti.jpg" }, { ...indexed(8), id: "copy8", in: "day3" }] });
 
@@ -109,6 +112,7 @@ const ANSWERS = {
   people: ({ body }) => peopleFixture(body),
   duplicates: ({ body }) => apartFixture(body),
   "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),
+  "duplicates/ask": ({ body }) => ({ same: "edited", keep: body.ids[1], why: "The one to keep has finished colour; the other looks straight from the camera." }),
   index: ({ url, request }) => indexFixture(url, request),
   trash: ({ body }) => moved(body),
   restore: ({ body }) => moved(body),

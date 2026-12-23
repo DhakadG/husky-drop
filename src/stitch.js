@@ -18,20 +18,23 @@ export function replaceSuggestions(sql, rows) {
 }
 export const dropSuggestion = (sql, key) => sql.exec("DELETE FROM suggestions WHERE key = ?", key);
 
+// `parts` are texts and pictures; the answer is JSON text.
+export async function askHelium(env, parts) {
+  const model = env.GEMINI_MODEL || "gemini-helium";
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+    // Thinking can count toward the output limit, so think little and leave room.
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16000, thinkingConfig: { thinkingLevel: "LOW" } } }),
+  });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, d, stop: d.candidates?.[0]?.finishReason, text: (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""), usage: `${d.usageMetadata?.promptTokenCount || 0} in / ${d.usageMetadata?.candidatesTokenCount || 0} out (${model})` };
+}
+
 // ponytail: Gemini free tier first (GEMINI_API_KEY), Anthropic if that is
 // what is configured. Same prompt, both return JSON text.
 async function askModel(env, prompt) {
-  if (env.GEMINI_API_KEY) {
-    const model = env.GEMINI_MODEL || "gemini-helium";
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-      // Thinking can count toward the output limit, so think little and leave room.
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16000, thinkingConfig: { thinkingLevel: "LOW" } } }),
-    });
-    const d = await r.json().catch(() => ({}));
-    return { ok: r.ok, status: r.status, d, stop: d.candidates?.[0]?.finishReason, text: (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(""), usage: `${d.usageMetadata?.promptTokenCount || 0} in / ${d.usageMetadata?.candidatesTokenCount || 0} out (${model})` };
-  }
+  if (env.GEMINI_API_KEY) return askHelium(env, [{ text: prompt }]);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
