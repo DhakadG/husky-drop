@@ -6,6 +6,7 @@ import { address, count } from "./library-data-v3.js";
 import { button, drawNotes, indexFailed } from "./library-found-v3.js";
 import { index } from "./library-index-v3.js";
 import { ALBUM_MAX, albums, bytes, dateless, sortOut, titleOf } from "./library-photos-data-v3.js";
+import { openEdits, writeBar } from "./library-photos-dates-v3.js";
 import { alsoElsewhere, notGoing, unsure } from "./library-photos-out-v3.js";
 import { drawPick } from "./library-photos-pick-v3.js";
 import { choice, focused, go, going, leave, look, lookButton, opened, save, tile } from "./library-photos-parts-v3.js";
@@ -89,14 +90,14 @@ const seeDates = (view) => button("c-button is-secondary is-s", () => {
   look(view, "maybe nodate");
   view.redraw();
   $("dupes").querySelector("[data-file='look maybe nodate']")?.closest("li").scrollIntoView({ block: "start" });
-}, i3("eye"), "See which");
+}, i3("calendar"), "Fill in dates");
 
 function warnings(view, goes) {
   const size = bytes(goes);
   const blank = dateless(goes).length;
   const notes = [];
   if (room !== null && size > room) notes.push(notice("alert", `This needs ${fmtBytes(size)} and your Google account has ${fmtBytes(room)} free. Drive and Photos share that space.`));
-  if (blank) notes.push(notice("calendar", `${count(blank, "item")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload.`, seeDates(view)));
+  if (blank) notes.push(notice("calendar", `${count(blank, "item")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload, unless you fill one in.`, seeDates(view)));
   return notes;
 }
 
@@ -127,7 +128,7 @@ function drawFolder(view) {
   const parts = [];
   many ? up(view.group, "All folders", address("photos")) : up(view.group, name);
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
-  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.roots[0], name, list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(view, goes), ...runs(3));
+  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.roots[0], name, list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), { tooLarge: list.some((a) => over(view, a)), open: openEdits(view, files) })), ...writeBar(view, files), ...warnings(view, goes), ...runs(3));
   parts.push(...unsure(view, files), h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)), theirAlbums(), ...notGoing(view, view.sorted), ...alsoElsewhere(view, view.sorted));
   const back = focused($("dupes"));
   $("dupes").replaceChildren(...parts);

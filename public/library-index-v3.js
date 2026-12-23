@@ -35,8 +35,8 @@ export function setPeople(list) {
   if (index.data) index.data = withPeople(index.data, people);
   changed();
 }
-// The videos move to their day when this comes. Search works without it.
-async function readDates() {
+// Videos, and photos whose date the owner filled in, move to their day when this comes. Search works without it.
+export async function readDates() {
   try {
     const now = { local: {}, utc: {}, ...(await api("/api/library/dates")) };
     if (JSON.stringify(now) === JSON.stringify(dates)) return;

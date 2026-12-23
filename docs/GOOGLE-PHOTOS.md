@@ -11,7 +11,7 @@ is built. Limits were read from Google's pages on 2026-12-23.
 | 1. Connect: the button in Settings, its own token | built |
 | 2. Plan: choose one or more folders, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
 | 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | built, the first real runs went through |
-| Filling in missing dates and cameras, in Drive and in what is sent | the job is built; its page comes next |
+| Filling in missing dates and cameras, in Drive and in what is sent | built, below "Maybe not these" on the review page; the first real write is still to come |
 | 4. A drop link that prepares a plan when its uploads are done. It never uploads by itself | later |
 | 5. Cleaning up after the upload: an album "To delete", since no app may delete | later |
 
@@ -71,6 +71,11 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 `src/photos-dates.js` keeps the job, `write-dates.yml` runs `scripts/write-dates.mjs`, and
 `scripts/lib/photo-date.mjs` changes the bytes with exiftool.
 
+- **The page suggests, the owner decides.** `public/library-photos-suggest-v3.js` looks at the
+  name of the file, then at the photos before and after it, then at the folder, and says why.
+  When they do not agree it only says so. The day of the last change in Drive is never
+  suggested. Nothing is filled in without a click, and nothing written without a second one.
+- **Copies elsewhere:** the owner's exact copies in other folders are written too.
 - **The picture is not touched.** Only what is missing is added; a date that is there is
   never replaced. For each photo the runner compares the picture's data before and after,
   and writes nothing when it differs. `photo-date-proof.yml` proves this for JPEG, PNG,

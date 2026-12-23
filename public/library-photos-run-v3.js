@@ -4,6 +4,7 @@ import { ago } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { count } from "./library-data-v3.js";
 import { button } from "./library-found-v3.js";
+import { checkDrive, readDates } from "./library-index-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 export const TRIAL = 50;
@@ -18,9 +19,9 @@ const TROUBLE = {
   refused: "Google Photos did not take a whole batch.",
   source: "Google Drive did not hand out the files.",
 };
-const FAILED = { gone: "no longer in Drive", deleted: "you deleted in Google Photos", refused: "Google Photos did not take", checksum: "without a checksum", source: "Drive did not hand out" };
+const FAILED = { gone: "no longer in Drive", deleted: "you deleted in Google Photos", refused: "Google Photos did not take", checksum: "without a checksum", source: "Drive did not hand out", date: "without the date you filled in, so they did not go" };
 
-let known = null; // { jobs, asks, of }, null until it was read
+let known = null; // { jobs, dates, asks, of }, null until it was read
 let link = null; // the connection: { on, problem }
 let redraw = () => {};
 let timer = 0;
@@ -28,14 +29,19 @@ let timer = 0;
 const onPage = () => location.pathname === "/library/photos";
 function later() {
   clearTimeout(timer);
-  if (!known?.jobs.some((j) => LIVE.includes(j.status))) return;
+  if (!isBusy()) return;
   timer = setTimeout(() => onPage() && readRuns().catch((error) => {
     console.warn("The jobs did not load.", error.message);
     later();
   }), EVERY_MS);
 }
+export const dateJobs = () => known?.dates || [];
+const isDating = () => dateJobs().some((j) => j.status === "running");
+export const isBusy = () => !!known?.jobs.some((j) => LIVE.includes(j.status)) || isDating();
 function hold(next) {
+  const dated = isDating();
   known = next;
+  if (dated && !isDating()) Promise.all([readDates(), checkDrive()]).catch((error) => console.warn("The new dates did not load.", error.message));
   later();
   if (onPage()) redraw();
 }
@@ -68,10 +74,24 @@ export function sample(albums, most) {
   return albums.map((a) => ({ ...a, files: a.files.filter((f) => picked.has(f.id)) })).filter((a) => a.files.length);
 }
 
-async function start(folder, name, albums) {
+// Resolves to the id of the job, or "" when it did not start.
+export async function writeDates(edits) {
+  try {
+    hold(await api("/api/admin/photos/dates", "POST", { edits }));
+    const [job] = known.dates;
+    if (!job.trouble) return job.id;
+    toast("GitHub did not start the job. Try again.", { kind: "error" });
+  } catch (error) {
+    toast(`It did not start: ${error.message}.`, { kind: "error" });
+  }
+  return "";
+}
+
+async function start(folder, name, albums, open) {
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   $("send-title").textContent = `Send ${count(n, "item")} to Google Photos?`;
-  $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.`;
+  const bare = open ? ` ${count(open, "photo")} ${open === 1 ? "has" : "have"} details that are not written yet, and would go without them.` : "";
+  $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.${bare}`;
   if (!(await confirmDialog($("send-box")))) return;
   try {
     hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map((a) => ({ ...a.at, name: a.name, own: a.own, files: a.files.map((f) => f.id) })) }));
@@ -85,15 +105,16 @@ async function start(folder, name, albums) {
 
 const connection = () => Object.assign(h("a", "c-button is-primary is-s", i3("images"), link.on ? "Look at the connection" : "Connect Google Photos"), { href: link.on ? "/admin/settings" : "/api/admin/photos/connect" });
 const more = (icon, text) => h("p", "t-body-small", i3(icon), " ", text);
-export function startButtons(folder, name, albums, tooLarge) {
+export function startButtons(folder, name, albums, { tooLarge, open }) {
   if (!known || !link) return [];
   if (!link.on || link.problem) return [h("div", "b3-acts", connection())];
+  if (isDating()) return [more("hourglass", "Dates are being written into Drive. You can send when that is done.")];
   if (known.jobs.some((j) => LIVE.includes(j.status))) return [more("hourglass", "One folder is sent at a time. You can start this one when the other is done.")];
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
   const first = n > TRIAL && !known.jobs.some((j) => j.sent);
-  const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
-  const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL)), i3("upload"), `Try ${TRIAL} first`)] : [];
+  const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums, open), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
+  const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL), open), i3("upload"), `Try ${TRIAL} first`)] : [];
   return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again, also when you delete it there.")] : [])];
 }
 
@@ -121,8 +142,16 @@ function row(j) {
   return h("li", "", h("div", "b3-tree-row", i3(icon), text, ...(word ? [button("c-button is-secondary is-s", () => void act(j, word[0]), i3(word[1]), word[2])] : [])));
 }
 
+function dateRow(j) {
+  const done = j.done + j.kept;
+  const bad = j.total === j.at ? j.at - done : Object.values(j.failed).reduce((n, v) => n + v, 0);
+  const of = `${j.at.toLocaleString("en")} of ${count(j.total, "photo")}`;
+  const [icon, line] = { running: ["refresh", `Writing · ${of}`], done: ["check-circle", `Done ${ago(j.finishedAt)} · ${count(done, "photo")} written`] }[j.status] || ["pause", `Stopped at ${of}. Write the rest again from the list below`];
+  return h("li", "", h("div", "b3-tree-row", i3(icon), h("span", "b3-file-text", h("span", "t-label", "Dates and cameras"), h("span", "t-caption", bad ? `${line} · ${bad.toLocaleString("en")} not, the photo says why` : line))));
+}
+
 export function runs(most = 5) {
-  if (!known?.jobs.length) return [];
+  if (!known?.jobs.length && !dateJobs().length) return [];
   const a = Object.assign(h("a", "", "Open Google Photos"), { href: "https://photos.google.com/albums", target: "_blank", rel: "noopener" });
-  return [h("section", "b3-dupe b3-tree", h("div", "", h("h2", "t-label", "Sent and on the way"), h("p", "t-caption", a)), h("ul", "", ...known.jobs.slice(0, most).map(row)))];
+  return [h("section", "b3-dupe b3-tree", h("div", "", h("h2", "t-label", "Sent and on the way"), h("p", "t-caption", a)), h("ul", "", ...dateJobs().slice(0, 1).map(dateRow), ...known.jobs.slice(0, most).map(row)))];
 }

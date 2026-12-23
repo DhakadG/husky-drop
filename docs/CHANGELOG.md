@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A page to fill in missing dates and cameras
+
+"Without a date inside" and "Photos that name no camera" on the review page now list each photo with its picture. The owner takes the suggested date, fills in an own one, sends the photo as it is, or leaves it out.
+
+- A suggestion always says where it comes from: the name of the file, the photos before and after it, or the folder. When those are of different days there is none.
+- Filling in is kept on the device. Writing into Drive is a step of its own, first with one photo.
+- A photo that was not written says why. Sending says how many filled-in details are not written yet.
+
 ## 2026-12-23 — Missing dates and cameras can be written into photos
 
 Google Photos puts a photo without a date on the day of the upload, and its API cannot set one. The date has to be inside the file. The new job writes what the owner filled in and confirmed, into the photo in Drive. This changes the rule "Drive is only read": an import still only reads, and a confirmed detail is written.
@@ -13,7 +21,7 @@ Google Photos puts a photo without a date on the day of the upload, and its API 
 - New bytes mean a new checksum, so the ledger of sent photos, "keep on purpose" and the library's date are told first. Exact copies are written together.
 - Dates are not written while photos are sent, and the other way round.
 
-The page for it comes separately. The write to a real Drive is tested against a stand-in only.
+The write to a real Drive is tested against a stand-in only.
 
 ## 2026-12-23 — Videos stand on the day they were taken
 

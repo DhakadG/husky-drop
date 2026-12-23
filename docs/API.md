@@ -319,8 +319,8 @@ An album can name its own `folder`. With `own: true` the owner chose the name: t
 `POST /api/admin/photos/dates` `{edits: [{ids: [a file and its exact copies], taken?, make?, model?}]}` writes
 missing details into up to 500 photos in Drive. `taken` is the clock where it was taken, `2026-09-14T18:20:11`.
 409 while something is sent or written. The jobs are `dates` in the answer of `GET /api/admin/photos/jobs`:
-`status`, `total`, `done` (written in Drive), `kept` (only for the copy that is sent) and `failed: {code: n}`. For the
-runner: `GET …/:id/next`, `PUT …/:id/file?place=&from=&to=` with the new bytes and both checksums,
+`status`, `total`, `done` (written in Drive), `kept` (only for the copy that is sent) `failed: {code: n}` and
+`fails: [[fileId, code]]`. For the runner: `GET …/:id/next`, `PUT …/:id/file?place=&from=&to=` with the new bytes and both checksums,
 `POST …/:id/fail` `{place, why}` and `POST …/:id/end` `{trouble}`.
 
 ### `/api/library/*` (admin session; POST from the same origin only)
