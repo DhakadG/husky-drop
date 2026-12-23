@@ -67,7 +67,7 @@
   .b3-tree-row:has(.c-button) > .b3-file-text { flex-basis: 70%; }
   .b3-tree-gap { width: 0; }
   .b3-dupe header:has(.b3-send-album) { flex-wrap: wrap; justify-content: start; }
-  .b3-send-album { flex-basis: 100%; }
+  .b3-dupe .b3-send-album { flex-basis: 100%; }
 }
 /* To Google Photos: the albums with their tiles. A press leaves a photo out. */
 .b3-dupes > p { margin: 0; }
