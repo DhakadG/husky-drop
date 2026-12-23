@@ -157,12 +157,12 @@ export function forgetTiles() {
 let shown = []; // the grids on the page: { grid, files }
 export const shownFiles = () => shown.flatMap((part) => part.files);
 export function layout(size) {
-  for (const part of shown) fit(part, size);
+  const seen = shown.find(({ files }) => files.length);
+  const width = seen && Math.floor(seen.grid.getBoundingClientRect().width); // clientWidth rounds up: then the last tile of every row wraps
+  if (width) for (const part of shown) fit(part, size, width); // all grids are as wide; asking each one would lay out the page for every day
 }
 
-function fit({ grid, files }, size) {
-  const width = Math.floor(grid.getBoundingClientRect().width); // clientWidth rounds up: then the last tile of every row wraps
-  if (!width || !files.length) return;
+function fit({ grid, files }, size, width) {
   const items = files.map((f) => ({ id: f.id, aspect: f.w && f.h ? f.w / f.h : isVideo(f) ? 16 / 9 : 4 / 3 }));
   const rows = computeJustifiedRows(items, { containerWidth: width, gap: GAP, targetHeight: ROWS[size][phone.matches ? 1 : 0] });
   let at = 0;
@@ -238,8 +238,8 @@ export function photos(files, size) {
   layout(size);
 }
 
-const parts = new Map(); // one section for each month
-export function monthGrids(groups, size) {
+const parts = new Map(); // one section for each day or month
+export function dateGrids(groups, size) {
   const made = groups.map(({ name, files }) => {
     if (!parts.has(name)) parts.set(name, h("section", "b3-month", h("h2", "t-label", name), h("div", "b3-grid")));
     return { el: parts.get(name), files };
