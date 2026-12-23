@@ -408,3 +408,16 @@ export function createViewerAssetEngine(options = {}) {
     },
   };
 }
+
+// PhotoSwipe forgets a close() that comes while it still opens, so a quick X or
+// Escape did nothing. This one waits for the opening to end.
+export function closeAnyTime(pswp) {
+  const close = pswp.close.bind(pswp);
+  let wanted = false;
+  pswp.on("openingAnimationEnd", () => wanted && close());
+  pswp.close = () => {
+    if (pswp.opener.isOpening) wanted = true;
+    else close();
+  };
+  pswp.stay = () => (wanted = false); // Forward right after Back
+}

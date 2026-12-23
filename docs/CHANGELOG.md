@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A quick close counts
+
+- **Viewer:** X, Escape or Back while a photo was still opening did nothing, because PhotoSwipe drops a `close()` that comes during its opening. On a slow connection that was most quick closes. `closeAnyTime` in `share-viewer-engine.js` keeps the wish and closes when the opening ends. Forward right after Back takes it back. Escape needs its own line, because PhotoSwipe listens to keys only once it is open.
+
 ## 2026-12-23 — A bar that follows, five photo sizes, and a viewer that says how to leave
 
 - **Library bar:** search, size, Filters and Select stay at the top. The bar leaves while you scroll down and comes back as soon as you scroll up. It never leaves while you search, pick photos or use the keyboard in it. In the timeline it names the month on the screen.
