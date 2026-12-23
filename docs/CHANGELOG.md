@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The timeline has a header for each day
+
+The timeline was grouped by month only. Each day now has its own header, and it stays at the top while its photos scroll by. Search, favourites and videos keep months, because their results are spread over years. The width of the grids is asked once: with 150 days, asking each grid made the browser lay out the page 150 times.
+
+A video stands on the day of its last change in Drive, because Drive tells no recording date.
+
 ## 2026-12-23 — Folders shared by link are in the index
 
 The index of the library missed the files of most folders that other people share. It asked Drive for 20 folders in one question. Drive then leaves out folders shared by link and gives no error: one folder alone gives its files, two together give none. Each folder now has its own question, 20 at the same time. Search, the timeline, duplicates and "To Google Photos" see the files after the next full read.

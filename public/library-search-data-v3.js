@@ -163,6 +163,11 @@ export function suggest(index, q) {
   return { folders: folders.slice(0, 3), files: named.slice(0, 3), total: folders.length + files.length };
 }
 
+// One group for each day of the timeline. A page of results spans years, so it stays with months.
+export function days(files) {
+  const groups = Map.groupBy(files, (f) => f.when && Math.floor(f.when / DAY_MS));
+  return [...groups.values()].map((list) => ({ name: list[0].when ? day(list[0].when, { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "No date", files: list }));
+}
 export function months(files) {
   return [...Map.groupBy(files, (f) => (f.when ? month(f.when) : "No date"))].map(([name, list]) => ({ name, files: list }));
 }

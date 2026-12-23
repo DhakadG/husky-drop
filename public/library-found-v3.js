@@ -2,8 +2,8 @@
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { favs, index, openIndex, readDrive } from "./library-index-v3.js";
 import { count, join } from "./library-data-v3.js";
-import { askAddress, chips, filterCount, find, folderLine, indexNote, months, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
-import { bones, folderCard, monthGrids } from "./library-view-v3.js";
+import { askAddress, chips, days, filterCount, find, folderLine, indexNote, months, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
+import { bones, folderCard, dateGrids } from "./library-view-v3.js";
 
 const FOLDERS_SHOWN = 12;
 export const PHOTOS_AT_ONCE = 200;
@@ -143,7 +143,7 @@ export function drawFound(view, size, redraw) {
   $("cards").hidden = !view.cards.length;
   [$("title").textContent, $("sum").textContent] = heading(view, found);
   if (found.out) $("notes").append(outNote(view, found.out, redraw));
-  monthGrids(months(files), size);
+  dateGrids(view.id === "timeline" ? days(files) : months(files), size);
   $("months").hidden = !files.length;
   $("more").hidden = !view.next;
   if (!found.files.length && !found.folders.length) return nothing(view);

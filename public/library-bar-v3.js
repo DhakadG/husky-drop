@@ -15,7 +15,7 @@ export function barAway(y, was, run, height) {
   return run < -TURN ? false : null; // null: as it is
 }
 
-// The month under the bar, once its own title has gone.
+// The day or month under the bar, once its own title is behind it.
 function month() {
   const box = bar.getBoundingClientRect();
   const at = document.elementFromPoint(box.left + 40, bar.offsetHeight + 60)?.closest(".b3-month");
