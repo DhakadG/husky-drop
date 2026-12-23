@@ -42,7 +42,7 @@ function group(kind, rows, view, redraw) {
 }
 
 function compare(before) {
-  if (memo.before !== before || memo.after !== index.data) memo = { before, after: index.data, found: changes(before, index.data) };
+  if (memo.before !== before || memo.after !== index.sure) memo = { before, after: index.sure, found: changes(before, index.sure) };
   return memo.found;
 }
 
@@ -74,8 +74,8 @@ export function drawChanges(view, redraw) {
   $("stage").replaceChildren();
   index.news = ""; // seen now
   drawNotes();
-  if (!index.data && index.error) return indexFailed();
-  if (!index.data) return wait("Reading the list of your files");
+  if (!index.sure && index.error) return indexFailed();
+  if (!index.sure) return wait("Reading the list of your files");
   if (view.failed) {
     $("sum").textContent = "";
     return stage("alert", "Can’t load the earlier list", "Without it there is nothing to compare with.", button("c-button is-secondary", () => {

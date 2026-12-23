@@ -22,12 +22,12 @@ let redraw = () => {};
 let moving = false;
 
 function groupsNow() {
-  if (memo.data !== index.data || memo.apart !== apart) memo = { data: index.data, apart, groups: duplicates(index.data, apart || new Set(), keepers) };
+  if (memo.data !== index.sure || memo.apart !== apart) memo = { data: index.sure, apart, groups: duplicates(index.sure, apart || new Set(), keepers) };
   return memo.groups;
 }
 function versionsNow() {
   groupsNow(); // the two lists go stale together
-  return (memo.versions ||= versions(index.data, apart, keepers).sort((a, b) => spareBytes(b) - spareBytes(a)));
+  return (memo.versions ||= versions(index.sure, apart, keepers).sort((a, b) => spareBytes(b) - spareBytes(a)));
 }
 const fresh = () => {
   memo = {};
@@ -36,7 +36,7 @@ const fresh = () => {
 
 // Told of each change of the index: the number in the rail.
 export function countDuplicates() {
-  if (!index.data) return;
+  if (!index.sure) return;
   if (!apart) return readApart().catch(console.error);
   const n = freeable(groupsNow()).groups.length;
   $("dupes-count").hidden = !n;
@@ -146,7 +146,7 @@ function drawSides(group) {
   );
 }
 
-const leave = (id, yes) => setApart({ key: `in:${id}`, name: index.data.folders.find((f) => f.id === id)?.name || "The folder", folder: true }, yes);
+const leave = (id, yes) => setApart({ key: `in:${id}`, name: index.sure.folders.find((f) => f.id === id)?.name || "The folder", folder: true }, yes);
 const COMPARE = {
   redraw: () => redraw(),
   keep(group, f) {
@@ -160,7 +160,7 @@ const COMPARE = {
 function drawOthers(view) {
   const groups = versionsNow().filter((g) => !chosen.type || g.video === (chosen.type === "video"));
   if (!moving) $("sum").textContent = groups.length ? `${count(groups.length, "photo or video", "photos and videos")} in more than one size or format` : "No photo or video is there in two sizes";
-  drawVersions(groups, groups.slice(0, view.groups), { apart, places: new Map(index.data.folders.map((f) => [f.id, f])), leave });
+  drawVersions(groups, groups.slice(0, view.groups), { apart, places: new Map(index.sure.folders.map((f) => [f.id, f])), leave });
   drawMore(view, groups);
 }
 
@@ -198,7 +198,7 @@ function drawKinds() {
 function drawGroups(view, groups) {
   const { groups: open, bytes } = freeable(groups);
   const shown = arrange(groups, chosen);
-  const files = index.data.all.length.toLocaleString("en");
+  const files = index.sure.all.length.toLocaleString("en");
   if (chosen.other || (!groups.length && versionsNow().length)) {
     chosen.other = true;
     drawKinds();
@@ -229,8 +229,8 @@ export function drawDuplicates(view, again) {
   $("stage").replaceChildren();
   $("chips").hidden = true;
   drawNotes();
-  if (!index.data && index.error) return indexFailed();
-  if (!index.data || !apart) {
+  if (!index.sure && index.error) return indexFailed();
+  if (!index.sure || !apart) {
     $("sum").textContent = "Comparing the checksums of your files";
     bones(false);
     $("bones").hidden = false;
