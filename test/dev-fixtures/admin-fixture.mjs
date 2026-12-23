@@ -225,7 +225,7 @@ const WRITES = {
       const { name, albums } = await readBody(request);
       sending[fx] = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
     }
-    send(200, { jobs: jobsOf(fx), asks: 0, of: 9000 });
+    send(200, { jobs: jobsOf(fx), albums: ["Himachal trip 2026", "Summer"], asks: 0, of: 9000 });
   },
   "/api/admin/photos": ({ fx, send }) => { photosOff = fx; send(200, { on: false }); },
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),

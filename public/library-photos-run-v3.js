@@ -41,6 +41,8 @@ function hold(next) {
 }
 const readRuns = async () => hold(await api("/api/admin/photos/jobs"));
 
+export const albumNames = () => known?.albums || []; // the ones this app made
+
 export function openRuns(again) {
   redraw = again;
   if (openRuns.at > Date.now() - 5000) return;
@@ -72,7 +74,7 @@ async function start(folder, name, albums) {
   $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.`;
   if (!(await confirmDialog($("send-box")))) return;
   try {
-    hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map((a) => ({ key: a.key, name: a.name, files: a.files.map((f) => f.id) })) }));
+    hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map((a) => ({ key: a.key, name: a.name, own: a.own, files: a.files.map((f) => f.id) })) }));
     const [job] = known.jobs;
     if (job.trouble) toast(TROUBLE[job.trouble] || "The job did not start.", { kind: "error" });
     else toast("Started. You can close this page, it goes on by itself.");
