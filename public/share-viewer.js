@@ -259,6 +259,7 @@ export async function openViewer(index, sourceEl) {
       F: toggleViewerFullscreen,
       "?": () => toggleViewerGuide(vs.pswp),
       ...vs.v3?.keys,
+      ...(vs.pswp.opener.isOpening && { Escape: () => vs.pswp.close() }), // PhotoSwipe listens only once it is open
     }[key];
     if (action) {
       event.preventDefault();
