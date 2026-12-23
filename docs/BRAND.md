@@ -44,9 +44,9 @@ The dark admin uses the lighter teal of `--color-accent`. The full list is in [`
 
 ## Motion
 
-One loop takes 12 seconds. The door rolls up while the light runs from the K to both ends, then all of it goes
-backwards. That takes under two seconds, and the logo rests for the other ten. It stops while a dialog is open, and it never starts
-for people who asked their device for less motion.
+Every 12 seconds the logo moves once. The door rolls up while the light runs from the K to both ends, then all of it goes
+backwards. That takes under two seconds, and nothing runs in the page until the next time. It does not start in a hidden tab, while a
+dialog is open, or for people who asked their device for less motion.
 
 ## Please do not
 
@@ -60,6 +60,7 @@ for people who asked their device for less motion.
 | File | Use |
 | --- | --- |
 | `public/drop-v3.css`, `.d3-brand` and `.d3-mark` | The logo on every page: size, colour and motion |
+| `public/brand-v3.js` | Starts the motion every 12 seconds |
 | `public/brand-roof-v3.svg` | The roof alone; CSS draws the door, so that it can move |
 | `public/favicon-v3.svg`, `favicon-v3.png` | Browser tab |
 | `public/apple-touch-icon-v3.png` | Home screen of a phone |

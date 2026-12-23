@@ -19,14 +19,13 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
 .d3-mark::after { left: 39.06%; top: 63.54%; width: 21.88%; height: 21.88%; border-radius: 23%; transform-origin: 50% 0; }
 .d3-brand > span:last-child { position: relative; font: 700 18px/1 var(--font-sans); font-stretch: 112%; letter-spacing: .03em; text-transform: uppercase; }
 .d3-brand > span:last-child::after { content: "Arukura" / ""; position: absolute; inset: 0; color: var(--lit, var(--color-accent)); clip-path: inset(0 50%); }
-/* The door rolls up and the light runs from the K to both ends, then all of it backwards. Then ten seconds of rest. */
+/* The door rolls up and the light runs from the K to both ends, then all of it backwards. brand-v3.js says when. */
 @media (prefers-reduced-motion: no-preference) {
-  .d3-brand .d3-mark::after { animation: brand-door 12s 2s infinite; }
-  .d3-brand > span:last-child::after { animation: brand-light 12s 2s infinite; }
-  :root:has(dialog[open]) .d3-brand :is(.d3-mark, span:last-child)::after { animation-play-state: paused; }
+  .d3-brand.is-moving .d3-mark::after { animation: brand-door 1.8s; }
+  .d3-brand.is-moving > span:last-child::after { animation: brand-light 1.8s; }
 }
-@keyframes brand-door { 0%, 15%, 100% { scale: 1; } 4%, 11% { scale: 1 .18; } }
-@keyframes brand-light { 0%, 2%, 13%, 100% { clip-path: inset(0 50%); } 7%, 8% { clip-path: inset(0 0); } }
+@keyframes brand-door { 27%, 73% { scale: 1 .18; } }
+@keyframes brand-light { 0%, 13%, 87%, 100% { clip-path: inset(0 50%); } 47%, 53% { clip-path: inset(0 0); } }
 .d3-pill { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .d3-foot { height: var(--space-40); padding: var(--space-12) var(--space-20); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--space-16); color: var(--color-text-3); position: relative; z-index: 1; }

@@ -157,7 +157,7 @@ internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 `library-view-v3.js` (drawing) and `library-data-v3.js` (pairs, counts and wording, no DOM).
 The server side is `src/library.js` (live folders), `src/library-index.js` (the index of the whole Drive in R2,
 `scripts/library-index-test.mjs`) and `src/library-drive.js` (Drive calls and rows for both), behind `isAdmin()` but outside `/api/admin/`.
-Sounds are `public/sound-v3.js` (six tones, a `data-sound` switch turns them off), movement is `v3-motion.css` with `motion-v3.js`.
+Sounds are `public/sound-v3.js` (six tones, a `data-sound` switch turns them off), the logo is `docs/BRAND.md` with `brand-v3.js`, movement is `v3-motion.css` with `motion-v3.js`.
 Search and the timeline run in the page over that index: `library-index-v3.js` (loads it, has it read),
 `library-search-data-v3.js` (search, filters, months; no DOM), `library-search-v3.js` (box, suggestions, filters)
 and `library-found-v3.js` (results). Selecting, trash, ZIP and "collect here" are `library-select-v3.js`
