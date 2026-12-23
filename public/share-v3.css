@@ -284,6 +284,7 @@ body.share3::after { content: none; }
 .has-favs:not(.selecting) .g-card :is(.g3-heart[aria-pressed="true"], .g3-heart:focus-visible), .has-favs:not(.selecting) .g-card:is(:hover, :focus-visible) .g3-heart { display: grid; }
 .share3.has-favs:not(.selecting) .g-card .g-check { right: 48px; }
 .share3.has-favs:not(.selecting) .g-dur { right: 48px; }
+.share3.has-favs .g-card .g-dl { inset: auto 0 0 auto; } /* the heart has the corner above */
 @media (hover: none) {
   .has-favs:not(.selecting) .g-card .g3-heart { display: grid; }
 }
