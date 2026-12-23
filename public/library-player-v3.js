@@ -60,8 +60,8 @@ export function playable(f, tile = null) {
   };
 }
 
-// Clips that are over before their file arrives load as soon as the page rests on them. About one
-// file in sixty is one; in a folder full of them only the first few, and the others when pointed at.
+// Clips that are over before their file arrives load as soon as the page rests on them.
+// In a folder full of them only the first few do, and the others when pointed at.
 const SHORT_MS = 3000;
 const REST_MS = 800;
 const early = new Map(); // tile -> its timer
