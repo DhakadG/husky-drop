@@ -3,7 +3,8 @@ import { h, i3 } from "./admin-dom-v3.js";
 import { address, count } from "./library-data-v3.js";
 import { label, picture } from "./library-dupe-parts-v3.js";
 import { button } from "./library-found-v3.js";
-import { bytes, maybes } from "./library-photos-data-v3.js";
+import { folderLink, isMoving, setApartKeys, trashFrom } from "./library-duplicates-v3.js";
+import { bytes, elsewhere, maybes, sameBytes } from "./library-photos-data-v3.js";
 import { going, go, leave, line, lookButton, opened, save, section, tile } from "./library-photos-parts-v3.js";
 
 const OUT = {
@@ -35,32 +36,62 @@ export function unsure(view, files) {
 const still = (f, text = "") => h("li", "", picture(f), h("span", "t-caption b3-send-name", f.name), ...(text ? [h("span", "t-caption", text)] : []));
 const DETAIL = { large: (f) => fmtBytes(f.size), kind: (f) => f.name.match(/\.([^.]+)$/)?.[1].toUpperCase() || f.mime };
 
+// What the trash may take: the owner's own copies of a file that is the owner's too.
+const spare = (pairs) => {
+  const apart = setApartKeys();
+  return apart ? pairs.filter(({ keep }) => keep.mine && !apart.has(sameBytes(keep))).map(({ keep, extra }) => ({ keep, extra: extra.filter((f) => f.mine) })).filter((g) => g.extra.length) : [];
+};
+function trash(view, pairs, text) {
+  const groups = spare(pairs);
+  const n = groups.reduce((sum, g) => sum + g.extra.length, 0);
+  return n ? [Object.assign(button("c-button is-ghost is-s", () => trashFrom(groups, view.redraw), i3("trash"), text || `Trash ${count(n, "copy", "copies")}`), { disabled: isMoving() })] : [];
+}
+
+function swap(view, { keep, extra }, f) {
+  for (const one of [keep, ...extra]) for (const set of [view.pick.first, view.pick.off]) set.delete(one.id);
+  view.pick.first.add(f.id);
+  view.of = null; // sort again
+  save(view);
+  view.redraw();
+}
+
 // One file and its copies. The bytes are the same, so only one of them can go.
-function twins(view, places, { keep, extra }) {
-  const swap = (f) => {
-    for (const one of [keep, ...extra]) for (const set of [view.pick.first, view.pick.off]) set.delete(one.id);
-    view.pick.first.add(f.id);
-    view.of = null; // sort again
-    save(view);
-    view.redraw();
+function twins(view, pair, away) {
+  const { keep, extra } = pair;
+  const place = (f) => view.places.get(f.in) || "My Drive";
+  const send = (f) => {
+    const use = button("c-button is-ghost is-s", () => swap(view, pair, f), "Send this one");
+    use.setAttribute("aria-label", `Send the copy in ${place(f)} of ${f.name}`);
+    return use;
   };
-  const one = (f) => {
-    const use = button("c-button is-ghost is-s", () => swap(f), "Send this one");
-    use.setAttribute("aria-label", `Send the copy in ${places(f)} of ${f.name}`);
-    return h("li", "", picture(f), h("span", "t-caption b3-send-name", f.name), h("span", "t-caption", places(f)), ...(f === keep ? [view.pick.off.has(f.id) ? label("other", "close", "Left out by you") : label("keep", "check", "This one goes")] : [label("other", "copy", "Same file, skipped"), use]));
+  const mark = (f) => {
+    if (f !== keep) return away ? [label("other", "copy", "Also here")] : [label("other", "copy", "Same file, skipped"), send(f)];
+    return view.pick.off.has(f.id) ? [label("other", "close", "Left out by you")] : [label("keep", "check", "This one goes")];
   };
-  return h("li", "b3-send-twins", h("ul", "", ...[keep, ...extra].map(one)));
+  const one = (f) => h("li", "", picture(f), h("span", "t-caption b3-send-name", f.name), h("span", "t-caption", place(f)), ...mark(f));
+  return h("li", "b3-send-twins", h("ul", "", ...[keep, ...extra].map(one)), ...trash(view, [pair], extra.length > 1 ? "Trash the others" : "Trash the other one"));
+}
+
+function copies(view, why, name, icon, pairs) {
+  const key = `out ${why}`;
+  const n = pairs.reduce((sum, p) => sum + p.extra.length, 0);
+  return group(line(icon, name, why === "away" ? `${count(pairs.length, "file")} that ${pairs.length === 1 ? "goes" : "go"}` : count(n, "file"), lookButton(view, key, name), ...(why === "away" ? [] : trash(view, pairs))), opened(view, key, pairs, (pair) => twins(view, pair, why === "away"), "b3-send-pairs"));
+}
+
+// Copies of what goes, in other folders. They change nothing here, but this is where one sees them.
+export function alsoElsewhere(view, sorted) {
+  const pairs = elsewhere(view.of, sorted, setApartKeys() || undefined);
+  return pairs.length ? [section("More than once in your Drive", "Google Photos gets each file once. This is about the space in Drive.", copies(view, "away", "Also in another folder", "copy", pairs), h("li", "", folderLink(view.group, "All copies on the page of duplicates")))] : [];
 }
 
 function reason(view, why, { out, alone, pairs }) {
   const [icon, name] = OUT[why];
+  if (why === "copies") return copies(view, why, name, icon, pairs);
   const key = `out ${why}`;
   const note = why === "raw" && alone ? ` · ${alone.toLocaleString("en")} without a photo beside them` : "";
   const acts = why === "hidden" ? [go(address("hidden"), "c-button is-ghost is-s", "Change")] : [];
   const row = line(icon, name, `${count(out[why].length, "file")}${note}`, lookButton(view, key, name), ...acts);
-  if (why !== "copies") return group(row, opened(view, key, out[why], (f) => still(f, DETAIL[why]?.(f))));
-  const { byId } = view.of;
-  return group(row, opened(view, key, pairs, (pair) => twins(view, (f) => byId.get(f.in)?.name || "My Drive", pair), "b3-send-pairs"));
+  return group(row, opened(view, key, out[why], (f) => still(f, DETAIL[why]?.(f))));
 }
 
 export function notGoing(view, sorted) {

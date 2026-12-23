@@ -6,6 +6,7 @@ import { driveMeta, driveTrash, FILE_FIELDS, fileRow, FOLDER, refusal, validId }
 import { shareFavourite } from "./library-favourites.js";
 import { noteGone } from "./library-index.js";
 import { shareTags } from "./library-people.js";
+import { onTheWay } from "./photos-jobs.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { foldersShowing, switchInAlbums } from "./share-album.js";
 import { cleanText, json } from "./util.js";
@@ -71,6 +72,7 @@ export async function trashCopies(request, env) {
   const body = await request.json().catch(() => ({}));
   const ids = [...new Set(Array.isArray(body.ids) ? body.ids : [])].filter((id) => typeof id === "string" && validId(id) && id !== body.keep);
   if (typeof body.keep !== "string" || !validId(body.keep) || !ids.length || ids.length > AT_ONCE) return json({ error: `name the copy to keep and 1 to ${AT_ONCE} others` }, 400);
+  if (await onTheWay(env, ids)) return json({ error: "a copy is on its way to Google Photos. Try again when that is done", code: "sending" }, 409);
   try {
     const { md5Checksum, name } = await driveMeta(env, body.keep, FIELDS);
     // Versions have different checksums, but one name: two tabs that keep different ones meet at the same lock.

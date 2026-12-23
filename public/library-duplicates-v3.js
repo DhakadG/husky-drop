@@ -3,7 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { count } from "./library-data-v3.js";
 import { added, label, picture } from "./library-dupe-parts-v3.js";
-import { arrange, duplicates, freeable } from "./library-duplicates-data-v3.js";
+import { arrange, duplicates, freeable, inFolder } from "./library-duplicates-data-v3.js";
 import { button, drawNotes, indexFailed, stage } from "./library-found-v3.js";
 import { hide, index, readTagsAgain } from "./library-index-v3.js";
 import { putBack } from "./library-select-v3.js";
@@ -41,6 +41,29 @@ export function countDuplicates() {
   const n = freeable(groupsNow()).groups.length;
   $("dupes-count").hidden = !n;
   $("dupes-count").textContent = n.toLocaleString("en");
+}
+
+// The review of Google Photos has its own groups and the same trash.
+export const isMoving = () => moving;
+export function setApartKeys() {
+  if (!apart) readApart().catch(console.error);
+  return apart;
+}
+export function trashFrom(groups, again) {
+  redraw = again;
+  return trashExtra(groups);
+}
+const toFolder = (id) => `/library/duplicates?group=${encodeURIComponent(`in:${id}`)}`;
+export const folderLink = (id, text) => {
+  const a = Object.assign(h("a", "c-button is-ghost is-s", i3("copy"), text), { href: toFolder(id) });
+  a.dataset.go = "";
+  return a;
+};
+// For the page of a folder: how many of its files are in Drive more than once.
+export function copiesHere(id) {
+  if (!index.sure || !setApartKeys()) return [];
+  const n = inFolder(freeable(groupsNow()).groups, index.sure, id).length;
+  return n ? [h("p", "c-notice is-neutral t-body-small", i3("copy", "c-notice__icon"), h("span", "c-notice__text", `${count(n, "photo or video", "photos and videos")} in this folder ${n === 1 ? "is" : "are"} in your Drive more than once.`), folderLink(id, "Look at the copies"))] : [];
 }
 
 async function readApart() {
@@ -95,7 +118,7 @@ async function trashExtra(groups, how = {}) {
   countDuplicates();
   fresh();
   if (done.length) readTagsAgain().catch(console.error); // the kept copies took them over
-  if (stayed) toast(`${count(stayed, "copy", "copies")} stayed. They changed, or Google Drive did not move them.`, { kind: "error", ms: 10_000 });
+  if (stayed) toast(`${count(stayed, "copy", "copies")} stayed. They changed, are on their way to Google Photos, or Google Drive did not move them.`, { kind: "error", ms: 10_000 });
   if (done.length) toast(`${count(done.length, "copy", "copies")} moved to Drive trash`, { kind: "undo", onAction: () => putBack(done), ms: 8000 });
 }
 
@@ -135,12 +158,16 @@ function side(group, f) {
   return h("li", "b3-dupe", open, h("span", "t-label", f.place), h("span", "t-caption", [added(f), f.owner && `by ${f.owner}`, fmtBytes(f.size)].filter(Boolean).join(" · ")), f.mine ? choose : role(group, f));
 }
 
-function drawSides(group) {
-  $("sum").textContent = `${group.name} · ${count(group.copies.length, "copy", "copies")}`;
+const all = () => {
   const back = Object.assign(h("a", "c-button is-ghost is-s", i3("arrow-left"), "All duplicates"), { href: "/library/duplicates" });
   back.dataset.go = "";
+  return back;
+};
+
+function drawSides(group) {
+  $("sum").textContent = `${group.name} · ${count(group.copies.length, "copy", "copies")}`;
   $("dupes").replaceChildren(
-    h("div", "b3-acts", back, ...(group.extra.length ? [trashButton(group)] : []), apartButton(group, "Keep all copies")),
+    h("div", "b3-acts", all(), ...(group.extra.length ? [trashButton(group)] : []), apartButton(group, "Keep all copies")),
     h("ul", "b3-sides", ...group.copies.map((f) => side(group, f))),
     h("p", "t-caption", "Same checksum: the bytes are identical. Albums that show a trashed copy switch to the kept one."),
   );
@@ -199,7 +226,8 @@ function drawGroups(view, groups) {
   const { groups: open, bytes } = freeable(groups);
   const shown = arrange(groups, chosen);
   const files = index.sure.all.length.toLocaleString("en");
-  if (chosen.other || (!groups.length && versionsNow().length)) {
+  const inside = view.group.startsWith("in:");
+  if (!inside && (chosen.other || (!groups.length && versionsNow().length))) {
     chosen.other = true;
     drawKinds();
     return drawOthers(view);
@@ -209,7 +237,9 @@ function drawGroups(view, groups) {
     $("sum").textContent = `Checked ${files} files on ${day}`;
     return stage("copy", "No duplicates", "Every photo and video in your Drive is there once. Arukura checks again each night.", Object.assign(h("a", "c-button is-secondary", "Back to the timeline"), { href: "/library/timeline" }));
   }
-  drawKinds();
+  if (inside) $("chips").replaceChildren(all());
+  else drawKinds();
+  $("chips").hidden = false;
   if (!moving) $("sum").textContent = open.length ? `${count(open.length, "group")} · ${fmtBytes(bytes)} you could free · exact copies only (same Drive checksum)` : "Nothing to free";
   const now = shown.slice(0, view.groups);
   $("dupes").replaceChildren(...now.map(card));
@@ -241,5 +271,5 @@ export function drawDuplicates(view, again) {
   const other = view.group.startsWith("v:") && versionsNow().find((g) => g.key === view.group);
   if (group) drawSides(group);
   else if (other) drawCompare(other, { ...COMPARE, busy: moving });
-  else drawGroups(view, groups);
+  else drawGroups(view, view.group.startsWith("in:") ? inFolder(groups, index.sure, view.group.slice(3)) : groups);
 }

@@ -4,7 +4,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
 import { withCopies } from "./library-copies-v3.js";
 import { drawChanges } from "./library-changes-v3.js";
-import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
+import { copiesHere, countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { drawHidden, folderButton } from "./library-hidden-v3.js";
 import { drawPhotos } from "./library-photos-v3.js";
@@ -108,6 +108,7 @@ function drawFolder(view) {
   if (view.sort) files.sort(FILE_ORDER[view.sort]);
   const more = !!view.next;
   contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size, () => draw(view));
+  if (!view.list && view.id !== "root") $("notes").append(...copiesHere(view.id));
   $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
   $("more").hidden = !more || !!view.early;
   if (view.early && view.error) $("notes").prepend(oldNote(view, () => load(view)));

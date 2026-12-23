@@ -354,7 +354,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   without photos is not kept.
 - `POST /api/library/duplicates/trash` with `{keep, ids: [up to 4]}` moves copies of the file `keep` to the
   Drive trash and returns `{done, failed: [{id, why}]}`. Drive is asked first: a copy with another checksum or
-  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone. Albums that show
+  size (`changed`) or of another owner (`owner`) stays, and 409 means that `keep` itself is gone, or that a
+  copy waits in a Google Photos job (code `sending`). Albums that show
   a copy get `keep` in its place, and people tags are copied to it. Undo is `POST /api/library/restore`.
   With `version: true` the files are other sizes or formats of `keep`: one name, shape and moment, and clearly
   fewer pixels. `picked: true` says that the owner chose `keep` by hand, and then the number of pixels does not matter.
