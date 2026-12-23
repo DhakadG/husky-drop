@@ -11,7 +11,7 @@ import { hider } from "./library-hidden-data-v3.js";
 import { gone, index, openIndex, readFavs, whenChecked, whenIndexed } from "./library-index-v3.js";
 import { onlyPicked, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
-import { cantOpen, empty } from "./library-empty-v3.js";
+import { cantOpen, empty, noFolder, oldNote } from "./library-empty-v3.js";
 import { folderFromIndex, recentFromIndex } from "./library-folder-data-v3.js";
 import { faces } from "./library-people-v3.js";
 import { startViewer, viewerPage, viewerStep, viewing } from "./library-viewer-v3.js";
@@ -19,7 +19,7 @@ import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { SIZES, startBar, startSizes } from "./library-bar-v3.js";
 import { paintRefresh, startRefresh } from "./library-refresh-v3.js";
-import { bones, contents, folderCard, forgetTiles, layout, notice, photos, resize, steady, trail } from "./library-view-v3.js";
+import { bones, contents, folderCard, forgetTiles, layout, photos, resize, steady, trail } from "./library-view-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
@@ -106,7 +106,8 @@ function drawFolder(view) {
   const more = !!view.next;
   contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size, () => draw(view));
   $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
-  $("more").hidden = !more;
+  $("more").hidden = !more || !!view.early;
+  if (view.early && view.error) $("notes").prepend(oldNote(view, () => load(view)));
   sortButton(view.head, view.list || view.early ? "" : view.sort);
   $("sort-box").hidden = view.list || !!view.sort || (!more && view.folders.length + files.length < 2);
   $("view").hidden = $("grid").hidden;
@@ -142,9 +143,11 @@ function drawRecent(view) {
 }
 
 function failed(view, error) {
+  view.error = error;
+  if (noFolder(view)) view.early = false;
   if (view !== now || error.status === 401) return;
-  if (!view.early || ["access", "disconnected"].includes(error.code)) return cantOpen(view, error, () => load(view));
-  $("notes").prepend(notice({ tone: "warn", icon: "alert", text: "Google Drive did not answer. You see this folder as Arukura last read it.", act: { label: "Try again", go: () => load(view) } }));
+  if (view.early) draw(view);
+  else cantOpen(view, error, () => load(view));
 }
 
 // ---- The line at the top: Drive asked us to wait, or there is no network ----
@@ -212,11 +215,11 @@ function take(view, page) {
 
 // The folder as the index knows it, until Drive answers.
 async function openEarly(view) {
-  if (!index.data || view.loaded || view.early || view.list) return;
+  if (!index.data || view.loaded || view.early || view.list || noFolder(view)) return;
   const head = folderFromIndex(index.data, view.id, view.order)?.folder;
   if (!head || ordering(head)) return;
   const sort = await guestSort(head);
-  if (view.loaded || view !== now) return;
+  if (view.loaded || view.early || view !== now || noFolder(view)) return;
   view.sort = sort;
   take(view, folderFromIndex(index.data, view.id, sort ? orderFor(sort) : view.order, sort));
   if (view.id === "root") view.recent = recentFromIndex(index.data);
@@ -231,22 +234,31 @@ function named(view) {
   document.title = `${view.head.name} · Arukura`;
 }
 
+// Reads on until the page is as long as what is shown now, so that it never shrinks under the hand.
+async function asLong(view, page) {
+  if (!page.next || page.files.length + page.folders.length >= view.files.length + view.folders.length) return page;
+  const next = await list(listUrl(view, page.next));
+  return asLong(view, { ...page, folders: [...page.folders, ...next.folders], files: [...page.files, ...next.files], next: next.next });
+}
+
 // The open folder once more, as far as it was loaded, while the old one stays on the page.
 async function loadAgain() {
   const view = now;
   for (const [key, other] of seen) if (other !== view && !other.ask) seen.delete(key);
   if (!view || view.ask || ordering(view.head)) return;
-  if (!view.loaded) return load(view);
-  const rest = async (page) => {
-    if (!page.next || page.files.length + page.folders.length >= view.files.length + view.folders.length) return page;
-    const more = await list(listUrl(view, page.next));
-    return rest({ ...page, folders: [...page.folders, ...more.folders], files: [...page.files, ...more.files], next: more.next });
-  };
+  if (!view.loaded) {
+    await load(view);
+    if (view.error) throw Object.assign(view.error, { seen: view.at });
+    return;
+  }
   let page = null;
   try {
-    page = await firstPage(view).then(rest);
+    page = await asLong(view, await firstPage(view));
   } catch (error) {
-    if (error.code === "access") return load(view); // deleted: its own page says so
+    if (error.code === "access") {
+      view.loaded = false;
+      return failed(view, error); // deleted: its own page says so
+    }
     throw Object.assign(error, { seen: view.at });
   }
   const recent = view.recent && (await list("/api/library/list?folder=recent").catch(() => null));
@@ -257,13 +269,15 @@ async function loadAgain() {
 }
 
 async function load(view) {
-  view.early = false;
-  clear(view);
-  openEarly(view).catch((error) => console.warn("The folder waits for Drive.", error.message));
+  view.error = null;
+  if (!view.early) {
+    clear(view);
+    openEarly(view).catch((error) => console.warn("The folder waits for Drive.", error.message));
+  }
   try {
     // The week's photos are an extra: without them the folders still show.
     const recent = view.id === "root" ? list("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
-    take(view, await firstPage(view));
+    take(view, await asLong(view, await firstPage(view)));
     named(view);
     if (view === now) steady(() => draw(view));
     if (recent) view.recent = await recent;
@@ -467,7 +481,7 @@ startArrange({
     return show();
   },
 });
-startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next });
+startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next && !now.early });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 readFavs().catch(console.error);
 whenIndexed(() => {

@@ -3,6 +3,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, crumbs } from "./library-data-v3.js";
 import { button, stage } from "./library-found-v3.js";
 import { openCollect } from "./library-select-v3.js";
+import { notice } from "./library-view-v3.js";
 
 const EMPTY = {
   shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
@@ -28,9 +29,17 @@ const FAILED = {
 };
 export function cantOpen(view, error, retry) {
   const [icon, title, body] = FAILED[error.code] || ["alert", "Can’t load this folder", "Check your connection and try again."];
-  for (const id of ["bones", "cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view"]) $(id).hidden = true;
+  for (const id of ["bones", "cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "arrange", "keep-out"]) $(id).hidden = true;
   $("title").textContent = view.head?.name || "Library";
   const again = button("c-button is-secondary", retry, i3("retry"), "Try again");
   const settings = Object.assign(h("a", "c-button is-primary", "Open settings"), { href: "/admin/settings?ui=3" });
   stage(icon, title, body, ...(error.code === "disconnected" ? [settings, again] : [again]));
+}
+
+export const noFolder = ({ error }) => ["access", "disconnected"].includes(error?.code); // then nothing old shows in its place
+
+// Over a folder that comes from the index alone.
+export function oldNote(view, go) {
+  const text = `Google Drive did not answer. You see this folder as Arukura last read it: ${view.next ? "its first 200 photos and videos" : "its photos and videos"}, and no other files.`;
+  return notice({ tone: "warn", icon: "alert", text, act: { label: "Try again", go } });
 }
