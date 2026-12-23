@@ -130,6 +130,7 @@
           <p class="t-body-small d3-up-sub" id="up-sub"></p>
         </div>
         <p class="t-body-small d3-up-speed" id="up-speed"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span></span></p>
+        <p class="t-body-small d3-up-speed" id="up-clock"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg><span></span></p>
         <div class="d3-up-actions">
           <button class="c-button is-secondary is-s" id="pause-all" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg>Pause</button>
           <button class="c-button is-secondary is-s" id="add-more-files" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Add more</button>
@@ -159,7 +160,6 @@
 
       <section class="d3-receipt d3-receipt-side" aria-label="Receipt">
         <div class="d3-receipt-stack" id="receipt-stack" aria-hidden="true"><span class="d3-receipt-badge" id="receipt-badge"></span></div>
-        <div class="d3-receipt-card" id="receipt-card"></div>
         <div class="d3-receipt-actions">
           <button class="c-button is-primary" id="receipt-retry" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg><span>Retry</span></button>
           <button class="c-button is-primary" id="receipt-more" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg>Send more files</button>
@@ -170,6 +170,7 @@
       <section class="d3-files hidden" id="log" aria-label="Files">
         <div class="d3-files-head">
           <h2 class="t-heading">Files</h2>
+          <span class="t-caption" id="log-count"></span>
           <div class="d3-tabs" id="log-filters" role="tablist" aria-label="Show files"></div>
         </div>
         <div class="d3-list" id="list" aria-live="polite"></div>

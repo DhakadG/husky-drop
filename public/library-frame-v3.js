@@ -9,8 +9,9 @@ import { follow } from "./library-select-v3.js";
 import { playable } from "./library-player-v3.js";
 import { shownFiles } from "./library-view-v3.js";
 import { atItem, page } from "./library-viewer-v3.js";
-import { lightboxItems, setLightboxItems } from "./share-state.js";
+import { fileInfoCache, lightboxItems, setLightboxItems } from "./share-state.js";
 import { canDecodeOriginal } from "./share-viewer-assets.js";
+import { allDetails, exposure } from "./share-viewer-details-v3.js";
 import { extendViewer, reorderViewer, rotateCurrentMedia } from "./share-viewer.js";
 import { toggleViewerFullscreen } from "./share-viewer-panels.js";
 import { takenText } from "./share-viewer-parts-v3.js";
@@ -105,6 +106,27 @@ export function infoRows(f, known) {
   ].filter((row) => row && row[1]);
 }
 
+// Read from the file itself when the panel opens, once per file.
+function cameraInfo(id) {
+  if (!fileInfoCache.has(id)) {
+    const asked = fetch(`/api/library/info/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))));
+    asked.catch(() => fileInfoCache.delete(id));
+    fileInfoCache.set(id, asked);
+  }
+  return fileInfoCache.get(id);
+}
+
+async function addCamera(list, file) {
+  list.setAttribute("aria-busy", "true");
+  const data = await cameraInfo(file.id).catch(() => null);
+  if (!list.isConnected) return; // another photo is shown by now
+  list.removeAttribute("aria-busy");
+  if (data) {
+    list.before(...exposure(data.exif));
+    list.after(allDetails(file, data));
+  } else list.after(h("p", "c-viewer-info-notice t-caption", i3("info"), "Camera details could not be loaded."));
+}
+
 function fillInfo() {
   const file = now();
   const f = file.row;
@@ -112,8 +134,10 @@ function fillInfo() {
   if (f.raw) acts.push(button("c-button is-secondary", "", () => follow(original(f.raw), f.raw.name), i3("download"), "Download RAW"));
   if (file.heavy && canDecodeOriginal(file)) acts.push(button("c-button is-secondary", "", () => void vs.viewerAssets?.ensureFull(file, { force: true }), i3("image"), "Show full quality"));
   if (f.link) acts.push(inDrive(f));
-  ui.panel.replaceChildren(h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"), button("vw3-icon", "Close info", toggleInfo, i3("close"))),
-    h("dl", "c-viewer-info-list", ...infoRows(f, index.data).map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", value)))), ...acts);
+  const list = h("dl", "c-viewer-info-list", ...infoRows(f, index.data).map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", value))));
+  ui.panel.replaceChildren(h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"), button("vw3-icon", "Close info", toggleInfo, i3(matchMedia("(max-width: 767px)").matches ? "close" : "chevron-right"))),
+    list, ...acts);
+  void addCamera(list, file);
 }
 
 function toggleInfo() {

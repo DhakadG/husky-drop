@@ -19,6 +19,9 @@ body.admin3 { display: block; }
 .a3-token[open] summary .ico3:last-child { transform: rotate(180deg); }
 .a3-token summary:focus-visible, .a3-token input:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .a3-token form { display: flex; gap: var(--space-8); padding-top: var(--space-8); }
+.a3-token .d3-input { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; }
+.a3-token .d3-input input { width: 100%; padding-right: 44px; }
+.a3-token .d3-eye { position: absolute; top: 0; right: 0; display: grid; width: 44px; height: 44px; margin: 0; place-items: center; }
 .a3-token input { flex: 1; min-width: 0; height: 44px; padding: 0 var(--space-12); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font: 400 16px/20px var(--font-sans); }
 .a3-stay { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-2); }
 .a3-stay .ico3 { width: 14px; height: 14px; }
@@ -66,6 +69,31 @@ body.admin3 { display: block; }
 .a3-live { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-12); }
 .a3-live .c-live-session { width: auto; }
 .a3-live .c-live-session-dest { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a3-live .c-live-session { align-items: flex-start; }
+.a3-live-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.a3-live-head span { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.a3-live a.c-live-session-dest { color: var(--color-text-2); text-decoration: none; }
+.a3-live a.c-live-session-dest:hover, .a3-done a:hover { text-decoration: underline; }
+.a3-live a:focus-visible, .a3-live summary:focus-visible, .a3-done a:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-media); }
+.c-live-session-pct { margin-left: auto; color: var(--color-text); font: 600 13px/18px var(--font-sans); font-variant-numeric: tabular-nums; }
+.a3-live-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.a3-live-speed svg { display: block; width: 88px; height: 20px; }
+.a3-live-speed polyline { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.a3-live-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); }
+.a3-live-files summary { display: inline-flex; align-items: center; gap: var(--space-4); min-height: 28px; color: var(--color-text-2); cursor: pointer; list-style: none; }
+.a3-live-files summary::-webkit-details-marker { display: none; }
+.a3-live-files summary .ico3 { width: 14px; height: 14px; transition: rotate var(--dur-micro); }
+.a3-live-files[open] summary .ico3 { rotate: 180deg; }
+.a3-live-files ul { display: grid; gap: var(--space-8); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.a3-live-files li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-12); color: var(--color-text-2); }
+.a3-live-files li .c-live-session-track { grid-column: 1 / -1; height: 3px; }
+.a3-live-files li.is-err { color: var(--color-err); }
+.a3-live-file { overflow: hidden; color: var(--color-text); font: 400 13px/18px var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.a3-live .c-live-session-body > .c-button { align-self: flex-start; margin-left: calc(var(--space-12) * -1); }
+.a3-done { margin-top: var(--space-12); }
+.a3-done h3 { margin: 0 0 var(--space-8); }
+.a3-done small { display: block; color: var(--color-text-2); font: 400 13px/18px var(--font-sans); }
+.a3-done a { color: inherit; }
 .a3-panel { padding: var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
 #home-chart svg { display: block; width: 100%; height: auto; margin: 18px 0 var(--space-12); fill: var(--color-border-strong); }
 #home-chart .is-today { fill: var(--color-accent); }
@@ -121,6 +149,9 @@ body.admin3 { display: block; }
   .a3-tiles .c-kpi-tile { width: auto; padding: var(--space-12); gap: var(--space-4); }
   .a3-tiles .c-kpi-tile-value { font-size: 18px; line-height: 24px; }
   .a3-tiles .chart-svg, .a3-live .c-live-session:not(.is-stale) .c-live-session-pill { display: none; }
+  .a3-live-line { display: grid; gap: var(--space-4); }
+  .a3-live-speed svg { width: 100%; }
+  .a3-live-files summary { min-height: 44px; }
   .a3-loading { grid-template-columns: 1fr 1fr; gap: 10px; }
   .a3-loading .d3-bone:not(.is-tall) { height: 68px; }
 }

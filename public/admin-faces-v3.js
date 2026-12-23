@@ -2,7 +2,7 @@
 // for the whole visit; until it is here, and without a photo, the initials show.
 import { api } from "./admin-api-v3.js";
 import { h } from "./admin-dom-v3.js";
-import { initials } from "./admin-home-v3.js";
+import { initials } from "./admin-data-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 
 let people = null;

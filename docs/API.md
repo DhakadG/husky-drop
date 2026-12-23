@@ -275,6 +275,7 @@ Returns:
   "totals": { "links": 1, "opens": 2, "sessions": 3, "files": 4, "bytes": 5 },
   "links": [],
   "active": [],
+  "recent": [],
   "events": []
 }
 ```
@@ -295,6 +296,24 @@ under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 `contact` takes an email address or an `https://` address, else 400. `allowZip`
 and `showLocation` only preset the v3 form for a new share. Changes reach every
 guest after about a minute (KV).
+
+`GET /api/admin/photos` says whether Google Photos is connected: `{on, at, problem, setup}`.
+`problem` is `""`, `api` (the Photos API is off in Google Cloud, `setup` opens the page),
+`expired` (connect again) or `away`. `GET /api/admin/photos/connect` sends the owner to
+Google, which comes back through `/api/admin/auth/callback` to
+`/admin/settings?photos=on|cancelled|late|account|part|failed`. `DELETE /api/admin/photos`
+forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
+
+`GET /api/admin/photos/jobs` returns `{jobs, asks, of}`: the last 30 jobs, newest first, and
+how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
+`stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
+`{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
+409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
+`GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, files}`
+(409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`. Each also takes `run` and
+`asks`, the requests to Google since that run began, so a repeated call counts once. `open` and `store` answer
+409 `stopped` after Stop, and `open` 429 `day` when the file does not fit into the day any more.
+`GET /api/admin/images/source/:fileId` answers a `Range`.
 
 ### `/api/library/*` (admin session; POST from the same origin only)
 
@@ -319,6 +338,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   and `self` is the id to send, so that the file it points to stays.
 - `GET /api/library/file/:id` downloads a file, with Range. `?inline=1` shows photos, videos and audio
   in the page; every other type stays a download.
+- `GET /api/library/info/:id` returns `{file, exif}` like `POST /api/share/file-info`, always with the
+  location. It is asked for when the Info panel opens.
 - `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
   download link that works for 10 minutes and only with the admin session.
 - `POST /api/library/album` `{name}` makes an empty album in the Drive folder "Arukura albums" and returns

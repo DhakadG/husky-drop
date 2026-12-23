@@ -4,7 +4,8 @@ import { crumbs, current, lightboxItems, meta } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { downloadFile } from "./share-download.js";
 import { canDecodeOriginal } from "./share-viewer-assets.js";
-import { cameraDetails, fetchFileInfo, fileDetails, formatShutterSpeed } from "./share-viewer-info.js";
+import { allDetails, exposure } from "./share-viewer-details-v3.js";
+import { fetchFileInfo } from "./share-viewer-info.js";
 import { viewerChrome, vs } from "./share-viewer-state.js";
 import { mountStrip } from "./share-viewer-strip.js";
 import { toggleViewerFullscreen } from "./share-viewer-panels.js";
@@ -313,26 +314,6 @@ export function infoRows(file, folder, data) {
     ["Folder", file.in || folder],
     place?.latitude != null && place.longitude != null && ["Location", `${place.latitude.toFixed(4)}, ${place.longitude.toFixed(4)}`],
   ].filter(Boolean);
-}
-
-// Shutter, aperture and ISO, side by side.
-function exposure(exif = {}) {
-  const parts = [
-    ["clock", "Shutter", formatShutterSpeed(exif.exposureTime).split(" (")[0]],
-    ["aperture", "Aperture", exif.aperture && `f/${exif.aperture}`],
-    ["gauge", "ISO", exif.isoSpeed],
-  ].filter(([, , value]) => value);
-  return parts.length ? [h("dl", "vw3-exposure", ...parts.map(([icon, label, value]) => h("div", "", i3(icon), h("dt", "t-caption", label), h("dd", "t-label", String(value)))))] : [];
-}
-
-let detailsOpen = false; // stays as it was left, from photo to photo
-function allDetails(file, data) {
-  const rows = [...fileDetails(data, file), ...cameraDetails(data.exif || {})].filter(([, value]) => value !== "" && value != null);
-  const el = h("details", "vw3-details", h("summary", "t-label", i3("camera"), "All details", i3("chevron-down")),
-    h("dl", "c-viewer-info-list", ...rows.map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", String(value))))));
-  el.open = detailsOpen;
-  el.addEventListener("toggle", () => (detailsOpen = el.open));
-  return el;
 }
 
 function paintInfo(file, data, note) {

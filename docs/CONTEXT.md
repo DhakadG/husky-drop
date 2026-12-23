@@ -47,7 +47,7 @@ through the Worker, because Drive's URLs are not shareable.
 | Durable Object | `LiveTracker`: live sessions over hibernatable WebSockets, plus SQLite for telemetry, activity, the app log | `LIVE_TRACKER` |
 | R2 | `husky-drop-media`: thumbnail tiers, watched video previews, share stats blobs. **Private bucket, no public domain.** | `MEDIA_BUCKET` |
 | Service binding | the Worker calling itself (a plain `fetch()` to its own host is Cloudflare error 1042) | `SELF` |
-| Cron | `45 22 * * *` — image rules, share-index, identity stitching | `triggers.crons` |
+| Cron | `45 22 * * *` — image rules, share-index, identity stitching; `10 8 * * *` — only wakes a waiting Google Photos job | `triggers.crons` |
 | GitHub Actions | the heavy transcoders; the Worker dispatches and they call back | `GITHUB_TOKEN` |
 
 Vars live in `wrangler.jsonc`; secrets are set with `wrangler secret put` and
@@ -76,6 +76,8 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `store.js` | KV state: counters, events, upload history, PIN lockouts, notification emails |
 | `drive.js` | every Google Drive call; token caching, folder walks, metadata, trash |
 | `auth.js` | Google OAuth for *viewers* (attribution on share links), separate from admin auth |
+| `photos-auth.js` | The owner's Google Photos permission: connect, encrypted token, status. Plan in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md) |
+| `photos-jobs.js`, `photos-google.js` | Sending to Google Photos: the jobs and runner API; the calls to Google and the ledger that keeps anything from going twice |
 | `applog.js` | the app log (SQLite in the DO) that the admin Logs tab reads |
 
 **Drop side**
@@ -147,9 +149,9 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 and the blocked page. `scripts/state-v3-test.mjs` covers it.
 `/s/:slug` serves `share-v3.html`: the same engine as `share.html`, plus
 `share-v3.js`, which `share.js` imports only when `data-ui="3"`, and
-`share-tools-v3.js` (View panel, album search, DOM helpers) and
+`share-tools-v3.js` (View panel, album search, DOM helpers), `link-theme-v3.js` (the owner's colours, always readable) and
 `share-zip-v3.js` (select mode, ZIP dock and job),
-`share-viewer-v3.js` + `share-viewer-tools-v3.js` + `share-viewer-parts-v3.js` (viewer chrome and `?item=`). `share-v3.css`
+`share-viewer-v3.js` + `share-viewer-tools-v3.js` + `share-viewer-parts-v3.js` (viewer chrome and `?item=`) + `share-viewer-details-v3.js` (camera details, also in the library). `share-v3.css`
 pulls `style.css` into a lower cascade layer (`v2`) because the viewer and tile
 internals keep their v2 rules until PR 6. `scripts/share-v3-test.mjs` covers it.
 
@@ -177,18 +179,18 @@ are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sor
 The index of the whole Drive is read each night (`src/library-index.js`). In between `src/library-changes.js` follows Drive's own list of changes, asked by
 `library-index-v3.js` each minute while the page is open; the page of changes is `library-changes-v3.js` with `library-changes-data-v3.js`. **A picture that fails is never proof that a file was deleted.**
 Duplicates are `library-duplicates-v3.js` with
-`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-versions-v3.js` is its other half, one photo in several sizes; the rule for that is `library-versions-data-v3.js`, which the Worker imports too. `src/library-helium.js` asks Helium which to keep. `library-saved-v3.js` keeps the last state in the browser, so that the library opens before the server answers. The top bar that leaves and returns, and the size menu, are `library-bar-v3.js`; the Refresh button is `library-refresh-v3.js`. A folder is drawn from the index first (`library-folder-data-v3.js`) and then from Drive. What stays out of the timeline is `library-hidden-v3.js` and `src/library-hidden.js`; the rule itself is `library-hidden-data-v3.js`, and each row of the index has the answer as `hid`. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-player-v3.js` lets the albums' player (`share-preview.js`, `share-viewer-video.js`, styles in `player.css`) play them: what that code needs from its page is in `share-urls.js`, so it never loads `share.js`. `library-viewer-v3.js` opens one photo or video
+`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-photos-v3.js` (`/library/photos?group=<folder>`) shows what of a folder would go to Google Photos; the rules are in `library-photos-data-v3.js`, starting and following a job in `library-photos-run-v3.js`. `library-versions-v3.js` is its other half, one photo in several sizes; the rule for that is `library-versions-data-v3.js`, which the Worker imports too. `src/library-helium.js` asks Helium which to keep. `library-saved-v3.js` keeps the last state in the browser, so that the library opens before the server answers. The top bar that leaves and returns, and the size menu, are `library-bar-v3.js`; the Refresh button is `library-refresh-v3.js`. A folder is drawn from the index first (`library-folder-data-v3.js`) and then from Drive. What stays out of the timeline is `library-hidden-v3.js` and `src/library-hidden.js`; the rule itself is `library-hidden-data-v3.js`, and each row of the index has the answer as `hid`. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-player-v3.js` lets the albums' player (`share-preview.js`, `share-viewer-video.js`, styles in `player.css`) play them: what that code needs from its page is in `share-urls.js`, so it never loads `share.js`. `library-viewer-v3.js` opens one photo or video
 (`?item=` in the address) in the albums' viewer, with the bars and Info of `library-frame-v3.js`: `page.frame` in `share-urls.js` names the frame, and styles that both pages need are in `viewer.css`. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
 the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 
 `/admin` serves `admin-v3.html` (an `/admin/...` address without a v3 screen, such as `/admin/activity`, sends itself to `?ui=2`): `admin-v3.js` (sign-in, shell, polling, live
-socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` for the list,
+socket, routes), one module per screen (`admin-home-v3.js` with `admin-live-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
 (the shares list and one share; the server side is `src/share-detail.js`),
-`admin-people-v3.js` (People, Activity, Blocked), `admin-matches-v3.js` (its Matches tab, and joining two profiles), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
+`admin-people-v3.js` (People, Activity, Blocked) with `admin-activity-v3.js` and `admin-activity-data-v3.js` (which events count, filters, cards, devices), `admin-matches-v3.js` (its Matches tab, and joining two profiles), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
 (the block dialog; what a block covers is worked out in `admin-people-data-v3.js`, no DOM,
 `scripts/admin-people-test.mjs`),
-`admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`),
+`admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`), `admin-photos-v3.js` (the Google Photos card there),
 `admin-jobs-v3.js` and `admin-log-v3.js` (System: Jobs at `/admin/pipelines`, Log at `/admin/logs`; the wording and
 the button of every job row are in `admin-jobs-data-v3.js`, no DOM, `scripts/admin-system-test.mjs`),
 `admin-previews-v3.js` (video previews at `/admin/previews`, below System; its wording is in `admin-previews-data-v3.js`, the same test),
@@ -243,6 +245,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `transcode-share-previews.yml` | 22:15 UTC + dispatch | RAW/HEIC → WebP previews **and** WebP thumbnails, 8 shards |
 | `transcode-previews.yml` | 21:30 UTC + dispatch | Video copies |
 | `transcode-images.yml` | dispatch | image-archive re-encode jobs |
+| `send-photos.yml` | dispatch | one job "To Google Photos" (`scripts/send-photos.mjs`); its log is public, so counts only |
 
 CodeRabbit also reviews every PR as a GitHub App (nothing in the repo
 configures it).

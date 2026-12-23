@@ -4,6 +4,145 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A design check of the new screens
+
+Sixteen screens were judged from pictures of sample data. What scored low is changed:
+
+- **Activity on a phone** showed one guest under six rows of filters. The kinds are now one row that scrolls, and the four lists open with "Filters", which says how many are set. On a desktop everything is on one line.
+- **To Google Photos:** the way back is above the title, and the button to connect or start is beside the choice of albums. The albums have a heading.
+- **People:** the line under a name has room, and "Blocked" is a mark beside the name, on phones too. A guest known only by the device was never marked.
+- **Smaller things:** numbers use the full width on Jobs and Video previews, bars and device facts line up, the folder picker shows its main button only when it can be pressed, the Info panel closes with an arrow, "Save offline" has its words on a phone, and the library on a phone has one search button.
+- The line beside the name on a drop page is hidden when the link does not open. The page says why.
+
+## 2026-12-23 — The last small gaps
+
+31 rows of `docs/v3/FEATURE-GAPS.md`. Three stay open: W-234, W-290 and W-336.
+
+- **"Make all now" on Video previews makes all.** It sent no number, and the server then takes 40. A run for chosen folders or videos is now as big as the choice; it was filled up to 40 with others.
+- **Jobs say more:** past runs under Thumbnails and Album lists, how many runners are finished, an album list that is not complete or older than its folder, what is running now, and a count while old previews are cleaned up. It was all in the answer of `GET /api/admin/pipelines` already.
+- **Video previews** show what the previews weigh, what was asked for, previews without a video, the speed of a run and what it just finished. The failed videos of one run can be tried again together.
+- **Image archive:** photos per kind, the largest ones, what is done before in each folder, the settings of a job and a link to its log.
+- **People:** a line under each name with opens, files, downloads, errors, devices and place, or Blocked. In Activity it is the device and the details.
+- **Guests:** the drop page says beside the name whether it is live or offline. A wrong password shakes the card of an album again, unless the device asks for less motion.
+
+## 2026-12-23 — What the code review found
+
+**Google Photos**
+
+- **Each request to Google counts once.** A run reports how many it made since it began, and the server adds the difference, so a repeated call or a lost answer no longer shifts the day's number. A file that does not fit into the day any more waits for the next one instead of failing.
+- **Stop in the middle of a batch** no longer turns its files into failures; Continue takes them again. Every change of a job looks at its state in the same write, so the nightly wake cannot undo a Stop.
+- **Two photos with one name in a batch** get different names at Google, so a lost answer cannot swap them. A file or an album counts as gone only when Google says so, not when it is busy.
+
+**Pages**
+
+- **Activity:** ranges are whole calendar days, also when the clocks change; two uploads that end together both count; the search finds the number of files that the line shows; "Most events" counts events and keeps two guests with one name apart. `/admin/activity` opens this tab.
+- **A guest's "Files viewed"** covers 90 days, like the other numbers. It used to stop at the last few hundred events.
+- **Live uploads:** files that were in Drive already are not "left", and failed ones are not "on the way".
+- **A link with its own page colour** has text in all three strengths that can be read on it, also in browsers without `light-dark()`.
+- **An upload that ends in a hidden tab** is noticed there, so the receipt shows the right time.
+- **The To Google Photos page** keeps the keyboard on the same control when it is drawn again, keeps asking after a failed refresh, and says when a folder has more than 50,000 items.
+
+## 2026-12-23 — The library's Info panel shows the camera details
+
+- **Shutter, aperture, ISO and everything else the camera wrote** are in the library's Info panel, as in an album. They were only in albums.
+- **One reader.** `fileInfo` in `src/share-media.js` answers for both; an album still hides the place when its owner said so. The panel parts moved to `share-viewer-details-v3.js`.
+- **On a phone** a folder's page no longer slides sideways, and the search bar keeps its buttons at full size.
+
+## 2026-12-23 — Folders are quicker to pick
+
+Six rows of `docs/v3/FEATURE-GAPS.md` (W-221 to W-246).
+
+- **Paste a Drive folder link or ID** in the picker, take one used lately (kept in the browser as `lhdb_recent_folders`, like the old pages), choose a row without opening it, or add several to a share in one go.
+- **The server checks a pasted folder.** `GET /api/admin/drive/folders` answers 400 with a sentence for a file, a folder that is gone, and My Drive itself. A folder that somebody shared with the owner has no visible parents; it used to be left out of the path, so it could not be chosen.
+- **Share this folder** on a new drop and in a drop's menu opens New share with the title and folder filled in. A share that was started earlier is kept, and offered, until something is changed.
+- **The new link is copied by itself** where the browser allows it.
+
+## 2026-12-23 — The lists say more, and lead to what happened
+
+Thirteen rows of `docs/v3/FEATURE-GAPS.md` (W-188 to W-238).
+
+- **Under the name of a drop or a share** are the facts that are set or happened: closing date, password, opens, upload visits, limits, files viewed, downloads, and what the index is doing. Nothing is shown for a zero. `public/admin-lists-data-v3.js` makes them, so the list and the page of a share say the same.
+- **"Views" of a share are called opens**, as for drops, because files viewed now stand next to them.
+- **View activity** in the menu of a link opens Activity for that link only. The address is `/admin/people?ui=3#drop:<slug>`, so it can be bookmarked.
+- **Home** has the totals of all time. They cover the links that still exist; a deleted link takes its numbers with it.
+- **The QR window** can copy, open and send the link, and save the code as SVG.
+- **A drop's page** shows opens, upload visits, each guest's part, and a bar for every limit that is set.
+
+## 2026-12-23 — The log says what is new
+
+Four rows of `docs/v3/FEATURE-GAPS.md` (W-352, W-353, W-356, W-357).
+
+- **Unread errors** of the last day are counted in the nav and on the Log tab, and listed by area above the log. They are asked for apart from the rows, because the rows follow the page's filter.
+- **What is read is kept in the browser** (`hd_log_read`, the name the old pages use), so marks made there still count. Another device has its own.
+- **Select** picks entries, with Shift for a range, to copy them or mark errors as read.
+
+## 2026-12-23 — Activity and guest profiles tell the whole story again
+
+Twenty rows of `docs/v3/FEATURE-GAPS.md` (W-258 to W-295).
+
+- **Activity shows one card per person and day** with what they did in one line, and every step when opened. The flat list is one press away.
+- **More counts as activity:** files viewed, uploads that started, files that could not be sent, drops that paused themselves, and the owner's own changes, which say "You". `SAY` in `public/admin-activity-data-v3.js` is the list. Progress, clicks and timing samples stay out.
+- **Filters:** person, link, days, order, and chips for opens and downloads. A drop and a share can have the same slug, so links are kept apart by kind. "Today" starts at midnight for the reader; the server's days are UTC, so one more day is asked for. The numbers above the list follow the filters.
+- **A guest's page** has their devices with network, screen, language and warnings, the drops and shares they used, and all numbers. A device that another account also uses is counted, not listed.
+- **One big upload no longer hides everybody else.** The server gives the newest 200 events of a day, and the pages write up to five measurements per file sent, so 50 files could push out every visit of that day. Measurements (`EVENT_NOISE` in `src/util.js`) now count apart, for a day, for a guest and for the newest events. The page says when a day still had more.
+- **Errors** on a guest's page also count files that could not be sent.
+
+## 2026-12-23 — Home shows live uploads in full again
+
+Seven rows of `docs/v3/FEATURE-GAPS.md` (W-251 to W-257).
+
+- **A live row** has the percentage, the speed of the last minute, every file on its way with its own bar, how many wait, and links to the drop and its Drive folder. An upload that stalled can be taken off the list here.
+- **Above the rows:** the speed of all uploads together and the files left. The nav says how many people are sending.
+- **Finished this hour** lists what arrived and what stopped half way. `GET /api/admin/overview` gives it as `recent`, so it is there before the socket is.
+- **Rows keep their place** (oldest first) and are written in place (`public/admin-live-v3.js`). They used to be sorted by the last message, so two uploads changed places every second, and a link in a row would have lost the focus.
+
+## 2026-12-23 — The drop page tells guests everything again
+
+Twelve rows of `docs/v3/FEATURE-GAPS.md`.
+
+- **The list of files stays once sending ends.** It used to disappear with the last file, and with it "Upload anyway" for files that were already in Drive and Retry for canceled ones. The receipt no longer repeats failed files in a card of its own.
+- **Progress:** percentage, speed, time left and the clock time it will be done, on phones too. A row says how much was sent, and why it waits. Skipped and canceled files no longer hold the train back.
+- **The receipt** tells how long sending took. Time between a receipt and a retry does not count.
+- **Phones** have the filters, and names get the full width of a row.
+- **The owner's colours** paint the two halves (`stationColours` in `public/link-theme-v3.js`): the page colour the board, the accent the coach. Ink, lines, buttons and warnings follow, so they can always be read. Without a choice nothing changes.
+
+## 2026-12-23 — Albums get back what the redesign dropped
+
+Eleven rows of `docs/v3/FEATURE-GAPS.md`. Most of the engine was still there and no longer connected.
+
+- **The owner's look:** accent, page colour and background picture count again (`public/link-theme-v3.js`). The page colour decides between light and dark, cards follow it, and a colour that nobody could read on it is moved until they can.
+- **Folders:** cards show photos, videos, folders, size and last change, with the hover card for the rest. Every folder above the open one is a button.
+- **View:** a slider for every tile size, five strengths of zoom on hover, sizes beside file names.
+- **Phones:** search, View and Select stay in reach and hide while scrolling down. Each photo has its download button.
+- **Header:** folder count, and days left once an album closes within two weeks.
+
+## 2026-12-23 — Folders go to Google Photos as a job run
+
+*Send* on the review page starts a GitHub job like the ones for previews. It goes on with the page closed, shows its progress there and under Jobs, and can be stopped and continued.
+
+- **Try 50 first:** the first time, a sample from all albums is the main button, because no app can delete in Google Photos.
+- **Nothing twice:** each file is noted by checksum before Google is asked to make it. When an answer is lost, the album is read before trying again. Sending the same folder later adds only what is new.
+- **No Google key on GitHub:** the Worker opens an upload address for each file and makes the items itself. The runner only moves bytes, in pieces, so long videos need no disk. Its log is public and holds counts and codes only.
+- **Originals:** everything goes as it is, except JPEGs of 10 MB and more, which become 16 megapixels when that saves at least a fifth. Date, place, camera and colours stay. HDR and motion photos are never touched.
+- **Google's limits:** at 9,000 requests a day the job waits and goes on when Google counts anew, at 08:10 UTC. That is a second cron of the Worker, which does only this. One job at a time, because Google wants one caller for each account.
+
+## 2026-12-23 — See what of a folder would go to Google Photos
+
+*To Google Photos* on every folder of the library. It is a look only: nothing is uploaded yet.
+
+- **Left out by itself:** what is kept out of the timeline, RAW files, second copies of the same file, and what Google Photos does not take. Each kind is listed with its number, so nothing disappears silently. Copies are compared inside the chosen folder only, or a photo whose kept copy is elsewhere would be missing from the album. Of two copies the one in a subfolder stays, because subfolders often say who took it.
+- **Offered, not done:** screenshots, pictures from messengers, the moving half of Live Photos, videos under 3 seconds and very small pictures go out with one press each. Any single photo too.
+- **Albums:** one for everything, one for each subfolder or one for each camera. The choice is kept on the device.
+- **Said before, not after:** photos without a date inside, too little free space in the Google account, and albums over 20,000 items.
+
+## 2026-12-23 — Google Photos can be connected
+
+The first step of sending albums to Google Photos. Settings has a card that connects, checks and disconnects. Nothing is uploaded yet. The whole plan with Google's limits is in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
+
+- **Its own permission:** the same Google client as Drive, but a separate token that can only add photos and change what this app added. It is encrypted in R2 and stays in the Worker, because the jobs run on GitHub in a public repository.
+- **The return from Google:** the admin cookie is `SameSite=Strict` and does not come along, so the callback trusts only a signed state of ten minutes and the owner's address. It shares the return address of admin sign-in, so Google Cloud needs no new one.
+- **Disconnect does not revoke:** Google may end the Drive permission of the same client with it.
+
 ## 2026-12-23 — A logo you can see, and it moves
 
 - **Larger, and one rule for all pages:** the mark is 32px with the name in capitals beside it, where it was 24px with small text. On a phone the library keeps five 44px buttons next to it.

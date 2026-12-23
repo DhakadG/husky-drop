@@ -15,6 +15,8 @@
 import { libraryApi } from "./library.js";
 import { readNightly } from "./library-index.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
+import { photosCallback, photosConnect, photosDisconnect, photosStatus } from "./photos-auth.js";
+import { photoJobs, wakePhotoJobs } from "./photos-jobs.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -124,9 +126,13 @@ import {
 
 export { LiveTracker } from "./live.js";
 
+const PHOTOS_CRON = "10 8 * * *"; // just after midnight in California, when Google counts requests anew
+
 export default {
   // Nightly cron (wrangler triggers.crons): recurring image-archive rules.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
+    if (event.cron === PHOTOS_CRON) return;
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })));
@@ -295,7 +301,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/auth/logout") return authLogout();
 
   if (m === "GET" && p === "/api/admin/auth/login") return adminAuthLogin(request, env, url);
-  if (m === "GET" && p === "/api/admin/auth/callback") return adminAuthCallback(request, env, url);
+  if (m === "GET" && p === "/api/admin/auth/callback") return (await photosCallback(env, url)) || adminAuthCallback(request, env, url);
   if (m === "POST" && p === "/api/admin/login") return adminLogin(request, env);
   if (m === "POST" && p === "/api/admin/logout") return adminLogout();
 
@@ -311,6 +317,10 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
     if (m === "GET" && p === "/api/admin/settings") return adminSettings(env);
     if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
+    if (m === "GET" && p === "/api/admin/photos") return photosStatus(env);
+    if (m === "DELETE" && p === "/api/admin/photos") return photosDisconnect(env);
+    if (m === "GET" && p === "/api/admin/photos/connect") return photosConnect(env, url);
+    if (["GET", "POST"].includes(m) && /^\/api\/admin\/photos\/jobs(\/|$)/.test(p)) return photoJobs(request, env, ctx, p.split("/").slice(5));
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);

@@ -1,5 +1,7 @@
-import { activity, ago, daily, liveRow, monthToDate, storage } from "./admin-data-v3.js";
+import { activity, ago, daily, monthToDate, storage } from "./admin-data-v3.js";
+import { allTime } from "./admin-lists-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
+import { renderLiveNow, spark } from "./admin-live-v3.js";
 import { roll } from "./motion-v3.js";
 import { jobName } from "./admin-jobs-data-v3.js";
 
@@ -7,14 +9,10 @@ import { jobName } from "./admin-jobs-data-v3.js";
 const DAYS = 30;
 const JOBS = "/admin/pipelines?ui=3";
 
-export function initials(name) {
-  const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
-  return ((a[0] || "?") + (b[0] || "")).toUpperCase();
-}
-
-function pills({ live, failed, driveDown }) {
+function pills({ live, failed, driveDown, offline }) {
   const running = live.filter((x) => x.state === "uploading").length;
   const out = [h("span", "a3-pill t-caption", h("i", "a3-dot"), driveDown ? "0 live · paused" : `${running} live`)];
+  if (offline) out.push(h("span", "a3-pill t-caption", i3("refresh"), "Live updates off, trying again"));
   if (failed?.length) {
     const link = h("a", "a3-pill is-err t-caption", i3("alert"), `${failed.length} job${failed.length === 1 ? "" : "s"} failed`, i3("chevron-right"));
     link.href = JOBS;
@@ -28,12 +26,6 @@ function tile(label, short, value, ...rest) {
   const number = h("span", "c-kpi-tile-value", value);
   roll(number, label);
   return h("div", "c-kpi-tile", h("span", "c-kpi-tile-label", h("span", "a3-wide", label), h("span", "a3-phone", short)), number, ...rest);
-}
-
-function spark(points) {
-  const max = Math.max(1, ...points.map((p) => p.v));
-  const xy = points.map((p, i) => `${(2 + (i * 176) / (points.length - 1)).toFixed(1)},${(26 - (24 * p.v) / max).toFixed(1)}`);
-  return s("svg", { class: "chart-svg", viewBox: "0 0 180 28", "aria-hidden": "true" }, s("polyline", { points: xy.join(" ") }));
 }
 
 const RETRY = "Couldn’t load. Trying again soon.";
@@ -73,42 +65,10 @@ function tiles({ overview, series, failed, driveDown }) {
   delta.classList.toggle("is-quiet", !(month.change > 0));
   return [
     tile("Delivered this month", "This month", fmtBytes(month.bytes), delta),
-    tile("Files this week", "This week", files.toLocaleString(), spark(week), h("span", `c-kpi-tile-delta a3-wide${today ? "" : " is-quiet"}`, today ? `+${today.toLocaleString()} today` : "None today")),
+    tile("Files this week", "This week", files.toLocaleString(), spark(week.map((p) => p.v)), h("span", `c-kpi-tile-delta a3-wide${today ? "" : " is-quiet"}`, today ? `+${today.toLocaleString()} today` : "None today")),
     space,
     attention,
   ];
-}
-
-// Rows are kept and updated in place: the socket sends a change every second or so.
-const rows = new Map();
-function liveList({ live, driveDown }) {
-  const listed = live.filter((x) => x.state !== "done");
-  for (const id of rows.keys()) if (!listed.some((x) => x.id === id)) rows.delete(id);
-  return listed.map((x) => {
-    let row = rows.get(x.id);
-    if (!row) {
-      const [name, dest, status, pill] = ["name", "dest", "status", "pill"].map((part) => h("span", `c-live-session-${part}`));
-      const track = h("div", "c-live-session-track", h("span", "c-live-session-fill"));
-      track.setAttribute("role", "progressbar");
-      const avatar = h("span", "c-live-session-avatar");
-      avatar.setAttribute("aria-hidden", "true");
-      const el = h("div", "c-live-session", avatar, h("div", "c-live-session-body", h("div", "c-live-session-head", name, dest), track, status), pill);
-      row = { el, avatar, name, dest, track, status, pill };
-      rows.set(x.id, row);
-    }
-    const who = x.uploader || "Guest";
-    const now = liveRow(x, Date.now(), driveDown);
-    row.avatar.textContent = initials(who);
-    row.name.textContent = who;
-    row.dest.textContent = `→ ${x.label || x.slug}`;
-    row.status.textContent = now.status;
-    row.pill.textContent = now.pill;
-    row.el.classList.toggle("is-stale", now.stale);
-    row.track.style.setProperty("--progress", `${x.pct || 0}%`);
-    row.track.setAttribute("aria-label", `${who} to ${x.label || x.slug}`);
-    row.track.setAttribute("aria-valuenow", x.pct || 0);
-    return row.el;
-  });
 }
 
 const label = (p) => new Date(`${p.day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -142,8 +102,8 @@ const fill = (id, kids, empty) => $(id).replaceChildren(...(kids.length ? kids :
 
 export function renderLive(state) {
   // Kept while nothing changed: the socket redraws every second, and a new link would lose the focus.
-  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown], () => pills(state));
-  fill("home-live", liveList(state), "Nobody is sending files right now.");
+  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown, state.offline], () => pills(state));
+  renderLiveNow(state);
 }
 
 export function renderHome(state) {
@@ -159,5 +119,7 @@ export function renderHome(state) {
   $("home-tiles").replaceChildren(...tiles(state));
   $("home-chart").replaceChildren(...chart(series, $("home-metric").value));
   fill("home-activity", activityList(state), "No activity yet.");
+  const all = allTime(overview);
+  draw($("home-total"), all, () => all.map(([icon, text]) => h("li", "", i3(icon), h("span", "", text))));
   renderLive(state);
 }

@@ -23,6 +23,7 @@
     "files": [
       "public/admin-v3.js",
       "public/admin-home-v3.js",
+      "public/admin-live-v3.js",
       "public/admin-data-v3.js",
       "public/admin-dom-v3.js",
       "public/admin-v3.css",
@@ -45,6 +46,10 @@
     "what": "/admin/people?ui=3: guests, what they did, and blocking an account with its devices.",
     "files": [
       "public/admin-people-v3.js",
+      "public/admin-activity-v3.js",
+      "public/admin-activity-data-v3.js",
+      "public/admin-lists-data-v3.js",
+      "public/admin-activity-v3.css",
       "public/admin-people-data-v3.js",
       "public/admin-matches-v3.js", "public/admin-person-v3.js",
       "public/admin-block-v3.js",
@@ -68,13 +73,13 @@
       "public/admin-images-v3.js", "public/admin-images-data-v3.js", "public/admin-images-jobs-v3.js", "public/admin-images-trial-v3.js", "public/admin-previews-v3.js", "public/admin-previews-data-v3.js", "public/admin-jobs-v3.js",
       "public/admin-jobs-data-v3.js",
       "public/admin-log-v3.js",
-      "public/admin-settings-v3.js",
+      "public/admin-settings-v3.js", "public/admin-photos-v3.js",
       "public/admin-theme-v3.js",
       "public/owner-photo-v3.js",
       "public/admin-system-v3.css",
       "src/pipelines.js", "src/runners.js",
       "src/applog.js",
-      "src/settings.js"
+      "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-google.js"
     ],
     "html": [
       "public/admin-v3.html"
@@ -96,7 +101,7 @@
       "public/library-search-data-v3.js",
       "public/library-found-v3.js",
       "public/library-index-v3.js",
-      "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/library-duplicates-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-versions-v3.js", "public/library-versions-data-v3.js", "public/library-dupe-parts-v3.js", "public/library-hidden-v3.js", "public/library-bar-v3.js", "public/library-refresh-v3.js", "public/library-empty-v3.js", "public/library-folder-data-v3.js", "public/library-saved-v3.js", "public/library-hidden-data-v3.js", "public/library-copies-v3.js", "public/library-changes-v3.js", "public/library-changes-data-v3.js",
+      "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/library-duplicates-v3.js", "public/library-photos-v3.js", "public/library-photos-run-v3.js", "public/library-photos-data-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-versions-v3.js", "public/library-versions-data-v3.js", "public/library-dupe-parts-v3.js", "public/library-hidden-v3.js", "public/library-bar-v3.js", "public/library-refresh-v3.js", "public/library-empty-v3.js", "public/library-folder-data-v3.js", "public/library-saved-v3.js", "public/library-hidden-data-v3.js", "public/library-copies-v3.js", "public/library-changes-v3.js", "public/library-changes-data-v3.js",
       "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/library-duplicates-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-player-v3.js",
       "public/library-viewer-v3.js", "public/library-frame-v3.js",
       "public/library-v3.css",
@@ -310,7 +315,7 @@
       "public/share-gallery-layout.js",
       "public/share-select.js",
       "public/share-v3.js",
-      "public/share-tools-v3.js",
+      "public/link-theme-v3.js", "public/share-tools-v3.js",
       "public/motion-v3.js",
       "public/sound-v3.js",
       "public/brand-v3.js",
@@ -367,6 +372,7 @@
       "public/share-viewer-v3.js",
       "public/share-viewer-tools-v3.js",
       "public/share-viewer-parts-v3.js",
+      "public/share-viewer-details-v3.js",
       "public/share-preview.js",
       "src/exif.js"
     ],

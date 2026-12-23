@@ -92,6 +92,13 @@
 .a3-folders li button.a3-folder:focus-visible { outline-offset: -3px; }
 .a3-folder span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .a3-folder .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.a3-folder-row { display: flex; align-items: center; border-bottom: 1px solid var(--color-border); }
+.a3-folder-row:last-child { border-bottom: 0; }
+.a3-folder-row .a3-folder { flex: 1; min-width: 0; border-bottom: 0; }
+.a3-folder-row .c-button { flex: none; min-width: 76px; }
+.a3-folder-row .c-button[aria-pressed="true"] { color: var(--color-text-2); }
+.a3-folder-nav { display: flex; align-items: center; gap: var(--space-8); }
+.a3-recent .c-filter-chip span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .a3-folder-note { display: grid; justify-items: center; gap: var(--space-12); padding: var(--space-24); }
 .a3-folders form:not(.c-dialog__actions) { display: flex; align-items: center; gap: var(--space-8); }
 .a3-folders form .d3-input { flex: 1; min-width: 0; }

@@ -56,6 +56,17 @@ export function pinInput(root, { length = 4, onComplete } = {}) {
   });
 }
 
+// The eye beside a password. The field may not exist yet, so it is asked for.
+export function showHide(eye, field) {
+  eye.addEventListener("click", () => {
+    const input = field();
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    eye.setAttribute("aria-pressed", show);
+    eye.querySelector("use").setAttribute("href", `/icons-v3.svg#${show ? "eye-off" : "eye"}`);
+  });
+}
+
 export function copyLink(button, text) {
   if (!button) return;
   const wrap = button.closest('.c-copy-link');

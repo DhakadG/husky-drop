@@ -81,7 +81,7 @@ export function installView() {
   syncFilter();
   syncSize();
   filter.addEventListener("change", syncFilter);
-  range.addEventListener("input", syncSize);
+  range.addEventListener("sized", syncSize);
   $("v3-show").addEventListener("change", (e) => drive("filter", e.target.value));
   $("v3-size").addEventListener("change", (e) => {
     const land = glide(document.querySelectorAll(".g-card"));
@@ -98,10 +98,10 @@ export function installView() {
     paintNames();
   });
 
-  // A stored Subtle/Medium/Large from the v2 menu reads as On and stays until touched.
-  $("v3-zoom").value = $("hover-zoom").value === "off" ? "off" : "auto";
+  $("v3-zoom").value = $("hover-zoom").value;
   $("v3-zoom").addEventListener("change", () => drive("hover-zoom", $("v3-zoom").value));
 
+  $("view-top").addEventListener("click", () => $("gallery-tools-toggle").click());
   $("view-scrim").addEventListener("click", () => $("gallery-tools-close").click());
   dragSheet($("gallery-tools-sheet"), () => $("gallery-tools-close").click());
   // The phone sheet covers the page, so Tab stays inside it.

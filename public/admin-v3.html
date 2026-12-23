@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/admin-drops-v3.css" />
 <link rel="stylesheet" href="/admin-shares-v3.css" />
 <link rel="stylesheet" href="/admin-people-v3.css" />
+<link rel="stylesheet" href="/admin-activity-v3.css" />
 <link rel="stylesheet" href="/admin-system-v3.css" />
 <link rel="stylesheet" href="/admin-media-v3.css" />
 <link rel="stylesheet" href="/admin-form-v3.css" />
@@ -41,7 +42,7 @@
       <details class="a3-token">
         <summary><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><span>Use an admin token</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
         <form id="token-form">
-          <input id="token" type="password" autocomplete="current-password" aria-label="Admin token" required />
+          <span class="d3-input"><input id="token" type="password" autocomplete="current-password" aria-label="Admin token" required /><button type="button" class="d3-eye" id="token-eye" aria-pressed="false" aria-label="Show the token"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg></button></span>
           <button class="c-button is-secondary" id="token-go" type="submit">Sign in</button>
         </form>
       </details>
@@ -56,11 +57,11 @@
     <div class="c-rail-brand"><a class="d3-brand" href="/admin?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></div>
     <ul class="c-rail-list">
       <li><a class="c-rail-link" href="/library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
-      <li><a class="c-rail-link" href="/admin?ui=3" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" data-dot="home" hidden><span class="a3-sr">Uploads are running</span></span></a></li>
+      <li><a class="c-rail-link" href="/admin?ui=3" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot is-count" data-dot="home" hidden><b></b><span class="a3-sr"> sending files now</span></span></a></li>
       <li><a class="c-rail-link" href="/admin/links?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
       <li><a class="c-rail-link" href="/admin/shares?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
       <li><a class="c-rail-link" href="/admin/people?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
-      <li><a class="c-rail-link" href="/admin/pipelines?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></a></li>
+      <li><a class="c-rail-link" href="/admin/pipelines?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><b></b><span class="a3-sr"> Something needs attention</span></span></a></li>
     </ul>
     <div class="c-rail-spacer"></div>
     <div class="c-rail-footer">
@@ -106,10 +107,11 @@
         <div class="a3-pills" id="home-pills"></div>
         <div class="a3-tiles" id="home-tiles"></div>
         <div class="a3-cols">
-          <section aria-labelledby="live-title"><h2 class="t-heading" id="live-title">Live now</h2><div class="a3-live" id="home-live"></div></section>
+          <section aria-labelledby="live-title"><div class="a3-live-head"><h2 class="t-heading" id="live-title">Live now</h2><span class="t-caption" id="home-live-sum"></span></div><div class="a3-live" id="home-live"></div><div class="a3-panel a3-activity a3-done" id="home-done" hidden><h3 class="t-label">Finished this hour</h3><ul id="home-done-list"></ul></div></section>
           <section class="a3-panel" aria-labelledby="chart-title"><div class="m3-head"><h2 class="t-heading" id="chart-title">Last 30 days</h2><select class="a3-select c-pick" id="home-metric" aria-label="Show in the chart"><option value="bytes"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Received</option><option value="files"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg>Files</option><option value="sessions"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People uploading</option><option value="opens"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg>Drop page opens</option><option value="shareOpens"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Album opens</option><option value="downloads"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Downloads</option></select></div><div id="home-chart"></div></section>
         </div>
-        <section class="a3-panel a3-activity" aria-labelledby="act-title"><h2 class="t-heading" id="act-title">Recent activity</h2><ul id="home-activity"></ul></section>
+        <section class="a3-panel a3-activity" aria-labelledby="act-title"><div class="m3-head"><h2 class="t-heading" id="act-title">Recent activity</h2><a class="j3-link t-body-small" href="/admin/people?ui=3#activity">See all</a></div><ul id="home-activity"></ul></section>
+        <section class="a3-alltime" aria-labelledby="total-title"><h2 class="t-heading" id="total-title">All time</h2><ul class="p3-stats" id="home-total"></ul></section>
       </div>
     </div>
 
@@ -167,6 +169,7 @@
         <div class="a3-facts" id="drop-facts"></div>
         <div id="drop-notice"></div>
         <div class="a3-stats" id="drop-stats"></div>
+        <ul class="a3-limits" id="drop-limits" aria-label="Limits"></ul>
         <div class="c-tabs" role="tablist" aria-label="Drop details" id="drop-tabs">
           <button type="button" role="tab" id="tab-uploads" aria-controls="panel-uploads" aria-selected="true">Uploads <span class="c-tabs__count t-micro" id="drop-files"></span></button>
           <button type="button" role="tab" id="tab-sessions" aria-controls="panel-sessions" aria-selected="false" tabindex="-1">Sessions</button>
@@ -174,7 +177,7 @@
         </div>
         <section id="panel-uploads" role="tabpanel" aria-labelledby="tab-uploads">
           <div class="a3-tools" id="up-tools" hidden><div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="up-q" placeholder="Search files or people" aria-label="Search files or people" autocomplete="off" /></div></div>
-            <select class="a3-select c-pick" id="up-sort" aria-label="Sort files"><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest first</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest first</option><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option></select>
+            <select class="a3-select c-pick" id="up-sort" aria-label="Sort files"><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest first</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>Oldest first</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest first</option><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option></select>
           </div>
           <div class="a3-people" id="up-list"></div>
           <p class="a3-empty t-caption" id="up-note"></p>
@@ -195,10 +198,17 @@
         <a class="c-icon-button a3-phone" href="/library" aria-label="Library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg></a>
         <a class="c-button is-primary is-s a3-new" href="/admin/create/share?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#plus"/></svg><span>New share</span></a>
       </header>
+      <fieldset class="a3-seg" id="shares-filter" hidden>
+        <legend class="a3-sr">Show</legend>
+        <label><input type="radio" name="shares-filter" value="all" checked />All</label>
+        <label><input type="radio" name="shares-filter" value="open" />Open</label>
+        <label><input type="radio" name="shares-filter" value="paused" />Paused</label>
+        <label><input type="radio" name="shares-filter" value="ended" />Ended</label>
+      </fieldset>
       <div class="a3-table a3-wait" id="shares-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
       <table class="a3-table" id="shares-table" hidden>
         <caption class="a3-sr">Shares</caption>
-        <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col" class="num">Files</th><th scope="col" class="num">Views</th><th scope="col">Access</th><th class="a3-act"><span class="a3-sr">Actions</span></th></tr></thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col" class="num">Files</th><th scope="col" class="num">Opens</th><th scope="col">Access</th><th class="a3-act"><span class="a3-sr">Actions</span></th></tr></thead>
         <tbody id="shares-rows"></tbody>
         <tfoot><tr><td colspan="6" id="shares-count"></td></tr></tfoot>
       </table>
@@ -247,7 +257,15 @@
         <button type="button" role="tab" id="tab-blocked" aria-controls="panel-blocked" aria-selected="false" tabindex="-1">Blocked</button>
         <button type="button" role="tab" id="tab-matches" aria-controls="panel-matches" aria-selected="false" tabindex="-1">Matches <span class="c-tabs__count t-micro" id="people-matches"></span></button>
         </div>
-        <div class="p3-chips" id="people-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-chip="all" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-chip="uploads" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Uploads</button><button type="button" class="c-filter-chip" data-chip="views" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg>Views</button><button type="button" class="c-filter-chip" data-chip="problems" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Problems</button></div>
+        <div class="p3-bar">
+        <div class="p3-chips" id="people-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-chip="all" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-chip="uploads" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Uploads</button><button type="button" class="c-filter-chip" data-chip="opens" data-on="activity" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg>Opens</button><button type="button" class="c-filter-chip" data-chip="views" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Views</button><button type="button" class="c-filter-chip" data-chip="downloads" data-on="activity" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Downloads</button><button type="button" class="c-filter-chip" data-chip="problems" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Problems</button></div><select class="a3-select c-pick" id="people-sort" aria-label="Sort people"><option value="last"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>Last seen</option><option value="files"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>Sent the most</option><option value="views"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Viewed the most</option><option value="problems"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Most errors</option></select>
+        <div class="p3-tools" id="act-tools" role="group" aria-label="Filter activity" hidden>
+          <button type="button" class="c-button is-secondary is-s" id="act-more" aria-expanded="false" aria-controls="act-picks"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><span>Filters</span></button>
+          <div class="p3-picks" id="act-picks"><select class="a3-select c-pick" id="act-days" aria-label="Days"><option value="1"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>Today</option><option value="3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>3 days</option><option value="7"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>7 days</option><option value="14"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>14 days</option><option value="0"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg>All loaded days</option></select><select class="a3-select c-pick" id="act-person" aria-label="Person"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>Everyone</option></select><select class="a3-select c-pick" id="act-link" aria-label="Link"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg>Every link</option><option value="drops"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Drops</option><option value="shares"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Shares</option><option value="you"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>What you did</option></select><select class="a3-select c-pick" id="act-sort" aria-label="Sort"><option value="newest"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest first</option><option value="oldest"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest first</option><option value="most"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chart"/></svg>Most events</option></select></div>
+          <button type="button" class="c-button is-ghost is-s" id="act-clear" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg>Clear filters</button>
+          <span class="p3-as" id="act-as" role="group" aria-label="Show as"><button type="button" class="c-icon-button" data-as="visits" aria-label="One card per person" title="One card per person" aria-pressed="true"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></button><button type="button" class="c-icon-button" data-as="list" aria-label="List" title="List" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg></button><button type="button" class="c-icon-button" id="act-refresh" aria-label="Refresh" title="Refresh"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button></span>
+        </div>
+        </div>
         <section id="panel-people" role="tabpanel" aria-labelledby="tab-people"></section>
         <section id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden></section>
         <section id="panel-blocked" role="tabpanel" aria-labelledby="tab-blocked" hidden></section>
@@ -268,7 +286,12 @@
         <div class="p3-sub" id="person-sub"></div>
         <div class="p3-tiles" id="person-tiles"></div>
         <section class="a3-panel p3-same" id="person-same" aria-label="Same person" hidden></section>
-        <section class="a3-panel a3-activity p3-events" aria-label="What they did"><ul id="person-events"></ul></section>
+        <section class="p3-devices" aria-labelledby="devices-title"><h2 class="t-heading" id="devices-title">Devices</h2><ul id="person-devices"></ul><p class="t-body-small" id="person-shared" hidden></p></section>
+        <div class="p3-used">
+          <section class="a3-panel a3-activity" aria-labelledby="used-drops"><h2 class="t-label" id="used-drops">Drops used</h2><ul id="person-drops"></ul></section>
+          <section class="a3-panel a3-activity" aria-labelledby="used-shares"><h2 class="t-label" id="used-shares">Shares opened</h2><ul id="person-shares"></ul></section>
+        </div>
+        <section class="a3-panel a3-activity p3-events" aria-labelledby="did-title"><h2 class="t-label" id="did-title">What they did</h2><ul id="person-events"></ul></section>
       </div>
       <div class="a3-drop-acts" id="person-acts"></div>
     </div>
@@ -281,7 +304,7 @@
         <button type="button" class="c-icon-button" id="jobs-refresh" aria-label="Check again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="a3-table a3-wait" id="jobs-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="jobs-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t check the jobs</h2><p class="t-body-small">They keep running. Only this page couldn’t load.</p><button type="button" class="c-button is-secondary" id="jobs-retry">Try again</button></div>
         <div class="a3-stats j3-totals" id="jobs-totals" hidden></div>
@@ -290,7 +313,7 @@
           <section aria-labelledby="jobs-lists"><h2 class="t-heading" id="jobs-lists">Album lists</h2><p class="t-caption">Arukura keeps a list of the files in each album, so guests see it at once.</p><ul class="j3-list" id="jobs-albums"></ul><p class="t-caption" id="jobs-ended"></p></section>
           <section aria-labelledby="jobs-past"><h2 class="t-heading" id="jobs-past">Last runs</h2><p class="t-caption">Previews are made by runs on GitHub.</p><ul class="j3-list" id="jobs-runs"></ul></section>
         </div>
-        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
+        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span> ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
       </div>
     </div>
 
@@ -395,14 +418,16 @@
         <button type="button" class="c-button is-secondary is-s a3-wide" id="log-csv" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Export</button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <div class="l3-alerts" id="log-alerts" role="group" aria-label="Unread errors" hidden></div>
         <div class="l3-tools"><div class="p3-chips" id="log-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-level="" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-level="warn" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Warnings</button><button type="button" class="c-filter-chip" data-level="error" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>Errors</button></div>
-          <span class="l3-pick"><select class="a3-select c-pick l3-area-pick" id="log-area" aria-label="Show entries from"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Everything</option><option value="client"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg>Guest devices</option><option value="drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg>Drive</option><option value="email"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg>Email</option><option value="library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Library</option><option value="images"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg>Image archive</option><option value="people"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People</option><option value="previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Video previews</option><option value="rules"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>Image rules</option><option value="share-index"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share index</option><option value="share-previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Thumbnails</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></span></div>
+          <span class="l3-pick"><select class="a3-select c-pick l3-area-pick" id="log-area" aria-label="Show entries from"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Everything</option><option value="client"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg>Guest devices</option><option value="drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg>Drive</option><option value="email"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg>Email</option><option value="library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Library</option><option value="images"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg>Image archive</option><option value="people"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People</option><option value="previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Video previews</option><option value="rules"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>Image rules</option><option value="share-index"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share index</option><option value="share-previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Thumbnails</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></span><button type="button" class="c-button is-secondary is-s" id="log-pick" aria-pressed="false" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Select</button></div>
         <div class="a3-table a3-wait" id="log-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="log-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg></span><h2 class="t-heading">Nothing here</h2><p class="t-body-small">No entries match. The log keeps the newest 3,000.</p></div>
         <ul class="l3-list" id="log-list" hidden></ul>
         <div class="l3-trouble t-body-small" id="log-trouble" role="status" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span id="log-trouble-text"></span><button type="button" class="c-button is-ghost is-s" id="log-again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Retry</button></div>
         <button type="button" class="c-button is-secondary" id="log-older" hidden>Load older</button>
+        <div class="a3-bulk" id="log-bulk" role="toolbar" aria-label="Selected entries" hidden><span id="log-count" role="status"></span><button type="button" data-log="all"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>All</button><button type="button" data-log="copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy</button><button type="button" data-log="read"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Mark read</button><button type="button" data-log="stop" class="a3-bulk-x" aria-label="Stop selecting"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
       </div>
     </div>
 
@@ -413,7 +438,7 @@
         <button type="submit" form="settings-form" class="c-button is-primary" id="settings-save" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Save</button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
         <section class="a3-panel x3-drive" id="settings-drive" hidden>
           <span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
           <div><h2 class="t-heading">Google Drive is disconnected</h2><p class="t-body-small">Guests see “Uploads are paused” and galleries don’t load until you reconnect. Nothing has been lost.</p>
@@ -430,6 +455,7 @@
           <div class="x3-side">
             <section class="a3-panel x3-part"><h2 class="t-heading">Defaults for new shares</h2><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Show photo location</span><span class="c-switch"><input type="checkbox" role="switch" name="showLocation" /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span>Allow ZIP downloads</span><span class="c-switch"><input type="checkbox" role="switch" name="allowZip" /><span class="c-switch-track"></span></span></label><p class="a3-hint t-caption">Shares you already made keep their own setting.</p></section>
             <section class="a3-panel x3-part"><h2 class="t-heading">This admin</h2><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#moon"/></svg><span>Dark when the device is dark</span><span class="c-switch"><input type="checkbox" role="switch" name="dark" /><span class="c-switch-track"></span></span></label><label class="a3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume"/></svg><span>Sounds on this device</span><span class="c-switch"><input type="checkbox" role="switch" data-sound="on" /><span class="c-switch-track"></span></span></label></section>
+            <section class="a3-panel x3-part"><h2 class="t-heading">Google Photos</h2><div id="settings-photos" class="x3-part" aria-live="polite"><p class="a3-hint t-caption">Asking Google…</p></div></section>
           </div>
         </form>
       </div>
@@ -437,11 +463,11 @@
   </main>
 
   <nav class="c-tab-bar" aria-label="Admin sections">
-    <a href="/admin?ui=3" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" data-dot="home" hidden><span class="a3-sr">Uploads are running</span></span></span><span>Home</span></a>
+    <a href="/admin?ui=3" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot is-count" data-dot="home" hidden><b></b><span class="a3-sr"> sending files now</span></span></span><span>Home</span></a>
     <a href="/admin/links?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
     <a href="/admin/shares?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
     <a href="/admin/people?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
-    <a href="/admin/pipelines?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></span><span>System</span></a>
+    <a href="/admin/pipelines?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><b></b><span class="a3-sr"> Something needs attention</span></span></span><span>System</span></a>
   </nav>
 </div>
 <div class="c-menu a3-row-menu" id="row-menu" popover></div>
@@ -462,9 +488,9 @@
 <dialog class="c-dialog a3-qr" id="qr" aria-labelledby="qr-title">
   <h2 class="c-dialog__title t-heading" id="qr-title"></h2>
   <div id="qr-code"></div>
-  <p class="t-caption" id="qr-url"></p>
+  <div class="a3-qr-link" id="qr-link"></div>
   <label class="d3-field" id="qr-pin-row"><span class="t-label">PIN or password on the poster (optional)</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><input id="qr-pin" type="text" maxlength="60" autocomplete="off" /></span></label>
-  <form method="dialog" class="a3-qr-acts"><a class="c-button is-secondary" id="qr-save"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download PNG</a><button type="button" class="c-button is-primary" id="qr-print" autofocus><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#printer"/></svg>Print poster</button><button type="submit" class="c-dialog__btn a3-qr-x" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
+  <form method="dialog" class="a3-qr-acts"><a class="c-button is-secondary" id="qr-save"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Save PNG</a><a class="c-button is-secondary" id="qr-svg"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Save SVG</a><button type="button" class="c-button is-primary" id="qr-print" autofocus><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#printer"/></svg>Print poster</button><button type="submit" class="c-dialog__btn a3-qr-x" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
 </dialog>
 <section id="poster" class="a3-poster"></section>
 <dialog class="c-dialog m3-trial" id="trial" aria-labelledby="trial-title">
@@ -479,8 +505,10 @@
 </dialog>
 <dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
   <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
-  <nav aria-label="Folder path"><ol id="folders-path"></ol></nav>
-  <ul id="folders-list" tabindex="-1" aria-live="polite"></ul>
+  <form id="folders-paste"><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><input id="folders-link" type="text" placeholder="Paste a Drive folder link or ID" aria-label="Drive folder link or ID" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit">Open</button></form>
+  <div class="p3-chips a3-recent" id="folders-recent" role="group" aria-label="Folders used lately" hidden></div>
+  <nav class="a3-folder-nav" aria-label="Folder path"><button type="button" class="c-icon-button is-s" id="folders-up" aria-label="Up one folder" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></button><ol id="folders-path"></ol></nav>
+  <ul id="folders-list" tabindex="-1" aria-live="polite" autofocus></ul>
   <form id="folders-new"><div class="d3-input"><input id="folders-name" type="text" maxlength="120" placeholder="New folder in here" aria-label="New folder in here" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Make</button></form>
   <p class="a3-err t-caption" id="folders-err" role="alert"></p>
   <form method="dialog" class="c-dialog__actions"><button type="submit" value="auto" class="c-button is-ghost is-s" id="folders-auto">Make one for me</button><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary" id="folders-ok" disabled>Choose</button></form>

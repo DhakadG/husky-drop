@@ -47,56 +47,13 @@ export function lastThing(p, view = "all") {
 }
 
 const VIEWS = { all: () => true, uploads: (p) => p.links.some((l) => l.files), views: (p) => p.shares.length > 0, problems: (p) => !!p.problem };
-export function peopleRows(people, { view = "all", q = "" } = {}) {
+const SORTS = { last: (a, b) => b.at - a.at, files: (a, b) => b.p.bytes - a.p.bytes || b.p.uploads - a.p.uploads, views: (a, b) => b.p.views - a.p.views || b.p.shareOpens - a.p.shareOpens, problems: (a, b) => b.p.errors - a.p.errors };
+export function peopleRows(people, { view = "all", q = "", sort = "last" } = {}) {
   const find = q.trim().toLowerCase();
   return people
     .filter((p) => VIEWS[view](p) && [...p.emails, ...p.names, ...p.places, ...p.links.map((l) => l.label), ...p.shares.map((s) => s.label), nameOf(p)].some((v) => v.toLowerCase().includes(find)))
     .map((p) => ({ p, ...lastThing(p, view) }))
-    .sort((a, b) => b.at - a.at);
-}
-
-// ---- Activity ----
-
-// "file" is written when files are safe in Drive, once per batch, so batches of
-// one upload are added up. "sessionclose" says the same thing and is left out.
-const SAY = {
-  file: (e) => ["uploads", "upload", `Sent ${plural(e.n || 1, "file")}`, "drop"],
-  open: () => ["views", "eye", "Opened", "drop"],
-  "share-open": () => ["views", "eye", "Viewed", "share"],
-  "share-dl": (e) => ["views", "download", e.f ? `Downloaded ${e.f}` : "Downloaded", "share"],
-  lock: (e) => ["problems", "alert", e.s ? problemText("lock") : "Wrong admin token", ""],
-  "global-lock": () => ["problems", "alert", "Wrong passwords from many places", ""],
-  clienterror: () => ["problems", "alert", problemText("clienterror"), "drop"],
-};
-
-export function feed(events, { view = "all", q = "", people = new Map(), names = new Map() } = {}) {
-  const batches = new Map();
-  const out = [];
-  for (const e of events) {
-    if (!SAY[e.t]) continue;
-    const batch = e.t === "file" && e.si && batches.get(`${e.si}\n${e.s}\n${e.k}`);
-    if (batch) {
-      batch.n += e.n || 1;
-      continue;
-    }
-    const own = { ...e, n: e.n || (e.t === "file" ? 1 : 0) };
-    if (e.t === "file" && e.si) batches.set(`${e.si}\n${e.s}\n${e.k}`, own);
-    out.push(own);
-  }
-  const find = q.trim().toLowerCase();
-  const rows = [];
-  for (const e of out) {
-    const [kind, icon, what, of] = SAY[e.t](e);
-    if (view !== "all" && kind !== view) continue;
-    const p = people.get(e.k);
-    const who = p ? nameOf(p) : e.e || e.u || (e.c?.l ? `Unknown · ${e.c.l.split(",")[0]}` : "Unknown");
-    const where = e.l || names.get(`${of || "drop"}:${e.s}`) || names.get(`share:${e.s}`) || e.s || "";
-    if (![who, what, where].some((v) => v.toLowerCase().includes(find))) continue;
-    const last = rows.at(-1);
-    if (last && last.key === (e.k || "") && last.who === who && last.what === what && last.where === where && e.t !== "file") last.times += 1;
-    else rows.push({ key: e.k || "", page: !!p, who, icon, what, where, slug: e.s || "", of, at: e.at, times: 1, on: [e.c?.o, e.c?.l?.split(",")[0]].filter(Boolean).join(" · ") });
-  }
-  return rows;
+    .sort((a, b) => SORTS[sort](a, b) || b.at - a.at);
 }
 
 // The server's day rows are UTC and `before` is not included, so today needs tomorrow's date.
@@ -135,6 +92,14 @@ export function blockTargets(key, emails, { sessions = [], events = [] }) {
   const items = [...[...mine].map((value) => ({ kind: "email", value })), ...list.filter((d) => d.did).map((d) => ({ kind: "device", value: d.did })), ...[...new Set(list.map((d) => d.fp).filter(Boolean))].map((value) => ({ kind: "fp", value }))];
   return { emails: [...mine], devices: list, shared, items };
 }
+
+// Under a guest's name: what they did in 90 days, on what and from where.
+const some = (n, word) => n > 0 && plural(n, word);
+export const facts = (p) => [some(p.dropOpens + p.shareOpens, "open"), p.uploads > 0 && `${plural(p.uploads, "file")} sent`, p.looked > 0 && `${plural(p.looked, "file")} viewed`, some(p.downloads, "download"), some(p.errors, "error"), some(p.devices?.length, "device"), p.places?.[0]].filter(Boolean).join(" · ");
+export const isBlocked = (p, bans) => {
+  const mine = [p.key.replace(/^\w+:/, ""), ...p.emails, ...(p.devices || []).map((d) => d.id)].map((id) => id.toLowerCase());
+  return (bans || []).some((b) => mine.includes(b.value.toLowerCase()));
+};
 
 export const covers = (emails, devices) => [devices && plural(devices, "device"), emails && (emails === 1 ? "email" : `${emails} emails`)].filter(Boolean).join(" · ");
 

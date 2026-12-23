@@ -3,8 +3,8 @@
 /* The chosen chip is dark on this page in the design. */
 .p3-chips .c-filter-chip[aria-pressed="true"] { border-color: var(--color-text) !important; background: var(--color-text) !important; color: var(--color-surface) !important; }
 .p3-table { table-layout: fixed; }
-.p3-table .is-who { width: 28%; }
-.p3-table .is-what { width: 27%; }
+.p3-table .is-who { width: 36%; }
+.p3-table .is-what { width: 22%; }
 .p3-table :is(.is-when, .is-since) { width: 115px; }
 .p3-table .is-blocked { width: 170px; }
 .p3-table .p3-when { color: var(--color-text-2); }
@@ -13,6 +13,10 @@
 .p3-table.is-blocked .a3-act { width: 130px; }
 .p3-table .a3-with-tile > .c-avatar { flex: none; }
 .p3-table .a3-name, .p3-table .p3-reason, .p3-table .a3-fact > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p3-facts { color: var(--color-text-2); white-space: normal; }
+.p3-named { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.p3-tag { display: inline-flex; flex: none; align-items: center; gap: var(--space-4); padding: 0 var(--space-8); border-radius: var(--radius-pill); background: var(--color-err-bg); color: var(--color-err); }
+.p3-tag .ico3 { width: 12px; height: 12px; }
 .p3-table .a3-fact { max-width: 100%; font: inherit; }
 .p3-table .a3-fact .ico3 { flex: none; width: 16px; height: 16px; }
 .p3-table .p3-what .a3-fact { color: var(--color-text); }
@@ -34,7 +38,7 @@
 #person-view { position: relative; }
 #person-acts { position: absolute; top: var(--space-24); right: var(--space-32); min-height: 52px; }
 #person-view .a3-head { padding-right: 130px; }
-.p3-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
+.p3-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-12); }
 .p3-tiles .c-kpi-tile { width: auto; min-width: 0; }
 .p3-events li + li { border-top: 0; }
 .p3-events .ico3 { color: var(--color-text-2); }
@@ -53,6 +57,7 @@
   .p3-table tbody .p3-who { grid-area: 1 / 1 / 2 / 4; }
   .p3-table tbody .p3-who .a3-with-tile { height: 22px; }
   .p3-table tbody .p3-who .c-avatar { align-self: start; }
+  .p3-table .p3-facts { display: none; }
   .p3-table tbody .p3-when { grid-area: 1 / 4; font-size: 13px; text-align: right; }
   .p3-table tbody .p3-what { grid-area: 2 / 2; min-width: 0; }
   .p3-table tbody .p3-where { grid-area: 2 / 3 / 3 / 5; display: flex; min-width: 0; margin-left: -7px; }

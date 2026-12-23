@@ -140,7 +140,6 @@ body[data-phase]:not([data-phase="ready"]) .d3-hint-keep { order: 2; }
   .d3-ring-track, .d3-ring-fill { stroke-width: 6; }
   .d3-up-count { font: 600 24px/30px var(--font-sans); letter-spacing: -0.48px; }
   .d3-up-text { gap: var(--space-2); }
-  .d3-up-speed { display: none; }
   .d3-up-actions { display: contents; }
   #pause-all { width: 36px; height: 36px; align-self: center; border-radius: var(--radius-control); padding: 0; font-size: 0; gap: 0; border: 0; background-color: var(--color-surface-2); }
   #pause-all { grid-area: 1 / 3; }
@@ -148,7 +147,6 @@ body[data-phase]:not([data-phase="ready"]) .d3-hint-keep { order: 2; }
   .d3-progress-card:has(#add-more-folder:not(.hidden)) #add-more-files { grid-column: 1 / 3; }
   #add-more-folder { grid-column: 3 / -1; }
   .d3-up-cancel { position: static; grid-area: 1 / 4; }
-  .d3-files-head, .d3-hint-keep { display: none; }
   /* Phone: the list and its summary lines share one card. */
   .d3-files { gap: 0; padding: var(--space-4) var(--space-16) var(--space-8); border-radius: var(--radius-card); background-color: var(--color-surface); border: 1px solid var(--color-border); }
   .d3-list { padding: 0; max-height: none; border: 0; border-radius: 0; background-color: transparent; }

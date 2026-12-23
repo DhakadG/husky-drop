@@ -11,6 +11,7 @@ import { getAllShares } from "./share-admin.js";
 import { loadJobs as loadIndexJobs, loadFiles, statsPointerKey } from "./share-index.js";
 import { sharePreviewIndex, wantsPreview } from "./share-previews.js";
 import { previewIndex } from "./previews.js";
+import { photoJobsNow } from "./photos-jobs.js";
 import { loadJobs as loadImageJobs, publicJob } from "./images.js";
 
 const THUMB_RUNS_KEY = "share-thumbs:runs";
@@ -18,7 +19,7 @@ const THUMB_RUNS_KEY = "share-thumbs:runs";
 // each one writes its own key and readers merge them.
 const THUMB_DELTA = "share-thumbs:shard:";
 const ORPHANS_KEY = "media:orphans:last";
-const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive" };
+const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive", "send-photos.yml": "google-photos" };
 
 async function gh(env, path, init = {}) {
   if (!env.GITHUB_TOKEN) return null;
@@ -74,7 +75,7 @@ async function githubRuns(env) {
 
 export async function pipelinesOverview(env) {
   const shares = (await getAllShares(env)).filter((s) => s.mode === "gallery");
-  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs, off] = await Promise.all([
+  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs, off, photos] = await Promise.all([
     loadIndexJobs(env),
     sharePreviewIndex(env),
     previewIndex(env),
@@ -84,6 +85,7 @@ export async function pipelinesOverview(env) {
     env.KV.get("changes:cursor", "json"),
     githubRuns(env),
     runnersOff(env),
+    photoJobsNow(env),
   ]);
   // Share index: pointer + live cursor per share.
   const shareRows = [];
@@ -138,6 +140,7 @@ export async function pipelinesOverview(env) {
     sharePreviews: { indexed: Object.keys(previewsIdx.files).length - skipped, keptOriginal: skipped, pending: pendingPreviews, runs: previewsIdx.runs.slice(0, 10) },
     shareThumbs: { runs: (thumbRuns?.runs || []).slice(0, 10), files: totalFiles, note: "pending is unknown until a run lists it; a run skips files already WebP (204)" },
     videoPreviews: { indexed: Object.keys(videoIdx.files).length, failed: Object.keys(videoIdx.failed).length, runs: videoIdx.runs.slice(0, 5), queue: videoIdx.queue },
+    photos: photos.jobs.find((j) => ["running", "waiting"].includes(j.status)) || photos.jobs[0] || null,
     images: { active: publicJob(imageJobs.find((j) => ["running", "pausing", "paused", "queued"].includes(j.status)) || null), last: publicJob(imageJobs.find((j) => ["done", "cancelled", "undone"].includes(j.status)) || null) },
     changes: { checkedAt: changes?.checkedAt || 0, anchored: !!changes?.pageToken, windowSec: Number(env.CHANGE_WINDOW_SEC) || 300, reanchoredAt: changes?.reanchoredAt || 0 },
     orphans: orphans || null,

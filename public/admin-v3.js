@@ -1,12 +1,12 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { createDone, hasDraft, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
-import { mergeLive } from "./admin-data-v3.js";
+import { initials, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { failedJobs } from "./admin-jobs-data-v3.js";
 import { openJobs, renderJobs } from "./admin-jobs-v3.js";
-import { loadLog, renderLog } from "./admin-log-v3.js";
+import { loadAlerts, loadLog, onRead, renderLog, unread } from "./admin-log-v3.js";
 import { applySettings, keepSaved, openSettings, renderSettings } from "./admin-settings-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
@@ -15,9 +15,10 @@ import { openImages, renderImages } from "./admin-images-v3.js";
 import { openPreviews, previewsMessage, renderPreviews } from "./admin-previews-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
-import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
+import { showHide } from "./v3-inputs.js";
 import { enter } from "./motion-v3.js";
 
 // The v3 admin shell (/admin): sign-in, navigation, the live socket and
@@ -63,6 +64,7 @@ function match(path) {
   if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
   if (/^\/admin\/images\/?$/.test(path)) return { view: "images" };
   if (/^\/admin\/previews\/?$/.test(path)) return { view: "previews" };
+  if (/^\/admin\/activity\/?$/.test(path)) return { view: "people", tab: "activity" };
   if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
   if (/^\/admin\/settings\/?$/.test(path)) return { view: "settings" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
@@ -86,7 +88,7 @@ function show(focus) {
   document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
   if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
   if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
-  if (route.view === "people") openPeople(state, go);
+  if (route.view === "people") openPeople(state, go, route.tab);
   if (route.view === "jobs") openJobs(state, redraw, go);
   if (route.view === "images") openImages();
   if (route.view === "previews") openPreviews();
@@ -100,8 +102,8 @@ function show(focus) {
   page.querySelector("h1").focus({ preventScroll: true });
 }
 
-function go(path) {
-  history.pushState(null, "", path + location.search);
+function go(path, hash = "") {
+  history.pushState(null, "", path + location.search + hash);
   show(true);
 }
 
@@ -111,7 +113,7 @@ document.addEventListener("click", (event) => {
   const url = new URL(a.href);
   if (url.origin !== location.origin || url.searchParams.get("ui") !== "3" || !match(url.pathname)) return;
   event.preventDefault();
-  go(url.pathname);
+  go(url.pathname, url.hash);
 });
 addEventListener("popstate", () => on && show(true));
 
@@ -171,13 +173,20 @@ function renderShell() {
   $("rail-drive").parentElement.classList.toggle("is-err", driveDown);
   $("drive-banner").hidden = !driveDown || bannerClosed;
   if (!driveDown) bannerClosed = false;
-  const live = state.live.some((x) => x.state === "uploading");
+  const live = state.live.filter((x) => x.state === "uploading").length;
+  const errors = unread().length;
+  const news = errors ? `${errors} unread ${errors === 1 ? "error" : "errors"}` : "";
+  const wrong = [driveDown && "Drive is disconnected", failed?.length && "A job failed", news].filter(Boolean).join(". ");
+  const dots = { home: [driveDown ? 0 : live, `${live} sending files now`], system: [errors, wrong], log: [errors, news] };
   for (const dot of document.querySelectorAll("[data-dot]")) {
-    const home = dot.dataset.dot === "home";
-    dot.hidden = !(home ? live && !driveDown : failed?.length || driveDown);
-    dot.title = home ? "Someone is sending files" : driveDown ? "Drive is disconnected" : "A job failed";
+    const [n, title] = dots[dot.dataset.dot];
+    dot.hidden = !n && !(dot.dataset.dot === "system" && wrong);
+    dot.classList.toggle("is-count", n > 0);
+    dot.firstChild.textContent = n > 99 ? "99+" : n || "";
+    dot.title = title;
   }
 }
+onRead(() => state.overview && renderShell());
 
 function render() {
   const { view } = route;
@@ -213,6 +222,7 @@ async function refresh() {
     again && route.view === "share" && loadShare(),
     route.view === "people" && slow && loadGuests(),
     again && route.view === "log" && loadLog(),
+    (slow || route.view === "log") && loadAlerts(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
@@ -220,6 +230,7 @@ async function refresh() {
     firstLook(state.overview.settings);
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];
+    state.recent = overview.value.recent || [];
   }
   if (series.value) state.series = series.value.rows || [];
   if (pipelines.value) state.jobs = pipelines.value;
@@ -231,9 +242,13 @@ function connect() {
   if (!on || (socket && socket.readyState <= 1)) return;
   const mine = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/admin/live`);
   socket = mine;
-  mine.onopen = () => (retryMs = 1000);
+  mine.onopen = () => {
+    retryMs = 1000;
+    state.offline = false;
+  };
   mine.onclose = () => {
     if (socket !== mine || !on) return;
+    state.offline = retryMs > 1000; // one short break is normal
     setTimeout(connect, retryMs);
     retryMs = Math.min(30_000, retryMs * 2);
   };
@@ -247,6 +262,7 @@ function connect() {
     previewsMessage(msg);
     if (msg.type === "previews:live") return;
     state.live = mergeLive(state.live, msg);
+    if (msg.recent) state.recent = msg.recent;
     if (!state.overview || route.view !== "home" || $("home-body").hidden) return render();
     renderShell();
     renderLive(state);
@@ -269,6 +285,7 @@ function start() {
 
 $("google").addEventListener("click", () => (location.href = "/api/admin/auth/login?ui=3"));
 $("token-form").addEventListener("submit", useToken);
+showHide($("token-eye"), () => $("token"));
 $("banner-close").addEventListener("click", () => {
   bannerClosed = true;
   $("drive-banner").hidden = true;
