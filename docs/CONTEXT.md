@@ -187,7 +187,7 @@ the folder ID picks the fixture state, and `?fx=` does on search and the timelin
 socket, routes), one module per screen (`admin-home-v3.js` with `admin-live-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
 (the shares list and one share; the server side is `src/share-detail.js`),
-`admin-people-v3.js` (People, Activity, Blocked), `admin-matches-v3.js` (its Matches tab, and joining two profiles), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
+`admin-people-v3.js` (People, Activity, Blocked) with `admin-activity-v3.js` and `admin-activity-data-v3.js` (which events count, filters, cards, devices), `admin-matches-v3.js` (its Matches tab, and joining two profiles), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
 (the block dialog; what a block covers is worked out in `admin-people-data-v3.js`, no DOM,
 `scripts/admin-people-test.mjs`),
 `admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`), `admin-photos-v3.js` (the Google Photos card there),

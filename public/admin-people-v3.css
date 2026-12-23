@@ -34,7 +34,7 @@
 #person-view { position: relative; }
 #person-acts { position: absolute; top: var(--space-24); right: var(--space-32); min-height: 52px; }
 #person-view .a3-head { padding-right: 130px; }
-.p3-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
+.p3-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-12); }
 .p3-tiles .c-kpi-tile { width: auto; min-width: 0; }
 .p3-events li + li { border-top: 0; }
 .p3-events .ico3 { color: var(--color-text-2); }

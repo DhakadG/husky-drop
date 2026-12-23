@@ -154,30 +154,30 @@ The library did not ask for those copies. It gets the same list now.
 | W-255 | Live card: 'Drive folder' | works | On every live row. | done |
 | W-256 | Live: empty state and 'Last completed' | works | The empty text names the last finished upload. | done |
 | W-257 | Live: 'Finished this hour' list | works | Under the live rows, stopped ones included. | done |
-| W-258 | Activity: tab page at /admin/activity | partly | Activity under People omits file views, browsing, upload starts, autopause, upload errors, admin actions. | P1 |
-| W-259 | Activity: stats strip (people, opens, uploaded, views, downloads, errors) | missing | Searched Activity tab: no people/opens/uploaded/views/downloads/errors counters. | P1 |
-| W-260 | Activity: type chips (All, Uploads, Opens, Views, Downloads, Errors) | partly | Chips All, Uploads, Views, Problems; Opens and Downloads merged into Views. | P1 |
-| W-261 | Activity: search box | partly | Searches who, what, where only; not OS, message, typed name or e-mail when profiled. | P2 |
-| W-262 | Activity: kind / person / link filters | missing | No kind (drop/share/admin), person or link selects. | P1 |
-| W-263 | Activity: date range select (today / 3 / 7 / 14 days) | missing | No date range select; only Load earlier. | P1 |
-| W-264 | Activity: sort select (newest / oldest / most events) | missing | No sort select; newest only. | P1 |
-| W-266 | Activity: view toggle (sessions / table / per person) | partly | Table and People tabs exist; day/session card view gone. | P2 |
-| W-267 | Activity: CSV export | partly | CSV only Who, What, Where, When, Device; lost kind, type, file, message, bytes, count, e-mail column. | P2 |
-| W-268 | Activity: refresh button | missing | No refresh button; reload on revisit and slow 5-minute poll only. | P2 |
-| W-269 | Activity: sessions view grouped by day | missing | Flat rows; no day sections or visitor counts. | P2 |
-| W-270 | Activity: session card (expand / collapse) | missing | No expandable per-person-per-day cards. | P1 |
-| W-272 | Activity: timeline rows inside a card | partly | Visit timeline only as person events; view, start and error events omitted. | P1 |
+| W-258 | Activity: tab page at /admin/activity | works | File views, browsing, upload starts, autopause, upload errors and the owner's own changes are lines too. | done |
+| W-259 | Activity: stats strip (people, opens, uploaded, views, downloads, errors) | works | People, opens, files sent and bytes, files viewed, downloads, problems, for what the filters leave. | done |
+| W-260 | Activity: type chips (All, Uploads, Opens, Views, Downloads, Errors) | works | Opens, Views and Downloads each have a chip. | done |
+| W-261 | Activity: search box | works | Also device, place, message, typed name and e-mail. | done |
+| W-262 | Activity: kind / person / link filters | works | Person and link lists; the link list has All drops, All shares and What you did. | done |
+| W-263 | Activity: date range select (today / 3 / 7 / 14 days) | works | Today, 3, 7, 14 days, or all loaded days. | done |
+| W-264 | Activity: sort select (newest / oldest / most events) | works | Newest, oldest, most events. | done |
+| W-266 | Activity: view toggle (sessions / table / per person) | works | Cards per person, or a list. People is a tab. | done |
+| W-267 | Activity: CSV export | works | Also e-mail, kind, type, file, message, count and bytes. | done |
+| W-268 | Activity: refresh button | works | Next to the view buttons. | done |
+| W-269 | Activity: sessions view grouped by day | works | Days with their number of visitors. | done |
+| W-270 | Activity: session card (expand / collapse) | works | One card per person and day; it stays open over a refresh. | done |
+| W-272 | Activity: timeline rows inside a card | works | Every line with its time, device, place and message. | done |
 | W-274 | Activity: table view (when, who, what, where, detail, device) | partly | Table has no device or detail columns as such; view events absent. | P2 |
 | W-275 | Activity: per-person view | partly | People rows lack events, opens, uploaded, views, downloads, errors, links, devices counts. | P2 |
-| W-279 | People: search and sort header | partly | Search kept; sort select (recent/uploaded/viewed/errors) gone. | P2 |
-| W-280 | People: summary strip | partly | People count only; Google accounts, total uploaded, blocked counts gone. | P2 |
+| W-279 | People: search and sort header | works | Last seen, sent, viewed, errors. | done |
+| W-280 | People: summary strip | works | Under the list. | done |
 | W-284 | People: person card grid | partly | Rows lack kind, devices, place, uploads, views, blocked tag. | P2 |
-| W-287 | People: person profile view | partly | Lost places, last seen/events header details. | P2 |
+| W-287 | People: person profile view | works | Places, first and last visit under the name. | done |
 | W-290 | People: block / unblock account or device cookie | partly | Blocks every account and device together (CHANGELOG: on purpose); cannot block or unblock one chosen device. | P2 |
-| W-292 | People: profile stat cards | partly | Lost share opens/downloads split and client error count. | P1 |
-| W-293 | People: profile devices list | missing | Only a device count. Searched for OS, browser, risk, network, screen, timezone, language, hardware, last page. | P1 |
-| W-294 | People: 'Drop links used' and 'Shares viewed' lists | missing | Searched person page: no "Drop links used" / "Shares viewed" lists or links. | P1 |
-| W-295 | People: profile timeline | partly | Timeline omits file views, browsing, media views, starts, autopause, upload errors, admin actions. | P1 |
+| W-292 | People: profile stat cards | works | Six numbers: files, data, opens, album visits, downloads, errors. | done |
+| W-293 | People: profile devices list | works | All facts of the old card. Devices that another account uses are counted, not listed. | done |
+| W-294 | People: 'Drop links used' and 'Shares viewed' lists | works | With files, size and last visit. | done |
+| W-295 | People: profile timeline | works | Same lines as in Activity. | done |
 | W-300 | Image archive: recent and picked folder chips | partly | Picked folders kept; recent-folder chips gone. | P2 |
 | W-301 | Image archive: 'Scan' + folder tree | partly | Auto scan and tree; no numeric already-done column. | P2 |
 | W-305 | Image archive: file-type chips | partly | Type checkboxes have no counts (counts appear per folder). | P2 |
