@@ -22,6 +22,8 @@
     "what": "/admin?ui=3: owner sign-in, the rail and tab bar, KPI tiles, live transfers, the 30-day chart and recent activity.",
     "files": [
       "public/admin-v3.js",
+      "public/signin-v3.js",
+      "public/signin-v3.css",
       "public/admin-home-v3.js",
       "public/admin-live-v3.js",
       "public/admin-data-v3.js",

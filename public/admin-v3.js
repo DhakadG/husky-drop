@@ -1,7 +1,7 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { createDone, hasDraft, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
 import { initials, mergeLive } from "./admin-data-v3.js";
-import { $, h, i3 } from "./admin-dom-v3.js";
+import { $ } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { failedJobs } from "./admin-jobs-data-v3.js";
@@ -17,6 +17,7 @@ import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.
 import { renderShares } from "./admin-shares-v3.js";
 import { renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
+import { askSignIn, installSignIn } from "./signin-v3.js";
 import { toast } from "./v3-feedback.js";
 import { showHide } from "./v3-inputs.js";
 import { enter } from "./motion-v3.js";
@@ -34,7 +35,7 @@ let socket = null;
 let retryMs = 1000;
 let bannerClosed = false;
 
-whenSignedOut(() => signedOut("warn", "clock", "You were signed out. Sign in to carry on."));
+whenSignedOut(signedOut);
 
 // ---- Routes ----
 
@@ -119,46 +120,11 @@ addEventListener("popstate", () => on && show(true));
 
 // ---- Sign-in ----
 
-function notice(kind, icon, text) {
-  $("auth-notice").replaceChildren(...(text ? [h("div", `c-notice is-${kind}`, i3(icon, "c-notice__icon"), h("span", "c-notice__text", text))] : []));
-}
-
-function signedOut(kind, icon, text) {
+function signedOut() {
+  if (!on) return; // several calls can fail at once
   on = false;
   socket?.close();
-  document.body.dataset.screen = "auth";
-  notice(kind, icon, text);
-}
-
-async function useToken(event) {
-  event.preventDefault();
-  const button = $("token-go");
-  button.disabled = true;
-  notice();
-  try {
-    const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: $("token").value.trim() }) });
-    const d = await r.json().catch(() => ({}));
-    if (r.ok) {
-      $("token").value = "";
-      return start();
-    }
-    notice("err", "alert", r.status === 429 ? `Too many tries. Wait ${d.retryAfter || 60} seconds.` : "That token isn’t right.");
-  } catch {
-    notice("err", "alert", "Can’t reach the server. Check your connection and try again.");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-// Google sends the owner back with a reason in the address. The page picks
-// its own words, so a crafted link cannot put text on the sign-in card.
-function signinError() {
-  const q = new URLSearchParams(location.search);
-  const reason = q.get("adminSigninError");
-  if (!reason) return;
-  q.delete("adminSigninError");
-  history.replaceState(null, "", `${location.pathname}?${q}`);
-  notice("err", "alert", /unauthorized/.test(reason) ? "That Google account isn’t the owner. Choose the owner’s account." : "Sign-in didn’t finish. Try again.");
+  askSignIn(start, true);
 }
 
 // ---- Shell ----
@@ -275,7 +241,6 @@ function start() {
   polls = started ? SLOW_EVERY : 0; // after a new sign-in the open page is read again
   started = true;
   document.body.dataset.screen = "app";
-  notice();
   show();
   const of = route.view === "home" && unfinished();
   if (of) toast(`You have an unfinished ${of}.`, { kind: "info", action: "Open", onAction: () => go(of === "share" ? "/admin/create/share" : "/admin/create"), ms: 12_000 });
@@ -283,8 +248,7 @@ function start() {
   return refresh();
 }
 
-$("google").addEventListener("click", () => (location.href = "/api/admin/auth/login?ui=3"));
-$("token-form").addEventListener("submit", useToken);
+installSignIn();
 showHide($("token-eye"), () => $("token"));
 $("banner-close").addEventListener("click", () => {
   bannerClosed = true;
@@ -305,8 +269,7 @@ installReport();
 setInterval(() => on && !document.hidden && refresh(), POLL_MS);
 document.addEventListener("visibilitychange", () => on && !document.hidden && refresh());
 
-signinError();
 const signedIn = await fetch("/api/admin/me").then((r) => r.ok, () => false);
 if (!match(location.pathname)) location.replace(`${location.pathname}?ui=2`); // before the sign-in, so the old page asks for it
 else if (signedIn) await start();
-else document.body.dataset.screen = "auth";
+else askSignIn(start);

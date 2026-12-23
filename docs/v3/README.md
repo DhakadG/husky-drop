@@ -1,6 +1,6 @@
 # husky-drop v3 — audit and overhaul plan
 
-Written 2026-11-18 against `fix/net-still` at `22f9ad6` (plus the uncommitted
+Written 2026-11-18 against `fix/net-still` at `f6cf4df` (plus the uncommitted
 `driveEnsureFolder` work in `src/drive.js`). This folder is the plan for
 taking the app from "v1 that grew" to a deliberate v3: what is wrong today,
 file by file, what the system should look like instead, and the order to get

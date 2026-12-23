@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A sign-in page of its own
+
+The owner's sign-in was a small card on an empty page, and it always led to the admin.
+
+- It is a station now, like the front page: a departure board to choose where to go, the sign-in as a ticket, a signal that shows how far you are, and a train that leaves when you are in.
+- **It brings you back.** When a session ends in the library or on an admin page, the sign-in names it and returns there. The server accepts only addresses below `/admin` and `/library`. The lock page of the library is gone.
+- **Shared device:** the session ends with the browser, after 12 hours at the latest.
+- After too many wrong tokens the page counts down. It also says when the device is offline or Caps Lock is on, and helps a guest who came to the wrong door.
+
 ## 2026-12-23 — Small marks on the photos instead of badges
 
 On small tiles the length badge covered the whole width and was cut off, so 1:05:00 read as 05:00. RAW had a box of 28 px, and "no preview" was a dark column.
