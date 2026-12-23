@@ -2,6 +2,7 @@
 // root (LIB-01), day3 (02), empty (16), bookings (17), camera (18), deep (19),
 // office (20), family (21), shared (22), long (23), pairs (24), videos (25),
 // edits (26), wait (30), and gone, slow, broken for the errors.
+import { setHidden } from "../../src/library-hidden.js";
 import { tagged } from "../../src/library-people.js";
 const DAY = 86400_000;
 const ASPECTS = [1.67, 1.5, 1.33, 1, 0.75, 2]; // as thumbSvg in the fixture server
@@ -58,6 +59,7 @@ PAGES[1].files.push({ ...PAGES[1].files[120], id: "heic120", rev: "h120", name: 
 // `fx=moved`: what Drive says a moment later. Two photos trashed, one moved, one renamed, one copied, a folder renamed.
 PAGES.push({ folders: [{ id: "camera", name: "Phone uploads", in: "root" }], files: [{ ...indexed(6), in: "trip" }, { ...indexed(5), name: "Best of Spiti.jpg" }, { ...indexed(8), id: "copy8", in: "day3" }] });
 
+if (process.env.SHOOT) PAGES[1].files.push(...Array.from({ length: 140 }, (_, i) => ({ ...indexed(300 + i), id: `s${i}`, rev: `s${i}`, name: `SHOOT_${i}.${i % 2 ? "nef" : "jpg"}`, mime: "image/jpeg", dur: 0, in: "shoot", taken: Date.UTC(2026, 4, 2, 9) + i * 60_000 }))), INDEX_FOLDERS.push({ id: "shoot", name: "Product shoot", in: "root" });
 let polls = 0; // `fx=later`: the change comes with the second question
 function indexFixture(url, request) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx");
@@ -70,7 +72,7 @@ function indexFixture(url, request) {
   if (fx === "down") return { status: 503, error: "no", code: "disconnected" };
   if (request.method === "POST" && (fx === "part" || fx === "busy")) return { status: 429, error: "no", code: "slow" };
   if (request.method === "POST" && fx === "build") return { live: null, next, skip: [], wait: 60_000 };
-  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live: moved && request.method === "POST" ? { ...live, pages: 3 } : live, next: null, old: { ...live, at: live.at - DAY }, skip: [], gone: moved && request.method === "POST" ? ["p0", "p1"] : [] };
+  return fx === "build" || fx === "part" || fx === "busy" ? { live: null, next, skip: [] } : { live: moved && request.method === "POST" ? { ...live, pages: 3 } : live, next: null, old: { ...live, at: live.at - DAY }, skip: [], hidden: JSON.parse(hiddenText), gone: moved && request.method === "POST" ? ["p0", "p1"] : [] };
 }
 
 let apart = [];
@@ -102,6 +104,11 @@ function favouritesFixture(body) {
   return { files: favourites };
 }
 
+// The real route over a small R2 in memory.
+let hiddenText = JSON.stringify({ folders: {}, files: {} });
+const shelf = { get: async () => ({ etag: "1", json: async () => JSON.parse(hiddenText) }), put: async (key, text) => !!(hiddenText = text) };
+const hiddenFixture = (body) => setHidden(new Request("http://x/", { method: "POST", body: JSON.stringify(body) }), { MEDIA_BUCKET: shelf }).then((r) => r.json());
+
 let asked = ["v402"];
 const ANSWERS = {
   favourites: ({ body }) => favouritesFixture(body),
@@ -112,6 +119,7 @@ const ANSWERS = {
   people: ({ body }) => peopleFixture(body),
   duplicates: ({ body }) => apartFixture(body),
   "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),
+  hidden: ({ body }) => hiddenFixture(body),
   "duplicates/ask": ({ body }) => ({ same: "edited", keep: body.ids[1], why: "The one to keep has finished colour; the other looks straight from the camera." }),
   index: ({ url, request }) => indexFixture(url, request),
   trash: ({ body }) => moved(body),

@@ -9,12 +9,14 @@ export function duplicates({ all, folders }, apart = new Set(), keepers = new Ma
   const places = new Map(folders.map((f) => [f.id, f]));
   const copyOf = (f) => {
     const folder = places.get(f.in);
-    return { ...f, place: folder?.names.join(" / ") || (f.mine ? "My Drive" : "Shared with me"), owner: f.mine ? "" : folder?.owner || "someone else" };
+    const place = folder?.names.join(" / ") || (f.mine ? "My Drive" : "Shared with me");
+    return { ...f, place: f.hid ? `${place} · not in the timeline` : place, owner: f.mine ? "" : folder?.owner || "someone else" };
   };
   const files = all.filter((f) => f.size && !f.rev.startsWith("m"));
   const exact = several(Map.groupBy(files, (f) => `${f.rev}-${f.size}`)).filter(([, copies]) => copies.some((f) => f.mine)).map(([key, list]) => {
-    // The owner's oldest copy stays: a copy of somebody else can disappear any day.
-    const copies = list.map(copyOf).sort((a, b) => b.mine - a.mine || a.added - b.added);
+    // The owner's oldest copy stays: a copy of somebody else can disappear any day. One that
+    // shows in the timeline goes before one that does not, or the photo would leave the timeline.
+    const copies = list.map(copyOf).sort((a, b) => b.mine - a.mine || !!a.hid - !!b.hid || a.added - b.added);
     const keep = copies.find((f) => f.mine && f.id === keepers.get(key)) || copies[0];
     const extra = copies.filter((f) => f.mine && f !== keep);
     return { key, name: keep.name, size: keep.size, video: isVideo(keep), copies, keep, extra, free: extra.length * keep.size };

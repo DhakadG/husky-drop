@@ -105,7 +105,7 @@ function role(group, f) {
   if (!group.keep) return label("other", "image", "Different file");
   if (!f.mine) return label("other", "lock", "Can’t trash");
   if (f !== group.keep) return label("trash", "trash", "Trash");
-  return label("keep", "check", f === group.copies[0] ? "Keep (oldest)" : "Keep");
+  return label("keep", "check", group.copies.some((c) => c.mine && c.added < f.added) ? "Keep" : "Keep (oldest)");
 }
 
 const trashButton = (group) => Object.assign(button("c-button is-secondary is-s", () => trashExtra([group]), i3("trash"), `Trash ${count(group.extra.length, "copy", "copies")}`), { disabled: moving });
