@@ -1,15 +1,15 @@
 import { $, queue, st, totals } from "./drop-state.js";
-import { h, icon } from "./drop-utils.js";
-import { drawable, thumb, tooBig } from "./drop-up-v3.js";
+import { h, icon, fileFamily } from "./drop-utils.js";
+import { drawable, thumb, tookV3, tooBig } from "./drop-up-v3.js";
 import { retryItem } from "./drop-queue.js";
 
 // The Arukura v3 receipt (drop-v3.html): once nothing is left to send, the
 // upload view gives way to "all arrived", "some arrived" or "none arrived".
 // The engine has no partial "done" phase (a settled queue with errors stays
 // "attention"), so the receipt is worked out here from the queue. Files the
-// guest canceled are left out: they chose not to send them.
+// guest canceled do not count: they chose not to send them. The list of files
+// stays beside the receipt, with a Retry or "Upload anyway" on each row.
 
-const ROWS = 3; // failed files listed one by one; more than this become one summary row
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const landedState = (it) => it.state === "done" || it.state === "warning" || it.state === "skipped";
 
@@ -38,7 +38,7 @@ export function receiptKind() {
 
 export function paintReceipt(kind) {
   const owner = st.link?.ownerName || "the collector";
-  const { kept, landed, retry, failed, late, big, skipped } = sorted();
+  const { kept, landed, retry, failed, big, skipped } = sorted();
   const n = kept.length;
   const arrived = landed.length - skipped.length; // skipped files were already there: told apart below
 
@@ -52,7 +52,8 @@ export function paintReceipt(kind) {
     title = n === 1 ? `Your file is in ${owner}’s Drive` : `All ${n} files are in ${owner}’s Drive`;
     const sent = landed.filter((it) => it.state !== "skipped").reduce((b, it) => b + it.file.size, 0);
     const was = skipped.length ? ` ${plural(skipped.length, "was", "were")} already there.` : "";
-    sub = `${fmtBytes(sent)} · sent just now.${was} You can close this page.`;
+    const videos = landed.some((it) => fileFamily(it.file.name, it.file.type) === "video") ? " Videos get a streaming copy overnight, so they play at once when shared." : "";
+    sub = `${sent ? `${fmtBytes(sent)} · sent in ${tookV3()}.` : ""}${was} You can close this page.${videos}`.trim();
   } else {
     const was = skipped.length ? `${plural(skipped.length, "was", "were")} already in Drive. ` : "";
     const large = big.length ? `${plural(big.length, "was", "were")} too large for this link. ` : "";
@@ -65,29 +66,18 @@ export function paintReceipt(kind) {
       sub = `${large}No file finished sending. Nothing was saved in ${owner}’s Drive.`;
     }
   }
+  const stopped = queue.length - n;
   $("receipt-title").textContent = title;
-  $("receipt-sub").textContent = sub;
-
-  const rows = failed.length > ROWS
-    ? [failRow(failed[0], `${plural(failed.length, "file", "files")} · ${fmtBytes(failed.reduce((b, it) => b + it.file.size, 0))}`)]
-    : failed.map((it) => failRow(it, `${it.file.name} · ${fmtBytes(it.file.size)}`));
-  for (const it of late.slice(0, ROWS)) rows.push(note(`${it.file.name} is in Drive · its log is delayed, Retry finishes it`));
-  for (const it of big.slice(0, ROWS)) rows.push(note(`${it.file.name} is too large for this link · skipped`));
-  if (kind !== "all") for (const it of skipped.slice(0, ROWS)) rows.push(note(`${it.file.name} was already in Drive · skipped`));
-  $("receipt-card").replaceChildren(...rows);
-  $("receipt-card").classList.toggle("hidden", !rows.length);
+  $("receipt-sub").textContent = `${sub}${stopped ? ` You canceled ${plural(stopped, "file", "files")}.` : ""}`;
 
   const r = retry.length;
   $("receipt-retry").lastChild.textContent = kind === "none" && r > 1 && r === n ? `Try all ${r} again` : `Retry ${plural(r, "file", "files")}`;
   $("receipt-retry").classList.toggle("hidden", !r);
-  $("receipt-more").classList.toggle("hidden", kind !== "all");
-  $("receipt-save").classList.toggle("hidden", kind !== "all");
-}
-
-const note = (text) => h("p", { class: "d3-receipt-note t-body-small" }, icon("info"), h("span", {}, text));
-
-function failRow(it, label) {
-  return h("div", { class: "d3-receipt-row" }, thumb(it), h("div", {}, h("p", { class: "t-body" }, label), h("p", { class: "t-body-small d3-receipt-err" }, (it.stat || "Didn’t send").replace(/ - tap retry$/, ""))));
+  const more = $("receipt-more");
+  more.classList.toggle("hidden", queue.some((it) => /^E_(CLOSED|EXPIRED|QUOTA)$/.test(it.errorCode) && it.state === "error") || !$("budget-notice").classList.contains("hidden"));
+  more.classList.toggle("is-primary", !r);
+  more.classList.toggle("is-secondary", !!r);
+  $("receipt-save").classList.toggle("hidden", kind === "none");
 }
 
 // Up to four of the guest's own photos, fanned out; an empty stack keeps the

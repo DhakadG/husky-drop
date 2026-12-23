@@ -987,6 +987,8 @@ async function serveMediaRequest(request, response, mediaRoot, requestPath, logg
 // /state-v3.html itself is the site 404.
 const DROP_FIXTURE = { label: "Himachal trip 2026", ownerName: "Lena", expiresAt: Date.UTC(2026, 11, 19, 12), settings: {}, theme: {} };
 const DROP_STATES = {
+  "fx-theme": { theme: OWNER_LOOK },
+  "fx-pale": { theme: { accentColor: "#c2410c", backgroundColor: "#f6e7d8" } },
   "fx-pw": { requiresPin: true, pinDigits: false },
   "fx-code": { requiresPin: true },
   "fx-signin": { requiresAuth: true },

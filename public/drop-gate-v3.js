@@ -9,6 +9,7 @@ import { installReport } from "./report-v3.js";
 import { addFiles, pickerGate } from "./drop.js";
 import { schedulePaint } from "./drop-render.js";
 import { moreV3 } from "./drop-up-v3.js";
+export { paintStation } from "./link-theme-v3.js";
 import { retryReceipt, saveReceipt } from "./drop-receipt-v3.js";
 
 // The Arukura v3 gate and ready screen (drop-v3.html). drop.js still owns the
@@ -23,6 +24,8 @@ const i3 = (name) => `<svg class="ico3" aria-hidden="true"><use href="/icons-v3.
 const plural = (n) => `${n} file${n === 1 ? "" : "s"}`;
 
 if (V3) install();
+
+const BOARD = "Drop photos and videos here";
 
 function install() {
   // Bare uiIcon() calls in the engine render the v3 sprite on this page; a
@@ -42,12 +45,18 @@ function install() {
     e.preventDefault();
     e.dataTransfer.dropEffect = "copy";
     $("zone").classList.add("is-over");
+    const n = e.dataTransfer.items.length;
+    $("board-title").textContent = n ? `Let go to add ${n === 1 ? "it" : `all ${n}`}` : BOARD;
   });
-  addEventListener("dragleave", (e) => { if (e.relatedTarget === null) $("zone").classList.remove("is-over"); });
+  const leave = () => {
+    $("zone").classList.remove("is-over");
+    $("board-title").textContent = BOARD;
+  };
+  addEventListener("dragleave", (e) => { if (e.relatedTarget === null) leave(); });
   addEventListener("drop", async (e) => {
     if (!hasFiles(e)) return;
     e.preventDefault();
-    $("zone").classList.remove("is-over");
+    leave();
     hold(await filesFromDrop(e.dataTransfer));
   });
 

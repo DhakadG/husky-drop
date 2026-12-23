@@ -51,12 +51,68 @@ export function colours(theme) {
   } };
 }
 
+// The drop page has two halves: a yellow board in the page colour and a blue
+// coach in the accent. Each gets the ink that can be read on it.
+const STATION = { board: "#ffcb05", coach: "#1d3f94" };
+const ALERTS = { "--color-ok": ["#14532d", "#8fe3b0"], "--color-warn": ["#6b3a00", "#ffd873"], "--color-err": ["#a01a10", "#ffb3a8"] };
+function half(wish) {
+  const dark = contrast(wish, "#14120c") >= contrast(wish, "#ffffff"); // dark ink
+  const ink = dark ? "#14120c" : "#ffffff";
+  const paper = moved(wish, dark ? "#ffffff" : "#000000", ink, CALM);
+  return { dark, ink, paper, at: (share) => mix(paper, ink, share) };
+}
+function tokens({ dark, ink, at }, press) {
+  const alerts = Object.entries(ALERTS).map(([token, pair]) => [token, readable(pair[dark ? 0 : 1], at(0.08), ink)]);
+  return {
+    "--color-text": ink, "--color-text-2": at(0.86), "--color-text-3": at(0.76), "--color-surface": at(0.08), "--color-surface-raised": at(0.08), "--color-surface-2": at(0.16), "--color-border": at(0.3), "--color-border-strong": at(0.65),
+    "--color-accent": press, "--color-accent-hover": mix(press, ink, 0.14), "--color-accent-pressed": mix(press, ink, 0.24), "--color-accent-text": onIt(press), "--color-focus-ring": press, "--color-selection": `${press}38`,
+    ...Object.fromEntries(alerts),
+  };
+}
+
+// { page, board, coach }: the tokens of each, or null when the owner chose nothing.
+export function stationColours(theme) {
+  const [page, accent] = [chosen(theme, "backgroundColor"), chosen(theme, "accentColor")];
+  if (!page && !accent) return null;
+  const board = half(page || STATION.board);
+  const coach = half(accent || STATION.coach);
+  const press = contrast(board.paper, coach.paper) >= 3 ? board.paper : coach.ink;
+  return {
+    page: {
+      "--st-yellow": board.paper, "--st-blue": coach.paper, "--st-ink": board.ink,
+      "--board-ink": board.ink, "--board-ink-lift": board.at(0.86), "--board-soft": board.at(0.86), "--board-lift": board.at(0.14), "--board-line": board.at(0.65), "--board-bone": board.at(0.14), "--board-lit": board.ink, "--board-focus": board.ink,
+      "--coach-ink": coach.ink, "--coach-soft": coach.at(0.86), "--coach-pale": coach.at(0.76), "--coach-line": coach.at(0.3), "--coach-edge": coach.at(0.65), "--coach-lift": coach.at(0.14), "--coach-on": coach.paper,
+      "--press": press, "--press-lift": mix(press, coach.ink, 0.14), "--press-ink": onIt(press),
+    },
+    board: tokens(board, board.ink),
+    coach: tokens(coach, press),
+  };
+}
+
+function put(el, values) {
+  for (const [token, value] of Object.entries(values)) el.style.setProperty(token, value);
+}
+
+export function paintStation(theme) {
+  const all = stationColours(theme);
+  if (all) {
+    put(document.documentElement, all.page);
+    put(document.body, all.page);
+    for (const el of document.querySelectorAll(".st-board")) put(el, all.board);
+    for (const el of document.querySelectorAll(".st-coach")) put(el, all.coach);
+  }
+  paintPicture(theme);
+}
+
 export function paintTheme(theme) {
-  const root = document.documentElement;
   const { scheme, values } = colours(theme);
-  if (scheme) root.style.colorScheme = scheme;
-  for (const [token, value] of Object.entries(values)) root.style.setProperty(token, value);
+  if (scheme) document.documentElement.style.colorScheme = scheme;
+  put(document.documentElement, values);
+  paintPicture(theme);
+}
+
+function paintPicture(theme) {
   if (!/^https?:/i.test(theme.backgroundUrl || "")) return;
-  root.style.setProperty("--link-picture", `url("${new URL(theme.backgroundUrl).href.replace(/["\\\n]/g, encodeURIComponent)}")`);
+  document.documentElement.style.setProperty("--link-picture", `url("${new URL(theme.backgroundUrl).href.replace(/["\\\n]/g, encodeURIComponent)}")`);
   document.body.classList.add("has-picture");
 }

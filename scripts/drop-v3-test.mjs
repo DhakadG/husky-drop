@@ -10,7 +10,7 @@ const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 
 // Modules drop-v3.html loads (drop.js and its import graph minus the court,
 // bench, batch and trekker, which drop.js skips on the v3 page).
-const RUNS = ["drop.js", "drop-render.js", "drop-queue.js", "drop-resume.js", "drop-live.js", "drop-report.js", "drop-utils.js", "drop-state.js", "drop-gate-v3.js", "state-v3.js", "drop-up-v3.js", "drop-receipt-v3.js", "drop-eta.js", "drop-walk.js"];
+const RUNS = ["drop.js", "drop-render.js", "drop-queue.js", "drop-resume.js", "drop-live.js", "drop-report.js", "drop-utils.js", "drop-state.js", "drop-gate-v3.js", "link-theme-v3.js", "state-v3.js", "drop-up-v3.js", "drop-receipt-v3.js", "drop-eta.js", "drop-walk.js"];
 const html = await read("public/drop-v3.html");
 const pageIds = new Set([...html.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]));
 const sources = await Promise.all(RUNS.map(async (f) => [f, await read(`public/${f}`)]));

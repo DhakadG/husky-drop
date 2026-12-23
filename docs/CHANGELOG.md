@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The drop page tells guests everything again
+
+Twelve rows of `docs/v3/FEATURE-GAPS.md`.
+
+- **The list of files stays once sending ends.** It used to disappear with the last file, and with it "Upload anyway" for files that were already in Drive and Retry for canceled ones. The receipt no longer repeats failed files in a card of its own.
+- **Progress:** percentage, speed, time left and the clock time it will be done, on phones too. A row says how much was sent, and why it waits. Skipped and canceled files no longer hold the train back.
+- **The receipt** tells how long sending took. Time between a receipt and a retry does not count.
+- **Phones** have the filters, and names get the full width of a row.
+- **The owner's colours** paint the two halves (`stationColours` in `public/link-theme-v3.js`): the page colour the board, the accent the coach. Ink, lines, buttons and warnings follow, so they can always be read. Without a choice nothing changes.
+
 ## 2026-12-23 — Albums get back what the redesign dropped
 
 Eleven rows of `docs/v3/FEATURE-GAPS.md`. Most of the engine was still there and no longer connected.

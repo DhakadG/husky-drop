@@ -2,11 +2,17 @@
    how far it is, the blue coach takes the files. Loaded after drop-v3*.css and
    state-v3.css; colours come from station-v3.css. */
 
-html:has(.drop4) { background: #1d3f94; }
+html:has(.drop4) { background: var(--st-blue, #1d3f94); }
+/* What an owner's own colours change (link-theme-v3.js). */
+body.drop4 {
+  --board-ink: #14120c; --board-ink-lift: #2e2a1c; --board-soft: #37300f; --board-lift: #ffe173; --board-line: #5e4c05; --board-bone: #e5b300; --board-lit: #c1271d; --board-focus: #1d3f94;
+  --coach-ink: #ffffff; --coach-soft: #dbe5fb; --coach-pale: #c0d0f3; --coach-line: #4b6dc0; --coach-edge: #a9bdec; --coach-lift: #2b50ad; --coach-on: #14120c;
+  --press: #ffcb05; --press-lift: #ffd83d; --press-ink: #14120c;
+}
 body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-top { height: 68px; padding: 0 var(--edge); background: none; }
-.drop4 .d3-brand { --lit: #c1271d; color: #14120c; }
-.drop4 .d3-mark { color: #14120c; }
+.drop4 .d3-brand { --lit: var(--board-lit); color: var(--board-ink); }
+.drop4 .d3-mark { color: var(--board-ink); }
 .drop4 main.d3-main { display: flex; flex-direction: column; }
 .drop4 .d3-main > section:not(.hidden) { flex: 1; }
 
@@ -18,9 +24,9 @@ body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-intro, .drop4 .d4-say { padding: clamp(12px, 3vh, 40px) var(--edge) 28px; background: none; }
 .drop4 .d3-stage, .drop4 .d4-do { flex: 1; padding: 28px var(--edge); }
 .drop4 .d4-do { display: flex; flex-direction: column; gap: 20px; }
-.drop4 .d3-foot { height: auto; min-height: 56px; padding: 6px var(--edge) max(6px, env(safe-area-inset-bottom)); gap: 24px; background: var(--st-blue); color: #dbe5fb; font: 400 15px/20px var(--font-sans); letter-spacing: 0; }
+.drop4 .d3-foot { height: auto; min-height: 56px; padding: 6px var(--edge) max(6px, env(safe-area-inset-bottom)); gap: 24px; background: var(--st-blue); color: var(--coach-soft); font: 400 15px/20px var(--font-sans); letter-spacing: 0; }
 .drop4 .d3-foot :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; }
-.drop4 .d3-foot :is(a, button):hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.drop4 .d3-foot :is(a, button):hover { color: var(--coach-ink); text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---- The board: who collects, then the name of the drop as large as it fits ---- */
 
@@ -28,26 +34,27 @@ body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-owner { display: grid; grid-template-columns: auto 1fr auto; gap: 18px 10px; }
 .drop4 .d3-owner.hidden { display: none; }
 .drop4 .d3-owner-text { display: contents; }
-.drop4 .d3-owner-text .t-caption { grid-row: 1; grid-column: 2; color: #37300f; font: 500 16px/20px var(--font-sans); letter-spacing: 0; }
-.drop4 .d3-owner-text b { grid-row: 2; grid-column: 1 / -1; color: #14120c; font: 700 clamp(44px, 12.5vw, 60px)/.96 var(--font-sans); font-stretch: 112%; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
-.drop4 .d3-avatar { background: #14120c; color: #ffcb05; }
-.drop4 .d3-until { padding: 5px 10px 5px 8px; background: none; border: 1.5px solid #14120c; color: #14120c; font: 600 14px/18px var(--font-sans); letter-spacing: 0; }
+.drop4 .d3-owner-text .t-caption { grid-row: 1; grid-column: 2; color: var(--board-soft); font: 500 16px/20px var(--font-sans); letter-spacing: 0; }
+.drop4 .d3-owner-text b { grid-row: 2; grid-column: 1 / -1; color: var(--board-ink); font: 700 clamp(44px, 12.5vw, 60px)/.96 var(--font-sans); font-stretch: 112%; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.drop4 .d3-avatar { background: var(--board-ink); color: var(--st-yellow); }
+.drop4 .d3-until { padding: 5px 10px 5px 8px; background: none; border: 1.5px solid var(--board-ink); color: var(--board-ink); font: 600 14px/18px var(--font-sans); letter-spacing: 0; }
 .drop4 .d3-headline, .drop4 .d3-gate-title { font: 600 24px/1.2 var(--font-sans); letter-spacing: -.01em; }
-.drop4 :is(.d3-sub, .d3-fact, .d3-welcome, .d3-meta, .d3-hint) { color: #37300f; font-size: 16px; line-height: 22px; letter-spacing: 0; }
+.drop4 :is(.d3-sub, .d3-fact, .d3-welcome, .d3-meta, .d3-hint) { color: var(--board-soft); font-size: 16px; line-height: 22px; letter-spacing: 0; }
 .drop4 .d3-fact { margin-top: -8px; }
 .drop4 .d3-gate-icon, .drop4 .d3-ask { display: none; }
 .drop4 .d3-field > .t-label { font: 600 16px/20px var(--font-sans); }
-.drop4 .d3-input { height: 52px; padding: 0 14px; background: #fff; border: 2px solid #14120c; color: #14120c; }
+.drop4 .d3-input { height: 52px; padding: 0 14px; background: #fff; border: 2px solid var(--board-ink); color: #14120c; }
 .drop4 .d3-input input { font-size: 18px; color: #14120c; caret-color: #1d3f94; }
 .drop4 .d3-input input::placeholder { color: #625b45; opacity: 1; }
 .drop4 .d3-input .ico3 { color: #14120c; }
-.drop4 .d3-input:focus-within { outline: 3px solid #1d3f94; outline-offset: 2px; box-shadow: none; }
-.drop4 .d4-do .d3-input:focus-within { outline-color: #ffcb05; }
+.drop4 .d3-input:focus-within { outline: 3px solid var(--board-focus); outline-offset: 2px; box-shadow: none; }
+.drop4 .d4-do .d3-input:focus-within { outline-color: var(--press); }
+.drop4 .d4-do .d3-input { border-color: #14120c; }
 .drop4 .d3-gate-body .c-button, .drop4 .d3-gate-actions .c-button { min-height: 52px; }
 .drop4 .d4-do .d3-gate-body .c-button.is-secondary { background: #fff; border-color: #fff; color: #14120c; }
-.drop4 .d4-do .d3-gate-body .c-button.is-secondary:hover:not(:disabled) { background: #dbe5fb; }
-.drop4 .d3-caption { color: #dbe5fb; font-size: 15px; line-height: 20px; letter-spacing: 0; }
-.drop4 .d4-do .d3-ask { display: block; color: #ffcb05; }
+.drop4 .d4-do .d3-gate-body .c-button.is-secondary:hover:not(:disabled) { background: var(--coach-soft); }
+.drop4 .d3-caption { color: var(--coach-soft); font-size: 15px; line-height: 20px; letter-spacing: 0; }
+.drop4 .d4-do .d3-ask { display: block; color: var(--press); }
 
 /* ---- The coach: four empty windows until files fill them ---- */
 
@@ -55,16 +62,16 @@ body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-tray { flex: 1; min-height: 0; padding: 0; gap: 20px; border: 0; border-radius: 12px; background: none; align-items: stretch; justify-content: flex-start; }
 .drop4 .d4-seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .drop4 .d4-seats span { aspect-ratio: 4 / 3; border-radius: 8px; border: 3px solid #14120c; background: linear-gradient(var(--st-sky) 0 100%); transition: background-color 180ms, transform 260ms cubic-bezier(.23, 1, .32, 1); }
-.drop4 .d3-tray.is-over .d4-seats span { background: #ffcb05; transform: translateY(-6px); }
+.drop4 .d3-tray.is-over .d4-seats span { background: var(--press); transform: translateY(-6px); }
 .drop4 .d3-tray.is-over .d4-seats span:nth-child(2) { transition-delay: 40ms; }
 .drop4 .d3-tray.is-over .d4-seats span:nth-child(3) { transition-delay: 80ms; }
 .drop4 .d3-tray.is-over .d4-seats span:nth-child(4) { transition-delay: 120ms; }
 .drop4 .d3-tray-title { display: none; }
 .drop4 .d3-tray-actions { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.drop4 .c-button.d3-pick { min-height: 72px; height: auto; padding: 12px 18px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; text-align: left; border-radius: 12px; border: 2px solid #ffcb05; background: #ffcb05; color: #14120c; }
-.drop4 .c-button.d3-pick.is-secondary { background: transparent; border-color: #a9bdec; color: #fff; }
-.drop4 .d3-tray-actions .c-button.d3-pick:hover:not(:disabled):not([aria-disabled="true"]) { background: #ffd83d; }
-.drop4 .d3-tray-actions .c-button.d3-pick.is-secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: #2b50ad; }
+.drop4 .c-button.d3-pick { min-height: 72px; height: auto; padding: 12px 18px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; text-align: left; border-radius: 12px; border: 2px solid var(--press); background: var(--press); color: var(--press-ink); }
+.drop4 .c-button.d3-pick.is-secondary { background: transparent; border-color: var(--coach-edge); color: var(--coach-ink); }
+.drop4 .d3-tray-actions .c-button.d3-pick:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--press-lift); }
+.drop4 .d3-tray-actions .c-button.d3-pick.is-secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--coach-lift); }
 .drop4 .c-button.d3-pick .ico3 { width: 30px; height: 30px; color: inherit; }
 .drop4 .d3-pick-narrow b { font: 700 20px/24px var(--font-sans); color: inherit; }
 .drop4 .d3-pick-narrow small { color: inherit; font: 400 15px/20px var(--font-sans); letter-spacing: 0; }
@@ -74,68 +81,73 @@ body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-progress-card { position: relative; padding: 0; border: 0; background: none; align-items: stretch; text-align: left; gap: 16px; display: flex; }
 body.drop4[data-phase="ready"] .d3-up { display: none; }
 .drop4 .d3-up-count { font: 700 clamp(64px, 19vw, 88px)/.9 var(--font-sans); font-stretch: 100%; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.drop4 .d3-up-sub, .drop4 .d3-up-speed { font-size: 17px; line-height: 24px; color: #37300f; font-variant-numeric: tabular-nums; }
+.drop4 .d3-up-sub, .drop4 .d3-up-speed { font-size: 17px; line-height: 24px; color: var(--board-soft); font-variant-numeric: tabular-nums; }
 .drop4 .d3-up-text { gap: 12px; }
 .drop4 .d3-up-speed .ico3 { width: 18px; height: 18px; }
 .drop4 .d3-up-actions { display: flex; justify-content: flex-start; flex-wrap: wrap; padding-right: 52px; }
-.drop4 .d3-up-actions .c-button { width: auto; min-height: 44px; padding: 0 14px; gap: 8px; border: 1.5px solid #14120c; background: none; color: #14120c; font-size: 16px; }
-.drop4 .d3-up-actions .c-button:hover:not(:disabled) { background: #ffe173; }
+.drop4 .d3-up-actions .c-button { width: auto; min-height: 44px; padding: 0 14px; gap: 8px; border: 1.5px solid var(--board-ink); background: none; color: var(--board-ink); font-size: 16px; }
+.drop4 .d3-up-actions .c-button:hover:not(:disabled) { background: var(--board-lift); }
 .drop4 .d3-up-actions #pause-all { padding: 0 14px; }
-.drop4 .d3-up-cancel { position: absolute; inset: auto 0 0 auto; width: 44px; height: 44px; color: #14120c; }
+.drop4 .d3-up-cancel { position: absolute; inset: auto 0 0 auto; width: 44px; height: 44px; color: var(--board-ink); }
 .drop4 .d3-up-cancel .ico3 { width: 24px; height: 24px; }
-.d4-line { position: relative; height: 34px; border-bottom: 5px solid #14120c; }
-.d4-line::after { content: ""; position: absolute; right: 0; bottom: -5px; width: 5px; height: 24px; background: #14120c; } /* the buffer at the end */
+.d4-line { position: relative; height: 34px; border-bottom: 5px solid var(--board-ink); }
+.d4-line::after { content: ""; position: absolute; right: 0; bottom: -5px; width: 5px; height: 24px; background: var(--board-ink); } /* the buffer at the end */
 .d4-line span { --at: 0; position: absolute; inset: 0 5px 2px 0; }
 .d4-line span::before { content: ""; position: absolute; bottom: 0; left: calc((100% - 64px) * var(--at)); width: 64px; height: 26px; border-radius: 5px 18px 5px 3px; background: linear-gradient(90deg, transparent 0 40px, #14120c 40px 54px, transparent 54px) 0 5px / 100% 8px no-repeat, linear-gradient(var(--st-red) 0 62%, var(--st-cream) 62% 74%, var(--st-red) 74%); transition: left 600ms linear; }
-.drop4 .d3-hint-keep { color: #37300f; font-size: 15px; line-height: 20px; }
+.drop4 .d3-hint-keep { color: var(--board-soft); font-size: 15px; line-height: 20px; }
+
+.drop4 #gate.shake .d4-do { animation: d4-shake 360ms cubic-bezier(.36, .07, .19, .97); }
+@keyframes d4-shake { 20%, 60% { translate: -6px; } 40%, 80% { translate: 6px; } }
 
 /* ---- Arrivals ---- */
 
 .drop4 .d3-files { gap: 8px; flex: 1; padding: 0; border: 0; background: none; border-radius: 0; }
 .drop4 .d3-files.hidden { display: none; }
 .drop4 .d3-files-head { height: auto; flex-wrap: wrap; gap: 10px 20px; }
+.drop4 #log-count { margin-right: auto; color: var(--coach-soft); font-size: 15px; letter-spacing: 0; }
+.drop4 #log-count:empty { display: none; }
 .drop4 .d3-files-head h2 { font: 700 26px/1.1 var(--font-sans); font-stretch: 108%; }
 .drop4 .d3-tabs { background: none; padding: 0; gap: 4px; }
-.drop4 .d3-tab { min-height: 36px; padding: 4px 12px; border-radius: 99px; font: 500 15px/20px var(--font-sans); letter-spacing: 0; color: #dbe5fb; }
-.drop4 .d3-tab:hover { color: #fff !important; }
-.drop4 .d3-tab[aria-selected="true"] { background: #fff; color: #14120c; box-shadow: none; }
-.drop4 .d3-tab[aria-selected="true"]:hover { color: #14120c !important; }
-.drop4 .d3-list { padding: 0; max-height: none; border: 0; border-radius: 0; border-top: 2px solid #fff; background: none; }
-.drop4 .file-row { min-height: 68px; border-bottom: 1px solid #4b6dc0; }
+.drop4 .d3-tab { min-height: 36px; padding: 4px 12px; border-radius: 99px; font: 500 15px/20px var(--font-sans); letter-spacing: 0; color: var(--coach-soft); }
+.drop4 .d3-tab:hover { color: var(--coach-ink) !important; }
+.drop4 .d3-tab[aria-selected="true"] { background: var(--coach-ink); color: var(--coach-on); box-shadow: none; }
+.drop4 .d3-tab[aria-selected="true"]:hover { color: var(--coach-on) !important; }
+.drop4 .d3-list { padding: 0; max-height: none; border: 0; border-radius: 0; border-top: 2px solid var(--coach-ink); background: none; }
+.drop4 .file-row { min-height: 68px; border-bottom: 1px solid var(--coach-line); }
 .drop4 .d3-thumb { width: 52px; height: 40px; border-radius: 5px; border: 2px solid #14120c; background: var(--st-sky); color: #14120c; }
 .drop4 .file-row { grid-template-columns: 52px 1fr auto auto; }
 .drop4 .d3-file-name { font: 600 17px/22px var(--font-sans); letter-spacing: 0; }
-.drop4 .d3-file-meta { font: 400 14px/18px var(--font-sans); letter-spacing: 0; color: #c0d0f3; }
-.drop4 .d3-file-bar { width: 100%; max-width: 260px; height: 4px; border-radius: 4px; background: #4b6dc0; overflow: hidden; }
+.drop4 .d3-file-meta { font: 400 14px/18px var(--font-sans); letter-spacing: 0; color: var(--coach-pale); }
+.drop4 .d3-file-bar { width: 100%; max-width: 260px; height: 4px; border-radius: 4px; background: var(--coach-line); overflow: hidden; }
 .drop4 .d3-file-state { font: 500 16px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
-.drop4 .is-uploading .d3-file-state { color: #ffcb05; font-weight: 700; }
-.drop4 .d3-more { color: #fff; min-height: 44px; font-size: 16px; }
+.drop4 .is-uploading .d3-file-state { color: var(--press); font-weight: 700; }
+.drop4 .d3-more { color: var(--coach-ink); min-height: 44px; font-size: 16px; }
 
 /* ---- The receipt: what arrived, in its windows ---- */
 
 .drop4 .d3-receipt-stack { width: auto; height: auto; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.drop4 .d3-receipt-stack .d3-thumb.d3-thumb, .drop4 .d3-receipt-stack[data-n="0"]::before { position: static; width: auto; height: auto; aspect-ratio: 4 / 3; transform: none; border: 3px solid #14120c; border-radius: 8px; box-shadow: none; }
-.drop4 .d3-receipt-stack[data-n="0"]::before { background: #ffe173; }
+.drop4 .d3-receipt-stack .d3-thumb.d3-thumb { position: static; width: auto; height: auto; aspect-ratio: 4 / 3; transform: none; border: 3px solid #14120c; border-radius: 8px; box-shadow: none; }
 .drop4 .d3-receipt-stack { position: relative; }
+.drop4 .d3-receipt-stack[data-n="0"] { display: none; } /* the list below has the names */
+.drop4 .d3-receipt-stack[data-n="1"] { width: 25%; grid-template-columns: 1fr; }
+.drop4 .d3-receipt-stack[data-n="2"] { width: 50%; grid-template-columns: 1fr 1fr; }
+.drop4 .d3-receipt-stack[data-n="3"] { width: 75%; grid-template-columns: 1fr 1fr 1fr; }
 .drop4 .d3-receipt-badge { position: absolute; left: auto; right: -10px; bottom: -14px; width: 36px; height: 36px; color: #fff; }
 .drop4 .d3-receipt-badge.is-all { background: #14532d; } .drop4 .d3-receipt-badge.is-some { background: #6b3a00; } .drop4 .d3-receipt-badge.is-none { background: #a01a10; }
 .drop4 .d3-receipt-badge .ico3 { width: 20px; height: 20px; stroke-width: 2; }
 .drop4 .d3-receipt-stack { margin-bottom: 22px; }
 .drop4 .d3-receipt-title { font: 700 clamp(36px, 10vw, 44px)/1 var(--font-sans); font-stretch: 108%; letter-spacing: -.025em; text-wrap: balance; }
 .drop4 .d3-receipt-sub { font-size: 18px; line-height: 26px; }
-.drop4 .d3-receipt-card { padding: 0; border: 0; background: none; border-radius: 0; }
-.drop4 .d3-receipt-card:empty { display: none; }
-.drop4 .d3-receipt-row { grid-template-columns: 52px minmax(0, 1fr); padding: 12px 0; border-bottom: 1px solid #4b6dc0; }
 
 .drop4 .d3-receipt-side { max-width: none; width: 100%; }
 
 /* ---- Loading, and a link that cannot open: the board alone ---- */
 
-body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .d3-foot { background: none; color: #37300f; }
-body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .d3-foot :is(a, button):hover { color: #14120c; }
+body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .d3-foot { background: none; color: var(--board-soft); }
+body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .d3-foot :is(a, button):hover { color: var(--board-ink); }
 .drop4 .d3-gate .d3-loading { width: min(600px, 100% - 2 * var(--edge)); max-width: none; margin: 40px var(--edge) 0; }
-.drop4 .d3-loading { --color-surface-2: #e5b300; --color-border: #e5b300; }
-.drop4 .s3 { --color-text: #14120c; --color-text-2: #37300f; --color-surface-2: #ffe173; --color-accent: #14120c; --color-accent-hover: #2e2a1c; --color-accent-pressed: #000; --color-accent-text: #ffcb05; --color-border-strong: #5e4c05; --color-focus-ring: #14120c; min-height: 0; align-items: flex-start; text-align: left; padding: 24px var(--edge) 48px; }
+.drop4 .d3-loading { --color-surface-2: var(--board-bone); --color-border: var(--board-bone); }
+.drop4 .s3 { --color-text: var(--board-ink); --color-text-2: var(--board-soft); --color-surface-2: var(--board-lift); --color-accent: var(--board-ink); --color-accent-hover: var(--board-ink-lift); --color-accent-pressed: var(--board-ink); --color-accent-text: var(--st-yellow); --color-border-strong: var(--board-line); --color-focus-ring: var(--board-ink); min-height: 0; align-items: flex-start; text-align: left; padding: 24px var(--edge) 48px; }
 .drop4 .s3-title { max-width: 11em; font: 700 clamp(44px, 9vw, 112px)/.95 var(--font-sans); font-stretch: 112%; letter-spacing: -.03em; }
 .drop4 .s3-body { max-width: 30em; font-size: 20px; line-height: 28px; }
 .drop4 .s3-art { filter: grayscale(1); }
@@ -143,12 +155,13 @@ body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .
 /* ---- Wide: board and coach side by side, the full height of the window ---- */
 
 @media (min-width: 960px) {
-  html:has(.drop4) { background: #ffcb05; }
+  html:has(.drop4) { background: var(--st-yellow, #ffcb05); }
   body.drop4:has(#main:not(.hidden), #gate:not(.hidden, [data-state="loading"])) { background: linear-gradient(90deg, var(--st-yellow) 50%, var(--st-blue) 50%); }
+  body.drop4.has-picture.has-picture:has(#main:not(.hidden), #gate:not(.hidden, [data-state="loading"])) { background: linear-gradient(90deg, color-mix(in srgb, var(--st-yellow) 84%, transparent) 50%, var(--st-blue) 50%), var(--link-picture) center / cover fixed; }
   .drop4 .d3-card, .drop4 .d3-ready, body.drop4[data-phase][data-phase] .d3-ready { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; align-content: stretch; }
   .drop4 .d3-top, .drop4 .d3-foot { background: none; }
-  .drop4 .d3-foot { justify-content: flex-start; color: #37300f; width: 50%; }
-  .drop4 .d3-foot :is(a, button):hover { color: #14120c; }
+  .drop4 .d3-foot { justify-content: flex-start; color: var(--board-soft); width: 50%; }
+  .drop4 .d3-foot :is(a, button):hover { color: var(--board-ink); }
   .drop4 :is(.d3-intro, .d4-say) { justify-content: center; gap: 22px; padding: 24px var(--edge); }
   .drop4 :is(.d3-stage, .d4-do) { justify-content: center; padding: 24px var(--edge); margin-top: -68px; padding-top: 68px; margin-bottom: -56px; padding-bottom: 56px; background: none; }
   .drop4 .d3-owner-text b { font-size: clamp(56px, 6.6vw, 112px); }
@@ -162,12 +175,22 @@ body.drop4:has(#state3:not(.hidden), #gate[data-state="loading"]:not(.hidden)) .
   .drop4 .d3-up-count { font-size: clamp(96px, 10vw, 160px); }
   body.drop4[data-phase]:not([data-phase="ready"]) .d3-owner-text b, body.drop4[data-receipt] .d3-owner-text b { font-size: 40px; line-height: 1; }
   .drop4 .d3-files { flex: 0 1 auto; }
-  .drop4 .d3-list { max-height: min(60vh, 560px); overflow: auto; scrollbar-color: #a9bdec transparent; }
+  body.drop4[data-receipt]:not([data-receipt=""]) .d3-list { max-height: 44vh; }
+  .drop4 .d3-list { max-height: min(60vh, 560px); overflow: auto; scrollbar-color: var(--coach-edge) transparent; }
   .drop4 .d3-receipt-title { font-size: clamp(56px, 6vw, 96px); }
   .drop4 .s3 { justify-content: center; }
 }
 @media (max-width: 959px) {
+  .drop4 .d3-tabs { width: 100%; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+  .drop4 .d3-tab { flex: none; min-height: 44px; }
+  .drop4 .file-row { padding: 10px 0; }
+  .drop4 .file-row .d3-thumb { grid-row: span 2; }
+  .drop4 .d3-file-main { grid-area: 1 / 2; }
+  .drop4 .d3-file-state { grid-area: 2 / 2; max-width: none; text-align: left; font-size: 14px; line-height: 18px; }
+  .drop4 .d3-file-act { grid-area: 1 / 3 / 3; min-height: 44px; }
+  .drop4 .d3-file-x { grid-area: 1 / 4 / 3; }
+  body.drop4.has-picture { background: linear-gradient(color-mix(in srgb, var(--st-yellow) 84%, transparent) 0 0), var(--link-picture) center / cover fixed; }
   body.drop4[data-phase]:not([data-phase="ready"]) .d3-owner-text b, body.drop4[data-receipt]:not([data-receipt=""]) .d3-owner-text b { font-size: 26px; line-height: 1.05; }
   .drop4 .d4-seats span { border-radius: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .d4-line span::before, .drop4 .d4-seats span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .drop4 #gate.shake .d4-do { animation: none; } .d4-line span::before, .drop4 .d4-seats span { transition: none; } }
