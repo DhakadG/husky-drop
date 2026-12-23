@@ -24,11 +24,12 @@ const KEEP = 30;
 const FAILS_KEPT = 100;
 const SILENT_MS = 6 * 3600_000;
 const LIVE = ["running", "waiting"];
-const DATES_SILENT_MS = 3600_000; // a runner that writes dates says something for each photo
+const DATES_SILENT_MS = 20 * 60_000; // a runner that writes dates says something for each photo
 
 // A file must not change while it is sent, so dates are written only when nothing is sent, and the other way round.
 export const isSending = (all) => all.jobs.some((j) => LIVE.includes(j.status));
-export const isDating = (all) => (all.dates || []).some((j) => j.status === "running" && j.movedAt > Date.now() - DATES_SILENT_MS);
+const silent = (j) => j.status === "running" && j.movedAt <= Date.now() - DATES_SILENT_MS;
+export const isDating = (all) => (all.dates || []).some((j) => j.status === "running" && !silent(j));
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); // Google's day
 const asksOf = (book) => (book.asks.day === today() ? book.asks.n : 0);
@@ -92,7 +93,7 @@ export async function listPhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return json({ jobs: [] });
   const now = await named(env, await book(env));
   const albums = [...new Set(Object.values(now.albums).map(nameOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-  return json({ jobs: now.jobs, dates: now.dates || [], albums, asks: asksOf(now), of: ASKS_MAX });
+  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums, asks: asksOf(now), of: ASKS_MAX });
 }
 
 function readPlan(body) {
