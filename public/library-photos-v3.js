@@ -3,48 +3,17 @@
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, count } from "./library-data-v3.js";
-import { picture } from "./library-dupe-parts-v3.js";
 import { button, drawNotes, indexFailed } from "./library-found-v3.js";
 import { totals } from "./library-hidden-data-v3.js";
 import { index } from "./library-index-v3.js";
-import { ALBUM_MAX, albums, bytes, dateless, maybes, sortOut } from "./library-photos-data-v3.js";
+import { ALBUM_MAX, albums, bytes, dateless, sortOut } from "./library-photos-data-v3.js";
+import { notGoing, unsure } from "./library-photos-out-v3.js";
+import { choice, go, going, leave, look, lookButton, opened, row, section, tile } from "./library-photos-parts-v3.js";
 import { openRuns, runs, startButtons } from "./library-photos-run-v3.js";
 import { bones } from "./library-view-v3.js";
 
-const TILES_AT_ONCE = 60;
 const BY = [["one", "images", "One album"], ["folder", "folder", "One for each subfolder"], ["camera", "camera", "One for each camera"]];
-const OUT = {
-  hidden: ["eye-off", "Kept out of the timeline"],
-  raw: ["raw", "RAW files"],
-  copies: ["copy", "Second copies of the same file"],
-  kind: ["file", "Formats Google Photos does not take"],
-  large: ["archive", "Larger than Google Photos takes"],
-};
-const KEY = "b3-photos-";
 let room = null; // free bytes of the Google account, for Drive and Photos together
-
-// ---- What the owner left out, kept on this device until it is sent ----
-
-function choice(folder) {
-  try {
-    const { off = [], by = "" } = JSON.parse(localStorage.getItem(KEY + folder)) || {};
-    return { off: new Set(off), by };
-  } catch {
-    return { off: new Set(), by: "" };
-  }
-}
-function keep(folder, { off, by }) {
-  try {
-    localStorage.setItem(KEY + folder, JSON.stringify({ off: [...off], by }));
-  } catch (error) {
-    console.warn("The choice lasts until the page is closed.", error);
-  }
-}
-function leave(view, files, yes) {
-  for (const f of files) yes ? view.pick.off.add(f.id) : view.pick.off.delete(f.id);
-  keep(view.group, view.pick);
-  view.redraw();
-}
 
 async function readRoom(view) {
   if (readRoom.asked) return;
@@ -56,14 +25,6 @@ async function readRoom(view) {
 }
 
 // ---- Drawing ----
-
-const row = (icon, title, text, ...acts) => h("li", "", h("div", "b3-tree-row", i3(icon), h("span", "b3-file-text", h("span", "t-label", title), h("span", "t-caption", text)), ...acts));
-const section = (title, text, ...rows) => h("section", "b3-dupe b3-tree", h("div", "", h("h2", "t-label", title), h("p", "t-caption", text)), h("ul", "", ...rows));
-const go = (href, cls, ...kids) => {
-  const a = Object.assign(h("a", cls, ...kids), { href });
-  a.dataset.go = "";
-  return a;
-};
 
 function ways(view) {
   return h("div", "b3-acts", ...BY.map(([by, icon, text]) => {
@@ -78,65 +39,35 @@ function ways(view) {
   }));
 }
 
-function tile(view, f) {
-  const off = view.pick.off.has(f.id);
-  const b = button(`b3-send${off ? " is-off" : ""}`, () => {
-    leave(view, [f], !off);
-  }, picture(f), h("span", "b3-send-mark", i3(off ? "close" : "check")));
-  b.dataset.file = f.id;
-  b.setAttribute("aria-pressed", String(!off));
-  b.setAttribute("aria-label", f.name);
-  b.title = f.name;
-  return h("li", "", b);
-}
-
-const over = (view, a) => a.files.length > ALBUM_MAX && a.files.filter((f) => !view.pick.off.has(f.id)).length > ALBUM_MAX;
+const over = (view, a) => a.files.length > ALBUM_MAX && going(view, a.files).length > ALBUM_MAX;
 
 function album(view, a) {
-  const goes = a.files.filter((f) => !view.pick.off.has(f.id));
-  const open = view.open.get(a.key) || 0;
+  const goes = going(view, a.files);
   const input = Object.assign(h("input", ""), { type: "checkbox", checked: goes.length > 0, indeterminate: goes.length > 0 && goes.length < a.files.length });
   input.setAttribute("aria-label", `Send ${a.name}`);
   input.addEventListener("change", () => leave(view, a.files, goes.length > 0));
-  const look = button("c-button is-secondary is-s", () => {
-    open ? view.open.delete(a.key) : view.open.set(a.key, TILES_AT_ONCE);
-    view.redraw();
-  }, i3(open ? "chevron-down" : "eye"), open ? "Close" : "Look through");
-  look.setAttribute("aria-expanded", String(!!open));
-  look.dataset.file = `album ${a.key}`;
-  look.setAttribute("aria-label", `${open ? "Close" : "Look through"} ${a.name}`);
   const full = over(view, a) ? [h("p", "t-caption b3-send-warn", i3("alert"), `An album holds ${ALBUM_MAX.toLocaleString("en")} items. Split this one, or leave more out.`)] : [];
   const left = a.files.length - goes.length;
-  const box = h("section", "b3-dupe", h("header", "", h("label", "b3-send-album", h("span", "c-checkbox", input), h("span", "b3-file-text", h("span", "t-label", a.name), h("span", "t-caption", `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))}${left ? ` · ${left.toLocaleString("en")} left out` : ""}`))), look), ...full);
-  if (open) box.append(h("ul", "b3-send-tiles", ...a.files.slice(0, open).map((f) => tile(view, f))));
-  if (open && open < a.files.length) box.append(button("c-button is-ghost is-s", () => {
-    view.open.set(a.key, open + TILES_AT_ONCE * 2);
-    view.redraw();
-  }, `Show more of ${a.files.length.toLocaleString("en")}`));
-  return box;
+  const text = `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))}${left ? ` · ${left.toLocaleString("en")} left out` : ""}`;
+  const key = `album ${a.key}`;
+  return h("section", "b3-dupe", h("header", "", h("label", "b3-send-album", h("span", "c-checkbox", input), h("span", "b3-file-text", h("span", "t-label", a.name), h("span", "t-caption", text))), lookButton(view, key, a.name)), ...full, ...opened(view, key, a.files, (f) => tile(view, f)));
 }
 
-function maybe(view, m) {
-  const goes = m.files.filter((f) => !view.pick.off.has(f.id));
-  const act = button(`c-button is-s ${goes.length ? "is-secondary" : "is-ghost"}`, () => leave(view, m.files, goes.length > 0), i3(goes.length ? "close" : "retry"), goes.length ? "Leave out" : "Put back");
-  act.setAttribute("aria-label", `${goes.length ? "Leave out" : "Put back"}: ${m.name}`);
-  return row(m.icon, m.name, `${count(m.files.length, "file")} · ${fmtBytes(bytes(m.files))}${goes.length ? "" : " · left out"}`, act);
-}
+const notice = (icon, text, ...act) => h("p", "c-notice is-neutral t-body-small", i3(icon, "c-notice__icon"), h("span", "c-notice__text", text), ...act);
+// Opens the group of files without a date and goes there.
+const seeDates = (view) => button("c-button is-secondary is-s", () => {
+  look(view, "maybe nodate");
+  view.redraw();
+  $("dupes").querySelector("[data-file='look maybe nodate']")?.closest("li").scrollIntoView({ block: "start" });
+}, i3("eye"), "See which");
 
-function outLines({ out, alone }) {
-  return Object.entries(OUT).filter(([why]) => out[why].length).map(([why, [icon, name]]) => {
-    const note = why === "raw" && alone ? ` · ${alone.toLocaleString("en")} of them have no photo beside them` : "";
-    return row(icon, name, `${count(out[why].length, "file")}${note}`);
-  });
-}
-
-function warnings(goes) {
+function warnings(view, goes) {
   const size = bytes(goes);
   const blank = dateless(goes).length;
   const notes = [];
-  if (room !== null && size > room) notes.push(["alert", `This needs ${fmtBytes(size)} and your Google account has ${fmtBytes(room)} free. Drive and Photos share that space.`]);
-  if (blank) notes.push(["calendar", `${count(blank, "photo")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload.`]);
-  return notes.map(([icon, text]) => h("p", "c-notice is-neutral t-body-small", i3(icon, "c-notice__icon"), h("span", "c-notice__text", text)));
+  if (room !== null && size > room) notes.push(notice("alert", `This needs ${fmtBytes(size)} and your Google account has ${fmtBytes(room)} free. Drive and Photos share that space.`));
+  if (blank) notes.push(notice("calendar", `${count(blank, "photo")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload.`, seeDates(view)));
+  return notes;
 }
 
 // The page is drawn again after each choice and while a job runs. The keyboard
@@ -160,25 +91,21 @@ function up(id, name) {
 
 function drawFolder(view) {
   const data = index.sure;
-  if (view.of !== data) Object.assign(view, { of: data, sorted: sortOut(data, view.group) });
-  const { files, out } = view.sorted;
   view.pick ||= choice(view.group);
+  if (view.of !== data) Object.assign(view, { of: data, sorted: sortOut(data, view.group, view.pick.first) });
+  const { files } = view.sorted;
   view.pick.by ||= files.some((f) => f.under) ? "folder" : "one";
   view.open ||= new Map();
-  const goes = files.filter((f) => !view.pick.off.has(f.id));
+  const goes = going(view, files);
   const list = albums(data, view.group, files, view.pick.by);
-  const used = list.filter((a) => a.files.some((f) => !view.pick.off.has(f.id))).length;
+  const used = list.filter((a) => going(view, a.files).length).length;
   const name = data.byId.get(view.group)?.name || "This folder";
   $("sum").textContent = `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))} at most · ${count(used, "album")}`;
   const parts = [];
   up(view.group, name);
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
-  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: a.files.filter((f) => !view.pick.off.has(f.id)) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(goes), ...runs(3));
-  const unsure = maybes(files);
-  if (unsure.length) parts.push(section("Maybe not these", "They go too, unless you leave them out.", ...unsure.map((m) => maybe(view, m))));
-  parts.push(h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)));
-  const lines = outLines({ out, alone: view.sorted.alone });
-  if (lines.length) parts.push(section("Stays out", "These are never sent.", ...lines));
+  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(view, goes), ...runs(3));
+  parts.push(...unsure(view, files), h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)), ...notGoing(view, view.sorted));
   const back = focused($("dupes"));
   $("dupes").replaceChildren(...parts);
   back();

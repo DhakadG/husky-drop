@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — "To Google Photos" shows every file that does not go
+
+"Stays out" was a list of counts. "Not going" now opens each reason and shows the files: what the owner left out, what is hidden from the timeline, second copies, RAW files, other formats and files that are too large. For copies it shows which one goes and which are skipped, and the owner can send the other one. The bytes are the same, so both cannot go.
+
+- "Maybe not these" can be opened too, and has two new groups: photos without a date inside and photos that name no camera. The notice about dates opens the first one.
+- Videos under 3 seconds are the last suggestion about what a file is. They are often worth sending.
+- Of two copies the owner's own goes before one of somebody else, which is also the rule on the page of duplicates.
+
 ## 2026-12-23 — The timeline has a header for each day
 
 The timeline was grouped by month only. Each day now has its own header, and it stays at the top while its photos scroll by. Search, favourites and videos keep months, because their results are spread over years. The width of the grids is asked once: with 150 days, asking each grid made the browser lay out the page 150 times.
