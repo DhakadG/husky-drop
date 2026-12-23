@@ -106,7 +106,7 @@ async function start({ folder, name, open, parcel, sent }, albums) {
   if (!(await confirmDialog($("send-box")))) return;
   try {
     hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map(parcel) }));
-    sent();
+    sent(albums);
     const [job] = known.jobs;
     if (job.trouble) toast(TROUBLE[job.trouble] || "The job did not start.", { kind: "error" });
     else toast("Started. You can close this page, it goes on by itself.");

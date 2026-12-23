@@ -6,7 +6,7 @@ globalThis.matchMedia = () => ({ matches: true });
 const { countdown, greeting, guestPage, ownPage, placeOf } = await import("../public/signin-v3.js");
 const { adminAuthCallback, adminAuthLogin, adminCookie, ownerPage, signPayload, verifyAdminSession } = await import("../src/auth.js");
 
-const good = ["/library", "/library/folder/a?ui=3", "/library/photos?group=a//b", "/admin", "/admin/people?ui=3", "/admin/create/share?ui=3#drop:trip"];
+const good = ["/library", "/library/folder/a?ui=3", "/library/photos?group=a//b", "/admin", "/admin/people?ui=3", "/admin/create/share?ui=3#drop:trip", `/library?q=${"%E9%9B%AA".repeat(80)}&fav=1`];
 const bad = ["", null, "//evil.example", "/library//evil.example", "https://evil.example/library", "/\\evil.example", "/admin\\..", "/administrator", "/library/%2e%2e/s/trip", "/admin/../s/trip", "admin", "/d/abc", "javascript:alert(1)"];
 for (const check of [ownPage, ownerPage]) {
   assert.deepEqual(good.map(check), good, "the owner's own pages must stay");

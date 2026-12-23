@@ -59,6 +59,7 @@ assert.equal(partOf("folder", ["trip"], "asha"), partOf("one", ["asha"], ""), "a
 assert.notEqual(partOf("folder", ["trip"], ""), partOf("one", ["trip"], ""), "the loose files are not the whole trip");
 const many = Array.from({ length: 20 }, (_, i) => `${i}`.padStart(33, "x"));
 assert.notEqual(partOf("camera", many, "Phone A"), partOf("camera", many, "Phone B"), "two cameras of many folders are two parts");
+assert.notEqual(partOf("one", many, ""), partOf("one", many.with(-1, "z".repeat(33)), ""), "one other folder at the end is another part");
 assert.equal(partOf("one", ["b", "a"], ""), partOf("one", ["a", "b"], ""));
 assert.deepEqual(both.files.map((f) => sourceOf(f, two)).sort(), ["asha", "asha", "ben", "ben", "ben", "deep"]);
 assert.deepEqual(files.filter((f) => !f.under).map((f) => sourceOf(f, ["trip"])), ["trip"]);

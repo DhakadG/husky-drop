@@ -131,7 +131,6 @@ export function pump() {
     schedulePaint();
     return;
   }
-  startTicking();
   // Parallelism is a file count (drop-speed.js finds it). The old
   // byte window was concurrency x chunk, so once chunks grew to 128 MB only
   // two files could run at once and a gigabit link sat half idle.
@@ -149,6 +148,7 @@ export function pump() {
       schedulePaint();
     });
   }
+  startTicking();
   if (st.active > 0) acquireWakeLock();
   armRetry(now);
 }
@@ -167,7 +167,6 @@ function tick() {
     return;
   }
   const files = totals.done + totals.warning;
-  const was = st.speed.lanes;
   const now = Date.now();
   const word = st.speed.tick({
     t: now, bytes: st.moved - heard.moved, files: Math.max(0, files - heard.files), limited: st.limited,
@@ -182,7 +181,7 @@ function tick() {
     crowded = 0;
     for (const item of uploadingList.slice(st.speed.lanes)) stepBack(item);
   }
-  if (st.speed.lanes > was) pump();
+  if (st.active < st.speed.lanes) pump(); // more lanes, or smaller pieces left room for one
   schedulePaint();
 }
 function stepBack(item) {

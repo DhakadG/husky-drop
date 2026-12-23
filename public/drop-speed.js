@@ -81,6 +81,7 @@ export class Speed {
 
   // Between two searches.
   watch(now, secs) {
+    this.score ||= now; // after "too many" nothing is known yet
     this.odd = now < this.score / 2 || now > this.score * 2 ? this.odd + 1 : 0;
     if (this.odd > 1) return this.restart(now < this.score ? "slower" : "faster");
     if (!this.odd) this.score = this.score * 0.7 + now * 0.3;
@@ -106,6 +107,7 @@ export class Speed {
   halve(t) {
     this.deaf = t + 5000; // the other files of the same moment are refused too
     this.lanes = Math.max(1, Math.floor(this.lanes / 2));
+    this.score = 0;
     return this.hold(REST, 1);
   }
   restart(word) {

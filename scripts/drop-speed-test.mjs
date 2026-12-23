@@ -90,6 +90,8 @@ assert.ok(told.lanes <= 6, "fewer lanes after Drive said too many");
 const burst = new Speed(LIMITS);
 for (let s = 1; s < 5; s++) burst.tick({ t: s * 1000, bytes: MB, running: 4, waiting: 9, limited: true });
 assert.equal(burst.lanes, 2, "files refused together count once");
+for (let s = 5; s < 50; s++) burst.tick({ t: s * 1000, bytes: MB, running: burst.lanes, waiting: 9 });
+assert.equal(burst.lanes, 2, "and the rest after it is kept, also before the speed was known");
 
 // Pieces.
 const engine = new Speed(LIMITS);

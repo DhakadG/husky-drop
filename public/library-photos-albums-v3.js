@@ -13,6 +13,13 @@ const keyOf = (view, a) => `${view.pick.by} ${a.key}`;
 const ROWS = 4;
 let all = false; // the whole record is open
 
+// A name without a choice is from before there was a list: then it named the album of before, or a new one.
+function chosen(view, a) {
+  const key = keyOf(view, a);
+  const name = view.pick.names[key]?.trim();
+  return view.pick.to[key] ?? (name && (theirAlbums().find((t) => t.name === name)?.key || ""));
+}
+
 // Adds to each part of the plan: `to`, the album of before or "" for a new one, `name`, `last` (when it went there before) and what the server needs.
 export function aimed(view, list) {
   const known = new Map(theirAlbums().map((a) => [a.key, a]));
@@ -20,7 +27,7 @@ export function aimed(view, list) {
     const folders = [...new Set(a.files.map((f) => sourceOf(f, view.roots)))];
     const part = partOf(view.pick.by, view.roots, a.key);
     const last = lastAlbum({ went: went(), last: lastOnes() }, part, new Set(folders), a.name);
-    const own = view.pick.to[keyOf(view, a)];
+    const own = chosen(view, a);
     const to = own === "" || known.has(own) ? own : known.has(last?.album) ? last.album : "";
     const name = known.get(to)?.name || (view.pick.names[keyOf(view, a)] || "").trim() || a.name;
     return { ...a, was: a.name, to, name, there: known.get(to), last: to && last?.album === to ? last.at : 0, folders, part };
@@ -28,10 +35,9 @@ export function aimed(view, list) {
 }
 // The server hears where each file comes from, so that it can keep the record.
 export const parcel = (view, { to, name, folders, part, files }) => ({ to, name, folders, part, from: files.map((f) => folders.indexOf(sourceOf(f, view.roots))), files: files.map((f) => f.id) });
-// After a start the record says where the next ones go.
-export function sent(view) {
-  view.pick.to = {};
-  view.pick.names = {};
+// After a start the record says where these go next time.
+export function sent(view, albums) {
+  for (const a of albums) for (const kept of [view.pick.to, view.pick.names]) delete kept[keyOf(view, a)];
   save(view);
 }
 
@@ -58,6 +64,7 @@ export function chooser(view, a, goes) {
   name.dataset.file = `name ${key}`;
   name.setAttribute("aria-label", `Name of the new album for ${a.was}`);
   name.addEventListener("input", () => { // kept at once: the page is drawn again while a job runs
+    view.pick.to[key] = "";
     if (name.value.trim()) view.pick.names[key] = name.value;
     else delete view.pick.names[key];
     save(view);

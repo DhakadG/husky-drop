@@ -32,8 +32,8 @@ export function placeOf(address) {
 }
 // Only the owner's own pages, never another site. The server checks it again.
 export function ownPage(path) {
-  const text = String(path || "").slice(0, 600);
-  const url = text.startsWith("/") && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
+  const text = String(path || "");
+  const url = text.startsWith("/") && text.length < 3000 && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
   return url?.host === "here.invalid" && /^\/(admin|library)(?=\/|$)/.test(url.pathname) && !url.pathname.includes("//") ? url.pathname + url.search + url.hash : "";
 }
 export const greeting = (hour) => (hour < 4 || hour >= 22 ? "Late train?" : hour < 12 ? "Good morning." : hour < 17 ? "Good afternoon." : "Good evening.");
@@ -41,7 +41,7 @@ export const countdown = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart
 // A drop or album address that a guest pasted here by mistake, on this site only.
 export function guestPage(text, origin) {
   const url = URL.canParse(text.trim(), origin) ? new URL(text.trim(), origin) : null;
-  return url?.origin === origin && /^\/[ds]\/[^/]+/.test(url.pathname) ? url.pathname + url.search : "";
+  return url?.origin === origin && /^\/[ds]\/[^/]+/.test(url.pathname) ? url.pathname + url.search + url.hash : "";
 }
 
 // ---- The board ----

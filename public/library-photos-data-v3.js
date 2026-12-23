@@ -113,9 +113,14 @@ export function titleOf({ byId }, roots) {
 
 // The folder that a file is counted under: the first one below the root, or the root.
 export const sourceOf = (f, roots) => f.under || roots[0];
+function allOf(roots) {
+  const all = roots.toSorted().join(",");
+  const sum = [...all].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 0);
+  return all.length > 400 ? `${all.slice(0, 300)}~${roots.length}~${sum}` : all; // many folders: short, and still their own
+}
 // What a part of a send is called, so that it goes into the same album next time. A subfolder that
 // has an album of its own is the same as that folder sent alone.
-export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${roots.toSorted().join(",").slice(0, 400)}|${key}`);
+export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${allOf(roots)}|${key}`);
 // The album that a part went into last, { album, at }, or null. For sends of before this was kept, the
 // album of the same name that one of its folders went into. Another album of these folders is no hint:
 // it held only a piece of them, or more than them.

@@ -99,7 +99,7 @@ function drawFolder(view) {
   const parts = [];
   many ? up(view.group, "All folders", address("photos")) : up(view.group, name);
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
-  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), list.some((a) => over(view, a)), { folder: view.roots[0], name, open: openEdits(view, files), parcel: (a) => parcel(view, a), sent: () => sent(view) })), ...writeBar(view, files), ...warnings(view, goes), ...runs(3));
+  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), list.some((a) => over(view, a)), { folder: view.roots[0], name, open: openEdits(view, files), parcel: (a) => parcel(view, a), sent: (gone) => sent(view, gone) })), ...writeBar(view, files), ...warnings(view, goes), ...runs(3));
   parts.push(...unsure(view, files), h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)), ...record(view.redraw, new Set(list.flatMap((a) => a.folders))), ...notGoing(view, view.sorted), ...alsoElsewhere(view, view.sorted));
   const back = focused($("dupes"));
   $("dupes").replaceChildren(...parts);

@@ -195,8 +195,8 @@ export async function adminCookie(env, shared) {
 
 // Where to go after the sign-in: only pages of the owner, never another site.
 export function ownerPage(path) {
-  const text = String(path || "").slice(0, 600);
-  const url = text.startsWith("/") && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
+  const text = String(path || "");
+  const url = text.startsWith("/") && text.length < 3000 && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
   return url?.host === "here.invalid" && /^\/(admin|library)(?=\/|$)/.test(url.pathname) && !url.pathname.includes("//") ? url.pathname + url.search + url.hash : "";
 }
 

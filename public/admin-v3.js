@@ -17,7 +17,7 @@ import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.
 import { renderShares } from "./admin-shares-v3.js";
 import { renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
-import { askSignIn, installSignIn } from "./signin-v3.js";
+import { askSignIn, ownPage, installSignIn } from "./signin-v3.js";
 import { toast } from "./v3-feedback.js";
 import { showHide } from "./v3-inputs.js";
 import { enter } from "./motion-v3.js";
@@ -270,6 +270,8 @@ setInterval(() => on && !document.hidden && refresh(), POLL_MS);
 document.addEventListener("visibilitychange", () => on && !document.hidden && refresh());
 
 const signedIn = await fetch("/api/admin/me").then((r) => r.ok, () => false);
+const back = ownPage(new URLSearchParams(location.search).get("next"));
 if (!match(location.pathname)) location.replace(`${location.pathname}?ui=2`); // before the sign-in, so the old page asks for it
+else if (signedIn && back) location.replace(back); // another tab signed in first
 else if (signedIn) await start();
 else askSignIn(start);

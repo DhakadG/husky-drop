@@ -84,9 +84,10 @@ function apart({ id, cam }) {
 async function take(view, files) {
   const edits = await Promise.all(files.map(async (f) => {
     const { at, cam } = guess(view, f);
-    return [f, { ...(at && { taken: toField(at) }), ...(cam && (await apart(cam.like))) }];
+    const was = editOf(view, f);
+    return [f, was, { ...(at && { taken: toField(at) }), ...(cam && (await apart(cam.like))) }];
   }));
-  for (const [f, edit] of edits) put(view, f, edit);
+  for (const [f, was, edit] of edits) if (editOf(view, f) === was) put(view, f, edit); // not over what was typed meanwhile
   keep(view);
 }
 
@@ -110,13 +111,15 @@ function say(view, f) {
 }
 
 // The photo stays in a dialog of its own: the page behind is drawn again while a job runs.
+let asked = 0; // the last camera that was asked for: an older answer, or one for a closed dialog, is dropped
 async function ask(view, f) {
   const [date, make, model] = ["date-at", "date-make", "date-model"].map($);
   const edit = editOf(view, f) || {};
   const at = say(view, f);
   const camera = async (like, gently) => { // what the owner typed in the meantime stays
+    const mine = ++asked;
     const known = await apart(like);
-    if ($("date-name").textContent === f.name && !(gently && (make.value || model.value))) [make.value, model.value] = [known.make, known.model];
+    if (mine === asked && !(gently && (make.value || model.value))) [make.value, model.value] = [known.make, known.model];
   };
   $("date-name").textContent = f.name;
   $("date-photo").replaceChildren(picture(f, "max"));
@@ -133,7 +136,9 @@ async function ask(view, f) {
   model.value = edit.model || "";
   const { cam } = guess(view, f);
   if (cam && !editOf(view, f)) void camera(cam.like, true);
-  if (!(await confirmDialog($("date-box")))) return;
+  const yes = await confirmDialog($("date-box"));
+  asked++;
+  if (!yes) return;
   const next = { taken: missesDate(f) ? fromField(date.value) : "", make: missesCamera(f) ? make.value.trim() : "", model: missesCamera(f) ? model.value.trim() : "" };
   put(view, f, Object.values(next).some(Boolean) ? next : null);
   keep(view);
