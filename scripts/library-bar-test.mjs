@@ -16,5 +16,5 @@ const file = (name, more) => ({ in: "f", name, mime: "image/x", ...more });
 const [a, b, c, ...rest] = pairUp([file("A.CR3"), file("A.jpg"), file("B.dng"), file("b.HEIC"), file("C.nef"), file("D.jpg"), file("D.heic"), file("D.dng")]);
 assert.deepEqual([a.name, a.raw.name, b.name, b.raw.name, c.name], ["A.jpg", "A.CR3", "b.HEIC", "B.dng", "C.nef"]);
 assert.equal(rest.length, 3, "three of one name: which two belong together would be a guess");
-assert.deepEqual([a, b, c, rest[0]].map(kindOf), [["raw-jpg", "RAW + JPG"], ["raw-heic", "RAW + HEIC"], ["raw", "RAW"], null]);
+assert.deepEqual([a, b, c, rest[0]].map(kindOf), ["RAW+", "RAW+", "RAW", ""]);
 console.log("library-bar-test: ok");

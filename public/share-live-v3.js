@@ -8,7 +8,7 @@ const HOLD_MS = 250;
 const SLIP = 10; // px a finger may move and still hold
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-export const badge = () => h("span", "g-live", i3("live"), "LIVE");
+export const badge = () => h("span", "g-live tile-mark is-live", Object.assign(i3("live"), { ariaHidden: "false", ariaLabel: "Live Photo", role: "img" }));
 
 // After a listing was drawn: the line that says how to play them.
 export function sync(current) {

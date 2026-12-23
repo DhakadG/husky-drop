@@ -90,116 +90,16 @@
   pointer-events: none;
 }
 
-.c-photo-tile-badge {
-  position: absolute;
-  top: var(--space-8);
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  height: 20px;
-  padding: 3px 7px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-scrim);
-  color: var(--color-on-scrim);
-  font: 500 11px/14px var(--font-sans);
-  letter-spacing: 0.22px;
-  white-space: nowrap;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-.c-photo-tile-badge.is-kind {
-  gap: 0;
-  height: 28px;
-  padding: 0 4px;
-  border-radius: var(--radius-sm);
-}
-
-/* The words come out of the icon when the photo is pointed at. */
-.c-photo-tile-badge.is-kind span {
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: max-width var(--dur-base) var(--ease-shared), opacity var(--dur-fast), margin var(--dur-base) var(--ease-shared);
-}
-
-.c-photo-tile:is(:hover, :focus-visible) .is-kind span {
-  max-width: 90px;
-  margin: 0 var(--space-4);
-  opacity: 1;
-}
-
-.c-photo-tile-badge .ico3 {
-  width: 12px;
-  height: 12px;
-}
-
-.c-photo-tile-badge.is-kind .ico3 {
-  width: 20px;
-  height: 20px;
-}
-
-.c-photo-tile.is-video .c-photo-tile-badge,
-.c-photo-tile.is-favourite .c-photo-tile-badge,
-.c-photo-tile.is-duplicate .c-photo-tile-badge {
-  right: var(--space-8);
-}
-
-.c-photo-tile.is-live .c-photo-tile-badge,
-.c-photo-tile.is-new .c-photo-tile-badge,
-.c-photo-tile.is-selected .c-photo-tile-badge,
-.c-photo-tile.is-raw-jpg .c-photo-tile-badge {
-  left: var(--space-8);
-}
-
-.c-photo-tile.is-favourite .c-photo-tile-badge {
-  width: 26px;
-  height: 18px;
-  color: var(--color-on-photo);
-}
-
-.c-photo-tile.is-new .c-photo-tile-badge {
-  background-color: var(--color-accent);
-  color: var(--color-on-scrim);
-}
-
-.c-photo-tile.is-selected .c-photo-tile-badge {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  background-color: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.c-photo-tile.is-selected .c-photo-tile-badge .ico3 {
-  width: 14px;
-  height: 14px;
-}
-
-.c-photo-tile.is-duplicate .c-photo-tile-badge {
-  background-color: var(--color-warn);
-  color: var(--color-on-scrim);
-}
-
 .c-photo-tile-message {
   position: absolute;
   inset: 0;
-  margin: auto;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  width: calc(100% - var(--space-16));
-  height: fit-content;
-  min-height: 56px;
-  padding: var(--space-8) var(--space-12);
-  border-radius: 10px;
-  background-color: var(--color-scrim);
-  color: var(--color-on-scrim);
+  color: var(--color-text-2);
   font: 500 12px/16px var(--font-sans);
   letter-spacing: 0.12px;
   text-align: center;
@@ -208,8 +108,8 @@
 }
 
 .c-photo-tile-message .ico3 {
-  width: 20px;
-  height: 20px;
+  width: clamp(12px, 24cqi, 20px);
+  height: clamp(12px, 24cqi, 20px);
 }
 
 .c-photo-tile.is-unavailable-offline img,

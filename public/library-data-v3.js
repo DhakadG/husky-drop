@@ -1,6 +1,5 @@
 // What the owner's library shows, worked out from Drive's listing. No DOM.
 export const RAW = /\.(cr2|cr3|crw|nef|nrw|arw|dng|raf|orf|rw2|pef|srw)$/i;
-const JPG = /\.jpe?g$/i;
 const DEVELOPED = /\.(jpe?g|hei[cf])$/i;
 const DESIGN = /\.(psd|psb|ai|eps|xcf|afphoto|indd)$/i;
 const DAY_MS = 86400_000;
@@ -11,10 +10,10 @@ export const thumb = (f) => `/api/library/thumb/${f.thumb || !f.pic ? `${encodeU
 export const isMedia = (f) => /^(image|video)\//.test(f.mime) || RAW.test(f.name) || DESIGN.test(f.name);
 export const extension = (name) => (name.match(/\.([a-z0-9]{1,5})$/i)?.[1] || "").toUpperCase();
 
-// The icon and the words for a tile with a RAW file in it, alone or with the photo made from it.
+// The word on a tile with a RAW file in it, alone or with the photo made from it.
 export function kindOf(f) {
-  if (f.raw) return JPG.test(f.name) ? ["raw-jpg", "RAW + JPG"] : ["raw-heic", "RAW + HEIC"];
-  return RAW.test(f.name) ? ["raw", "RAW"] : null;
+  if (f.raw) return "RAW+";
+  return RAW.test(f.name) ? "RAW" : "";
 }
 
 // A RAW and a JPG (or HEIC) with one name in one folder are one photo. More than one of

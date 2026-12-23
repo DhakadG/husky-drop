@@ -23,6 +23,15 @@ export function toast(title, message = "", tone = "", sticky = false) {
   return item;
 }
 
+// The length on a tile. On a narrow one only a line is left (tile-marks-v3.css), as long as
+// the video on a scale from a second to an hour.
+export function writeLength(el, ms) {
+  const s = Math.max(1, Math.round(ms / 1000));
+  el.textContent = fmtDur(s * 1000);
+  el.style.setProperty("--len", Math.min(1, 0.2 + (0.8 * Math.log(s)) / Math.log(3600)).toFixed(2));
+  return el;
+}
+
 export function fmtDur(ms) {
   const s = Math.round(ms / 1000);
   const m = Math.floor(s / 60);

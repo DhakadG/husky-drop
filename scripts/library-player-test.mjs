@@ -75,4 +75,17 @@ assert.deepEqual(revoked.slice(0, 2), ["blob:1", "blob:3"], "the oldest clips mu
 
 const { clock } = await import("../public/library-data-v3.js");
 assert.deepEqual([400, 1400, 65_000, 3_661_000].map(clock), ["0:01", "0:01", "1:05", "1:01:01"]);
+
+// The length on a tile, and the line that stands for it on a narrow one.
+const { writeLength } = await import("../public/share-utils.js");
+const written = (ms) => {
+  const el = { style: { setProperty: (name, value) => (el[name] = Number(value)) } };
+  return writeLength(el, ms);
+};
+assert.deepEqual([400, 7000, 65_000, 9e6].map((ms) => written(ms).textContent), ["0:01", "0:07", "1:05", "2:30:00"]);
+const lines = [400, 7000, 65_000, 3.6e6, 9e6].map((ms) => written(ms)["--len"]);
+assert.ok(lines[0] === 0.2 && lines[1] < lines[2] && lines[2] < lines[3] && lines[3] === 1 && lines[4] === 1, `the line does not grow with the length: ${lines}`);
+const marks = read("tile-marks-v3.css");
+assert.match(marks, /max-width: 55px[\s\S]*is-length[^}]*font-size: 0/, "a narrow tile must show no digits: they would be cut off");
+for (const page of ["library-v3.html", "share-v3.css"]) assert.match(read(page), /\/tile-marks-v3\.css/, `${page} has no tile marks`);
 console.log("library-player-test: ok");

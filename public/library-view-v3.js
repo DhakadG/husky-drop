@@ -1,6 +1,7 @@
 // Draws one library folder: trail, cards, photo rows and file list.
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, kindOf, pairUp, thumb, tileState } from "./library-data-v3.js";
+import { lengthMark } from "./library-dupe-parts-v3.js";
 import { follow } from "./library-index-v3.js";
 import { drawFrame, playOnHover } from "./library-player-v3.js";
 import { makeCopies } from "./library-copies-v3.js";
@@ -90,8 +91,8 @@ export function folderCard(folder) {
 function blind(el, f, state) {
   const soon = state === "preparing";
   el.classList.add(soon ? "is-preparing-preview" : "is-unsupported");
-  const text = soon ? "Preparing preview" : `.${extension(f.name) || "FILE"} · no preview`;
-  el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : "file"), h("span", "", text)));
+  const text = soon ? "Preparing" : "No preview";
+  el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : isVideo(f) ? "video" : "image"), h("span", "", text)));
 }
 
 // No network when the picture was asked for: say so, and ask again once there is one.
@@ -141,10 +142,8 @@ function tile(f) {
     });
     el.append(img);
   } else blind(el, f, state);
-  const kind = kindOf(f);
-  if (kind) {
-    el.append(h("span", "c-photo-tile-badge is-kind", i3(kind[0]), h("span", "", kind[1])));
-  } else if (isVideo(f) && f.dur) el.append(h("span", "c-photo-tile-badge", i3("play"), clock(f.dur)));
+  if (kindOf(f)) el.append(h("span", "tile-mark is-raw", kindOf(f)));
+  else if (f.dur || (isVideo(f) && state === "ready")) el.append(lengthMark(f.dur));
   playOnHover(el, f);
   return el;
 }
