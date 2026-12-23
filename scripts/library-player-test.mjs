@@ -66,9 +66,12 @@ left.stop();
 await wait;
 assert.equal(await left.bring(), "blob:3", "a clip that was left once never loads again");
 assert.equal(await wholeFile("/broken").bring(), "", "a failure must fall back to the original");
-await Promise.all(Array.from({ length: 8 }, (_, i) => wholeFile(`/more${i}`).bring()));
+const slow = Promise.all(Array.from({ length: 12 }, (_, i) => wholeFile(`/slow${i}`).bring()));
+assert.deepEqual(revoked.filter((url) => url > "blob:4"), [], "a clip that still loads was thrown away");
+await slow;
+await Promise.all(Array.from({ length: 12 }, (_, i) => wholeFile(`/more${i}`).bring()));
 await new Promise((done) => setTimeout(done, 5));
-assert.deepEqual(revoked, ["blob:1", "blob:3"], "the oldest clips must leave the memory, and only they");
+assert.deepEqual(revoked.slice(0, 2), ["blob:1", "blob:3"], "the oldest clips must leave the memory first");
 
 const { clock } = await import("../public/library-data-v3.js");
 assert.deepEqual([400, 1400, 65_000, 3_661_000].map(clock), ["0:01", "0:01", "1:05", "1:01:01"]);

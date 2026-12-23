@@ -2,7 +2,7 @@
 // Shift scrubs through it, and the viewer has the same controls. The engine reads
 // files the way an album lists them, so a row of the library gets that shape here.
 import { isVideo, thumb } from "./library-data-v3.js";
-import { ensureVideoPoster, installHoverPreview, stopHoverPreview, videoWarmLease } from "./share-preview.js";
+import { ensureVideoPoster, installHoverPreview, leaveWhole, stopHoverPreview, videoWarmLease } from "./share-preview.js";
 import { page } from "./share-urls.js";
 
 // Drive sends about 30 to 50 Mbps. An original of phone 4K needs more than that and would stop all the time.
@@ -32,7 +32,7 @@ export const wholeFile = (address) => ({
     one.url ||= fetchWhole(address, one.abort.signal).then((url) => (one.done = url));
     wholes.delete(address);
     wholes.set(address, one); // the newest is last
-    if (wholes.size > KEEP) forget(wholes.keys().next().value);
+    if (wholes.size > KEEP) forget([...wholes.keys()].find((key) => wholes.get(key).done)); // never one that still loads
     try {
       return await one.url;
     } catch (error) {
@@ -68,6 +68,7 @@ const early = new Map(); // tile -> its timer
 const nearby = globalThis.IntersectionObserver && new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     clearTimeout(early.get(target));
+    if (!isIntersecting) leaveWhole(players.get(target));
     early.delete(target);
     if (!isIntersecting || early.size >= 4) continue;
     early.set(target, setTimeout(() => players.get(target).whole.bring().catch(() => {}), REST_MS));
