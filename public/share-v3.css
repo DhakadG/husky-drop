@@ -73,6 +73,7 @@ body.share3::after { content: none; }
 
 /* File names: hover only by default, always with the View switch on. */
 .share3.show-names .g-card:not(.plain) figcaption { display: flex; opacity: 1; }
+.share3.show-names .g-card:not(.plain):has(> .o3-missing) figcaption { display: none; }
 .share3 .g-card .g3-nopreview { gap: 6px; padding: var(--space-8) var(--space-16) 34px; background: var(--color-surface-2); color: var(--color-text-2); }
 .g3-nopreview .ico3 { width: 28px; height: 28px; }
 .share3 .g-card .g3-nopreview span { padding: 1px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); color: var(--color-text-2); font: 500 11px/14px var(--font-sans); letter-spacing: 0; }
@@ -226,6 +227,7 @@ body.share3::after { content: none; }
 }
 @media (hover: none), (max-width: 640px) {
   .share3:not(.show-names) .g-card figcaption { opacity: 0; }
+  .share3 .g-card:has(> .g-dl) figcaption { padding-right: 40px; } /* the download button always shows here */
 }
 
 /* New since the last visit */
