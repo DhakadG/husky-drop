@@ -1,4 +1,4 @@
-import { createRapidSurfController, createViewerAssetEngine } from "./share-viewer-engine.js";
+import { closeAnyTime, createRapidSurfController, createViewerAssetEngine } from "./share-viewer-engine.js";
 import { VIEWER_MOTION_KEY, current, lightboxItems } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { stopHoverPreview, videoWarmLease } from "./share-preview.js";
@@ -193,6 +193,7 @@ export async function openViewer(index, sourceEl) {
     ...vs.v3?.options,
   });
 
+  closeAnyTime(vs.pswp);
   installViewerNavigationTransitions(vs.pswp);
   registerProgressiveImageContent(vs.pswp);
   registerVideoContent(vs.pswp);
