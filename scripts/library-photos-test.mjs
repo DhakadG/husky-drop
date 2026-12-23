@@ -18,11 +18,16 @@ const all = [
   file("away", "else"), file("linked", "else"),
 ];
 const data = { all, byId: new Map(folders.map((f) => [f.id, f])), links: [["linked", "asha", "s1"], ["gone", "asha", "s2"]] };
-const { files, out, alone } = sortOut(data, "trip");
+const { files, out, alone, pairs } = sortOut(data, "trip");
 const ids = (list) => list.map((f) => f.id).sort();
 
 assert.deepEqual(ids(files), ["a1", "a2j", "big", "linked", "loose", "nosum1", "nosum2"], "subfolders and shortcuts count, another folder does not");
 assert.deepEqual(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, ids(v)])), { hidden: ["job"], raw: ["a2", "alone"], copies: ["copy"], kind: ["art"], large: ["huge"] });
+assert.deepEqual(pairs.map((p) => [p.keep.id, ids(p.extra)]), [["a1", ["copy"]]], "it is known which file goes in place of a copy");
+const swapped = sortOut(data, "trip", new Set(["copy"]));
+assert.deepEqual([ids(swapped.out.copies), swapped.files.length], [["a1"], files.length], "the owner can send the other copy");
+const theirs = { ...data, all: [file("x1", "deep", { rev: "same", size: 5, mine: 0 }), file("x2", "trip", { rev: "same", size: 5 })] };
+assert.deepEqual(ids(sortOut(theirs, "trip").files), ["x2"], "the owner's own copy goes before one of somebody else");
 assert.equal(alone, 1, "a RAW file with its JPEG is covered");
 assert.equal(files.length + Object.values(out).flat().length, all.length - 1, "every file is counted once, only `away` is not in the folder");
 
@@ -38,6 +43,7 @@ const some = [
   file("p", "x", { name: "IMG_1.HEIC" }), file("m", "x", { name: "IMG_1.MOV", mime: "video/quicktime", dur: 2800 }),
   file("v", "x", { name: "V.mp4", mime: "video/mp4", dur: 1500 }), file("t", "x", { w: 800, h: 600 }), file("ok", "x"),
 ];
-assert.deepEqual(maybes(some).map((m) => [m.id, ids(m.files)]), [["screens", ["s"]], ["messages", ["w"]], ["live", ["m"]], ["short", ["v"]], ["small", ["t"]]], "each file is in one group");
-assert.deepEqual(maybes([file("ok", "x")]), []);
+assert.deepEqual(maybes(some).map((m) => [m.id, ids(m.files)]), [["screens", ["s"]], ["messages", ["w"]], ["live", ["m"]], ["small", ["t"]], ["short", ["v"]], ["nocam", ["ok", "p", "s", "t", "w"]]], "each file is in one group, and also under what it misses");
+assert.deepEqual(maybes([file("ok", "x", { cam: "A" })]), []);
+assert.deepEqual(maybes([file("old", "x", { taken: 0 }), file("v", "x", { mime: "video/mp4", taken: 0 })]).map((m) => [m.id, ids(m.files)]), [["nodate", ["old"]]], "a photo without a date is listed once, a video not at all");
 console.log("library-photos-test: ok");

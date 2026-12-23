@@ -40,30 +40,32 @@ function inside({ all, byId, links = [] }, root) {
   return [...found.values()];
 }
 
-// { files, out: { hidden, raw, copies, kind, large }, alone }: every file is in one list only.
-// `alone` counts the RAW files without a photo of the same name.
-export function sortOut(data, root) {
+// { files, out: { hidden, raw, copies, kind, large }, alone, pairs }: every file is in one list only.
+// `alone` counts the RAW files without a photo of the same name. `pairs` tells which file goes in
+// place of its copies: [{ keep, extra }]. `first` holds the copies that the owner chose.
+export function sortOut(data, root, first = new Set()) {
   const all = inside(data, root);
   const developed = new Set(all.filter((f) => !RAW.test(f.name) && !isVideo(f)).map(stem));
   const out = { hidden: [], raw: [], copies: [], kind: [], large: [] };
-  const seen = new Set();
+  const seen = new Map(); // same bytes -> { keep, extra }
   const why = (f) => {
     if (f.hid) return "hidden";
     if (RAW.test(f.name)) return "raw";
     if (!TAKES.test(ending(f))) return "kind";
     if (tooLarge(f)) return "large";
     const same = `${f.rev}-${f.size}`; // a revision that starts with "m" is no checksum
-    if (!f.rev.startsWith("m") && seen.has(same)) return "copies";
-    seen.add(same);
-    return "";
+    if (f.rev.startsWith("m")) return "";
+    if (!seen.has(same)) return seen.set(same, { keep: f, extra: [] }) && "";
+    seen.get(same).extra.push(f);
+    return "copies";
   };
-  // A copy in a subfolder says more about who took it than a loose one.
-  const files = all.sort((a, b) => !a.under - !b.under || a.added - b.added).filter((f) => {
+  // The owner's own copy can be changed and stays. One in a subfolder says more about who took it than a loose one.
+  const files = all.sort((a, b) => first.has(b.id) - first.has(a.id) || b.mine - a.mine || !a.under - !b.under || a.added - b.added).filter((f) => {
     const reason = why(f);
     if (reason) out[reason].push(f);
     return !reason;
   });
-  return { files, out, alone: out.raw.filter((f) => !developed.has(stem(f))).length };
+  return { files, out, alone: out.raw.filter((f) => !developed.has(stem(f))).length, pairs: [...seen.values()].filter((p) => p.extra.length) };
 }
 
 // ---- What the owner may not want in the gallery. Only offered, never left out by itself ----
@@ -72,13 +74,19 @@ const MAYBE = [
   { id: "screens", icon: "smartphone", name: "Screenshots", fits: (f) => /screen[ _-]?(shot|rec)/i.test(f.name) },
   { id: "messages", icon: "message", name: "From messengers", fits: (f) => /^(img|vid)-\d{8}-wa\d+|whatsapp|^telegram/i.test(f.name) },
   { id: "live", icon: "live", name: "Moving part of Live Photos", fits: (f, stills) => isVideo(f) && f.dur > 0 && f.dur <= LIVE_MS && stills.has(stem(f)) },
-  { id: "short", icon: "video", name: "Videos under 3 seconds", fits: (f) => isVideo(f) && f.dur > 0 && f.dur < SHORT_MS },
   { id: "small", icon: "image", name: "Small pictures, under 1 megapixel", fits: (f) => !isVideo(f) && f.w > 0 && f.w * f.h < 1e6 },
+  { id: "short", icon: "video", name: "Videos under 3 seconds", fits: (f) => isVideo(f) && f.dur > 0 && f.dur < SHORT_MS },
+];
+// Photos that miss something. They can be in a group above as well. Drive tells neither of a video.
+const MISSING = [
+  { id: "nodate", icon: "calendar", name: "Photos without a date inside", fits: (f) => !isVideo(f) && !f.taken },
+  { id: "nocam", icon: "camera", name: "Photos that name no camera", fits: (f) => !isVideo(f) && !!f.taken && !f.cam },
 ];
 export function maybes(files) {
   const stills = new Set(files.filter((f) => !isVideo(f)).map(stem));
   const groups = Map.groupBy(files, (f) => MAYBE.find((m) => m.fits(f, stills)));
-  return MAYBE.filter((m) => groups.has(m)).map((m) => ({ id: m.id, icon: m.icon, name: m.name, files: groups.get(m) }));
+  for (const m of MISSING) groups.set(m, files.filter(m.fits));
+  return [...MAYBE, ...MISSING].filter((m) => groups.get(m)?.length).map((m) => ({ id: m.id, icon: m.icon, name: m.name, files: groups.get(m) }));
 }
 
 // ---- Albums ----
@@ -103,4 +111,4 @@ export function albums({ byId }, root, files, by) {
 
 export const bytes = (files) => files.reduce((n, f) => n + f.size, 0);
 // Photos without a date inside land on the day of the upload. Drive tells no date of a video.
-export const dateless = (files) => files.filter((f) => !isVideo(f) && !f.taken);
+export const dateless = (files) => files.filter(MISSING[0].fits);

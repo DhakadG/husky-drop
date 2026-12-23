@@ -47,7 +47,7 @@
 .b3-marks:empty { display: none; }
 /* Timeline folders. */
 .b3-tree ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.b3-dupes .b3-tree li { display: block; width: 100%; }
+.b3-dupes .b3-tree li { display: block; width: 100%; justify-items: stretch; }
 .b3-tree li ul { padding-left: var(--space-24); }
 .b3-tree-row { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: var(--space-8); min-height: 52px; }
 .b3-tree-row > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
@@ -85,6 +85,13 @@
 .b3-send.is-off .b3-dupe-picture { opacity: 0.3; }
 .b3-send-mark { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); }
 .b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
+.b3-dupe .b3-send-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b3-tree li :is(.b3-send-tiles, .b3-send-pairs) { padding: var(--space-4) 0 var(--space-12); }
+.b3-dupe .b3-send-tiles li > .b3-dupe-picture { aspect-ratio: 1; }
+.b3-dupe .b3-send-pairs { display: flex; flex-wrap: wrap; gap: var(--space-24); }
+.b3-dupes .b3-tree .b3-send-twins { width: auto; }
+.b3-dupe .b3-send-twins ul { display: flex; flex-wrap: wrap; gap: var(--space-8); padding: 0; }
+.b3-dupes .b3-tree .b3-send-twins li { display: grid; width: 132px; align-content: start; grid-template-rows: none; }
 .b3-send-mark .ico3 { width: 14px; height: 14px; }
 .b3-tree .t-caption a { color: var(--color-accent); }
 /* The sort button and two chips do not fit beside a title on a phone. */
