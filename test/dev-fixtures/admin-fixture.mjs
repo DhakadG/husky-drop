@@ -71,7 +71,7 @@ const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/profiles": () => ({ people: { "priya@example.com": { name: "Priya Sharma", photo: still(1) }, "rahul@example.com": { name: "Rahul", photo: still(2) } } }),
   "/api/admin/settings": ownerSettings,
-  "/api/admin/photos": (fx) => { const problem = { photosapi: "api", photosexpired: "expired", photosaway: "away" }[fx] || ""; return { on: !!problem || fx === "photoson", at: Date.UTC(2026, 11, 20), problem, setup: "https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com" }; },
+  "/api/admin/photos": (fx) => { if (photosOff === fx) return { on: false }; const problem = { photosapi: "api", photosexpired: "expired", photosaway: "away" }[fx] || ""; return { on: !!problem || fx === "photoson", at: Date.UTC(2026, 11, 20), problem, setup: "https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com" }; },
   "/api/admin/shares": (fx) => ({ shares: shares(fx) }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
@@ -198,8 +198,9 @@ const KINDS = {
   links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
+let photosOff = null; // the fixture whose Google Photos was disconnected
 const WRITES = {
-  "/api/admin/photos": ({ send }) => send(200, { on: false }),
+  "/api/admin/photos": ({ fx, send }) => { photosOff = fx; send(200, { on: false }); },
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
   "/api/admin/drive/folders": folders,
