@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The nightly read of Drive finishes in one night
+
+- The nightly read had a fifth of `INDEX_CHUNK` as its limit, which is 40 pages. A Drive of 76,000 files has about 180, so one read took five nights, and the index was as old as its start. On the paid plan it now reads until it is done, for at most 13 minutes. A read that is cut off still goes on the next night.
+- The Refresh box said "Not finished yet" while such a read was open, although changes are followed all the time. It now says so only when Drive was never read to the end.
+
 ## 2026-12-23 — Folders open before Drive answers
 
 The timeline opened from the index, but a folder still waited for Drive on each first visit.
