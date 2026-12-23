@@ -6,19 +6,19 @@ import { button } from "./library-found-v3.js";
 const TILES_AT_ONCE = 60;
 const KEY = "b3-photos-";
 
-// ---- The choice, kept on this device until it is sent. `off`: left out by hand, `first`: goes in place of its other copies, `names`: albums that the owner named ----
+// ---- The choice, kept on this device until it is sent. `off`: left out by hand, `first`: goes in place of its other copies, `names`: albums that the owner named, `set`: dates and cameras that the owner filled in ----
 
 export function choice(folder) {
   try {
-    const { off = [], first = [], by = "", names = {} } = JSON.parse(localStorage.getItem(KEY + folder)) || {};
-    return { off: new Set(off), first: new Set(first), by, names };
+    const { off = [], first = [], by = "", names = {}, set = {} } = JSON.parse(localStorage.getItem(KEY + folder)) || {};
+    return { off: new Set(off), first: new Set(first), by, names, set };
   } catch {
-    return { off: new Set(), first: new Set(), by: "", names: {} };
+    return { off: new Set(), first: new Set(), by: "", names: {}, set: {} };
   }
 }
 export function save({ group, pick }) {
   try {
-    localStorage.setItem(KEY + group, JSON.stringify({ off: [...pick.off], first: [...pick.first], by: pick.by, names: pick.names }));
+    localStorage.setItem(KEY + group, JSON.stringify({ off: [...pick.off], first: [...pick.first], by: pick.by, names: pick.names, set: pick.set }));
   } catch (error) {
     console.warn("The choice lasts until the page is closed.", error);
   }

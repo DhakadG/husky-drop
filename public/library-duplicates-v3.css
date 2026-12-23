@@ -113,3 +113,17 @@
 .b3-tree .t-caption a { color: var(--color-accent); }
 /* The sort button and two chips do not fit beside a title on a phone. */
 @media (max-width: 640px) { .b3-head:has(#keep-out:not([hidden])) { flex-wrap: wrap; } .b3-head:has(#keep-out:not([hidden])) > div:first-child { flex-basis: 100%; } }
+.b3-dupe .b3-send-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--space-12); padding: var(--space-4) 0 var(--space-12); }
+.b3-dupes .b3-tree .b3-send-detail { display: grid; width: auto; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; align-items: start; gap: var(--space-12); }
+.b3-send-detail .b3-dupe-picture { width: 112px; aspect-ratio: 1; }
+.b3-send-detail.is-off .b3-dupe-picture { opacity: 0.3; }
+.b3-send-detail > div { display: grid; min-width: 0; gap: var(--space-4); }
+.b3-send-detail .t-label { display: flex; align-items: center; gap: var(--space-8); }
+.b3-send-detail .t-label .ico3 { flex: none; width: 16px; height: 16px; }
+.b3-send-detail .b3-acts { justify-content: start; gap: var(--space-4); margin-top: var(--space-4); }
+#date-photo .b3-dupe-picture { width: 100%; max-height: 40dvh; aspect-ratio: 3 / 2; }
+#date-photo img { object-fit: contain; }
+#date-camera { display: grid; gap: var(--space-12); }
+#date-camera[hidden], #date-when[hidden] { display: none; }
+.b3-dupes > .b3-send-write { flex-wrap: wrap; width: 100%; max-width: none; }
+.b3-send-write > .c-notice__text { flex: 1 1 220px; }

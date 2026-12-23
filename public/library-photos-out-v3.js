@@ -5,6 +5,7 @@ import { label, picture } from "./library-dupe-parts-v3.js";
 import { button } from "./library-found-v3.js";
 import { folderLink, isMoving, setApartKeys, trashFrom } from "./library-duplicates-v3.js";
 import { bytes, elsewhere, maybes, sameBytes } from "./library-photos-data-v3.js";
+import { detail, useAll } from "./library-photos-dates-v3.js";
 import { going, go, leave, line, lookButton, opened, save, section, tile } from "./library-photos-parts-v3.js";
 
 const OUT = {
@@ -23,7 +24,9 @@ function maybe(view, m) {
   act.setAttribute("aria-label", `${goes.length ? "Leave out" : "Put back"}: ${m.name}`);
   const text = `${count(m.files.length, "file")} · ${fmtBytes(bytes(m.files))}${goes.length ? "" : " · left out"}`;
   const key = `maybe ${m.id}`;
-  return group(line(m.icon, m.name, text, lookButton(view, key, m.name), act), opened(view, key, m.files, (f) => tile(view, f, key, true)));
+  const fill = m.id === "nodate" || m.id === "nocam";
+  const list = fill ? opened(view, key, m.files, (f) => detail(view, f), "b3-send-details") : opened(view, key, m.files, (f) => tile(view, f, key, true));
+  return group(line(m.icon, m.name, text, ...(fill ? useAll(view, m.files) : []), lookButton(view, key, m.name), act), list);
 }
 
 export function unsure(view, files) {
