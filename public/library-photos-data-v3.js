@@ -14,9 +14,10 @@ const stem = (f) => `${f.in}/${f.name.replace(/\.[^.]+$/, "").toLowerCase()}`;
 const ending = (f) => f.name.match(/\.([^.]+)$/)?.[1] || f.mime.split("/")[1] || "";
 const tooLarge = (f) => f.size > (isVideo(f) ? VIDEO_MAX : PHOTO_MAX);
 
-// The first folder below `root` on the way to `id`: "" for root itself, null when it is elsewhere.
-function branchOf(byId, root) {
-  const known = new Map([[root, ""]]);
+// The first folder below the root on the way to `id`: "" for the root itself, null when it is elsewhere.
+// Of several roots it is the root.
+function branchOf(byId, roots) {
+  const known = new Map(roots.map((id) => [id, roots.length > 1 ? id : ""]));
   return function branch(id, depth = 0) {
     if (known.has(id)) return known.get(id);
     const up = byId.get(id)?.in;
@@ -27,8 +28,8 @@ function branchOf(byId, root) {
 }
 
 // The files right in the folder and its subfolders, and those that a shortcut puts there.
-function inside({ all, byId, links = [] }, root) {
-  const branch = branchOf(byId, root);
+function inside({ all, byId, links = [] }, roots) {
+  const branch = branchOf(byId, roots);
   const files = new Map(all.map((f) => [f.id, f]));
   const found = new Map();
   const add = (f, folder) => {
@@ -43,8 +44,8 @@ function inside({ all, byId, links = [] }, root) {
 // { files, out: { hidden, raw, copies, kind, large }, alone, pairs }: every file is in one list only.
 // `alone` counts the RAW files without a photo of the same name. `pairs` tells which file goes in
 // place of its copies: [{ keep, extra }]. `first` holds the copies that the owner chose.
-export function sortOut(data, root, first = new Set()) {
-  const all = inside(data, root);
+export function sortOut(data, roots, first = new Set()) {
+  const all = inside(data, [roots].flat());
   const developed = new Set(all.filter((f) => !RAW.test(f.name) && !isVideo(f)).map(stem));
   const out = { hidden: [], raw: [], copies: [], kind: [], large: [] };
   const seen = new Map(); // same bytes -> { keep, extra }
@@ -99,8 +100,23 @@ export function maybes(files) {
 
 // ---- Albums ----
 
-export function albums({ byId }, root, files, by) {
-  const own = byId.get(root)?.name || "Album";
+// What to call it: the folder, or the one that all of them are in, or their names.
+export function titleOf({ byId }, roots) {
+  const names = roots.map((id) => byId.get(id)?.name || "This folder");
+  if (roots.length < 2) return names[0] || "This folder";
+  const above = new Set(roots.map((id) => byId.get(id)?.in));
+  const [up] = above;
+  if (above.size === 1 && byId.get(up)?.in) return byId.get(up).name;
+  return `${names[0]} and ${roots.length - 1} more`;
+}
+
+// `at` is how the server knows an album again: { folder, key }. An album over several folders
+// belongs to none of them, so there it goes by its name (`own`).
+export function albums(data, roots, files, by) {
+  const { byId } = data;
+  const list = [roots].flat();
+  const many = list.length > 1;
+  const own = titleOf(data, list);
   const of = {
     one: () => ({ key: "", name: own }),
     folder: (f) => ({ key: f.under, name: f.under ? byId.get(f.under)?.name || own : own }),
@@ -113,7 +129,8 @@ export function albums({ byId }, root, files, by) {
     groups.get(key).files.push(f);
   }
   const time = (f) => f.taken || f.at;
-  for (const g of groups.values()) g.files.sort((a, b) => time(a) - time(b));
+  const place = (g) => (many ? { at: { folder: g.key || list[0], key: "" }, own: by !== "folder" } : { at: { folder: list[0], key: g.key }, own: false });
+  for (const g of groups.values()) Object.assign(g, place(g)).files.sort((a, b) => time(a) - time(b));
   return [...groups.values()].sort((a, b) => !a.key - !b.key || b.files.length - a.files.length);
 }
 

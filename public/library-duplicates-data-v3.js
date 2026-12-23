@@ -26,9 +26,9 @@ export function duplicates({ all, folders }, apart = new Set(), keepers = new Ma
   return [...exact, ...alike].filter((g) => !apart.has(g.key));
 }
 
-// The groups with a copy in this folder or below it.
+// The groups with a copy in this folder or below it, or in one of several: "a,b".
 export function inFolder(groups, { byId }, folder) {
-  const known = new Map([[folder, true]]);
+  const known = new Map(folder.split(",").map((id) => [id, true]));
   const below = (id, depth = 0) => {
     if (!known.has(id)) known.set(id, !!byId.get(id) && depth < 40 && below(byId.get(id).in, depth + 1));
     return known.get(id);

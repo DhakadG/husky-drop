@@ -9,7 +9,7 @@ is built. Limits were read from Google's pages on 2026-12-23.
 | Step | State |
 | --- | --- |
 | 1. Connect: the button in Settings, its own token | built |
-| 2. Plan: choose a folder, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
+| 2. Plan: choose one or more folders, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
 | 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | built, waits for its first real run |
 | 4. A drop link that prepares a plan when its uploads are done. It never uploads by itself | later |
 | 5. Cleaning up after the upload: an album "To delete", since no app may delete | later |

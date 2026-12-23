@@ -66,6 +66,9 @@
   .b3-tree-row:has(.c-button) { flex-wrap: wrap; }
   .b3-tree-row:has(.c-button) > .b3-file-text { flex-basis: 70%; }
   .b3-tree-gap { width: 0; }
+  .b3-send-pick > .b3-tree-gap { width: 36px; }
+  .b3-dupes .b3-send-pick:has(.c-button) { flex-wrap: nowrap; }
+  .b3-send-chosen { bottom: 76px; }
   .b3-dupe header:has(.b3-send-album) { flex-wrap: wrap; justify-content: start; }
   .b3-dupe .b3-send-album { flex-basis: 100%; }
 }
@@ -76,6 +79,15 @@
 .b3-send-top .b3-acts { justify-content: start; margin-top: 0; }
 .b3-send-top > p { width: 100%; margin: 0; }
 .b3-send-album { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-12); cursor: pointer; }
+.b3-dupes:has(.b3-send-find) { grid-template-columns: minmax(0, 1fr); }
+.b3-send-find { width: min(100%, 420px); }
+.b3-tree-row > .b3-send-album { padding: var(--space-8) 0; }
+.b3-send-pick > .c-button { width: 36px; padding: 0; }
+.b3-send-album > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
+.b3-send-chosen { max-width: 100%; position: sticky; bottom: var(--space-16); z-index: 1; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.b3-send-chosen > .b3-file-text { flex: 1; min-width: 0; }
+.b3-send-chosen .t-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b3-send-chosen > :is(a, button) { flex: none; }
 .b3-send-warn { display: flex; align-items: center; gap: var(--space-8); }
 .b3-dupes .b3-send-warn { color: var(--color-warn); }
 .b3-send-warn .ico3 { flex: none; width: 16px; height: 16px; }

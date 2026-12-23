@@ -308,7 +308,7 @@ forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-
 names of the albums that the app made, and how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
 `stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
 `{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
-With `own: true` the owner chose the name: the files go into the album of that name if the app made one, else into a new one.
+An album can name its own `folder`. With `own: true` the owner chose the name: the files go into the album of that name if the app made one, else into a new one.
 409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
 `GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, files}`
 (409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`. Each also takes `run` and
