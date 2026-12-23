@@ -36,11 +36,11 @@ export function mergeLive(active, msg) {
   return [...byId.values()].sort((a, b) => b.lastSeen - a.lastSeen);
 }
 
-export function liveRow(x, now = Date.now(), driveDown = false) {
+function liveState(x, now = Date.now(), driveDown = false) {
   const files = `${x.done || 0} of ${x.count || 0}`;
   const live = x.state === "uploading" && !driveDown;
   if (live && !x.paused) {
-    const parts = [files, fmtBytes(x.sent || 0)];
+    const parts = [files, x.total ? `${fmtBytes(x.sent || 0)} of ${fmtBytes(x.total)}` : fmtBytes(x.sent || 0)];
     if (x.eta) parts.push(x.eta < 60 ? "under a minute left" : `${Math.round(x.eta / 60)} min left`);
     return { status: parts.join(" · "), pill: x.speed ? `${fmtBytes(x.speed)}/s` : "Live", stale: false };
   }
@@ -49,6 +49,32 @@ export function liveRow(x, now = Date.now(), driveDown = false) {
   if (x.state === "error") return { status: `Stopped with an error · ${files}`, pill: "Error", stale: true };
   const min = Math.floor((now - (x.lastSeen || now)) / 60_000);
   return { status: `No update for ${min < 1 ? "a moment" : `${min} min`} · ${files}`, pill: "Stale", stale: true };
+}
+
+// Files the guest will still send. Failed ones are over until they are retried.
+const waiting = (x) => Math.max(0, (x.count || 0) - (x.done || 0) - (x.error || 0));
+export function liveRow(x, now, driveDown) {
+  const files = x.files || [];
+  const queued = Math.max(0, waiting(x) - files.length);
+  const queue = [files.length && `${plural(files.length, "file")} on the way`, queued && `${queued.toLocaleString()} waiting`].filter(Boolean).join(" · ");
+  return { ...liveState(x, now, driveDown), files, queued, queue };
+}
+
+// Oldest first: the newest message must not make the rows change places.
+export const liveOrder = (live) => live.filter((x) => x.state !== "done").sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0) || a.id.localeCompare(b.id));
+export function liveSum(live, driveDown = false) {
+  const going = live.filter((x) => x.state === "uploading");
+  if (!going.length || driveDown) return "";
+  const speed = sum(going, "speed");
+  return [speed && `${fmtBytes(speed)}/s`, `${plural(going.reduce((n, x) => n + waiting(x), 0), "file")} left`].filter(Boolean).join(" · ");
+}
+export function finishedLine(x) {
+  const time = x.duration < 60 ? `${x.duration || 1} s` : `${Math.round(x.duration / 60)} min`;
+  return x.stopped ? `stopped after ${x.files || 0} of ${plural(x.count || 0, "file")}` : `${plural(x.files || 0, "file")}, ${fmtBytes(x.bytes || 0)} in ${time}`;
+}
+export function initials(name) {
+  const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
+  return ((a[0] || "?") + (b[0] || "")).toUpperCase();
 }
 
 export function ago(at, now = Date.now()) {

@@ -271,7 +271,7 @@ export async function linkDetail(env, slug, url) {
   const fresh = url?.searchParams.get("fresh") === "1";
   const drive = fresh ? await syncUploads(env, slug) : null;
   const uploads = drive?.length ? drive : await getUploads(env, slug);
-  const active = (await liveSnapshot(env)).filter((s) => s.slug === slug);
+  const active = (await liveSnapshot(env)).active.filter((s) => s.slug === slug);
   const totalBytes = uploads.reduce((t, u) => t + (u.s || 0), 0);
   return json({
     link: adminLink(link, await env.KV.get(`stats:${slug}`, "json")),
@@ -320,7 +320,7 @@ export async function adminOverview(env) {
     links: rows,
     shares: shareRows,
     quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota), full: quotaFull(quota) } : null,
-    active: await liveSnapshot(env),
+    ...(await liveSnapshot(env)), // active, recent
     events: await recentEvents(env).catch(() => []),
   });
 }

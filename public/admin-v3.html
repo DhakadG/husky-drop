@@ -56,7 +56,7 @@
     <div class="c-rail-brand"><a class="d3-brand" href="/admin?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></div>
     <ul class="c-rail-list">
       <li><a class="c-rail-link" href="/library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Library</span></a></li>
-      <li><a class="c-rail-link" href="/admin?ui=3" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot" data-dot="home" hidden><span class="a3-sr">Uploads are running</span></span></a></li>
+      <li><a class="c-rail-link" href="/admin?ui=3" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span>Home</span><span class="c-nav-dot is-count" data-dot="home" hidden><b></b><span class="a3-sr"> sending files now</span></span></a></li>
       <li><a class="c-rail-link" href="/admin/links?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
       <li><a class="c-rail-link" href="/admin/shares?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
       <li><a class="c-rail-link" href="/admin/people?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
@@ -106,7 +106,7 @@
         <div class="a3-pills" id="home-pills"></div>
         <div class="a3-tiles" id="home-tiles"></div>
         <div class="a3-cols">
-          <section aria-labelledby="live-title"><h2 class="t-heading" id="live-title">Live now</h2><div class="a3-live" id="home-live"></div></section>
+          <section aria-labelledby="live-title"><div class="a3-live-head"><h2 class="t-heading" id="live-title">Live now</h2><span class="t-caption" id="home-live-sum"></span></div><div class="a3-live" id="home-live"></div><div class="a3-panel a3-activity a3-done" id="home-done" hidden><h3 class="t-label">Finished this hour</h3><ul id="home-done-list"></ul></div></section>
           <section class="a3-panel" aria-labelledby="chart-title"><div class="m3-head"><h2 class="t-heading" id="chart-title">Last 30 days</h2><select class="a3-select c-pick" id="home-metric" aria-label="Show in the chart"><option value="bytes"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg>Received</option><option value="files"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file"/></svg>Files</option><option value="sessions"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People uploading</option><option value="opens"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg>Drop page opens</option><option value="shareOpens"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Album opens</option><option value="downloads"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Downloads</option></select></div><div id="home-chart"></div></section>
         </div>
         <section class="a3-panel a3-activity" aria-labelledby="act-title"><h2 class="t-heading" id="act-title">Recent activity</h2><ul id="home-activity"></ul></section>
@@ -438,7 +438,7 @@
   </main>
 
   <nav class="c-tab-bar" aria-label="Admin sections">
-    <a href="/admin?ui=3" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot" data-dot="home" hidden><span class="a3-sr">Uploads are running</span></span></span><span>Home</span></a>
+    <a href="/admin?ui=3" aria-current="page"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#home"/></svg><span class="c-nav-dot is-count" data-dot="home" hidden><b></b><span class="a3-sr"> sending files now</span></span></span><span>Home</span></a>
     <a href="/admin/links?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
     <a href="/admin/shares?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
     <a href="/admin/people?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>

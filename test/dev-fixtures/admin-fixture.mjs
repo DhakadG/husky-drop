@@ -12,8 +12,16 @@ const GB = 1e9;
 const BARS = [4, 6, 2, 8, 12, 6, 4, 10, 14, 8, 6, 12, 16, 10, 8, 6, 12, 14, 18, 10, 8, 12, 10, 6, 8, 14, 12, 10, 16, 12];
 
 const live = () => [
-  { id: "a", state: "uploading", uploader: "Priya Sharma", slug: "himachal", label: "Himachal trip 2026", done: 28, count: 40, sent: 2.4 * GB, pct: 72, speed: 14.2e6, eta: 180, lastSeen: Date.now() },
-  { id: "b", state: "stale", uploader: "Rahul Mehta", slug: "wedding", label: "Wedding · Sana & Kabir", done: 61, count: 86, sent: 5.1 * GB, pct: 72, speed: 0, eta: 0, lastSeen: Date.now() - 2 * 60_000 },
+  { id: "a", state: "uploading", uploader: "Priya Sharma", slug: "himachal", label: "Himachal trip 2026", done: 28, count: 40, sent: 2.4 * GB, pct: 72, speed: 14.2e6, eta: 180, lastSeen: Date.now(), startedAt: back(6), total: 3.3 * GB, error: 1,
+    files: [["IMG_4431.HEIC", 0.4], ["VID_0092.MOV", 0.7], ["IMG_4432.HEIC", 0.1]].map(([name, part]) => ({ name, size: 9e7, sent: 9e7 * part, state: "uploading" })),
+    speedHist: Array.from({ length: 40 }, (_, i) => ({ t: back(1) + i * 1500, bps: 12e6 + 4e6 * Math.sin(i / 4) })) },
+  { id: "b", state: "stale", uploader: "Rahul Mehta", slug: "wedding", label: "Wedding · Sana & Kabir", done: 61, count: 86, sent: 5.1 * GB, pct: 72, speed: 0, eta: 0, lastSeen: Date.now() - 2 * 60_000, startedAt: back(30) },
+];
+// Newest first, as src/live.js keeps them. The last one is over an hour old.
+const finished = () => [
+  { id: "f1", slug: "himachal", label: "Himachal trip 2026", uploader: "Ananya", files: 52, bytes: 1.9 * GB, duration: 260, endedAt: back(8) },
+  { id: "f2", slug: "wedding", label: "Wedding · Sana & Kabir", uploader: "Dev", files: 12, count: 40, bytes: 0.4 * GB, duration: 90, endedAt: back(31), stopped: true },
+  { id: "f3", slug: "himachal", label: "Himachal trip 2026", uploader: "Rahul Mehta", files: 86, bytes: 5.1 * GB, duration: 900, endedAt: back(300) },
 ];
 const events = () => [
   { t: "sessionclose", at: Date.now() - 2 * 60_000, s: "himachal", l: "Himachal trip 2026", u: "Priya Sharma", n: 12 },
@@ -82,6 +90,7 @@ const bodies = {
     links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
+    recent: fx === "first" ? [] : finished().slice(fx === "quiet" ? 2 : 0),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
   "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17, sessions: BARS[(i + 5) % 30], opens: BARS[(i + 9) % 30] * 3, shareOpens: BARS[i % 30] * 8, downloads: i % 7 })) }),
