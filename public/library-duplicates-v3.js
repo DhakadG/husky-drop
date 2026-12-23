@@ -60,10 +60,14 @@ export const folderLink = (id, text) => {
   return a;
 };
 // For the page of a folder: how many of its files are in Drive more than once.
-export function copiesHere(id) {
+export function copiesHere(id, again) {
+  if (!apart) redraw = again;
   if (!index.sure || !setApartKeys()) return [];
   const n = inFolder(freeable(groupsNow()).groups, index.sure, id).length;
-  return n ? [h("p", "c-notice is-neutral t-body-small", i3("copy", "c-notice__icon"), h("span", "c-notice__text", `${count(n, "photo or video", "photos and videos")} in this folder ${n === 1 ? "is" : "are"} in your Drive more than once.`), folderLink(id, "Look at the copies"))] : [];
+  if (!n) return [];
+  const note = h("p", "c-notice is-neutral t-body-small", i3("copy", "c-notice__icon"), h("span", "c-notice__text", `${count(n, "photo or video", "photos and videos")} in this folder ${n === 1 ? "is" : "are"} in your Drive more than once.`), folderLink(id, "Show them"));
+  note.id = "copies-here";
+  return [note];
 }
 
 async function readApart() {

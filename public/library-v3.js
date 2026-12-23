@@ -98,6 +98,12 @@ function draw(view) {
   for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
 }
 
+// The notes are drawn with the folder; what the index knows about its copies can come later.
+function copyNote() {
+  document.getElementById("copies-here")?.remove();
+  if (now && !now.ask && !now.list && now.id !== "root") $("notes").append(...copiesHere(now.id, copyNote));
+}
+
 function drawFolder(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
@@ -108,7 +114,7 @@ function drawFolder(view) {
   if (view.sort) files.sort(FILE_ORDER[view.sort]);
   const more = !!view.next;
   contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size, () => draw(view));
-  if (!view.list && view.id !== "root") $("notes").append(...copiesHere(view.id));
+  copyNote();
   $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
   $("more").hidden = !more || !!view.early;
   if (view.early && view.error) $("notes").prepend(oldNote(view, () => load(view)));
@@ -497,6 +503,7 @@ whenIndexed(() => {
   if (now?.ask && index.state !== "off") steady(() => draw(now));
   else if (now && !now.loaded) openEarly(now).catch((error) => console.warn("The folder waits for Drive.", error.message));
   else if (now) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
+  copyNote();
   if (!linked || !(index.sure || (index.error && index.data))) return;
   linked = false;
   if (!viewing()) viewerPage();
