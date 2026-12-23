@@ -12,7 +12,7 @@ import { sendLive } from "./drop-live.js";
 import { h, icon, toast, V3 } from "./drop-utils.js";
 import { renderBench } from "./drop-bench.js";
 import { pendingShots, setDrive } from "./drop-court.js";
-import { sampleEta, smoothEta } from "./drop-eta.js";
+import { bytesLeft, sampleEta, smoothEta } from "./drop-eta.js";
 import { failedV3, renderUploadV3 } from "./drop-up-v3.js";
 
 // Rendering. Every fact has one home: the scoreboard owns the totals, the
@@ -63,7 +63,7 @@ export function updateSpeed() {
       pump();
     }
   }
-  const est = sampleEta(st.etaWin, { t: now, sent: totals.sent, files: totals.done + totals.warning }, { bytes: totals.bytes - totals.sent, files: totals.queued + totals.checking + totals.uploading });
+  const est = sampleEta(st.etaWin, { t: now, sent: totals.sent, files: totals.done + totals.warning }, { bytes: bytesLeft(queue), files: totals.queued + totals.checking + totals.uploading });
   st.eta = smoothEta(st.eta, est, dt);
   st.etaAt = now;
   st.speedAt = now;
