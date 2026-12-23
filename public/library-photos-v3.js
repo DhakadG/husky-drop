@@ -175,7 +175,7 @@ function drawFolder(view) {
   else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: a.files.filter((f) => !view.pick.off.has(f.id)) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(goes), ...runs(3));
   const unsure = maybes(files);
   if (unsure.length) parts.push(section("Maybe not these", "They go too, unless you leave them out.", ...unsure.map((m) => maybe(view, m))));
-  parts.push(...list.map((a) => album(view, a)));
+  parts.push(h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)));
   const lines = outLines({ out, alone: view.sorted.alone });
   if (lines.length) parts.push(section("Stays out", "These are never sent.", ...lines));
   const back = focused($("dupes"));

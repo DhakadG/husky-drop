@@ -9,9 +9,9 @@ the way they are. Goal-by-goal status for the September round lives in
 Sixteen screens were judged from pictures of sample data. What scored low is changed:
 
 - **Activity on a phone** showed one guest under six rows of filters. The kinds are now one row that scrolls, and the four lists open with "Filters", which says how many are set. On a desktop everything is on one line.
-- **To Google Photos:** the way back is above the title, and the button to connect or start is beside the choice of albums.
+- **To Google Photos:** the way back is above the title, and the button to connect or start is beside the choice of albums. The albums have a heading.
 - **People:** the line under a name has room, and "Blocked" is a mark beside the name, on phones too. A guest known only by the device was never marked.
-- **Smaller things:** numbers use the full width on Jobs and Video previews, bars and device facts line up, the folder picker names both ways to choose, the Info panel closes with an arrow, "Save offline" has its words on a phone, and the library on a phone has one search button.
+- **Smaller things:** numbers use the full width on Jobs and Video previews, bars and device facts line up, the folder picker shows its main button only when it can be pressed, the Info panel closes with an arrow, "Save offline" has its words on a phone, and the library on a phone has one search button.
 - The line beside the name on a drop page is hidden when the link does not open. The page says why.
 
 ## 2026-12-23 — The last small gaps

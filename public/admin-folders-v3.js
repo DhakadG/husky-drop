@@ -105,8 +105,9 @@ function foot() {
   const ok = $("folders-ok");
   const top = !here || here.id === "root";
   ok.disabled = top && !basket.size;
+  ok.hidden = ok.disabled && most > 0; // each row has its own Add
   if (basket.size) ok.textContent = `Add ${basket.size} ${basket.size === 1 ? "folder" : "folders"}`;
-  else ok.textContent = top ? (most ? "Add or open a folder" : "Open a folder to choose it") : `Choose ${here.name}`;
+  else ok.textContent = top ? "Open a folder to choose it" : `Choose ${here.name}`;
 }
 
 async function walk(id) {

@@ -69,6 +69,7 @@
 }
 /* To Google Photos: the albums with their tiles. A press leaves a photo out. */
 .b3-dupes > p { margin: 0; }
+.b3-send-goes { margin: var(--space-8) 0 calc(-1 * var(--space-8)); }
 .b3-send-top { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); }
 .b3-send-top .b3-acts { justify-content: start; margin-top: 0; }
 .b3-send-top > p { width: 100%; margin: 0; }
