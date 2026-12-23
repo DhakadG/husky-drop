@@ -7,6 +7,7 @@
 @import url("/player.css") layer(v2);
 @import url("/viewer.css") layer(v2);
 @import url("/style.css") layer(v2);
+@import url("/tile-marks-v3.css");
 
 /* v2 variables the shared tile and viewer rules read. */
 :root { --accent: var(--color-accent); --page-bg: var(--color-bg); --font-body: var(--font-sans); --font-mono: var(--font-sans); }
@@ -97,8 +98,6 @@ body.share3::after { content: none; }
 .share3 .justified { gap: 4px; }
 .share3 .g-card { border-radius: 2px; background: var(--color-surface-2); }
 .share3 .g-card:focus-visible, .share3 .g-check:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: -2px; }
-.share3 .g-dur { top: 8px; right: 8px; bottom: auto; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); font: 500 11px/14px var(--font-sans); transition: opacity var(--dur-fast); }
-.share3 .g-card:hover .g-dur { bottom: auto; opacity: 0; }
 .share3 .g-dl:hover { background: var(--color-accent); }
 .share3 .load-more-card { border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); box-shadow: none; }
 .share3 .load-more-card:hover { transform: none; background: var(--color-surface-2); }
@@ -230,9 +229,6 @@ body.share3::after { content: none; }
 }
 
 /* New since the last visit */
-.share3 .g-new { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); font: 500 11px/14px var(--font-sans); pointer-events: none; }
-.share3 .g-new + .g-live { left: 52px; }
-.share3 .g-card:hover .g-new, .share3.selecting .g-new { opacity: 0; }
 .share3 .g3-newline { max-width: none; }
 .g3-seen { display: flex; align-items: center; gap: var(--space-12); margin: var(--space-16) 0; color: var(--color-text-2); }
 .g3-seen::before, .g3-seen::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
@@ -252,9 +248,6 @@ body.share3::after { content: none; }
 .o3-missing .ico3 { width: 14px; height: 14px; }
 
 /* Live Photos */
-.share3 .g-live { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-scrim); color: var(--color-on-scrim); font: 500 11px/14px var(--font-sans); pointer-events: none; transition: opacity var(--dur-fast); }
-.g-live .ico3 { width: 12px; height: 12px; }
-.share3 .g-card:hover .g-live, .share3.selecting .g-live { opacity: 0; }
 .g3-livenote { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-12) 0 0; color: var(--color-text-2); }
 .g3-livenote[hidden] { display: none; }
 .g3-livenote .ico3 { width: 16px; height: 16px; }
@@ -283,7 +276,6 @@ body.share3::after { content: none; }
 .g3-heart:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .has-favs:not(.selecting) .g-card :is(.g3-heart[aria-pressed="true"], .g3-heart:focus-visible), .has-favs:not(.selecting) .g-card:is(:hover, :focus-visible) .g3-heart { display: grid; }
 .share3.has-favs:not(.selecting) .g-card .g-check { right: 48px; }
-.share3.has-favs:not(.selecting) .g-dur { right: 48px; }
 .share3.has-favs .g-card .g-dl { inset: auto 0 0 auto; } /* the heart has the corner above */
 @media (hover: none) {
   .has-favs:not(.selecting) .g-card .g3-heart { display: grid; }

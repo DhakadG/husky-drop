@@ -32,7 +32,12 @@ function keepVisit(visit) {
 }
 
 export const isNew = (file) => base > 0 && file.added > base;
-export const badge = () => h("span", "g-new", "New");
+export const badge = () => {
+  const dot = h("span", "g-new tile-mark is-new");
+  dot.setAttribute("role", "img");
+  dot.setAttribute("aria-label", "New since your last visit");
+  return dot;
+};
 
 // How many files stand before the divider. 0: no divider, also when all of them are new.
 export function cut(files, sort) {

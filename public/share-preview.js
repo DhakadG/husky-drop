@@ -1,6 +1,6 @@
 import { createVideoWarmLease } from "./share-video-session.js";
 import { canHoverPreview, fx, previewVideos, selected, videoWarmLeases } from "./share-state.js";
-import { fmtDur } from "./share-utils.js";
+import { fmtDur, writeLength } from "./share-utils.js";
 import { ensureFreshDownload, tokenFresh } from "./share-download.js";
 import { inlineUrl, page, previewUrl } from "./share-urls.js";
 
@@ -437,7 +437,7 @@ async function getPreviewVideo(file) {
       if (!file.dur && Number.isFinite(video.duration) && video.duration > 0) {
         file.dur = Math.round(video.duration * 1000);
         const badge = file._el?.querySelector(".g-dur");
-        if (badge) badge.textContent = fmtDur(file.dur);
+        if (badge) writeLength(badge, file.dur);
       }
     });
     previewVideos.set(file.id, video);

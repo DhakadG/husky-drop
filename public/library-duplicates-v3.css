@@ -14,7 +14,6 @@
 .b3-dupe li { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: var(--space-4); width: 180px; }
 .b3-dupe-picture { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-surface-2); color: var(--color-text-3); }
 .b3-dupe-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.b3-dupe-picture .c-photo-tile-badge { position: absolute; top: var(--space-8); right: var(--space-8); left: auto; }
 .b3-dupes > .b3-acts { justify-content: start; }
 .library3:has(.b3-dupes:not([hidden])) #filters { display: none; }
 .b3-dupe .b3-dupe-label { display: inline-flex; white-space: nowrap; align-items: center; gap: var(--space-4); padding: 3px var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-2); }

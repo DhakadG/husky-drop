@@ -1,0 +1,66 @@
+/* What is written on a photo: its length, RAW, Live, New. In the library and the albums.
+   No boxes: small white signs on a soft shade in one corner, sized by the width of the tile
+   itself. They stand bottom left; the right side has the buttons. */
+.b3-grid .c-photo-tile, .b3-dupe-picture { container-type: inline-size; }
+
+.tile-mark, .share3 .g-dur {
+  position: absolute;
+  inset: auto auto 7px 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  color: #fff;
+  font: 600 11px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 1px rgb(0 0 0 / 0.65), 0 1px 2px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+  transition: opacity var(--dur-fast);
+}
+/* The shade has no edge, and keeps white readable on snow. */
+.tile-mark::before, .share3 .g-dur::before {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: -8px;
+  z-index: -1;
+  width: calc(100% + 30px);
+  height: 30px;
+  background: radial-gradient(farthest-side at 0 100%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.44) 50%, rgb(0 0 0 / 0.14) 80%, transparent);
+}
+.tile-mark.is-raw { font-size: 10px; letter-spacing: 0.06em; }
+.tile-mark .ico3 { flex: none; width: 15px; height: 15px; }
+.tile-mark.is-length .ico3 { width: 10px; height: 10px; }
+:is(.previewing, .scrubbing) > .tile-mark.is-length, .share3 .g-card:is(:hover, .previewing) .g-dur { opacity: 0; }
+.share3 .g-card:hover .tile-mark, .share3.selecting .tile-mark { opacity: 0; }
+
+/* New since the last visit: a dot in the corner above. */
+.tile-mark.is-new { inset: 9px auto auto 9px; width: 8px; height: 8px; border-radius: 50%; background: #17b8a6; box-shadow: 0 0 0 1.5px #fff, 0 0 4px 1px rgb(0 0 0 / 0.45); }
+.tile-mark.is-new::before { content: none; }
+
+/* No picture: the signs are dark, and the words of the message need room. */
+.c-photo-tile-message + .tile-mark { color: var(--color-text-2); text-shadow: none; }
+.c-photo-tile-message + .tile-mark::before { content: none; }
+@container (max-width: 119px) {
+  .c-photo-tile-message span { display: none; }
+  .tile-mark, .share3 .g-dur { bottom: 5px; left: 6px; font-size: 10px; }
+  .tile-mark::before, .share3 .g-dur::before { bottom: -5px; left: -6px; width: calc(100% + 24px); height: 24px; }
+  .tile-mark.is-raw { font-size: 9px; }
+  .tile-mark .ico3 { width: 12px; height: 12px; }
+  .c-photo-tile .b3-tick { top: 4px; left: 4px; width: 18px; height: 18px; }
+  .c-photo-tile .b3-tick .ico3 { width: 11px; height: 11px; }
+  .tile-mark.is-new { inset: 6px auto auto 6px; width: 6px; height: 6px; }
+}
+
+/* Too narrow for digits: a line, as long as the video. */
+@container (max-width: 55px) {
+  .tile-mark:is(.is-raw, .is-live) { display: none; }
+  .tile-mark.is-length, .share3 .g-dur { inset: auto auto 4px 4px; width: calc((100% - 8px) * var(--len, 0.3)); height: 2px; overflow: hidden; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.75px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4); font-size: 0; }
+  .tile-mark.is-length::before, .tile-mark.is-length .ico3, .share3 .g-dur::before { display: none; }
+  .c-photo-tile-message + .tile-mark.is-length { background: var(--color-text-3); box-shadow: none; }
+}
