@@ -16,6 +16,7 @@ import { toggleViewerFullscreen } from "./share-viewer-panels.js";
 import { takenText } from "./share-viewer-parts-v3.js";
 import { viewerChrome, vs } from "./share-viewer-state.js";
 import { mountStrip } from "./share-viewer-strip.js";
+import { aside, leave } from "./motion-v3.js";
 import { closeTools, keyRow, mountTools, playKey, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
 
 const DRAWER = 340;
@@ -124,7 +125,7 @@ function toggleInfo() {
     fillInfo();
     ui.panel.querySelector("button").focus({ preventScroll: true });
   } else {
-    ui.panel.remove();
+    leave(ui.panel, aside());
     ui.panel = null;
     ui.info.focus({ preventScroll: true });
   }

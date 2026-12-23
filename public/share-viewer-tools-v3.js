@@ -10,6 +10,7 @@ import { applyStripScale } from "./share-viewer-strip.js";
 import { GUIDE_SECTIONS, SHORTCUTS } from "./share-viewer-video.js";
 import { resetCurrentRotation, rotateCurrentMedia, saveViewerMotion } from "./share-viewer.js";
 import { h, i3 } from "./share-tools-v3.js";
+import { aside, leave } from "./motion-v3.js";
 
 const STRIP_KEY = "lhdb_strip_scale";
 let tools = null; // { root, opener, extras, panel, sync, guide }
@@ -180,7 +181,7 @@ export function openTools(guide = false) {
 export function closeTools() {
   if (!tools?.panel) return false;
   const hadFocus = tools.panel.contains(document.activeElement);
-  tools.panel.remove();
+  leave(tools.panel, aside());
   tools.panel = null;
   tools.opener.setAttribute("aria-expanded", "false");
   if (hadFocus) tools.opener.focus({ preventScroll: true });

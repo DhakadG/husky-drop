@@ -85,7 +85,7 @@
   cursor: pointer;
   flex: none;
   white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-notice__action:hover:not(:disabled),
@@ -181,7 +181,7 @@
   cursor: pointer;
   flex: none;
   white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-banner__action:hover:not(:disabled),
@@ -236,7 +236,7 @@
   color: var(--color-text-2);
   cursor: pointer;
   flex: none;
-  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-banner__close .ico3 {
@@ -362,7 +362,7 @@
   cursor: pointer;
   flex: none;
   white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-toast__action:hover:not(:disabled),
@@ -468,7 +468,7 @@
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
-  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-dialog__btn:hover:not(:disabled),
@@ -566,7 +566,7 @@
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-menu__item .ico3 {

@@ -18,6 +18,7 @@ import { renderShares } from "./admin-shares-v3.js";
 import { initials, renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
+import { enter } from "./motion-v3.js";
 
 // The v3 admin shell (/admin): sign-in, navigation, the live socket and
 // the polling. Each screen has its own module; sections without one yet open
@@ -94,7 +95,9 @@ function show(focus) {
   render();
   if (!focus) return;
   scrollTo(0, 0);
-  document.querySelector(`[data-view="${route.view}"] h1`).focus({ preventScroll: true });
+  const page = document.querySelector(`[data-view="${route.view}"]`);
+  for (const part of page.children) if (!part.hidden) enter(part);
+  page.querySelector("h1").focus({ preventScroll: true });
 }
 
 function go(path) {

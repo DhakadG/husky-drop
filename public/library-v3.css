@@ -163,7 +163,7 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-pick { position: fixed; bottom: var(--space-24); left: calc(50% + 120px); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: var(--space-8); min-height: 60px; padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
 .b3-pick #pick-text { min-width: 150px; font-variant-numeric: tabular-nums; }
 .b3-main:has(~ .b3-pick:not([hidden])) { padding-bottom: 110px; }
-.b3-pick .b3-menu { width: 270px; inset: auto; position-area: top span-right; margin: 0 0 var(--space-12); }
+.b3-pick .b3-menu { transform-origin: bottom right; width: 270px; inset: auto; position-area: top span-right; margin: 0 0 var(--space-12); }
 .b3-menu .is-destructive { color: var(--color-err); }
 .library3:has(.b3-pick:not([hidden])) .c-toast-region { bottom: 100px; }
 .library3 .b3-collect { width: 440px; }

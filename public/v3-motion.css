@@ -15,6 +15,38 @@
 .v3-flight.is-closing::before { content: ""; position: absolute; inset: 0; color-scheme: dark; background: var(--color-bg); animation: v3-fade-out 190ms both; }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* What is pressed gives way at once and comes back with a small bounce; components name `scale` in their own `transition`. Photo tiles are left out: their place is measured while they are under the finger. */
+  :where(button, summary, [role="button"]) { transition: scale var(--dur-release) var(--ease-press); }
+  a.a3-pill, a.a3-fact, .c-rail-user-link, a.d3-brand, .g-dl, .d3-eye { transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press); }
+  :where(:is(button, summary, a.a3-pill, a.a3-fact, .c-rail-user-link, a.d3-brand, .g-dl, a.c-button, a.c-icon-button, a.c-filter-chip, a.c-folder-card, .c-rail-link, .c-rail-sublink, .c-library-tab-bar a, .c-tab-bar a):not(.c-photo-tile, .c-viewer-thumb):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active))) { --dur-release: var(--dur-press); scale: 0.96; }
+  :where(:is(summary, .c-menu__item, .c-folder-card, .c-rail-link, .c-rail-sublink, .c-log-line):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active))) { scale: 0.985; } /* wide things move as many pixels as small ones */
+  .c-icon-button:active:not(:disabled, [aria-disabled="true"]), .vw3-icon:active:not(:disabled) { scale: 0.88; }
+  button[aria-pressed] > .ico3 { transition: scale 340ms var(--ease-press); }
+  button[aria-pressed]:active:not(:disabled) > .ico3 { scale: 0.6; } /* a heart springs back full */
+
+  /* The thumb of a switch stretches towards where it goes */
+  .c-switch-track::after { transition: left 240ms var(--ease-press), width var(--dur-fast); }
+  .c-switch:active:not(:has(input:disabled)) .c-switch-track::after { width: 22px; }
+  .c-switch:active:not(:has(input:disabled)) input:checked + .c-switch-track::after { left: 15px; }
+  .c-checkbox input::after { scale: 0.4; transition: opacity var(--dur-fast), scale 240ms var(--ease-press); }
+  .c-checkbox input:is(:checked, :indeterminate)::after { scale: 1; }
+  .c-tabs [role="tab"]::after { scale: 0.3 1; transition: background-color var(--dur-fast), scale 260ms var(--ease-shared); }
+  .c-tabs [role="tab"][aria-selected="true"]::after { scale: 1; }
+
+  /* What folds opens to its own height */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow-y: clip; opacity: 0; transition: height var(--dur-enter) var(--ease-shared), opacity var(--dur-enter), content-visibility var(--dur-enter) allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+  summary > .ico3:last-child { transition: transform var(--dur-enter) var(--ease-shared), rotate var(--dur-enter) var(--ease-shared); }
+
+  /* The panels of the viewer. Like toasts, they leave through leave() in motion-v3.js. */
+  .vw3-info, .vw3-tools { transition: opacity var(--dur-enter), translate 320ms var(--ease-shared); }
+  .vw3.pswp .pswp__button--arrow.pswp__button--arrow { transition: opacity 333ms, scale var(--dur-release) var(--ease-press); }
+  dialog.w3 { transition: opacity var(--dur-enter); }
+
+  /* The bars for what is selected */
+  .b3-pick, .a3-bulk { transform-origin: bottom; transition: scale 320ms var(--spring-dock), opacity var(--dur-fast); }
+
   /* Dialogs and menus */
   dialog.c-dialog, dialog.c-dialog::backdrop { opacity: 0; transition: opacity var(--dur-exit), scale var(--dur-exit), display var(--dur-exit) allow-discrete, overlay var(--dur-exit) allow-discrete; }
   dialog.c-dialog { scale: 0.97; }
@@ -47,6 +79,9 @@
     .c-menu[popover]:popover-open { opacity: 0; scale: 0.96; }
     .c-banner.is-offline { height: 0; min-height: 0; padding-block: 0; opacity: 0; }
     .g3-dock { translate: 0 calc(100% + 32px); opacity: 0; }
+    .vw3-info, .vw3-tools { translate: 24px 0; opacity: 0; }
+    dialog.w3[open] { opacity: 0; }
+    .b3-pick:not([hidden]), .a3-bulk:not([hidden]) { scale: 0.9; opacity: 0; }
   }
 }
 
@@ -62,6 +97,14 @@
   .g3-tools.is-dragged { transition: none; }
   .g3-tools[hidden] { translate: 0 100%; pointer-events: none; transition: translate var(--dur-base) ease-in, display var(--dur-base) allow-discrete; }
   @starting-style { .g3-tools:not([hidden]) { translate: 0 100%; } }
+
+  /* So do the library's sheets */
+  .library3 dialog:is(.b3-sheet, .b3-filters) { scale: none; translate: 0 100%; opacity: 1; transition: translate var(--dur-base) ease-in, display var(--dur-base) allow-discrete, overlay var(--dur-base) allow-discrete; }
+  .library3 dialog:is(.b3-sheet, .b3-filters)[open] { translate: 0; transition: translate 390ms var(--spring-sheet), display var(--dur-base) allow-discrete, overlay var(--dur-base) allow-discrete; }
+  @starting-style {
+    .library3 dialog:is(.b3-sheet, .b3-filters)[open] { scale: none; translate: 0 100%; opacity: 1; }
+    .vw3-info, .vw3-tools { translate: 0 60%; }
+  }
 }
 
 @keyframes v3-fade-out { from { opacity: var(--dim, 1); } to { opacity: 0; } }
