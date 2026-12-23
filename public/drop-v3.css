@@ -10,10 +10,22 @@ body.drop3 { min-height: 100dvh; margin: 0; display: flex; flex-direction: colum
 main.d3-main { flex: 1; position: relative; z-index: 1; }
 
 .d3-top { height: var(--space-64); padding: 0 var(--space-32); display: flex; flex-direction: row; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
-.d3-brand { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text); text-decoration: none; border-radius: var(--radius-sm); }
+/* The brand (docs/BRAND.md): a storehouse and its door, and a word that reads the same both ways. */
+.d3-brand { --mark: 32px; display: flex; align-items: center; gap: 10px; color: var(--color-text); text-decoration: none; border-radius: var(--radius-sm); }
 .d3-brand:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
-.d3-brand .t-label { font-weight: 600; }
-.d3-mark { width: var(--space-24); height: var(--space-24); flex: none; background-color: var(--color-accent); mask: url(/brand-mark-v3.svg) center / contain no-repeat; }
+.d3-mark { position: relative; width: var(--mark, 32px); height: var(--mark, 32px); flex: none; color: var(--color-accent); }
+.d3-mark::before, .d3-mark::after { content: ""; position: absolute; background: currentColor; print-color-adjust: exact; }
+.d3-mark::before { inset: 0; mask: url(/brand-roof-v3.svg) center / contain no-repeat; }
+.d3-mark::after { left: 39.06%; top: 63.54%; width: 21.88%; height: 21.88%; border-radius: 23%; transform-origin: 50% 0; }
+.d3-brand > span:last-child { position: relative; font: 700 18px/1 var(--font-sans); font-stretch: 112%; letter-spacing: .03em; text-transform: uppercase; }
+.d3-brand > span:last-child::after { content: "Arukura" / ""; position: absolute; inset: 0; color: var(--lit, var(--color-accent)); clip-path: inset(0 50%); }
+/* The door rolls up and the light runs from the K to both ends, then all of it backwards. brand-v3.js says when. */
+@media (prefers-reduced-motion: no-preference) {
+  .d3-brand.is-moving .d3-mark::after { animation: brand-door 1.8s; }
+  .d3-brand.is-moving > span:last-child::after { animation: brand-light 1.8s; }
+}
+@keyframes brand-door { 27%, 73% { scale: 1 .18; } }
+@keyframes brand-light { 0%, 13%, 87%, 100% { clip-path: inset(0 50%); } 47%, 53% { clip-path: inset(0 0); } }
 .d3-pill { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .d3-foot { height: var(--space-40); padding: var(--space-12) var(--space-20); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--space-16); color: var(--color-text-3); position: relative; z-index: 1; }
