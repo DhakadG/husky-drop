@@ -3,6 +3,7 @@
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
 
 import { dragSheet, glide } from "./motion-v3.js";
+import "./sound-v3.js";
 
 const $ = (id) => document.getElementById(id);
 const PHONE = "(max-width: 640px)";

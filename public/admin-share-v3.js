@@ -75,7 +75,7 @@ export function leaveShare() {
 async function readAgain() {
   try {
     const { started } = await api("/api/admin/share-index/run", "POST", { slug });
-    toast(started ? "Reading the Drive folder. New files show up here when it is done." : "The folder is already being read.");
+    toast(started ? "Reading the Drive folder. New files show up here when it is done." : "The folder is already being read.", { kind: "info" });
   } catch {
     toast("Couldn’t start reading the folder. Try again.", { kind: "error" });
   }

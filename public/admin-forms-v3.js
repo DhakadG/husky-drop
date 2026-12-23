@@ -244,7 +244,7 @@ export function makeForm(kind) {
     showProblems(wrong);
     if (Object.keys(wrong).length) return;
     const body = kind.toBody(v, link, link && start);
-    if (!Object.keys(body).length) return toast("Nothing was changed.");
+    if (!Object.keys(body).length) return toast("Nothing was changed.", { kind: "info" });
     if (kind.agree && !(await kind.agree(body, v))) return;
     alertBox.replaceChildren();
     const mine = mounted;
