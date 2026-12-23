@@ -95,7 +95,7 @@ async function tag(event) {
       $("tag-box").close();
       finished();
     }
-    toast(added.length ? `Tagged as ${name}` : `Already tagged as ${name}`, added.length ? { action: "Undo", onAction: () => undo({ id, remove: added }) } : {});
+    toast(added.length ? `Tagged as ${name}` : `Already tagged as ${name}`, added.length ? { action: "Undo", onAction: () => undo({ id, remove: added }) } : { kind: "info" });
   } catch (error) {
     if (photos === mine) $("tag-err").textContent = `Nothing was tagged: ${error.message}.`;
     else toast(`Nothing was tagged as ${name}: ${error.message}.`, { kind: "error" });

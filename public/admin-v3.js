@@ -262,7 +262,7 @@ function start() {
   notice();
   show();
   const of = route.view === "home" && unfinished();
-  if (of) toast(`You have an unfinished ${of}.`, { action: "Open", onAction: () => go(of === "share" ? "/admin/create/share" : "/admin/create"), ms: 12_000 });
+  if (of) toast(`You have an unfinished ${of}.`, { kind: "info", action: "Open", onAction: () => go(of === "share" ? "/admin/create/share" : "/admin/create"), ms: 12_000 });
   connect();
   return refresh();
 }

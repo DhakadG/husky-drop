@@ -66,7 +66,7 @@ async function look(repaint) {
     const d = await api(PATH, "POST");
     if (d.skipped) toast("Matching needs an AI key on the server: GEMINI_API_KEY or ANTHROPIC_API_KEY.", { kind: "error" });
     else if (d.error) toast("The matching service is busy. Try again in a few minutes.", { kind: "error" });
-    else toast(d.suggestions ? `${d.suggestions} possible ${d.suggestions === 1 ? "match" : "matches"} found` : "No matches found");
+    else toast(d.suggestions ? `${d.suggestions} possible ${d.suggestions === 1 ? "match" : "matches"} found` : "No matches found", { kind: d.suggestions ? "done" : "info" });
   } catch {
     toast("Couldn’t look for matches. Try again.", { kind: "error" });
   }

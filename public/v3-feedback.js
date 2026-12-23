@@ -1,7 +1,8 @@
 import { leave } from "./motion-v3.js";
+import { sound } from "./sound-v3.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const ICONS = { undo: "pause", error: "alert", done: "check-circle" };
+const ICONS = { undo: "pause", error: "alert", done: "check-circle", info: "info" };
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -76,6 +77,7 @@ export function toast(message, { kind = "done", action, onAction, ms = 5000 } = 
     root.appendChild(progress);
   }
   region.appendChild(root);
+  if (kind !== "info") sound(kind === "error" ? "error" : "done");
   if (ms > 0) stop = countdown(root, ms, dismiss);
   return dismiss;
 }

@@ -94,7 +94,7 @@ async function removeDrop() {
 }
 
 async function sync() {
-  toast("Reading the Drive folder…");
+  toast("Reading the Drive folder…", { kind: "info" });
   await loadDrop(true);
   const read = !failed && data?.synced;
   toast(read ? "Up to date with Drive" : "Couldn’t read the folder. Try again.", { kind: read ? "done" : "error" });
