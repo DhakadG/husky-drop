@@ -115,7 +115,7 @@ export function titleOf({ byId }, roots) {
 export const sourceOf = (f, roots) => f.under || roots[0];
 // What a part of a send is called, so that it goes into the same album next time. A subfolder that
 // has an album of its own is the same as that folder sent alone.
-export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${roots.toSorted().join(",")}|${key}`).slice(0, 600);
+export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${roots.toSorted().join(",").slice(0, 400)}|${key}`);
 // The album that a part went into last, { album, at }, or null. For sends of before this was kept, the
 // album of the same name that one of its folders went into. Another album of these folders is no hint:
 // it held only a piece of them, or more than them.
