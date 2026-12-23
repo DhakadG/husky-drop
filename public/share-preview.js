@@ -416,7 +416,7 @@ async function getPreviewVideo(file) {
   const low = previewUrl(file);
   let source = lease.sourceFor((candidate) => (low ? candidate === low : tokenFresh(file) && candidate === inlineUrl(file)));
   if (!source && low) source = lease.remember(low);
-  if (!source && file.whole) source = lease.remember(await file.whole.load());
+  if (!source && file.whole) source = lease.remember(await file.whole.bring());
   if (!source) {
     await ensureFreshDownload(file);
     source = lease.remember(inlineUrl(file));
