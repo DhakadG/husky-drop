@@ -3,7 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { dropForm } from "./admin-form-v3.js";
-import { initials } from "./admin-home-v3.js";
+import { initials } from "./admin-data-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // One drop (/admin/links/<slug>?ui=3): facts, totals, who sent what, and the

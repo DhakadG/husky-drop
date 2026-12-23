@@ -275,6 +275,7 @@ Returns:
   "totals": { "links": 1, "opens": 2, "sessions": 3, "files": 4, "bytes": 5 },
   "links": [],
   "active": [],
+  "recent": [],
   "events": []
 }
 ```

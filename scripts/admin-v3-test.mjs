@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, finishedLine, lastActive, liveOrder, liveRow, liveSum, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -20,7 +20,13 @@ assert.deepEqual(live.map((x) => x.id), ["a", "c"], "patch updates, adds and rem
 assert.equal(mergeLive(live, { type: "previews:live" }), live, "other messages leave the list alone");
 
 const row = { state: "uploading", done: 28, count: 40, sent: 7, speed: 3, eta: 180, lastSeen: 1 };
-assert.deepEqual(liveRow(row), { status: "28 of 40 · 7 B · 3 min left", pill: "3 B/s", stale: false });
+assert.deepEqual(liveRow(row), { status: "28 of 40 · 7 B · 3 min left", pill: "3 B/s", stale: false, files: [], queued: 12, queue: "12 waiting" });
+assert.equal(liveRow({ ...row, error: 2, files: [{}, {}, {}] }).queue, "3 files on the way · 7 waiting", "failed files do not wait");
+assert.equal(liveSum([{ ...row, error: 2 }, { ...row, speed: 4 }, { ...row, state: "stale" }]), "7 B/s · 22 files left", "only uploads that run count");
+assert.equal(liveSum([]), "");
+assert.deepEqual(liveOrder([{ id: "b", startedAt: 5 }, { id: "c", startedAt: 1, state: "done" }, { id: "a", startedAt: 2 }]).map((x) => x.id), ["a", "b"], "rows keep their place");
+assert.equal(finishedLine({ files: 40, bytes: 9, duration: 240 }), "40 files, 9 B in 4 min");
+assert.equal(finishedLine({ files: 12, count: 40, stopped: true }), "stopped after 12 of 40 files");
 assert.equal(liveRow({ ...row, state: "stale" }, 121_000).status, "No update for 2 min · 28 of 40");
 assert.equal(liveRow(row, 0, true).status, "Paused until Drive reconnects · 28 of 40");
 assert.equal(liveRow({ ...row, paused: true }).pill, "Paused");

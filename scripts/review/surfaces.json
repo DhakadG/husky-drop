@@ -23,6 +23,7 @@
     "files": [
       "public/admin-v3.js",
       "public/admin-home-v3.js",
+      "public/admin-live-v3.js",
       "public/admin-data-v3.js",
       "public/admin-dom-v3.js",
       "public/admin-v3.css",

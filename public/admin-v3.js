@@ -1,6 +1,6 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { createDone, hasDraft, openCreate, repaintCreate, unfinished } from "./admin-create-v3.js";
-import { mergeLive } from "./admin-data-v3.js";
+import { initials, mergeLive } from "./admin-data-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
@@ -15,7 +15,7 @@ import { openImages, renderImages } from "./admin-images-v3.js";
 import { openPreviews, previewsMessage, renderPreviews } from "./admin-previews-v3.js";
 import { leaveShare, loadShare, openShare, renderShare } from "./admin-share-v3.js";
 import { renderShares } from "./admin-shares-v3.js";
-import { initials, renderHome, renderLive } from "./admin-home-v3.js";
+import { renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
 import { enter } from "./motion-v3.js";
@@ -171,11 +171,12 @@ function renderShell() {
   $("rail-drive").parentElement.classList.toggle("is-err", driveDown);
   $("drive-banner").hidden = !driveDown || bannerClosed;
   if (!driveDown) bannerClosed = false;
-  const live = state.live.some((x) => x.state === "uploading");
+  const live = state.live.filter((x) => x.state === "uploading").length;
   for (const dot of document.querySelectorAll("[data-dot]")) {
     const home = dot.dataset.dot === "home";
     dot.hidden = !(home ? live && !driveDown : failed?.length || driveDown);
-    dot.title = home ? "Someone is sending files" : driveDown ? "Drive is disconnected" : "A job failed";
+    if (home) dot.firstChild.textContent = live;
+    dot.title = home ? `${live} sending files now` : driveDown ? "Drive is disconnected" : "A job failed";
   }
 }
 
@@ -220,6 +221,7 @@ async function refresh() {
     firstLook(state.overview.settings);
     state.driveDown = !!overview.value.driveDown;
     state.live = overview.value.active || [];
+    state.recent = overview.value.recent || [];
   }
   if (series.value) state.series = series.value.rows || [];
   if (pipelines.value) state.jobs = pipelines.value;
@@ -247,6 +249,7 @@ function connect() {
     previewsMessage(msg);
     if (msg.type === "previews:live") return;
     state.live = mergeLive(state.live, msg);
+    if (msg.recent) state.recent = msg.recent;
     if (!state.overview || route.view !== "home" || $("home-body").hidden) return render();
     renderShell();
     renderLive(state);

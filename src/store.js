@@ -48,11 +48,12 @@ export async function rateLimitRemote(env, key, max, windowSec) {
 }
 
 export async function liveSnapshot(env) {
-  if (!env.LIVE_TRACKER) return [];
+  const none = { active: [], recent: [] };
+  if (!env.LIVE_TRACKER) return none;
   const res = await liveStub(env).fetch("https://live.internal/snapshot");
-  if (!res.ok) return [];
-  const d = await res.json();
-  return d.active || [];
+  if (!res.ok) return none;
+  const { active = [], recent = [] } = await res.json();
+  return { active, recent };
 }
 
 export async function liveProgress(env, session) {

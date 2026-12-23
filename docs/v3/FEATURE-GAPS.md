@@ -147,13 +147,13 @@ The library did not ask for those copies. It gets the same list now.
 | W-244 | Shares header: 'Clear orphaned media' | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
 | W-245 | New share link: create form | partly | Paste-folder-IDs lost (see 246); closes defaults never (was 14 days); no auto-copy or auto-QR. | P2 |
 | W-246 | New share link: pasted folder IDs ignored | missing | Searched share form and admin-folders-v3.js: no paste-ID/URL field, picker only. | P1 |
-| W-251 | Live: metrics strip | partly | Only "N live"; combined throughput and files remaining gone. | P1 |
-| W-252 | Live: nav badge | partly | Nav shows a dot; uploading count gone from nav. | P1 |
-| W-253 | Live: session cards | partly | Stale/paused/error pills kept; lost progress ring, speed sparkline, per-file bars, N more queued, detail/Drive buttons. | P1 |
-| W-254 | Live card: 'dismiss' | partly | Dismiss only in drop Sessions tab, only for stalled sessions; not on Home. | P2 |
-| W-255 | Live card: 'Drive folder' | missing | Searched home live rows: no Drive folder or detail action. | P1 |
-| W-256 | Live: empty state and 'Last completed' | partly | Empty text kept; "Last completed" line gone. | P2 |
-| W-257 | Live: 'Finished this hour' list | missing | Done sessions filtered out; searched v3 for finished list. | P1 |
+| W-251 | Live: metrics strip | works | Speed of all uploads together and files left, above the rows. | done |
+| W-252 | Live: nav badge | works | The nav shows how many people are sending. | done |
+| W-253 | Live: session cards | works | Percentage (in place of the ring), speed of the last minute, a bar per file, how many wait, links to the drop and its folder. | done |
+| W-254 | Live card: 'dismiss' | works | On Home for uploads that stalled or failed. | done |
+| W-255 | Live card: 'Drive folder' | works | On every live row. | done |
+| W-256 | Live: empty state and 'Last completed' | works | The empty text names the last finished upload. | done |
+| W-257 | Live: 'Finished this hour' list | works | Under the live rows, stopped ones included. | done |
 | W-258 | Activity: tab page at /admin/activity | partly | Activity under People omits file views, browsing, upload starts, autopause, upload errors, admin actions. | P1 |
 | W-259 | Activity: stats strip (people, opens, uploaded, views, downloads, errors) | missing | Searched Activity tab: no people/opens/uploaded/views/downloads/errors counters. | P1 |
 | W-260 | Activity: type chips (All, Uploads, Opens, Views, Downloads, Errors) | partly | Chips All, Uploads, Views, Problems; Opens and Downloads merged into Views. | P1 |

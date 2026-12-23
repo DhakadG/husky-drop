@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Home shows live uploads in full again
+
+Seven rows of `docs/v3/FEATURE-GAPS.md` (W-251 to W-257).
+
+- **A live row** has the percentage, the speed of the last minute, every file on its way with its own bar, how many wait, and links to the drop and its Drive folder. An upload that stalled can be taken off the list here.
+- **Above the rows:** the speed of all uploads together and the files left. The nav says how many people are sending.
+- **Finished this hour** lists what arrived and what stopped half way. `GET /api/admin/overview` gives it as `recent`, so it is there before the socket is.
+- **Rows keep their place** (oldest first) and are written in place (`public/admin-live-v3.js`). They used to be sorted by the last message, so two uploads changed places every second, and a link in a row would have lost the focus.
+
 ## 2026-12-23 — The drop page tells guests everything again
 
 Twelve rows of `docs/v3/FEATURE-GAPS.md`.
