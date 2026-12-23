@@ -110,8 +110,7 @@ export class Analytics {
 
   recentEvents(limit) {
     if (!this.ready) return [];
-    const skip = [...EVENT_NOISE];
-    const rows = this.sql.exec(`SELECT record_json FROM activity_events WHERE json_extract(record_json, '$.t') NOT IN (${skip.map(() => "?").join()}) ORDER BY at DESC LIMIT ?`, ...skip, limit).toArray();
+    const rows = this.sql.exec("SELECT record_json FROM activity_events WHERE json_extract(record_json, '$.t') NOT IN (SELECT value FROM json_each(?)) ORDER BY at DESC LIMIT ?", JSON.stringify([...EVENT_NOISE]), limit).toArray();
     return rows.map((row) => JSON.parse(row.record_json)).filter(Boolean);
   }
 
