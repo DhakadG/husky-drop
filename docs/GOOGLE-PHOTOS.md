@@ -10,7 +10,7 @@ is built. Limits were read from Google's pages on 2026-12-23.
 | --- | --- |
 | 1. Connect: the button in Settings, its own token | built |
 | 2. Plan: choose a folder, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
-| 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | next |
+| 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | built, waits for its first real run |
 | 4. A drop link that prepares a plan when its uploads are done. It never uploads by itself | later |
 | 5. Cleaning up after the upload: an album "To delete", since no app may delete | later |
 
@@ -32,6 +32,35 @@ app, its button opens the page in Google Cloud where the Photos Library API is e
   can end the Drive permission of the same client.
 - While the Google app is in "Testing", permissions end after 7 days. "In production"
   has no such limit and needs no review for personal use.
+
+## A run
+
+*Send* on the review page makes a job: `src/photos-jobs.js` keeps it in R2, GitHub runs
+`send-photos.yml`, and `scripts/send-photos.mjs` works through it, 20 files at a time.
+
+1. The runner asks for the next files. The Worker reads each one's checksum from Drive and
+   says which are in Google Photos already.
+2. For each other file the Worker opens an upload address at Google. The runner reads the
+   original through the Worker in pieces of 64 MB and sends them there itself. It never
+   gets a Google token.
+3. The Worker makes the items, in one call for each batch, and moves the place of the job on.
+
+| When | Then |
+| --- | --- |
+| the answer to step 3 is lost | the files are marked "creating"; the album is read before anything is made again |
+| the runner's time is up (4.5 hours) | another run goes on at the same place |
+| 9,000 requests in a day | the job waits, and the nightly run of the Worker starts it again |
+| a run falls silent for 6 hours | the same |
+| Google or Drive refuses a whole batch | the job stops and says why; *Continue* goes on |
+| the owner deleted a photo in Google Photos | it is not sent again |
+| the owner deleted the album | it is made anew |
+| the same folder is sent again | only new files go, into the same albums |
+
+R2 keys below `library/photos/`: `token.json`, `jobs.json`, `plan/<job>.json`,
+`sent/<checksum>-<bytes>` and `item/<item>` (the ledger, both ways).
+
+Not proven until the first real run: that Google takes the pieces without a token, as its
+examples show, and how a Live Photo and its video look.
 
 ## What Google allows
 

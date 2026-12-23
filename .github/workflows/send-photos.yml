@@ -1,0 +1,36 @@
+name: send-photos
+
+# Sends one job of the library's "To Google Photos" page. Started by the Worker.
+# The log is public: the script prints counts and codes, never a name.
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job id (gp-…)"
+        required: true
+
+permissions:
+  contents: read
+
+# Google wants one caller at a time for each account.
+concurrency:
+  group: send-photos
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund sharp
+      - run: node scripts/send-photos.mjs
+        env:
+          HUSKY_ORIGIN: https://dropbox.losthusky.qzz.io
+          HUSKY_ADMIN_TOKEN: ${{ secrets.HUSKY_ADMIN_TOKEN }}
+          JOB_ID: ${{ inputs.job }}
+          TIME_BUDGET_MIN: "270"

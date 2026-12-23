@@ -1,0 +1,202 @@
+// A whole job "To Google Photos" against a small Drive and a small Google Photos:
+// the Worker's routes, the ledger and the runner's upload. Nothing may go twice.
+import assert from "node:assert/strict";
+import { signPayload } from "../src/auth.js";
+import { photosCallback } from "../src/photos-auth.js";
+import { photoJobs, wakePhotoJobs } from "../src/photos-jobs.js";
+import { sender } from "./lib/photos-send.mjs";
+
+const answer = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers });
+
+// ---- R2, Drive and Google Photos ----
+const shelf = new Map();
+let version = 0;
+const MEDIA_BUCKET = {
+  get: async (k) => (shelf.has(k) ? { ...shelf.get(k), json: async () => JSON.parse(shelf.get(k).text) } : null),
+  delete: async (k) => void shelf.delete(k),
+  put: async (k, text, { onlyIf } = {}) => {
+    const old = shelf.get(k);
+    if (onlyIf && (onlyIf.etagMatches ? old?.etag !== onlyIf.etagMatches : old)) return null;
+    shelf.set(k, { text, etag: String(++version) });
+    return {};
+  },
+};
+const env = {
+  MEDIA_BUCKET, ADMIN_TOKEN: "test", ADMIN_EMAIL: "lena@example.com", GOOGLE_CLIENT_ID: "1-a", GOOGLE_CLIENT_SECRET: "test", GITHUB_TOKEN: "test",
+  KV: { get: async (k) => (k === "gtoken" ? { tok: "drive", exp: Date.now() } : null), put: async () => {}, delete: async () => {} },
+};
+const bytesOf = (id) => Buffer.from(`${id}:`.repeat(40));
+const drive = new Map(Array.from({ length: 30 }, (_, i) => [`f${i}`, { id: `f${i}`, name: i % 2 ? "DSC_1.jpg" : `P${i}.jpg`, mimeType: "image/jpeg", size: String(bytesOf(`f${i}`).length), md5Checksum: `sum${i}`, ownedByMe: true, description: i === 3 ? "Uploaded by Asha via Arukura (x)" : i === 4 ? "Uploaded by a@b.c via Arukura (x)" : "" }]));
+drive.get("f7").trashed = true;
+
+const photos = { albums: new Map(), items: new Map(), uploads: new Map(), starts: 0, dispatched: 0, next: 0, creating: 0 };
+let trip = ""; // what goes wrong once
+const once = (what) => trip === what && !(trip = "");
+const id = (kind) => `${kind}${++photos.next}`;
+
+const SCOPES = ["appendonly", "readonly.appcreateddata", "edit.appcreateddata"].map((s) => `https://www.googleapis.com/auth/photoslibrary.${s}`).join(" ");
+function google(url, init, body) {
+  if (url.pathname === "/v1/uploads") {
+    const up = id("up");
+    photos.starts += 1;
+    photos.uploads.set(up, { size: Number(init.headers["x-goog-upload-raw-size"]), bytes: Buffer.alloc(0), open: true });
+    return answer("", 200, { "x-goog-upload-url": `https://upload.example/${up}`, "x-goog-upload-chunk-granularity": "16" });
+  }
+  if (url.pathname === "/v1/albums" && init.method === "GET") return answer({ albums: [...photos.albums].map(([key, a]) => ({ id: key, title: a.title })) });
+  if (url.pathname === "/v1/albums") {
+    const key = id("album");
+    photos.albums.set(key, { title: body.album.title, items: new Set() });
+    return once("album lost") ? answer("", 502) : answer({ id: key });
+  }
+  if (url.pathname.endsWith(":batchCreate")) return create(body);
+  if (url.pathname.endsWith(":search")) return answer({ mediaItems: [...photos.albums.get(body.albumId).items].map((key) => ({ id: key, filename: photos.items.get(key).name })) });
+  const [, key, act] = url.pathname.match(/^\/v1\/albums\/(\w+)(:\w+)?$/) || [];
+  const album = photos.albums.get(key);
+  if (!album) return answer({}, 404);
+  if (!act) return answer({ id: key });
+  if (!body.mediaItemIds.every((i) => photos.items.has(i))) return answer({}, 400);
+  body.mediaItemIds.forEach((i) => album.items.add(i));
+  return answer({});
+}
+function create({ albumId, newMediaItems }) {
+  assert.equal(photos.creating++, 0, "one call at a time");
+  queueMicrotask(() => (photos.creating = 0));
+  if (once("busy")) return answer({}, 429);
+  const album = photos.albums.get(albumId);
+  if (!album) return answer({}, 404);
+  const newMediaItemResults = newMediaItems.map(({ description, simpleMediaItem: { uploadToken, fileName } }) => {
+    if (once("one refused")) return { uploadToken, status: { code: 3 } };
+    const key = id("item");
+    photos.items.set(key, { name: fileName, description, bytes: photos.uploads.get(uploadToken).bytes.toString() });
+    album.items.add(key);
+    return { uploadToken, mediaItem: { id: key } };
+  });
+  return once("answer lost") ? answer("", 503) : answer({ newMediaItemResults });
+}
+function upload(key, { headers, body }) {
+  const up = photos.uploads.get(key);
+  if (headers["x-goog-upload-command"] === "query") return answer("", 200, { "x-goog-upload-status": "active", "x-goog-upload-size-received": String(up.bytes.length) });
+  assert.equal(Number(headers["x-goog-upload-offset"]), up.bytes.length, "each piece starts where the last one ended");
+  up.bytes = Buffer.concat([up.bytes, body]);
+  if (once("piece broken")) return answer("", 500);
+  if (!headers["x-goog-upload-command"].includes("finalize")) return answer("");
+  assert.equal(up.bytes.length, up.size);
+  return answer(key);
+}
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(input);
+  if (url.host === "upload.example") return upload(url.pathname.slice(1), init);
+  if (url.host === "photoslibrary.googleapis.com") return google(url, init, typeof init.body === "string" ? JSON.parse(init.body) : null);
+  if (url.host === "api.github.com") return (photos.dispatched += 1), new Response(null, { status: 204 });
+  if (url.pathname === "/tokeninfo") return answer({ aud: "1-a", email: "lena@example.com", email_verified: "true" });
+  if (url.pathname === "/token") return answer({ id_token: "i", access_token: "t", refresh_token: "r", expires_in: 3600, scope: SCOPES });
+  const file = drive.get(url.pathname.split("/").pop());
+  return file ? answer(file) : answer("{}", 404);
+};
+
+// ---- The runner, with no waiting ----
+const route = async (path, init = {}) => {
+  if (path.includes("/images/source/")) {
+    const [, from, to] = init.headers.range.match(/bytes=(\d+)-(\d+)/).map(Number);
+    return new Response(bytesOf(path.split("/").pop()).subarray(from, to + 1), { status: 206 });
+  }
+  return photoJobs(new Request(`https://x${path}`, init), env, { waitUntil() {} }, path.split("/").slice(5));
+};
+const post = (path, body) => route(`/api/admin/photos/jobs${path}`, { method: "POST", body: JSON.stringify(body || {}) });
+const job = async () => (await (await route("/api/admin/photos/jobs")).json()).jobs[0];
+const { send, count } = sender({ api: route, wait: async () => {}, piece: 48 });
+
+async function batch(name) {
+  const next = await (await route(`/api/admin/photos/jobs/${name}/next`)).json();
+  if (next.status !== "running") return next.status;
+  const files = await Promise.all(next.files.map((f) => send(name, f)));
+  return { place: next.place, asks: count.n, files };
+}
+async function run(name, tries = 12) {
+  const ready = await batch(name);
+  if (typeof ready === "string") return ready;
+  const store = async (left) => ((await post(`/${name}/store`, ready)).status >= 429 && left ? store(left - 1) : null);
+  await store(3);
+  return tries ? run(name, tries - 1) : "too long";
+}
+
+await photosCallback(env, new URL(`https://x/api/admin/auth/callback?code=c&state=${await signPayload(env, { purpose: "photos", exp: Date.now() })}`));
+const ids = [...drive.keys()];
+const plan = (albums, folder = "trip") => ({ folder, name: "Trip", albums });
+const two = plan([{ key: "a", name: "Trip A", files: ids.slice(0, 25) }, { key: "b", name: "Trip B", files: ids.slice(25) }]);
+
+for (const bad of [{}, plan([]), { ...two, folder: "a/b" }, plan([{ key: "", name: "", files: ["f1"] }])]) assert.equal((await post("", bad)).status, 400);
+assert.equal((await post("", two)).status, 200);
+assert.equal((await post("", two)).status, 409, "one job at a time");
+assert.equal(photos.dispatched, 1);
+
+// ---- Everything that can go wrong once, in one job ----
+const first = await job();
+trip = "piece broken";
+const ready = await batch(first.id);
+trip = "album lost";
+assert.equal((await post(`/${first.id}/store`, ready)).status, 502);
+trip = "busy";
+assert.equal((await post(`/${first.id}/store`, ready)).status, 429);
+trip = "answer lost";
+assert.equal((await post(`/${first.id}/store`, ready)).status, 502);
+assert.equal(photos.items.size, 19, "made, but the Worker does not know");
+assert.equal((await post(`/${first.id}/store`, ready)).status, 200);
+assert.equal(photos.items.size, 19, "found in the album and not made again");
+assert.equal((await post(`/${first.id}/store`, ready)).status, 409, "a batch counts once");
+assert.equal(await run(first.id), "done");
+
+const done = await job();
+assert.deepEqual([done.sent, done.had, done.failed, done.fails], [29, 0, { gone: 1 }, [["f7", "gone"]]]);
+assert.deepEqual([...photos.albums.values()].map((a) => [a.title, a.items.size]), [["Trip A", 24], ["Trip B", 5]], "the album of the lost answer was found again");
+assert.deepEqual([...photos.items.values()].map((i) => i.bytes).sort(), ids.filter((f) => f !== "f7").map((f) => bytesOf(f).toString()).sort(), "every byte arrived, once");
+assert.deepEqual([...photos.items.values()].filter((i) => i.description).map((i) => i.description), ["Photo taken by Asha"], "an address is nobody's name");
+
+// ---- Again, and another album: what is there is not uploaded twice ----
+const { starts } = photos;
+await post("", two);
+assert.equal(await run((await job()).id), "done");
+assert.deepEqual([(await job()).had, photos.starts, photos.albums.size, photos.items.size], [29, starts, 2, 29]);
+
+const [deleted] = photos.items.keys(); // by the owner, in Google Photos
+photos.items.delete(deleted);
+drive.set("new", { ...drive.get("f0"), id: "new", name: "New.jpg", md5Checksum: "sumnew", size: String(bytesOf("new").length) });
+drive.set("bad", { ...drive.get("f0"), id: "bad", name: "Bad.jpg", md5Checksum: "sumbad", size: String(bytesOf("bad").length) });
+await post("", plan([{ key: "", name: "Best", files: ["f0", "f1", "f2", "bad", "new"] }], "best"));
+trip = "one refused";
+assert.equal(await run((await job()).id), "done");
+const best = await job();
+assert.deepEqual([best.sent, best.had, best.failed], [1, 2, { deleted: 1, refused: 1 }], "what the owner deleted stays deleted");
+
+// ---- An answer lost in one album, then the same photo for another one ----
+drive.set("late", { ...drive.get("new"), id: "late", name: "Late.jpg", md5Checksum: "sumlate", size: String(bytesOf("late").length) });
+await post("", plan([{ key: "", name: "One", files: ["late"] }], "one"));
+const one = (await job()).id;
+trip = "answer lost";
+await post(`/${one}/store`, await batch(one));
+await post(`/${one}/stop`);
+assert.equal((await job()).status, "stopped");
+const before = photos.items.size;
+await post("", plan([{ key: "", name: "Two", files: ["late"] }], "two"));
+assert.equal(await run((await job()).id), "done");
+assert.deepEqual([photos.items.size, (await job()).had, [...photos.albums.values()].at(-1).items.size], [before, 1, 1]);
+
+// ---- An album that the owner deleted is made anew ----
+photos.albums.delete([...photos.albums].find(([, a]) => a.title === "Two")[0]);
+await post("", plan([{ key: "", name: "Two", files: ["late"] }], "two"));
+assert.equal(await run((await job()).id), "done");
+assert.equal([...photos.albums.values()].filter((a) => a.title === "Two").length, 1);
+
+// ---- The day's limit, and the night ----
+const list = JSON.parse(shelf.get("library/photos/jobs.json").text);
+list.asks.n = 9000;
+shelf.set("library/photos/jobs.json", { text: JSON.stringify(list), etag: "x" });
+await post("", two);
+assert.equal(await run((await job()).id), "waiting");
+const { dispatched } = photos;
+await wakePhotoJobs(env);
+assert.deepEqual([(await job()).status, photos.dispatched], ["running", dispatched + 1]);
+await post(`/${(await job()).id}/end`, { trouble: "upload" });
+assert.deepEqual([(await job()).status, (await job()).trouble], ["stopped", "upload"]);
+assert.ok(!shelf.get("library/photos/jobs.json").text.includes("upload.example"));
+console.log("photos-send-test: ok");

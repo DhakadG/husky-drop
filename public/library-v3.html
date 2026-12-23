@@ -50,6 +50,7 @@
 <link rel="modulepreload" href="/library-favourites-v3.js" />
 <link rel="modulepreload" href="/library-hidden-v3.js" />
 <link rel="modulepreload" href="/library-photos-v3.js" />
+<link rel="modulepreload" href="/library-photos-run-v3.js" />
 <link rel="modulepreload" href="/library-photos-data-v3.js" />
 <link rel="modulepreload" href="/library-people-v3.js" />
 <link rel="modulepreload" href="/library-versions-data-v3.js" />
@@ -227,6 +228,11 @@
     <label><input type="radio" name="arrange-by" value="custom" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grip-vertical"/></svg>Custom order (drag folders)</label>
     <p class="t-caption">Guests see this order.</p>
   </form>
+</dialog>
+<dialog class="c-dialog" id="send-box" aria-labelledby="send-title" aria-describedby="send-body">
+  <h2 class="c-dialog__title t-heading" id="send-title"></h2>
+  <p class="c-dialog__body t-body-small" id="send-body"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Send</button></form>
 </dialog>
 <dialog class="c-dialog is-destructive" id="trash-box" aria-labelledby="trash-title" aria-describedby="trash-body">
   <h2 class="c-dialog__title t-heading" id="trash-title"></h2>

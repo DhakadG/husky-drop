@@ -303,6 +303,15 @@ Google, which comes back through `/api/admin/auth/callback` to
 `/admin/settings?photos=on|cancelled|late|account|part|failed`. `DELETE /api/admin/photos`
 forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
 
+`GET /api/admin/photos/jobs` returns `{jobs, asks, of}`: the last 30 jobs, newest first, and
+how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
+`stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
+`{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
+409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
+`GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, asks, files}`
+(409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`.
+`GET /api/admin/images/source/:fileId` answers a `Range`.
+
 ### `/api/library/*` (admin session; POST from the same origin only)
 
 The owner's library at `/library`, read live from Drive (`src/library.js`).

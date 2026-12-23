@@ -106,7 +106,7 @@ function albumsAsOne(rows) {
   if (!some.length) return rows;
   const failed = some.filter((x) => x.state === "failed").length;
   const one = { id: "index", icon: "list", name: "Album lists", state: failed ? "failed" : "running", status: failed ? `${albums(failed)} stopped` : `Reading ${albums(some.length)}`, detail: "", actions: [] };
-  return [...rows.filter((x) => x.id === "thumbs" || x.id === "videos"), one, ...rows.filter((x) => x.id === "archive")];
+  return [...rows.filter((x) => x.id === "thumbs" || x.id === "videos"), one, ...rows.filter((x) => ["archive", "photos"].includes(x.id))];
 }
 
 function changes({ changes: c }) {
@@ -120,7 +120,7 @@ export const pageRows = (p) => (p ? [...albumsAsOne(jobRows(p)), changes(p), cle
 
 // ---- The runs on GitHub ----
 
-const RUNS = { "share-previews": "Thumbnails", "video-previews": "Video previews", "image-archive": "Image archive" };
+const RUNS = { "share-previews": "Thumbnails", "video-previews": "Video previews", "image-archive": "Image archive", "google-photos": "Google Photos" };
 const ENDS = { success: ["ok", "Done"], cancelled: ["idle", "Cancelled"] };
 function took(ms) {
   const min = Math.round(ms / 60_000);
@@ -156,7 +156,19 @@ function archive(p) {
   return { ...base, ...bar, state: "paused", status: `Paused · ${count}`, detail: active.status === "pausing" ? "Finishing the current file" : "", actions: [act("play", "Resume", "resume")] };
 }
 
-export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p)] : []);
+function toPhotos({ photos: j }) {
+  const base = { id: "photos", icon: "upload", name: "To Google Photos", url: "/library/photos" };
+  if (!j) return { ...base, state: "idle", status: "Idle", detail: "Start it from a folder in the library", actions: [] };
+  const done = j.sent + j.had + Object.values(j.failed).reduce((n, v) => n + v, 0);
+  const count = `${done.toLocaleString()} of ${j.total.toLocaleString()}`;
+  const act = (icon, label, word) => [[icon, label, `/api/admin/photos/jobs/${encodeURIComponent(j.id)}/${word}`, {}]];
+  if (j.status === "done") return { ...base, state: "idle", status: `Idle · last run ${ago(j.finishedAt)}`, detail: plural(j.sent, "file"), actions: [] };
+  if (j.status === "stopped") return { ...base, done: done / j.total, state: j.trouble ? "failed" : "paused", status: `Stopped · ${count}`, detail: "", actions: act("play", "Continue", "continue") };
+  const waits = j.status === "waiting";
+  return { ...base, done: done / j.total, state: waits ? "queued" : "running", status: `${waits ? "Waiting" : "Sending"} · ${count}`, detail: waits ? "Google’s limit for today is reached. Goes on at night" : "", actions: act("pause", "Stop", "stop") };
+}
+
+export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p), toPhotos(p)] : []);
 export const failedJobs = (p) => jobRows(p).filter((x) => x.state === "failed");
 export const jobName = (x) => (x.of ? `${x.name}: ${x.of}` : x.name);
 export const isBusy = (rows) => rows.some((x) => ["running", "queued"].includes(x.state));
