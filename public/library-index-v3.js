@@ -106,8 +106,7 @@ export async function readBefore() {
   return before.data;
 }
 
-async function take(ask) {
-  const asked = Date.now();
+async function take(ask, asked = Date.now()) {
   const status = await ask;
   index.status = status;
   await loadPages(status, asked);
@@ -141,13 +140,14 @@ export const readDrive = () => (index.state === "reading" ? null : guard("readin
 // The first visit to search or the timeline starts the first read.
 export async function openIndex() {
   if (!people) readPeople().catch(console.error);
-  if (index.state !== "off" && !(index.error && !index.data)) return;
+  if (index.state !== "off" && !(index.error && !index.sure)) return;
   index.state = "loading";
+  const asked = Date.now(); // what goes to the trash from here on is news to that answer
   const answer = api("/api/library/index");
   answer.catch(() => {}); // told below
   if (!index.data) await openSaved().catch((error) => console.warn("The library's last state did not open.", error.message));
   await guard("loading", async () => {
-    await take(answer).catch((error) => {
+    await take(answer, asked).catch((error) => {
       if (error.code !== "replaced") throw error;
       return take(api("/api/library/index")); // a newer read finished in between
     });
@@ -162,7 +162,9 @@ const EVERY_MS = 60_000;
 let asking = false;
 
 async function askDrive(was = index.data) {
+  const unsure = old;
   const status = await take(api("/api/library/index/changes", "POST"));
+  if (unsure) set({ error: null }); // the first answer had failed
   if (status.read) return readDrive();
   if (status.more) return askDrive(was);
   if (index.data === was) return;
