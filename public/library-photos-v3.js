@@ -7,7 +7,7 @@ import { button, drawNotes, indexFailed } from "./library-found-v3.js";
 import { totals } from "./library-hidden-data-v3.js";
 import { index } from "./library-index-v3.js";
 import { ALBUM_MAX, albums, bytes, dateless, sortOut } from "./library-photos-data-v3.js";
-import { notGoing, unsure } from "./library-photos-out-v3.js";
+import { alsoElsewhere, notGoing, unsure } from "./library-photos-out-v3.js";
 import { choice, go, going, leave, look, lookButton, opened, row, section, tile } from "./library-photos-parts-v3.js";
 import { openRuns, runs, startButtons } from "./library-photos-run-v3.js";
 import { bones } from "./library-view-v3.js";
@@ -92,7 +92,7 @@ function up(id, name) {
 function drawFolder(view) {
   const data = index.sure;
   view.pick ||= choice(view.group);
-  if (view.of !== data) Object.assign(view, { of: data, sorted: sortOut(data, view.group, view.pick.first) });
+  if (view.of !== data) Object.assign(view, { of: data, places: new Map(data.folders.map((f) => [f.id, f.names.join(" / ")])), sorted: sortOut(data, view.group, view.pick.first) });
   const { files } = view.sorted;
   view.pick.by ||= files.some((f) => f.under) ? "folder" : "one";
   view.open ||= new Map();
@@ -105,7 +105,7 @@ function drawFolder(view) {
   up(view.group, name);
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
   else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: going(view, a.files) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(view, goes), ...runs(3));
-  parts.push(...unsure(view, files), h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)), ...notGoing(view, view.sorted));
+  parts.push(...unsure(view, files), h("h2", "t-label b3-send-goes", "What goes"), ...list.map((a) => album(view, a)), ...notGoing(view, view.sorted), ...alsoElsewhere(view, view.sorted));
   const back = focused($("dupes"));
   $("dupes").replaceChildren(...parts);
   back();

@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Copies can go to the trash where you see them
+
+- The review for Google Photos trashes the skipped copies of a folder, one or all. The file that goes is the one that stays in Drive, so the two pages cannot disagree. It is the same question, trash and *Undo* as on the page of duplicates.
+- It also shows which files are in another folder as well. Most copies in a real Drive are.
+- A folder says how many of its files are in Drive more than once, and `/library/duplicates?group=in:<folder>` shows only those.
+- A copy that waits in a Google Photos job is not trashed until it was sent (409, code `sending`).
+
 ## 2026-12-23 — "To Google Photos" shows every file that does not go
 
 "Stays out" was a list of counts. "Not going" now opens each reason and shows the files: what the owner left out, what is hidden from the timeline, second copies, RAW files, other formats and files that are too large. For copies it shows which one goes and which are skipped, and the owner can send the other one. The bytes are the same, so both cannot go.

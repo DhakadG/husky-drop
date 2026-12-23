@@ -62,6 +62,15 @@ async function dispatch(env, id) {
 
 export const photoJobsNow = (env) => (env.MEDIA_BUCKET ? book(env) : { jobs: [] });
 
+// True while one of these files waits in a job. It must not change or go before it was sent.
+export async function onTheWay(env, ids) {
+  const job = (await photoJobsNow(env)).jobs.find((j) => LIVE.includes(j.status));
+  if (!job) return false;
+  const { albums } = (await readJson(env, planKey(job.id), { albums: [] })).value;
+  const left = new Set(albums.slice(job.album).flatMap((a, i) => (i ? a.files : a.files.slice(job.at))));
+  return ids.some((id) => left.has(id));
+}
+
 export async function listPhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return json({ jobs: [] });
   const now = await book(env);

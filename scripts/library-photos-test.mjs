@@ -1,6 +1,6 @@
 // What of a folder would go to Google Photos, in which album, and why the rest stays out.
 import assert from "node:assert/strict";
-import { albums, bytes, dateless, maybes, sortOut } from "../public/library-photos-data-v3.js";
+import { albums, bytes, dateless, elsewhere, maybes, sortOut } from "../public/library-photos-data-v3.js";
 
 const T = Date.UTC(2026, 4, 2);
 const file = (id, folder, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", size: 1000 + id.length, rev: `c${id}`, in: folder, added: 5, at: T, taken: T, cam: "", w: 4000, h: 3000, dur: 0, mine: 1, hid: "", ...over });
@@ -28,6 +28,9 @@ const swapped = sortOut(data, "trip", new Set(["copy"]));
 assert.deepEqual([ids(swapped.out.copies), swapped.files.length], [["a1"], files.length], "the owner can send the other copy");
 const theirs = { ...data, all: [file("x1", "deep", { rev: "same", size: 5, mine: 0 }), file("x2", "trip", { rev: "same", size: 5 })] };
 assert.deepEqual(ids(sortOut(theirs, "trip").files), ["x2"], "the owner's own copy goes before one of somebody else");
+const more = { ...data, all: [...all, file("far", "else", { rev: "ca1", size: 1002 }), file("farther", "else", { rev: "cloose", size: 1005, mine: 0 })] };
+const pairsOf = (apart) => elsewhere(more, sortOut(more, "trip"), apart).map((p) => [p.keep.id, ids(p.extra)]);
+assert.deepEqual([pairsOf(), pairsOf(new Set(["ca1-1002"]))], [[["a1", ["far"]]], []], "copies outside the folder: only the owner's, and none that are kept on purpose");
 assert.equal(alone, 1, "a RAW file with its JPEG is covered");
 assert.equal(files.length + Object.values(out).flat().length, all.length - 1, "every file is counted once, only `away` is not in the folder");
 

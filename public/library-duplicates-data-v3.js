@@ -26,6 +26,16 @@ export function duplicates({ all, folders }, apart = new Set(), keepers = new Ma
   return [...exact, ...alike].filter((g) => !apart.has(g.key));
 }
 
+// The groups with a copy in this folder or below it.
+export function inFolder(groups, { byId }, folder) {
+  const known = new Map([[folder, true]]);
+  const below = (id, depth = 0) => {
+    if (!known.has(id)) known.set(id, !!byId.get(id) && depth < 40 && below(byId.get(id).in, depth + 1));
+    return known.get(id);
+  };
+  return groups.filter((g) => g.copies.some((f) => below(f.in)));
+}
+
 export const freeable = (groups) => ({ groups: groups.filter((g) => g.extra.length), bytes: groups.reduce((n, g) => n + g.free, 0) });
 
 // What can be freed comes first, then files that only look the same.

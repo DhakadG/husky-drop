@@ -53,7 +53,7 @@ export function sortOut(data, root, first = new Set()) {
     if (RAW.test(f.name)) return "raw";
     if (!TAKES.test(ending(f))) return "kind";
     if (tooLarge(f)) return "large";
-    const same = `${f.rev}-${f.size}`; // a revision that starts with "m" is no checksum
+    const same = sameBytes(f); // a revision that starts with "m" is no checksum
     if (f.rev.startsWith("m")) return "";
     if (!seen.has(same)) return seen.set(same, { keep: f, extra: [] }) && "";
     seen.get(same).extra.push(f);
@@ -66,6 +66,14 @@ export function sortOut(data, root, first = new Set()) {
     return !reason;
   });
   return { files, out, alone: out.raw.filter((f) => !developed.has(stem(f))).length, pairs: [...seen.values()].filter((p) => p.extra.length) };
+}
+
+// Files that go and have a copy in another folder: [{ keep, extra }]. `apart`: groups that the owner wants to keep.
+export const sameBytes = (f) => `${f.rev}-${f.size}`;
+export function elsewhere({ all }, { files, out }, apart = new Set()) {
+  const here = new Set([...files, ...Object.values(out).flat()].map((f) => f.id));
+  const others = Map.groupBy(all.filter((f) => f.mine && !f.rev.startsWith("m") && !here.has(f.id)), sameBytes);
+  return files.filter((f) => others.has(sameBytes(f)) && !apart.has(sameBytes(f))).map((keep) => ({ keep, extra: others.get(sameBytes(keep)) }));
 }
 
 // ---- What the owner may not want in the gallery. Only offered, never left out by itself ----
