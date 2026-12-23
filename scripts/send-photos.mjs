@@ -7,6 +7,7 @@
 // One runner at a time: Google wants one caller for each account. The log of this
 // run is public, so it holds counts and codes only.
 //   HUSKY_ORIGIN=... HUSKY_ADMIN_TOKEN=... JOB_ID=gp-xxx node scripts/send-photos.mjs
+import { stampPhoto } from "./lib/photo-date.mjs";
 import { sender } from "./lib/photos-send.mjs";
 
 const { HUSKY_ORIGIN: origin = "", HUSKY_ADMIN_TOKEN: token = "", JOB_ID: job = "" } = process.env;
@@ -18,7 +19,7 @@ const until = Date.now() + (Number(process.env.TIME_BUDGET_MIN) || 270) * 60_000
 const TOGETHER = 3;
 const sharp = (await import("sharp")).default;
 const api = (path, init = {}) => fetch(`${origin}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } });
-const { send, again, count } = sender({ api, sharp });
+const { send, again, count } = sender({ api, sharp, stamp: stampPhoto });
 
 const oops = (code) => Object.assign(new Error(code), { code });
 async function call(action, body) {

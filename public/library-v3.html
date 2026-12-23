@@ -51,6 +51,9 @@
 <link rel="modulepreload" href="/library-hidden-v3.js" />
 <link rel="modulepreload" href="/library-photos-v3.js" />
 <link rel="modulepreload" href="/library-photos-run-v3.js" />
+<link rel="modulepreload" href="/library-photos-parts-v3.js" />
+<link rel="modulepreload" href="/library-photos-out-v3.js" />
+<link rel="modulepreload" href="/library-photos-pick-v3.js" />
 <link rel="modulepreload" href="/library-photos-data-v3.js" />
 <link rel="modulepreload" href="/library-people-v3.js" />
 <link rel="modulepreload" href="/library-versions-data-v3.js" />
@@ -66,6 +69,8 @@
 <link rel="modulepreload" href="/admin-data-v3.js" />
 <link rel="modulepreload" href="/admin-lists-data-v3.js" />
 <link rel="modulepreload" href="/owner-photo-v3.js" />
+<link rel="modulepreload" href="/library-photos-dates-v3.js" />
+<link rel="modulepreload" href="/library-photos-suggest-v3.js" />
 <link rel="stylesheet" href="/tokens-v3.css" />
 <link rel="stylesheet" href="/v3-controls.css" />
 <link rel="stylesheet" href="/v3-inputs.css" />
@@ -233,6 +238,24 @@
   <h2 class="c-dialog__title t-heading" id="send-title"></h2>
   <p class="c-dialog__body t-body-small" id="send-body"></p>
   <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Send</button></form>
+</dialog>
+<dialog class="c-dialog" id="write-box" aria-labelledby="write-title" aria-describedby="write-body">
+  <h2 class="c-dialog__title t-heading" id="write-title"></h2>
+  <p class="c-dialog__body t-body-small" id="write-body"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Write</button></form>
+</dialog>
+<dialog class="c-dialog b3-sheet b3-collect" id="date-box" aria-labelledby="date-title" aria-describedby="date-name">
+  <div class="b3-sheet-head"><h2 class="t-label" id="date-title">Fill in what is missing</h2></div>
+  <form method="dialog">
+    <div id="date-photo"></div>
+    <p class="t-caption" id="date-name"></p>
+    <div class="d3-field" id="date-when"><label class="t-label" for="date-at">When it was taken, on the clock there</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><input type="datetime-local" id="date-at" step="1" min="1990-01-01T00:00:00" /></div></div>
+    <div id="date-camera">
+      <div class="d3-field"><label class="t-label" for="date-make">Maker of the camera or phone</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#camera"/></svg><input type="text" id="date-make" maxlength="40" autocomplete="off" /></div></div>
+      <div class="d3-field"><label class="t-label" for="date-model">Model</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg><input type="text" id="date-model" maxlength="60" autocomplete="off" /></div></div>
+    </div>
+    <div class="b3-filter-acts"><button class="c-button is-ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="c-button is-primary" type="submit" value="ok"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Keep</button></div>
+  </form>
 </dialog>
 <dialog class="c-dialog is-destructive" id="trash-box" aria-labelledby="trash-title" aria-describedby="trash-body">
   <h2 class="c-dialog__title t-heading" id="trash-title"></h2>

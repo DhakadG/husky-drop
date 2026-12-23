@@ -1,7 +1,7 @@
 // Sending chosen files to Google Photos: the jobs, and what the runner asks for
 // (scripts/send-photos.mjs). The plan of a job never changes; the place in it moves
 // on after each batch. Only one job runs, because Google wants one caller at a time.
-//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked } }, asks: { day, n } }
+//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked, name } }, asks: { day, n }, dates: [jobs of photos-dates.js] }
 //   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId] }] }
 import { appLog } from "./applog.js";
 import { driveMeta, validId } from "./library-drive.js";
@@ -10,9 +10,10 @@ import { readJson, updateJson } from "./r2-json.js";
 import { startWorkflow } from "./runners.js";
 import { cleanText, json } from "./util.js";
 
-const JOBS = "library/photos/jobs.json";
-const EMPTY = { jobs: [], albums: {}, asks: { day: "", n: 0 } };
-const planKey = (id) => `library/photos/plan/${id}.json`;
+export const JOBS = "library/photos/jobs.json";
+export const EMPTY = { jobs: [], albums: {}, asks: { day: "", n: 0 }, dates: [] };
+export const planKey = (id) => `library/photos/plan/${id}.json`;
+export const SET = "library/photos/set.json"; // { <checksum>-<bytes>: { taken, make, model } }: what the owner filled in for files that Arukura may not change
 const AT_ONCE = 20;
 const ALBUM_MAX = 20_000;
 const FILES_MAX = 50_000;
@@ -23,6 +24,12 @@ const KEEP = 30;
 const FAILS_KEPT = 100;
 const SILENT_MS = 6 * 3600_000;
 const LIVE = ["running", "waiting"];
+const DATES_SILENT_MS = 20 * 60_000; // a runner that writes dates says something for each photo
+
+// A file must not change while it is sent, so dates are written only when nothing is sent, and the other way round.
+export const isSending = (all) => all.jobs.some((j) => LIVE.includes(j.status));
+export const silent = (j) => j.status === "running" && j.movedAt <= Date.now() - DATES_SILENT_MS;
+export const isDating = (all) => (all.dates || []).some((j) => j.status === "running" && !silent(j));
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); // Google's day
 const asksOf = (book) => (book.asks.day === today() ? book.asks.n : 0);
@@ -62,17 +69,39 @@ async function dispatch(env, id) {
 
 export const photoJobsNow = (env) => (env.MEDIA_BUCKET ? book(env) : { jobs: [] });
 
+// True while one of these files waits in a job. It must not change or go before it was sent.
+export async function onTheWay(env, ids) {
+  const now = await photoJobsNow(env);
+  const job = now.jobs.find((j) => LIVE.includes(j.status));
+  if (!job) return isDating(now);
+  const { albums } = (await readJson(env, planKey(job.id), { albums: [] })).value;
+  const left = new Set(albums.slice(job.album).flatMap((a, i) => (i ? a.files : a.files.slice(job.at))));
+  return ids.some((id) => left.has(id));
+}
+
+// Albums from before names were kept: the plans that made them know.
+async function named(env, now) {
+  if (Object.values(now.albums).every((a) => a.name !== undefined)) return now;
+  const plans = await Promise.all(now.jobs.map((j) => readJson(env, planKey(j.id), { albums: [] })));
+  const names = new Map(plans.flatMap(({ value }) => value.albums.map((a) => [a.key, a.name])));
+  const fill = (all) => Object.fromEntries(Object.entries(all).map(([key, a]) => [key, { ...a, name: a.name ?? names.get(key) ?? "" }]));
+  return (await updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: fill(old.albums) }))) || { ...now, albums: fill(now.albums) };
+}
+const nameOf = (a) => (a.id && a.name) || "";
+
 export async function listPhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return json({ jobs: [] });
-  const now = await book(env);
-  return json({ jobs: now.jobs, asks: asksOf(now), of: ASKS_MAX });
+  const now = await named(env, await book(env));
+  const albums = [...new Set(Object.values(now.albums).map(nameOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums, asks: asksOf(now), of: ASKS_MAX });
 }
 
 function readPlan(body) {
   const folder = validId(body.folder || "") ? body.folder : "";
   const albums = (Array.isArray(body.albums) ? body.albums : []).map((a) => ({
-    key: `${folder}|${cleanText(a.key || "", 200)}`,
-    name: cleanText(a.name || "", 400),
+    key: `${validId(a.folder || "") ? a.folder : folder}|${cleanText(a.key || "", 200)}`,
+    name: cleanText(a.name || "", 400).trim(),
+    own: a.own === true,
     files: [...new Set(Array.isArray(a.files) ? a.files : [])].filter((id) => typeof id === "string" && validId(id)),
   })).filter((a) => a.files.length);
   const total = albums.reduce((n, a) => n + a.files.length, 0);
@@ -80,15 +109,31 @@ function readPlan(body) {
   return { folder, name: cleanText(body.name || "", 200), albums, total };
 }
 
+// An album that the owner named: the one of that name that is there already, else a new one, whatever
+// folder the files come from. Two albums of the plan with one name become one.
+function aim(plan, { albums }) {
+  const same = (name) => Object.entries(albums).find(([, a]) => nameOf(a).toLowerCase() === name.toLowerCase());
+  const merged = new Map();
+  for (const { key, name, own, files } of plan.albums) {
+    const there = own && same(name);
+    const at = there ? there[0] : own ? `=${name}` : key;
+    const album = merged.get(at) || { key: at, name: there ? there[1].name : name, files: [] };
+    merged.set(at, { ...album, files: [...new Set([...album.files, ...files])] });
+  }
+  const made = [...merged.values()];
+  return { ...plan, albums: made, total: made.reduce((n, a) => n + a.files.length, 0) };
+}
+
 export async function startPhotoJob(request, env, ctx) {
   if (!env.MEDIA_BUCKET) return json({ error: "this needs the media bucket", code: "off" }, 503);
-  const plan = readPlan(await request.json().catch(() => ({})));
-  if (!plan) return json({ error: `name a folder and 1 to ${FILES_MAX} files in albums of up to ${ALBUM_MAX}` }, 400);
+  const asked = readPlan(await request.json().catch(() => ({})));
+  const plan = asked && aim(asked, await named(env, await book(env)));
+  if (!plan || plan.albums.some((a) => a.files.length > ALBUM_MAX)) return json({ error: `name a folder and 1 to ${FILES_MAX} files in albums of up to ${ALBUM_MAX}` }, 400);
   const id = `gp-${crypto.randomUUID().slice(0, 8)}`;
   await env.MEDIA_BUCKET.put(planKey(id), JSON.stringify({ albums: plan.albums }));
   const job = { id, folder: plan.folder, name: plan.name, status: "running", startedAt: Date.now(), movedAt: Date.now(), albums: plan.albums.length, total: plan.total, album: 0, at: 0, sent: 0, had: 0, failed: {}, fails: [] };
-  const saved = await updateJson(env, JOBS, EMPTY, (old) => (old.jobs.some((j) => LIVE.includes(j.status)) ? null : { ...old, jobs: [job, ...old.jobs].slice(0, KEEP) }));
-  if (!saved) return json({ error: "another folder is being sent. Wait for it, or stop it", code: "busy" }, 409);
+  const saved = await updateJson(env, JOBS, EMPTY, (old) => (isSending(old) || isDating(old) ? null : { ...old, jobs: [job, ...old.jobs].slice(0, KEEP) }));
+  if (!saved) return json({ error: "another folder is being sent, or dates are being written. Wait for it, or stop it", code: "busy" }, 409);
   const started = await dispatch(env, id);
   appLog(env, ctx, { level: started ? "info" : "warn", area: "photos", message: `job ${id}: ${plan.total} files in ${plan.albums.length} albums${started ? "" : ", GitHub did not start it"}` });
   return listPhotoJobs(env);
@@ -97,12 +142,12 @@ export async function startPhotoJob(request, env, ctx) {
 export async function controlPhotoJob(env, id, action) {
   let other = false;
   const done = await change(env, id, (job, all) => {
-    other = action === "continue" && all.jobs.some((j) => j.id !== id && LIVE.includes(j.status));
+    other = action === "continue" && (isDating(all) || all.jobs.some((j) => j.id !== id && LIVE.includes(j.status)));
     if (other) return false;
     if (action === "stop" ? !LIVE.includes(job.status) : job.status !== "stopped") return false;
     Object.assign(job, { status: action === "stop" ? "stopped" : "running", trouble: "" });
   });
-  if (other) return json({ error: "another folder is being sent", code: "busy" }, 409);
+  if (other) return json({ error: "another folder is being sent, or dates are being written", code: "busy" }, 409);
   if (!done) return json({ error: "this job is not in that state any more" }, 409);
   if (action === "continue") await dispatch(env, id);
   return listPhotoJobs(env);
@@ -130,7 +175,7 @@ function wordsFor({ description = "", ownedByMe, owners }) {
   return name && !name.includes("@") && !/^(someone|anonymous|guest)$/i.test(name) ? `Photo taken by ${cleanText(name, 80)}` : "";
 }
 
-async function fileRow(env, id) {
+async function fileRow(env, id, set) {
   const f = await driveMeta(env, id, FIELDS).catch((error) => {
     if ([403, 404].includes(error.drive) && !error.slow) return null;
     throw error;
@@ -138,7 +183,7 @@ async function fileRow(env, id) {
   if (!f || f.trashed) return { id, fail: "gone" };
   if (!f.md5Checksum) return { id, fail: "checksum" };
   const key = `${f.md5Checksum}-${f.size}`;
-  return { id, key, name: cleanText(f.name || "file", 200), size: Number(f.size), mime: f.mimeType, words: wordsFor(f), item: (await noted(env, key))?.item || "" };
+  return { id, key, name: cleanText(f.name || "file", 200), size: Number(f.size), mime: f.mimeType, words: wordsFor(f), item: (await noted(env, key))?.item || "", ...(set[key] && { set: set[key] }) };
 }
 
 // The owner can press Stop at any time, and that stays.
@@ -158,7 +203,8 @@ export async function nextPhotos(env, id) {
   }
   const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
   const ids = albums[job.album]?.files.slice(job.at, job.at + AT_ONCE) || [];
-  return json({ status: "running", place: placeOf(job), files: await Promise.all(ids.map((file) => fileRow(env, file))) });
+  const set = (await readJson(env, SET, {})).value;
+  return json({ status: "running", place: placeOf(job), files: await Promise.all(ids.map((file) => fileRow(env, file, set))) });
 }
 
 const failure = (error) => json({ error: error.message, code: error.code || "away", google: error.status || 0 }, error.code === "busy" ? 429 : 502);
@@ -185,11 +231,12 @@ async function albumFor(env, album, count) {
   const now = await book(env);
   const own = now.albums[album.key];
   if (own?.id) return own.id;
+  const { name } = album;
   const set = (value) => updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: { ...old.albums, [album.key]: value } }), 8);
-  if (!own) await set({ asked: Date.now() });
+  if (!own) await set({ asked: Date.now(), name });
   const known = new Set(Object.values(now.albums).map((a) => a.id).filter(Boolean));
-  const id = await makeAlbum(env, { title: album.name, asked: !!own, known }, count);
-  if (!(await set({ id }))) throw new Error("the album was not noted");
+  const id = await makeAlbum(env, { title: name, asked: !!own, known }, count);
+  if (!(await set({ id, name }))) throw new Error("the album was not noted");
   return id;
 }
 

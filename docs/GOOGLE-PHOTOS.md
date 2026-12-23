@@ -9,8 +9,9 @@ is built. Limits were read from Google's pages on 2026-12-23.
 | Step | State |
 | --- | --- |
 | 1. Connect: the button in Settings, its own token | built |
-| 2. Plan: choose a folder, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
-| 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | built, waits for its first real run |
+| 2. Plan: choose one or more folders, see what would go and what stays out, untick, choose the albums | built, `/library/photos` |
+| 3. Run: a GitHub job like the other ones, with a ledger so nothing goes twice | built, the first real runs went through |
+| Filling in missing dates and cameras, in Drive and in what is sent | built, below "Maybe not these" on the review page; the first real write is still to come |
 | 4. A drop link that prepares a plan when its uploads are done. It never uploads by itself | later |
 | 5. Cleaning up after the upload: an album "To delete", since no app may delete | later |
 
@@ -59,12 +60,42 @@ app, its button opens the page in Google Cloud where the Photos Library API is e
 | the owner deleted the album | it is made anew |
 | the same folder is sent again | only new files go, into the same albums |
 
-R2 keys below `library/photos/`: `token.json`, `jobs.json`, `plan/<job>.json`,
+R2 keys below `library/photos/`: `token.json`, `jobs.json`, `plan/<job>.json`, `set.json`, `written/<job>.json`,
 `sent/<checksum>-<bytes>` and `item/<item>` (the ledger, both ways).
 
-Not proven until the first real run: that Google takes the pieces without a token, as its
-examples show, how a Live Photo and its video look, and a batch of very large videos: the time is
+Not proven yet: how a Live Photo and its video look, and a batch of very large videos: the time is
 looked at between batches only, so 20 of them have to fit into the last half hour.
+
+## Filling in a date or a camera
+
+`src/photos-dates.js` keeps the job, `write-dates.yml` runs `scripts/write-dates.mjs`, and
+`scripts/lib/photo-date.mjs` changes the bytes with exiftool.
+
+- **The page suggests, the owner decides.** `public/library-photos-suggest-v3.js` looks at the
+  name of the file, then at the photos before and after it, then at the folder, and says why.
+  When they do not agree it only says so. The day of the last change in Drive is never
+  suggested. Nothing is filled in without a click, and nothing written without a second one.
+- **Copies elsewhere:** the owner's exact copies in other folders are written too.
+- **The picture is not touched.** Only what is missing is added; a date that is there is
+  never replaced. For each photo the runner compares the picture's data before and after,
+  and writes nothing when it differs. `photo-date-proof.yml` proves this for JPEG, PNG,
+  TIFF and HEIC on every pull request that changes the writer.
+- **Not written:** other kinds of files, photos over 40 MB, and photos with parts after the
+  picture (HDR gain maps, motion photos). Videos too: their dates are only read.
+- **Only the owner's files,** asked of Drive live (`ownedByMe` and `canEdit`). For a file of
+  somebody else the date goes into the copy that is sent to Google Photos
+  (`library/photos/set.json`), and Drive stays as it is.
+- **It can be undone.** Before the change the old version is kept for good in Drive
+  (right click, *File information*, *Manage versions*), and `library/photos/written/<job>.json`
+  lists each file with that version. Kept versions use Drive storage. If the version cannot
+  be kept, nothing is written.
+- **"Modified" in Drive stays** as it was, so the timeline and the order of albums do not jump.
+- **Exact copies are written together,** so they stay exact copies.
+- **What the app knows by checksum** moves before the bytes change: the ledger (it is not sent
+  a second time), "keep on purpose" of duplicates, and the date in the library. Tags,
+  favourites and hiding go by file, so nothing is lost.
+- **Never during a send,** and no send while dates are written. Both are in `jobs.json`.
+- **Already in Google Photos:** the item there keeps the day it has. Change it there by hand.
 
 ## What Google allows
 
@@ -73,7 +104,7 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 | Requests | 10,000 a day for the project, uploads included |
 | New items | 50 in one call, one call at a time for each account |
 | Photo, video | up to 200 MB, up to 20 GB |
-| Album | up to 20,000 items; only albums the app made can be filled |
+| Album | up to 20,000 items; only albums the app made can be filled. What an album holds already is not counted before a send: Google would refuse and the job would stop |
 | Description | under 1,000 characters |
 | Date and place | cannot be set, they come from inside the file |
 | Deleting | not possible for an app. It can only take items out of its own albums |
@@ -82,7 +113,10 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 
 ## Decisions
 
-- **Drive is only read.** Originals are never changed, moved or deleted by an import.
+- **An import only reads Drive.** Originals are never changed, moved or deleted by it.
+- **One exception, and only by hand:** a date or a camera that the owner fills in for a photo
+  and confirms is written into that photo in Drive. See below. Nothing is guessed and
+  written by itself.
 - **Nothing starts by itself.** A plan is reviewed and started by the owner. An upload
   cannot be undone by the app, so the first run is about 50 files.
 - **Kept out:** what is hidden from the timeline (`public/library-hidden-data-v3.js`, the
