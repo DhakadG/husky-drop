@@ -37,7 +37,7 @@ globalThis.fetch = async (path, { cache: how } = {}) => {
   asked.push(path);
   const [, run, n] = path.match(/index\/(r\d)\w*\/(\d)$/) || [];
   if (run) return how === "only-if-cached" && !local.has(`${run}/${n}`) ? new Response("", { status: 504 }) : Response.json(PAGES[`${run}/${n}`]);
-  if (/^\/api\/library\/index(\/changes)?$/.test(path)) return (await answer).clone();
+  if (/^\/api\/library\/index(\/changes(\?now=1)?)?$/.test(path)) return (await answer).clone();
   if (path === "/api/library/videos") return Response.json({ copies: {}, failed: [], asked: [] });
   return Response.json({ people: [], files: [] });
 };
@@ -129,6 +129,31 @@ async function recovers(how) {
 await recovers("retry");
 await recovers("follow");
 
+// Pressed while the first answer is on its way: one clean result.
+{
+  const { index, openIndex, checkDrive } = await fresh("press");
+  const go = hold();
+  openIndex();
+  const pressed = openIndex().then(() => checkDrive("?now=1"));
+  go();
+  await pressed;
+  assert.ok(index.sure && !index.checked.error && index.checked.at, "waited for the first answer");
+  // Drive fails, and the answer after that did not ask it again.
+  answer = new Response("{}", { status: 503 });
+  await checkDrive();
+  assert.ok(index.checked.error);
+  answer = Response.json({ ...status, waited: true });
+  await checkDrive("?now=1");
+  assert.ok(index.checked.error, "an answer without asking Drive does not say all is well");
+  answer = Response.json({ ...status, lost: true });
+  await checkDrive("?now=1");
+  assert.equal(index.checked.error.code, "lost");
+  answer = Response.json(status);
+  await checkDrive("?now=1");
+  assert.equal(index.checked.error, null);
+  await tick();
+}
+
 // Something goes to the trash while the answer is on its way: the answer does not know it yet.
 {
   const { index, openIndex, hide } = await fresh("race");
@@ -140,6 +165,20 @@ await recovers("follow");
   await opening;
   assert.equal(ids(index.sure), "a");
   await tick();
+}
+
+// What the Refresh button says.
+{
+  const { refreshLine } = await import("../public/library-search-data-v3.js");
+  const at = Date.now() - 120_000;
+  const line = (more, asking, online) => refreshLine({ state: "ready", status, checked: { at, error: null, news: "" }, ...more }, asking, online);
+  assert.deepEqual(line().slice(1, 3), ["Everything is up to date", "Google Drive was checked 2 min ago."]);
+  assert.equal(line({ checked: { at, error: null, news: "3 added" } })[2], "3 added.");
+  assert.equal(line({}, true)[1], "Checking Google Drive");
+  assert.match(line({ checked: { at, error: { code: "slow" } } })[2], /slow down.*2 min ago/);
+  assert.match(line({ checked: { at: 0, error: {} } }, false, false)[2], /^You’re offline\.$/);
+  assert.equal(line({ status: { ...status, next: { files: 1, phase: "files" } } })[1], "Not finished yet", "a read under way is not up to date");
+  assert.equal(line({ state: "reading", status: { ...status, next: { files: 1, phase: "files" } } }, true)[1], "Reading your whole Drive");
 }
 
 // Signed out: nothing is kept, and a late answer brings nothing back.

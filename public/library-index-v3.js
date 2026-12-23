@@ -9,7 +9,7 @@ import { buildIndex, withPeople } from "./library-search-data-v3.js";
 // `sure` is the data once the server has answered. Until then `data` can be what this browser
 // kept from last time: fine to look at, not to say which copies can go.
 let old = false;
-export const index = { state: "off", status: { live: null, next: null }, data: null, get sure() { return old ? null : this.data; }, error: null, news: "" }; // `news`: what changed in Drive while the page was open
+export const index = { state: "off", status: { live: null, next: null }, data: null, get sure() { return old ? null : this.data; }, error: null, news: "", checked: { at: 0, error: null, news: "" } }; // `news`: what changed in Drive while the page was open
 let run = "";
 let pages = [];
 let drawn = ""; // what `data` was made of
@@ -138,9 +138,13 @@ async function guard(state, work) {
 export const readDrive = () => (index.state === "reading" ? null : guard("reading", readOn));
 
 // The first visit to search or the timeline starts the first read.
-export async function openIndex() {
+let opening = null;
+export function openIndex() {
   if (!people) readPeople().catch(console.error);
-  if (index.state !== "off" && !(index.error && !index.sure)) return;
+  if (index.state === "off" || (index.error && !index.sure && index.state === "ready")) opening = openNow();
+  return opening;
+}
+async function openNow() {
   index.state = "loading";
   const asked = Date.now(); // what goes to the trash from here on is news to that answer
   const answer = api("/api/library/index");
@@ -159,24 +163,45 @@ export async function openIndex() {
 // ---- Drive, followed while the page is open ----
 
 const EVERY_MS = 60_000;
-let asking = false;
+let asking = null;
 
-async function askDrive(was = index.data) {
+// Says in words what changed. null: the server did not ask Drive this time.
+async function askDrive(now, was = index.data) {
   const unsure = old;
-  const status = await take(api("/api/library/index/changes", "POST"));
+  const status = await take(api(`/api/library/index/changes${now}`, "POST"));
   if (unsure) set({ error: null }); // the first answer had failed
-  if (status.read) return readDrive();
-  if (status.more) return askDrive(was);
-  if (index.data === was) return;
-  index.news = headline(changes(was, index.data)) || index.news;
+  if (status.read) return void readDrive();
+  if (status.more) return askDrive(now, was);
+  if (status.lost) throw Object.assign(new Error("Drive forgot our place in its changes"), { code: "lost" });
+  if (index.data === was) return status.waited ? null : "";
+  const news = headline(changes(was, index.data));
+  index.news = news || index.news;
   changed();
+  return news;
 }
 
+// One at a time. `now` is the owner's own press, which the server lets through sooner.
+export function checkDrive(now = "") {
+  asking ??= askDrive(now).then(
+    (news) => {
+      if (news === null && index.checked.error) return; // still not answered
+      index.checked = { at: Date.now(), error: null, news: news || "" };
+    },
+    (error) => {
+      console.warn("Drive did not say what changed.", error.message);
+      index.checked = { ...index.checked, error, news: "" };
+    },
+  ).finally(() => {
+    asking = null;
+    onChecked();
+  });
+  return asking;
+}
+let onChecked = () => {};
+export const whenChecked = (fn) => (onChecked = fn);
+
 export async function follow() {
-  if (asking || document.hidden || index.state !== "ready" || !index.data) return;
-  asking = true;
-  await askDrive().catch((error) => console.warn("Drive did not say what changed.", error.message));
-  asking = false;
+  if (!asking && !document.hidden && index.state === "ready" && index.data) await checkDrive();
 }
 setInterval(follow, EVERY_MS);
 document.addEventListener("visibilitychange", follow);

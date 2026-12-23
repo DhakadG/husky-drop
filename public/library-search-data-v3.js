@@ -1,4 +1,5 @@
 // Search, filters and months of the owner's library, over the index. No DOM.
+import { ago } from "./admin-data-v3.js";
 import { whenTaken } from "./share-order-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
@@ -228,4 +229,23 @@ export function indexNote({ live, next }, state, now = Date.now()) {
   const days = live ? Math.floor((now - live.at) / DAY_MS) : 0;
   if (live && now - live.at > STALE_MS) return { tone: "warn", icon: "clock", text: `Search details were last read ${days} days ago. Photos added since then may be missing.`, act: "Refresh" };
   return null;
+}
+
+function why(error, online, at) {
+  const from = at ? ` You see what was there ${ago(at)}.` : "";
+  if (!online) return `You’re offline.${from}`;
+  if (error.code === "slow") return `Google Drive asked us to slow down. Try again in a minute.${from}`;
+  if (error.code === "lost") return "Google Drive no longer knows what changed since last time. Read the whole Drive again to catch up.";
+  if (error.code === "disconnected") return "Google took back Arukura’s access to your Drive. Connect it again in Settings.";
+  return `Google Drive did not answer.${from}`;
+}
+
+// What the box of the Refresh button says: icon, title, text and tone.
+export function refreshLine({ state, status, checked }, asking, online = true) {
+  if (state === "reading") return ["hourglass", "Reading your whole Drive", indexNote(status, state).text];
+  if (asking) return ["refresh", "Checking Google Drive", "Looking for new, moved and deleted files."];
+  if (checked.error) return ["alert", "Couldn’t refresh", why(checked.error, online, checked.at), "warn"];
+  if (status.next) return ["hourglass", "Not finished yet", "A read of your whole Drive is still open. New files show when it is done."];
+  if (checked.news) return ["activity", "Updated from Google Drive", `${checked.news[0].toUpperCase()}${checked.news.slice(1)}.`];
+  return ["check-circle", "Everything is up to date", checked.at ? `Google Drive was checked ${ago(checked.at)}.` : "", "ok"];
 }

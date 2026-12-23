@@ -66,6 +66,18 @@
 .b3-sort select:focus-visible, .b3-file:focus-visible, .b3-ask:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 #view { color: var(--color-accent); white-space: nowrap; }
 #sizes { width: 200px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
+#refresh.is-busy > .ico3 { animation: d3-spin 1s linear infinite; }
+#refresh.is-warn::before { content: ""; position: absolute; inset: 7px 7px auto auto; width: 8px; height: 8px; border-radius: 50%; background: var(--color-warn); }
+#refresh-menu { width: 300px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
+#refresh-say { display: flex; gap: var(--space-12); margin: 0; padding: var(--space-12); }
+#refresh-menu .ico3 { flex: none; width: 18px; height: 18px; }
+#refresh-menu a { font-size: 14px; color: var(--color-accent); text-decoration: none; }
+#refresh-say.is-ok > .ico3 { color: var(--color-ok); }
+#refresh-say.is-warn > .ico3 { color: var(--color-warn); }
+:is(#refresh-say, .b3-refresh-act) > span { display: grid; gap: 2px; text-align: left; }
+:is(#refresh-say, .b3-refresh-act) .t-caption { color: var(--color-text-2); white-space: normal; }
+.b3-refresh-act { height: auto; min-height: 44px; padding-block: var(--space-8); align-items: start; }
+#refresh-acts { border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
 .b3-size > .ico3 { margin-left: auto; color: var(--color-accent); opacity: 0; }
 .b3-size[aria-checked="true"] { color: var(--color-accent); }
 .b3-size[aria-checked="true"] > .ico3 { opacity: 1; }
@@ -184,6 +196,8 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-sheet .b3-file { border-bottom: 1px solid var(--color-border); }
   .b3-bar { margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-16)) 0; padding: var(--space-8) var(--space-16); }
   #sizes .c-menu__item { height: 44px; }
+  #refresh { width: 44px; height: 44px; }
+  #refresh-menu { position-area: none; inset: 60px var(--space-16) auto auto; margin: 0; }
   .b3-main { padding: var(--space-8) var(--space-16) calc(88px + env(safe-area-inset-bottom)); gap: var(--space-12); }
   .b3-head { gap: var(--space-4); }
   /* Icons only: the picker of the phone shows the choices. */
