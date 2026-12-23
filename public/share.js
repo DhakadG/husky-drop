@@ -29,7 +29,7 @@ import {
   visibleFiles,
 } from "./share-state.js";
 import { byPlace, driveOrder, FILE_ORDER, folderSort, needsAll } from "./share-order-v3.js";
-import { toast, fmtDur } from "./share-utils.js";
+import { toast, writeLength } from "./share-utils.js";
 import { identify } from "./identity.js";
 import { trackEvent, installTracking } from "./share-beacon.js";
 import { downloadFile, downloadFormat } from "./share-download.js";
@@ -1503,7 +1503,7 @@ export function card(file) {
   const blocked = !!file.downloadBlocked;
   fig.className = `g-card${media ? "" : " plain"}${isVideo ? " video-card" : ""}${blocked ? " download-blocked" : ""}`;
   fig.dataset.cursor = isVideo ? "video" : media ? "photo" : "";
-  const dur = isVideo ? `<span class="g-dur">${file.dur ? fmtDur(file.dur) : "video"}</span>` : "";
+  const dur = isVideo ? `<span class="g-dur">video</span>` : "";
   fig.innerHTML = `
     <button class="g-check" type="button" aria-label="select ${escAttr(file.name)}" data-cursor="link">
       ${uiIcon("check")}
@@ -1513,6 +1513,7 @@ export function card(file) {
     </a>
     ${dur}
     <figcaption><b>${esc(file.name)}</b><span>${fmtBytes(file.size)}</span></figcaption>`;
+  if (isVideo && file.dur) writeLength(fig.querySelector(".g-dur"), file.dur);
 
   if (file.thumb) {
     const mediaBox = document.createElement("div");

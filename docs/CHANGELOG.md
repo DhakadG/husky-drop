@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Small marks on the photos instead of badges
+
+On small tiles the length badge covered the whole width and was cut off, so 1:05:00 read as 05:00. RAW had a box of 28 px, and "no preview" was a dark column.
+
+- All marks are in `tile-marks-v3.css`, for the library and the albums. They have no boxes: white signs on a soft shade in the corner bottom left. The right side belongs to the buttons.
+- They follow the width of the tile itself (container queries), not of the window. Under 56 px the digits go, and a line stays that is as long as the video on a scale from a second to an hour.
+- RAW is a word now, and RAW+ is a RAW with its JPG or HEIC. "New" is a dot, Live Photo is its sign without the word. A file without a picture shows one quiet icon.
+
 ## 2026-12-23 — Clips of one or two seconds show again in the library
 
 Three things hid short videos, all of them for the same reason: a short clip is over before the slow way is done.
