@@ -445,3 +445,23 @@ console.log("\nAll video transcoder tests passed successfully!");
 
   console.log("✓ Runner-side duplicate protection verified");
 }
+
+// ---- The logs of the runs are public ----
+{
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { reasonOf } = await import("./lib/public-log.mjs");
+  const secret = "Asha's trip/IMG_1.HEIC";
+  const heard = ["source 404", `put 500: ${secret}`, "source download failed (network)", `ffmpeg exited 1: ${secret}`, `Command failed: exiftool ${secret}`, "no such person: Asha"].map((text) => reasonOf(new Error(text)));
+  assert.ok(heard.every((text) => !/asha|img_1/i.test(text)), "a reason never carries the text of the error");
+  assert.deepEqual([heard[0], heard[1], heard[2], heard[5]], ["source 404", "put 500", "source network", "other"]);
+
+  const root = new URL("../", import.meta.url);
+  const flows = readdirSync(new URL(".github/workflows/", root)).map((f) => readFileSync(new URL(`.github/workflows/${f}`, root), "utf8"));
+  const runners = new Set(flows.filter((text) => text.includes("HUSKY_ADMIN_TOKEN")).flatMap((text) => [...text.matchAll(/node (scripts\/[\w-]+\.mjs)/g)].map((m) => m[1])));
+  assert.ok(runners.size >= 5, "the runners are found");
+  for (const path of runners) {
+    const text = readFileSync(new URL(path, root), "utf8");
+    for (const [said] of text.matchAll(/console\.\w+\([\s\S]*?\);/g)) assert.doesNotMatch(said, /\.(name|path|id|parent|slug|title|message|stack|url)\b|errText/, `${path} prints something private`);
+  }
+  console.log("✓ The public logs name nothing");
+}

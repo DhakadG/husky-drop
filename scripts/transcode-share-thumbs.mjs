@@ -7,6 +7,9 @@
 //   PUT /api/admin/share-index/thumb/:id/:variant/:rev          (WebP bytes)
 // Needs: node 22+, sharp.
 
+import { quietCrash, reasonOf } from "./lib/public-log.mjs";
+
+quietCrash();
 const origin = (process.env.HUSKY_ORIGIN || "").replace(/\/$/, "");
 const token = process.env.HUSKY_ADMIN_TOKEN || "";
 const limit = Math.max(1, Number(process.env.LIMIT) || 20_000);
@@ -65,7 +68,7 @@ const worker = async () => {
       bytesOut += webp.length;
     } catch (error) {
       failed += 1;
-      if (failed <= 20) console.log(`skip ${job.id} ${job.variant}: ${error.message}`);
+      if (failed <= 20) console.log(`skip ${job.variant}: ${reasonOf(error)}`);
     }
     if ((made + had + failed) % 500 === 0) {
       console.log(`… ${made} made, ${had} already WebP, ${failed} failed`);

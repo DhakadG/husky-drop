@@ -15,6 +15,9 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { copyMetadataUpright, decodable, ext, hasGainMap, run } from "./lib/image-decode.mjs";
+import { quietCrash, reasonOf } from "./lib/public-log.mjs";
+
+quietCrash();
 
 const origin = (process.env.HUSKY_ORIGIN || "").replace(/\/$/, "");
 const token = process.env.HUSKY_ADMIN_TOKEN || "";
@@ -161,10 +164,10 @@ try {
         try {
           const { newId, size, via, q, parent } = await processOne(file, options, mine);
           batch.done.push({ id: file.id, newId, size, ms: Date.now() - t0, via, q, parent });
-          console.log(`ok   ${file.path}/${file.name} ${(file.size / 1e6).toFixed(1)} MB -> ${(size / 1e6).toFixed(2)} MB (${via}, q${q})`);
+          console.log(`ok   ${(file.size / 1e6).toFixed(1)} MB -> ${(size / 1e6).toFixed(2)} MB (${via}, q${q})`);
         } catch (error) {
           batch.skipped.push({ id: file.id, error: error.message });
-          console.log(`skip ${file.name}: ${error.message}`);
+          console.log(`skip: ${reasonOf(error)}`);
         }
         processed += 1;
         await rm(mine, { recursive: true, force: true });
