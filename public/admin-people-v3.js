@@ -13,7 +13,6 @@ import { toast } from "./v3-feedback.js";
 const FRESH = 60_000; // the server folds 90 days of events for the list, so it is not asked on every visit
 const OLDER = 7; // days per "Load earlier"
 const ROWS = 500; // lines in the list; the CSV has all
-const DAY_CAP = 200; // EVENT_CAP in src/util.js
 const guests = { people: null, bans: null, days: [], oldest: "", at: 0, failed: false };
 let state = null;
 let go = null;
@@ -186,8 +185,8 @@ function button(text, run) {
 
 function foot(tab, rows) {
   if (tab === "activity") {
-    const full = guests.days.some((d) => d.events.length >= DAY_CAP);
-    return [h("span", "", `Loaded since ${guests.oldest ? short(Date.parse(guests.oldest)) : "today"}.${full ? ` Of a busy day, only the newest ${DAY_CAP} events are kept here.` : ""}`), button("Load earlier", older)];
+    const full = guests.days.some((d) => d.full);
+    return [h("span", "", `Loaded since ${guests.oldest ? short(Date.parse(guests.oldest)) : "today"}.${full ? ` Of a busy day, only the newest events are here.` : ""}`), button("Load earlier", older)];
   }
   if (tab === "blocked" || !guests.people.length) return [];
   const once = guests.people.filter(oneVisit).length;

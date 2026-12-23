@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { blockTargets, blockedPeople, csv, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
 import { choices, device, feed, ownDevices, pick, sorted, totals, visits } from "../public/admin-activity-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
+import { Analytics } from "../src/live-analytics.js";
 import { sessionsOf } from "../src/live-diagnostics.js";
 import { IDENTITY_SCHEMA, buildPeople, personEvents, withVisitor } from "../src/people.js";
 
@@ -59,6 +60,23 @@ assert.equal(rahul?.uploads, 86, "files count for the device that sent them, not
 assert.equal(people.some((p) => p.key.startsWith("name:")), false);
 assert.equal(personEvents(log, "device:d1").length, 2);
 assert.deepEqual([people.find((p) => p.key === "device:d8").problem.t, people.find((p) => p.key === "device:d9").problem], ["lock", undefined], "a wrong admin token is not a guest's problem with a link");
+
+// One upload writes hundreds of measurements. They must not push a visit off the list.
+{
+  const busy = database();
+  const book = new Analytics(busy);
+  for (const s of [SESSION_SCHEMA, IDENTITY_SCHEMA]) busy.db.exec(s);
+  book.init();
+  const noon = Date.parse("2026-12-20T12:00:00Z");
+  book.recordEvent({ t: "open", at: noon, s: "trip", d: "guest" });
+  for (let i = 1; i <= 350; i++) book.recordEvent({ t: "drop-upload_progress", at: noon + i, s: "trip", d: "guest" });
+  const [day] = book.eventDays("2026-12-21", 1).days;
+  assert.deepEqual([day.events.filter((e) => e.t === "open").length, day.full], [1, undefined]);
+  assert.deepEqual(book.recentEvents(5).map((e) => e.t), ["open"]);
+  assert.equal(personEvents(busy, "device:guest").some((e) => e.t === "open"), true);
+  for (let i = 1; i <= 201; i++) book.recordEvent({ t: "share-open", at: noon + i, s: "w", d: "other" });
+  assert.equal(book.eventDays("2026-12-21", 1).days[0].full, true, "the page can say that a day had more");
+}
 
 // ---- What a block covers ----
 const visit = (did, fp, email, at) => upsertSession(log, { did, fp, email, at });
