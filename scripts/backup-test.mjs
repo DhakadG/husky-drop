@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { backupState, shrunk } from "../src/backup.js";
+import { backupState, R2_PREFIXES, shrunk } from "../src/backup.js";
 
 const kv = new Map();
 const shelf = new Map();
@@ -24,6 +24,7 @@ shelf.set("library/people.json", PEOPLE);
 shelf.set("library/photos/jobs.json", '{"jobs":[]}');
 shelf.set("library/photos/token.json", "BOX");
 shelf.set("library/photos/sent/abc-1", "MARK");
+shelf.set("library/photos/written/dt-1.json", '{"rows":[]}');
 shelf.set("library/state.json", "INDEX");
 shelf.set("library/run1/0.json", "PAGE");
 shelf.set("comments/album.json", '{"list":[]}');
@@ -68,6 +69,7 @@ async function stored(init) {
   const at = raw.indexOf("\r\n\r\n", raw.indexOf("application/gzip")) + 4;
   const zipped = raw.subarray(at, raw.lastIndexOf("\r\n--"));
   const meta = JSON.parse(raw.toString("latin1").split("\r\n\r\n")[1].split("\r\n--")[0]);
+  assert.ok(Object.values(meta.appProperties).every((v) => typeof v === "string"), "Drive refuses a property that is not text");
   return { meta, zipped, text: gunzipSync(zipped).toString() };
 }
 globalThis.fetch = async (input, init = {}) => {
@@ -118,7 +120,7 @@ shelf.set("library/people.json", '{"people":[]}');
 assert.equal((await run()).level, "warn");
 assert.equal(drive.files.length, 2);
 assert.ok(drive.files[1].text.includes("file-39"), "the older copy still has the people");
-assert.deepEqual(shrunk({ "link:": "100", "favs/": "100" }, { "link:": 49, "favs/": 50 }), ["link:"]);
+assert.deepEqual(shrunk({ "link:": "100", "favs/": "100" }, { "link:": "49", "favs/": "50" }), ["link:"]);
 
 // A read that fails, or a folder that others can open: nothing is written, and the log says so.
 const before = drive.files[0].text;
@@ -142,4 +144,11 @@ const lines = readdirSync("src").flatMap((f) => readFileSync(join("src", f), "ut
 const kinds = new Set(lines.flatMap((line) => [...line.matchAll(/["`]([a-z][a-z-]*):(?!\/\/)/g)].map((m) => m[1])));
 assert.ok(kinds.has("link") && kinds.has("follow") && kinds.has("profile"), "the keys are found");
 assert.deepEqual([...kinds].filter((kind) => !known.has(kind)), [], "a new kind of key: add it to src/backup.js or to NOT_KEPT");
+
+// The same for the folders in R2.
+const NOT_KEPT_R2 = ["library/photos/plan/", "library/photos/sent/", "library/photos/item/", "library/cleaning/", "media/", "stats/"];
+const source = readdirSync("src").map((f) => readFileSync(join("src", f), "utf8")).join("\n");
+const folders = new Set([...source.matchAll(/["`]((?:library|comments|favs|media|stats)\/[^"`$]*)/g)].map((m) => m[1].slice(0, m[1].lastIndexOf("/") + 1)));
+assert.ok(folders.has("library/photos/sent/") && folders.has("comments/"), "the folders are found");
+assert.deepEqual([...folders].filter((f) => !R2_PREFIXES.includes(f) && !NOT_KEPT_R2.some((left) => f.startsWith(left))), [], "a new folder in R2: add it to src/backup.js or to NOT_KEPT_R2");
 console.log("backup-test: ok");

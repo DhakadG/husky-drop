@@ -18,7 +18,7 @@ const AT_ONCE = 100; // keys in one read of KV
 const KV_KEYS = ["links:index", "shares:index", "settings:owner", "images:rules", "images:jobs"];
 const KV_PREFIXES = ["link:", "share:", "profile:", "nomail:", "stats:", "sstats:"];
 // With "/" as the delimiter: the lists themselves, not the pages of the index or a mark for every sent photo.
-const R2_PREFIXES = ["library/", "library/photos/", "comments/", "favs/"];
+export const R2_PREFIXES = ["library/", "library/photos/", "library/photos/written/", "comments/", "favs/"];
 const LEFT_OUT = new Set(["library/state.json", "library/photos/token.json"]); // made again each night; a key to an account
 
 async function listAll(store, options, before = []) {
@@ -49,16 +49,16 @@ async function r2Part(env, prefix) {
   return texts.filter(([, text]) => text !== undefined);
 }
 
-// Any read that fails throws, and nothing is written. sizes: { part: characters }.
+// Any read that fails throws, and nothing is written. sizes: { part: characters }, as text, because Drive keeps only text beside a file.
 export async function collectState(env) {
   const named = await Promise.all(KV_PREFIXES.map(async (prefix) => [prefix, (await listAll(env.KV, { prefix })).map((k) => k.name)]));
   const kv = await Promise.all([["own", KV_KEYS], ...named].map(async ([part, keys]) => [part, await kvPart(env, keys)]));
   const r2 = await Promise.all(R2_PREFIXES.map(async (prefix) => [prefix, await r2Part(env, prefix)]));
-  const sizes = Object.fromEntries([...kv, ...r2].map(([part, rows]) => [part, JSON.stringify(rows).length]));
+  const sizes = Object.fromEntries([...kv, ...r2].map(([part, rows]) => [part, String(JSON.stringify(rows).length)]));
   return { state: { at: Date.now(), kv: kv.flatMap(([, rows]) => rows), r2: Object.fromEntries(r2.flatMap(([, rows]) => rows)) }, sizes };
 }
 
-export const shrunk = (was, sizes) => Object.keys(sizes).filter((part) => sizes[part] * 2 < Number(was?.[part] || 0));
+export const shrunk = (was, sizes) => Object.keys(sizes).filter((part) => Number(sizes[part]) * 2 < Number(was?.[part] || 0));
 
 async function ask(tok, url, init = {}) {
   const r = await fetch(url, { ...init, headers: { authorization: `Bearer ${tok}`, ...init.headers } });
