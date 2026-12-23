@@ -17,6 +17,9 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { decodable, ext, hasGainMap } from "./lib/image-decode.mjs";
+import { quietCrash, reasonOf } from "./lib/public-log.mjs";
+
+quietCrash();
 
 const origin = (process.env.HUSKY_ORIGIN || "").replace(/\/$/, "");
 const token = process.env.HUSKY_ADMIN_TOKEN || "";
@@ -101,16 +104,16 @@ try {
         const out = await processOne(file, mine);
         if (out.gainmap) {
           batch.skipped.push({ id: file.id, rev: file.rev, name: file.name, error: "gain-map HDR: original served as-is", gainmap: true });
-          console.log(`keep ${file.name}: gain-map HDR, original wins`);
+          console.log("keep: gain-map HDR, original wins");
         } else {
           batch.done.push({ id: file.id, rev: file.rev, name: file.name, size: out.size, ms: Date.now() - t0, via: out.via, w: out.w, h: out.h });
-          console.log(`ok   ${file.name} ${(file.size / 1e6).toFixed(1)} MB -> ${(out.size / 1e6).toFixed(2)} MB (${out.via})`);
+          console.log(`ok   ${(file.size / 1e6).toFixed(1)} MB -> ${(out.size / 1e6).toFixed(2)} MB (${out.via})`);
         }
       } catch (error) {
         // unsupported = every decoder refused; the worker records it so the
         // file is not retried night after night. Anything else is transient.
         batch.skipped.push({ id: file.id, rev: file.rev, name: file.name, error: error.message, unsupported: !!error.unsupported });
-        console.log(`skip ${file.name}: ${error.message}`);
+        console.log(`skip: ${reasonOf(error)}`);
       }
       processed += 1;
       await rm(mine, { recursive: true, force: true });
