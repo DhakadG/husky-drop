@@ -16,6 +16,7 @@ import { libraryApi } from "./library.js";
 import { readNightly } from "./library-index.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import { photosCallback, photosConnect, photosDisconnect, photosStatus } from "./photos-auth.js";
+import { photoDates } from "./photos-dates.js";
 import { photoJobs, wakePhotoJobs } from "./photos-jobs.js";
 import {
   ADMIN_SESSION_TTL,
@@ -321,6 +322,7 @@ async function api(request, env, url, ctx) {
     if (m === "DELETE" && p === "/api/admin/photos") return photosDisconnect(env);
     if (m === "GET" && p === "/api/admin/photos/connect") return photosConnect(env, url);
     if (["GET", "POST"].includes(m) && /^\/api\/admin\/photos\/jobs(\/|$)/.test(p)) return photoJobs(request, env, ctx, p.split("/").slice(5));
+    if (/^\/api\/admin\/photos\/dates(\/|$)/.test(p)) return photoDates(request, env, ctx, p.split("/").slice(5));
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);

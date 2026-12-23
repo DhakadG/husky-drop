@@ -47,7 +47,7 @@
 .b3-marks:empty { display: none; }
 /* Timeline folders. */
 .b3-tree ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.b3-dupes .b3-tree li { display: block; width: 100%; }
+.b3-dupes .b3-tree li { display: block; width: 100%; justify-items: stretch; }
 .b3-tree li ul { padding-left: var(--space-24); }
 .b3-tree-row { display: flex; box-sizing: border-box; width: 100%; align-items: center; gap: var(--space-8); min-height: 52px; }
 .b3-tree-row > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
@@ -66,6 +66,11 @@
   .b3-tree-row:has(.c-button) { flex-wrap: wrap; }
   .b3-tree-row:has(.c-button) > .b3-file-text { flex-basis: 70%; }
   .b3-tree-gap { width: 0; }
+  .b3-send-pick > .b3-tree-gap { width: 36px; }
+  .b3-dupes .b3-send-pick:has(.c-button) { flex-wrap: nowrap; }
+  .b3-send-chosen { bottom: 76px; }
+  .b3-dupe header:has(.b3-send-album) { flex-wrap: wrap; justify-content: start; }
+  .b3-dupe .b3-send-album { flex-basis: 100%; }
 }
 /* To Google Photos: the albums with their tiles. A press leaves a photo out. */
 .b3-dupes > p { margin: 0; }
@@ -73,7 +78,16 @@
 .b3-send-top { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); }
 .b3-send-top .b3-acts { justify-content: start; margin-top: 0; }
 .b3-send-top > p { width: 100%; margin: 0; }
-.b3-send-album { display: flex; min-width: 0; align-items: center; gap: var(--space-12); cursor: pointer; }
+.b3-send-album { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-12); cursor: pointer; }
+.b3-dupes:has(.b3-send-find) { grid-template-columns: minmax(0, 1fr); }
+.b3-send-find { width: min(100%, 420px); }
+.b3-tree-row > .b3-send-album { padding: var(--space-8) 0; }
+.b3-send-pick > .c-button { width: 36px; padding: 0; }
+.b3-send-album > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
+.b3-send-chosen { max-width: 100%; position: sticky; bottom: var(--space-16); z-index: 1; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.b3-send-chosen > .b3-file-text { flex: 1; min-width: 0; }
+.b3-send-chosen .t-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b3-send-chosen > :is(a, button) { flex: none; }
 .b3-send-warn { display: flex; align-items: center; gap: var(--space-8); }
 .b3-dupes .b3-send-warn { color: var(--color-warn); }
 .b3-send-warn .ico3 { flex: none; width: 16px; height: 16px; }
@@ -85,7 +99,31 @@
 .b3-send.is-off .b3-dupe-picture { opacity: 0.3; }
 .b3-send-mark { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); }
 .b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
+.b3-send-into { display: grid; width: min(100%, 420px); gap: var(--space-4); }
+.b3-send-into p { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
+.b3-send-into p .ico3 { flex: none; width: 14px; height: 14px; }
+.b3-dupe .b3-send-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b3-tree li :is(.b3-send-tiles, .b3-send-pairs) { padding: var(--space-4) 0 var(--space-12); }
+.b3-dupe .b3-send-tiles li > .b3-dupe-picture { aspect-ratio: 1; }
+.b3-dupe .b3-send-pairs { display: flex; flex-wrap: wrap; gap: var(--space-24); }
+.b3-dupes .b3-tree .b3-send-twins { width: auto; }
+.b3-dupe .b3-send-twins ul { display: flex; flex-wrap: wrap; gap: var(--space-8); padding: 0; }
+.b3-dupes .b3-tree .b3-send-twins li { display: grid; width: 132px; align-content: start; grid-template-rows: none; }
 .b3-send-mark .ico3 { width: 14px; height: 14px; }
 .b3-tree .t-caption a { color: var(--color-accent); }
 /* The sort button and two chips do not fit beside a title on a phone. */
 @media (max-width: 640px) { .b3-head:has(#keep-out:not([hidden])) { flex-wrap: wrap; } .b3-head:has(#keep-out:not([hidden])) > div:first-child { flex-basis: 100%; } }
+.b3-dupe .b3-send-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--space-12); padding: var(--space-4) 0 var(--space-12); }
+.b3-dupes .b3-tree .b3-send-detail { display: grid; width: auto; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; align-items: start; gap: var(--space-12); }
+.b3-send-detail .b3-dupe-picture { width: 112px; aspect-ratio: 1; }
+.b3-send-detail.is-off .b3-dupe-picture { opacity: 0.3; }
+.b3-send-detail > div { display: grid; min-width: 0; gap: var(--space-4); }
+.b3-send-detail .t-label { display: flex; align-items: center; gap: var(--space-8); }
+.b3-send-detail .t-label .ico3 { flex: none; width: 16px; height: 16px; }
+.b3-send-detail .b3-acts { justify-content: start; gap: var(--space-4); margin-top: var(--space-4); }
+#date-photo .b3-dupe-picture { width: 100%; max-height: 40dvh; aspect-ratio: 3 / 2; }
+#date-photo img { object-fit: contain; }
+#date-camera { display: grid; gap: var(--space-12); }
+#date-camera[hidden], #date-when[hidden] { display: none; }
+.b3-dupes > .b3-send-write { flex-wrap: wrap; width: 100%; max-width: none; }
+.b3-send-write > .c-notice__text { flex: 1 1 220px; }

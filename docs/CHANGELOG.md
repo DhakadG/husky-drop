@@ -4,6 +4,69 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A page to fill in missing dates and cameras
+
+"Without a date inside" and "Photos that name no camera" on the review page now list each photo with its picture. The owner takes the suggested date, fills in an own one, sends the photo as it is, or leaves it out.
+
+- A suggestion always says where it comes from: the name of the file, the photos before and after it, or the folder. When those are of different days there is none.
+- Filling in is kept on the device. Writing into Drive is a step of its own, first with one photo.
+- A photo that was not written says why. Sending says how many filled-in details are not written yet.
+
+## 2026-12-23 — Missing dates and cameras can be written into photos
+
+Google Photos puts a photo without a date on the day of the upload, and its API cannot set one. The date has to be inside the file. The new job writes what the owner filled in and confirmed, into the photo in Drive. This changes the rule "Drive is only read": an import still only reads, and a confirmed detail is written.
+
+- exiftool adds only what is missing, without encoding the picture again. The picture's data is compared for each photo, and a workflow proves it on real tools for each kind of file.
+- The old version is kept in Drive before anything is written. Only the owner's files are changed; a file of somebody else gets the date in the copy that is sent.
+- New bytes mean a new checksum, so the ledger of sent photos, "keep on purpose" and the library's date are told first. Exact copies are written together.
+- Dates are not written while photos are sent, and the other way round.
+
+The write to a real Drive is tested against a stand-in only.
+
+## 2026-12-23 — Videos stand on the day they were taken
+
+Drive tells no recording date of a video, so the timeline and the albums used the day of its last change. A nightly job (`video-dates.yml`) now reads the date from the files themselves with ffprobe. Drive is only read.
+
+- Dates are kept by the content of a file (checksum and size) in `library/video-dates.json`. Copies share one, and a changed file is read again.
+- iPhones write the time zone, so the clock where the video was taken is used. Other files give a moment in UTC, shown in the time zone of the browser. Some cameras write their own clock there and call it UTC; those videos can be some hours off.
+- "Not read yet" and "has no date" are different. Only the second shows a video under *Without a date inside*.
+- `GET /api/admin/images/source/:fileId` now passes `content-range` on. Without it ffprobe reads a video from start to end to find the details at its end; with it, a file of 234 MB took two short requests more.
+
+## 2026-12-23 — Several folders go to Google Photos together
+
+The page listed top folders only, one at a time. It is now a tree with a search field, and any number of folders and subfolders can be ticked. They go into one album, one for each folder or one for each camera. A file that two of them hold goes once.
+
+One album over several folders has the name of the folder they are all in, or of the first one. It goes by that name, so it is added to when it is there already.
+
+## 2026-12-23 — The owner chooses the Google Photos album
+
+An album was always named after its folder. *Album* on the review page now takes any name, and offers the albums that Arukura made before. A folder can so be added to the album of a trip, and folders that belong together end in one album.
+
+- `jobs.json` keeps the name of each album. Names of older albums are read once from the plans of their jobs.
+- An album with a chosen name is known by that name and not by its folder, so sending another folder there adds to it.
+- Google lets an app add only to albums that the app made itself.
+
+## 2026-12-23 — Copies can go to the trash where you see them
+
+- The review for Google Photos trashes the skipped copies of a folder, one or all. The file that goes is the one that stays in Drive, so the two pages cannot disagree. It is the same question, trash and *Undo* as on the page of duplicates.
+- It also shows which files are in another folder as well. Most copies in a real Drive are.
+- A folder says how many of its files are in Drive more than once, and `/library/duplicates?group=in:<folder>` shows only those.
+- A copy that waits in a Google Photos job is not trashed until it was sent (409, code `sending`).
+
+## 2026-12-23 — "To Google Photos" shows every file that does not go
+
+"Stays out" was a list of counts. "Not going" now opens each reason and shows the files: what the owner left out, what is hidden from the timeline, second copies, RAW files, other formats and files that are too large. For copies it shows which one goes and which are skipped, and the owner can send the other one. The bytes are the same, so both cannot go.
+
+- "Maybe not these" can be opened too, and has two new groups: photos without a date inside and photos that name no camera. The notice about dates opens the first one.
+- Videos under 3 seconds are the last suggestion about what a file is. They are often worth sending.
+- Of two copies the owner's own goes before one of somebody else, which is also the rule on the page of duplicates.
+
+## 2026-12-23 — The timeline has a header for each day
+
+The timeline was grouped by month only. Each day now has its own header, and it stays at the top while its photos scroll by. Search, favourites and videos keep months, because their results are spread over years. The width of the grids is asked once: with 150 days, asking each grid made the browser lay out the page 150 times.
+
+A video stands on the day of its last change in Drive, because Drive tells no recording date.
+
 ## 2026-12-23 — Folders shared by link are in the index
 
 The index of the library missed the files of most folders that other people share. It asked Drive for 20 folders in one question. Drive then leaves out folders shared by link and gives no error: one folder alone gives its files, two together give none. Each folder now has its own question, 20 at the same time. Search, the timeline, duplicates and "To Google Photos" see the files after the next full read.

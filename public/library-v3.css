@@ -36,7 +36,7 @@
 .library3 :is(.c-filter-chip, .b3-hit, .b3-cancel, .b3-forget):focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 #clear-all { color: var(--color-accent); text-decoration: none; }
 .b3-months { display: flex; flex-direction: column; gap: var(--space-24); }
-.b3-month h2 { margin: 0 0 var(--space-12); }
+.b3-month h2 { position: sticky; top: var(--space-8); z-index: 1; width: fit-content; margin: 0 0 var(--space-4) calc(-1 * var(--space-12)); padding: var(--space-8) var(--space-12); border-radius: var(--radius-pill); background: var(--color-bg); } /* the bar covers it, and says the same */
 
 .library3 dialog::backdrop { background: rgb(0 0 0 / .5); }
 .b3-sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
