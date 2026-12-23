@@ -8,6 +8,7 @@ the way they are. Goal-by-goal status for the September round lives in
 
 - **Shutter, aperture, ISO and everything else the camera wrote** are in the library's Info panel, as in an album. They were only in albums.
 - **One reader.** `fileInfo` in `src/share-media.js` answers for both; an album still hides the place when its owner said so. The panel parts moved to `share-viewer-details-v3.js`.
+- **On a phone** a folder's page no longer slides sideways, and the search bar keeps its buttons at full size.
 
 ## 2026-12-23 — Folders are quicker to pick
 

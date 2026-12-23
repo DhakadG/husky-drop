@@ -139,7 +139,7 @@ const ANSWERS = {
 export function libraryFixture(url, request, body) {
   const id = url.searchParams.get("folder") || "root";
   const path = url.pathname.slice("/api/library/".length);
-  if (path === "info/p2") return { status: 502 };
+  if (path === "info/p3") return { status: 502 };
   if (path.startsWith("info/")) return CAMERA;
   const answer = ANSWERS[path.startsWith("index/") ? "index" : path];
   if (answer) return answer({ url, request, body, id });

@@ -83,3 +83,5 @@
 .b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
 .b3-send-mark .ico3 { width: 14px; height: 14px; }
 .b3-tree .t-caption a { color: var(--color-accent); }
+/* The sort button and two chips do not fit beside a title on a phone. */
+@media (max-width: 640px) { .b3-head:has(#keep-out:not([hidden])) { flex-wrap: wrap; } .b3-head:has(#keep-out:not([hidden])) > div:first-child { flex-basis: 100%; } }
