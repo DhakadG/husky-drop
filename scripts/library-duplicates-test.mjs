@@ -1,7 +1,7 @@
 // Duplicates: which files are copies, and that the last good copy never goes.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { arrange, duplicates, freeable } from "../public/library-duplicates-data-v3.js";
+import { arrange, duplicates, freeable, inFolder } from "../public/library-duplicates-data-v3.js";
 import { coreName, crowded, versions } from "../public/library-versions-data-v3.js";
 import { buildIndex } from "../public/library-search-data-v3.js";
 import { trashCopies } from "../src/library-duplicates.js";
@@ -27,6 +27,8 @@ assert.deepEqual(duplicates(index, new Set(["aa-10"])).map((g) => g.key), ["ee-1
 assert.deepEqual(duplicates(index, new Set(), new Map([["aa-10", "a"]]))[0].extra.map((f) => f.id), ["b"]);
 assert.equal(duplicates(index, new Set(), new Map([["aa-10", "theirs"]]))[0].keep.id, "b", "a copy of somebody else is never the one to rely on");
 assert.deepEqual(arrange(groups, { type: "video" }), []);
+const tree = { byId: new Map([["up", { in: "root" }], ["low", { in: "up" }], ["loop", { in: "loop" }]]) };
+assert.deepEqual(inFolder([{ copies: [{ in: "low" }, { in: "x" }] }, { copies: [{ in: "loop" }] }], tree, "up").length, 1, "a subfolder counts, another folder does not");
 
 // ---- Other sizes and formats ----
 const shot = (id, name, w, h, more) => file(id, `r${id}`, 1, { name, w, h, taken: 5000, thumb: true, ...more });
@@ -126,6 +128,13 @@ globalThis.fetch = async (url, init) => {
 assert.deepEqual(await (await askFor(["big", "web"], { GEMINI_API_KEY: "k" })).json(), { same: "same", keep: "big", why: "More detail." });
 assert.ok(sent.includes("4000 x 3000") && sent.includes("AQID") && !sent.includes("IMG_1") && !/"big"|"web"/.test(sent), "pictures and sizes go out, names and ids do not");
 globalThis.fetch = driveFetch;
+
+// A copy that waits in a Google Photos job stays until it was sent.
+const store = { "library/photos/jobs.json": { jobs: [{ id: "gp-1", status: "running", album: 0, at: 1 }] }, "library/photos/plan/gp-1.json": { albums: [{ files: ["keep", "copy"] }] } };
+env.MEDIA_BUCKET = { get: async (key) => (store[key] ? { etag: "1", json: async () => store[key] } : null) };
+reset();
+assert.deepEqual([(await trash({ keep: "keep", ids: ["copy"] })).code, steps], ["sending", []]);
+delete env.MEDIA_BUCKET;
 
 async function refusedWhen(change) {
   reset();
