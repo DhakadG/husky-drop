@@ -64,13 +64,15 @@ async function told(env, extra) {
   return json({ ...(await answer.json()), ...extra }, answer.status);
 }
 
+const tooSoon = ({ next, askedAt = 0 }, now, pressed) => now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS;
+
 export async function followDrive(env, pressed = false) {
   if (!env.MEDIA_BUCKET) return indexStatus(env);
   const { state, etag } = await loadState(env);
-  const { live, next, askedAt = 0 } = state;
+  const { live } = state;
   const now = Date.now();
   if (!live) return told(env, {});
-  if (now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS) return told(env, { waited: true });
+  if (tooSoon(state, now, pressed)) return told(env, { waited: true });
   const read = now - live.at > READ_AGAIN_MS;
   if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read: true });
   const mine = { ...state, askedAt: now };
