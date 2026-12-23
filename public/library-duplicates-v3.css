@@ -67,3 +67,18 @@
   .b3-tree-row:has(.c-button) > .b3-file-text { flex-basis: 70%; }
   .b3-tree-gap { width: 0; }
 }
+/* To Google Photos: the albums with their tiles. A press leaves a photo out. */
+.b3-dupes > p { margin: 0; }
+.b3-send-album { display: flex; min-width: 0; align-items: center; gap: var(--space-12); cursor: pointer; }
+.b3-send-warn { display: flex; align-items: center; gap: var(--space-8); }
+.b3-dupes .b3-send-warn { color: var(--color-warn); }
+.b3-send-warn .ico3 { flex: none; width: 16px; height: 16px; }
+.b3-dupe .b3-send-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-8); }
+.b3-dupe .b3-send-tiles li { display: block; width: auto; }
+.b3-send { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius-thumb); background: none; cursor: pointer; }
+.b3-send:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.b3-send .b3-dupe-picture { aspect-ratio: 1; transition: opacity var(--dur-fast); }
+.b3-send.is-off .b3-dupe-picture { opacity: 0.3; }
+.b3-send-mark { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); }
+.b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
+.b3-send-mark .ico3 { width: 14px; height: 14px; }

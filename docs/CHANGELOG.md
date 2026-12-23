@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — See what of a folder would go to Google Photos
+
+*To Google Photos* on every folder of the library. It is a look only: nothing is uploaded yet.
+
+- **Left out by itself:** what is kept out of the timeline, RAW files, second copies of the same file, and what Google Photos does not take. Each kind is listed with its number, so nothing disappears silently. Copies are compared inside the chosen folder only, or a photo whose kept copy is elsewhere would be missing from the album. Of two copies the one in a subfolder stays, because subfolders often say who took it.
+- **Offered, not done:** screenshots, pictures from messengers, the moving half of Live Photos, videos under 3 seconds and very small pictures go out with one press each. Any single photo too.
+- **Albums:** one for everything, one for each subfolder or one for each camera. The choice is kept on the device.
+- **Said before, not after:** photos without a date inside, too little free space in the Google account, and albums over 20,000 items.
+
 ## 2026-12-23 — Google Photos can be connected
 
 The first step of sending albums to Google Photos. Settings has a card that connects, checks and disconnects. Nothing is uploaded yet. The whole plan with Google's limits is in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).

@@ -29,7 +29,7 @@ const FAILED = {
 };
 export function cantOpen(view, error, retry) {
   const [icon, title, body] = FAILED[error.code] || ["alert", "Can’t load this folder", "Check your connection and try again."];
-  for (const id of ["bones", "cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "arrange", "keep-out"]) $(id).hidden = true;
+  for (const id of ["bones", "cards", "grid", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
   $("title").textContent = view.head?.name || "Library";
   const again = button("c-button is-secondary", retry, i3("retry"), "Try again");
   const settings = Object.assign(h("a", "c-button is-primary", "Open settings"), { href: "/admin/settings?ui=3" });

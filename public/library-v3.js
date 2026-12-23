@@ -7,6 +7,7 @@ import { drawChanges } from "./library-changes-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { drawHidden, folderButton } from "./library-hidden-v3.js";
+import { drawPhotos } from "./library-photos-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { gone, index, openIndex, readFavs, whenChecked, whenIndexed } from "./library-index-v3.js";
 import { onlyPicked, paintSelection, select, startSelection } from "./library-select-v3.js";
@@ -35,8 +36,9 @@ const LISTS = {
   duplicates: { name: "Duplicates" },
   changes: { name: "Changes in Drive" },
   hidden: { name: "Timeline folders" },
+  photos: { name: "To Google Photos" },
 };
-const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes", "hidden"].includes(id); // answered from the index
+const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes", "hidden", "photos"].includes(id); // answered from the index
 const CARDS_AT_ONCE = 4;
 
 // One entry per address, so Back is instant and lands where the page was.
@@ -120,6 +122,7 @@ const here = (f) => !gone.has(idForTrash(f));
 function drawIndexed(view) {
   if (view.id === "changes") return drawChanges(view, () => draw(view));
   if (view.id === "hidden") return drawHidden(view, () => draw(view));
+  if (view.id === "photos") return drawPhotos(view, () => draw(view));
   if (view.id === "duplicates") {
     drawDuplicates(view, () => draw(view));
     return countDuplicates();
@@ -354,7 +357,7 @@ function viewOf(id) {
   const order = $("sort").value;
   const ask = isFound(id) ? readAsk({ timeline: "", videos: "type=video", favourites: "fav=1" }[id] ?? location.search) : null;
   const list = isList(id);
-  const group = (id === "duplicates" && new URLSearchParams(location.search).get("group")) || "";
+  const group = (["duplicates", "photos"].includes(id) && new URLSearchParams(location.search).get("group")) || "";
   const key = `${id} ${group} ${ask ? writeAsk(ask) : list ? "" : order}`;
   if (!seen.has(key)) seen.set(key, { id, order, list, head: list ? { id, name: LISTS[id].name } : null, folders: [], files: [], cards: [], next: "", scroll: 0, ...(ask && { ask, group, limit: PHOTOS_AT_ONCE, loaded: true }) });
   return seen.get(key);
