@@ -109,6 +109,10 @@ let hiddenText = JSON.stringify({ folders: {}, files: {} });
 const shelf = { get: async () => ({ etag: "1", json: async () => JSON.parse(hiddenText) }), put: async (key, text) => !!(hiddenText = text) };
 const hiddenFixture = (body) => setHidden(new Request("http://x/", { method: "POST", body: JSON.stringify(body) }), { MEDIA_BUCKET: shelf }).then((r) => r.json());
 
+const CAMERA = {
+  file: { name: "IMG_2041.jpg", mime: "image/jpeg", size: 5_242_880, width: 4032, height: 3024, megapixels: 12.19, createdAt: 1_766_000_000_000 },
+  exif: { cameraMake: "Husky Labs", cameraModel: "Fixture Camera", lens: "Synthetic 24mm", exposureTime: 0.008, aperture: 5.6, isoSpeed: 100, focalLength: 24, meteringMode: "Pattern", location: { latitude: 32.2432, longitude: 77.1892, altitude: 2050 } },
+};
 let asked = ["v402"];
 const ANSWERS = {
   favourites: ({ body }) => favouritesFixture(body),
@@ -135,6 +139,8 @@ const ANSWERS = {
 export function libraryFixture(url, request, body) {
   const id = url.searchParams.get("folder") || "root";
   const path = url.pathname.slice("/api/library/".length);
+  if (path === "info/p2") return { status: 502 };
+  if (path.startsWith("info/")) return CAMERA;
   const answer = ANSWERS[path.startsWith("index/") ? "index" : path];
   if (answer) return answer({ url, request, body, id });
   return { folders: [], files: [], next: "", ...(FOLDERS[id] || FOLDERS.gone)(url.searchParams.get("cursor")) };

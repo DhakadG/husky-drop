@@ -1,7 +1,7 @@
 // What the owner does with files in the library: trash, undo, download.
 import { driveMeta, driveTrash, FOLDER, refusal, validId } from "./library-drive.js";
 import { noteGone } from "./library-index.js";
-import { inlineAllowed, streamDriveFile } from "./share-media.js";
+import { fileInfo, inlineAllowed, streamDriveFile } from "./share-media.js";
 import { zipResponse } from "./share-zip.js";
 import { cleanText, json, sanitizeFilename } from "./util.js";
 
@@ -49,6 +49,12 @@ export async function libraryFile(request, env, ctx, id) {
   } catch (error) {
     return refusal(error);
   }
+}
+
+// The owner sees all of it, the place included.
+export async function libraryInfo(env, id) {
+  const info = validId(id || "") ? await fileInfo(env, id) : null;
+  return info ? json(info) : json({ error: "file not found" }, 404);
 }
 
 // The page names the files, then follows a link: a link is what the browser

@@ -119,76 +119,90 @@ export async function shareFileInfo(request, env) {
   if (failure) return failure;
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Drive not configured" }, 503);
 
-  const meta = await driveFileMetaCached(env, parsed.fileId);
-  if (!meta?.id) return json({ error: "file not found" }, 404);
-  const driveImage = meta.imageMediaMetadata || {};
-  let parsedExif = {};
-  if (shouldParseRawExif(meta)) {
-    try {
-      const chunk = await driveFileChunk(env, parsed.fileId);
-      if (chunk) parsedExif = await parseRawExif(chunk);
-    } catch (parseError) {
-      console.warn("RAW EXIF fallback failed", parsed.fileId, String(parseError?.message || parseError));
-    }
+  const info = await fileInfo(env, parsed.fileId);
+  if (!info) return json({ error: "file not found" }, 404);
+  if (share.showLocation === false) info.exif.location = null;
+  return json(info);
+}
+
+// What Drive and the camera know of one file; the caller has checked who asks.
+export async function fileInfo(env, id) {
+  const meta = await driveFileMetaCached(env, id);
+  if (!meta?.id) return null;
+  const image = mergeExifMetadata(meta.imageMediaMetadata || {}, await rawExif(env, meta));
+  return { file: aboutFile(meta, image), exif: aboutCamera(image) };
+}
+
+async function rawExif(env, meta) {
+  if (!shouldParseRawExif(meta)) return {};
+  try {
+    const chunk = await driveFileChunk(env, meta.id);
+    return chunk ? await parseRawExif(chunk) : {};
+  } catch (parseError) {
+    console.warn("RAW EXIF fallback failed", meta.id, String(parseError?.message || parseError));
+    return {};
   }
-  const image = mergeExifMetadata(driveImage, parsedExif);
+}
+
+function aboutFile(meta, image) {
   const video = meta.videoMediaMetadata || {};
   let width = Number(image.width || video.width) || 0;
   let height = Number(image.height || video.height) || 0;
   if (Number(image.rotation) % 2 === 1) [width, height] = [height, width];
-  return json({
-    file: {
-      id: meta.id,
-      name: cleanText(meta.name || "file", 240),
-      mime: cleanText(meta.mimeType || "", 140),
-      size: Number(meta.size) || 0,
-      createdAt: Date.parse(meta.createdTime) || 0,
-      modifiedAt: Date.parse(meta.modifiedTime) || 0,
-      width,
-      height,
-      megapixels: width && height ? Math.round((width * height) / 10000) / 100 : 0,
-      durationMs: Number(video.durationMillis) || 0,
-    },
-    exif: {
-      cameraMake: cleanText(image.cameraMake || "", 160),
-      cameraModel: cleanText(image.cameraModel || "", 160),
-      lens: cleanText(image.lens || "", 240),
-      time: cleanText(image.time || "", 80),
-      aperture: image.aperture ?? null,
-      exposureTime: image.exposureTime ?? null,
-      exposureBias: image.exposureBias ?? null,
-      exposureMode: cleanText(image.exposureMode || "", 80),
-      isoSpeed: image.isoSpeed ?? null,
-      focalLength: image.focalLength ?? null,
-      flashUsed: image.flashUsed ?? null,
-      meteringMode: cleanText(image.meteringMode || "", 80),
-      whiteBalance: cleanText(image.whiteBalance || "", 80),
-      colorSpace: cleanText(image.colorSpace || "", 80),
-      sensor: cleanText(image.sensor || "", 160),
-      maxApertureValue: image.maxApertureValue ?? null,
-      subjectDistance: image.subjectDistance ?? null,
-      rotation: image.rotation ?? null,
-      exposureProgram: cleanText(image.exposureProgram || "", 100),
-      focalLength35mm: image.focalLength35mm ?? null,
-      software: cleanText(image.software || "", 200),
-      artist: cleanText(image.artist || "", 200),
-      copyright: cleanText(image.copyright || "", 240),
-      description: cleanText(image.description || "", 300),
-      lightSource: cleanText(image.lightSource || "", 100),
-      contrast: cleanText(image.contrast || "", 80),
-      saturation: cleanText(image.saturation || "", 80),
-      sharpness: cleanText(image.sharpness || "", 80),
-      customRendered: cleanText(image.customRendered || "", 100),
-      source: image.source || "drive",
-      location: share.showLocation !== false && image.location && typeof image.location === "object"
-        ? {
-            latitude: Number(image.location.latitude) || null,
-            longitude: Number(image.location.longitude) || null,
-            altitude: Number(image.location.altitude) || null,
-          }
-        : null,
-    },
-  });
+  return {
+    id: meta.id,
+    name: cleanText(meta.name || "file", 240),
+    mime: cleanText(meta.mimeType || "", 140),
+    size: Number(meta.size) || 0,
+    createdAt: Date.parse(meta.createdTime) || 0,
+    modifiedAt: Date.parse(meta.modifiedTime) || 0,
+    width,
+    height,
+    megapixels: width && height ? Math.round((width * height) / 10000) / 100 : 0,
+    durationMs: Number(video.durationMillis) || 0,
+  };
+}
+
+function aboutCamera(image) {
+  return {
+    cameraMake: cleanText(image.cameraMake || "", 160),
+    cameraModel: cleanText(image.cameraModel || "", 160),
+    lens: cleanText(image.lens || "", 240),
+    time: cleanText(image.time || "", 80),
+    aperture: image.aperture ?? null,
+    exposureTime: image.exposureTime ?? null,
+    exposureBias: image.exposureBias ?? null,
+    exposureMode: cleanText(image.exposureMode || "", 80),
+    isoSpeed: image.isoSpeed ?? null,
+    focalLength: image.focalLength ?? null,
+    flashUsed: image.flashUsed ?? null,
+    meteringMode: cleanText(image.meteringMode || "", 80),
+    whiteBalance: cleanText(image.whiteBalance || "", 80),
+    colorSpace: cleanText(image.colorSpace || "", 80),
+    sensor: cleanText(image.sensor || "", 160),
+    maxApertureValue: image.maxApertureValue ?? null,
+    subjectDistance: image.subjectDistance ?? null,
+    rotation: image.rotation ?? null,
+    exposureProgram: cleanText(image.exposureProgram || "", 100),
+    focalLength35mm: image.focalLength35mm ?? null,
+    software: cleanText(image.software || "", 200),
+    artist: cleanText(image.artist || "", 200),
+    copyright: cleanText(image.copyright || "", 240),
+    description: cleanText(image.description || "", 300),
+    lightSource: cleanText(image.lightSource || "", 100),
+    contrast: cleanText(image.contrast || "", 80),
+    saturation: cleanText(image.saturation || "", 80),
+    sharpness: cleanText(image.sharpness || "", 80),
+    customRendered: cleanText(image.customRendered || "", 100),
+    source: image.source || "drive",
+    location: image.location && typeof image.location === "object"
+      ? {
+          latitude: Number(image.location.latitude) || null,
+          longitude: Number(image.location.longitude) || null,
+          altitude: Number(image.location.altitude) || null,
+        }
+      : null,
+  };
 }
 
 // Files at or under this size get fully fetched and cached at Cloudflare's

@@ -7,6 +7,7 @@ import { fileRow } from "../src/library-drive.js";
 const SHORTCUT = "application/vnd.google-apps.shortcut";
 const drive = {
   mine: { id: "mine", name: "a.jpg", mimeType: "image/jpeg", size: "5", ownedByMe: true },
+  shot: { id: "shot", name: "b.jpg", mimeType: "image/jpeg", size: "9", imageMediaMetadata: { width: 40, height: 30, rotation: 1, isoSpeed: 200, aperture: 1.8, location: { latitude: 12.5, longitude: 77.5 } } },
   theirs: { id: "theirs", mimeType: "image/jpeg", ownedByMe: false },
   folder: { id: "folder", mimeType: "application/vnd.google-apps.folder", ownedByMe: true },
   page: { id: "page", name: "x.svg", mimeType: "image/svg+xml", size: "5", ownedByMe: true },
@@ -87,6 +88,11 @@ assert.match((await call("file/mine?inline=1")).headers.get("content-disposition
 assert.match((await call("file/mine?inline=1")).headers.get("cache-control"), /^private/, "no shared cache keeps a private original");
 assert.equal((await call("file/folder")).status, 404);
 assert.equal((await call("file/missing")).status, 404);
+
+const info = await (await call("info/shot")).json();
+assert.deepEqual([info.file.width, info.file.height, info.exif.isoSpeed, info.exif.aperture], [30, 40, 200, 1.8], "a turned photo has its shown size");
+assert.equal(info.exif.location.latitude, 12.5, "the owner sees the place");
+assert.equal((await call("info/missing")).status, 404);
 
 const made = await post("zip", { name: "Day 1", files: [{ id: "mine", name: "a.jpg", size: 5 }, { id: "page", name: "a.jpg", size: 5 }] });
 const zip = await call(made.url.replace("/api/library/", ""));
