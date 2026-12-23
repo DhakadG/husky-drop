@@ -96,7 +96,7 @@ async function startRun(body, forget) {
 async function stop() {
   try {
     const d = await api("/api/admin/previews/cancel", "POST", {});
-    toast(d.cancelled ? "Stopping. What is finished stays." : "Nothing is running now.");
+    toast(d.cancelled ? "Stopping. What is finished stays." : "Nothing is running now.", { kind: "info" });
   } catch (error) {
     toast(error.message, { kind: "error" });
   }

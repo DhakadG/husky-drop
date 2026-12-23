@@ -16,7 +16,7 @@ export async function favourite(files, yes, onDone = () => {}) {
     if (ids.length) await saveFavs(yes ? { add: ids } : { remove: ids });
     onDone();
     const undo = () => saveFavs(yes ? { remove: ids } : { add: ids }).catch(stay);
-    toast(yes ? "Added to favourites" : "Removed from favourites", { action: "Undo", onAction: undo });
+    toast(yes ? "Added to favourites" : "Removed from favourites", { kind: "info", action: "Undo", onAction: undo });
   } catch (error) {
     stay(error);
   }

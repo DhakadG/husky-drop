@@ -44,7 +44,7 @@ async function look() {
 }
 
 function add(id, name) {
-  if (roots.has(id)) return toast("That folder is chosen already.");
+  if (roots.has(id)) return toast("That folder is chosen already.", { kind: "info" });
   if (roots.size === MOST_FOLDERS) return toast(`Choose ${MOST_FOLDERS} folders at most.`, { kind: "error" });
   roots.set(id, name);
   $("images-form").classList.remove("is-adding");
@@ -169,10 +169,10 @@ async function start() {
     const path = `/api/admin/images/jobs/${encodeURIComponent(job.id)}`;
     if (!job.fileCount) {
       await api(`${path}/cancel`, "POST", {});
-      toast("Nothing to do: these photos are done or small already.");
+      toast("Nothing to do: these photos are done or small already.", { kind: "info" });
     } else {
       const d = await api(`${path}/start`, "POST", { notify: c.notify });
-      toast(d.dispatched ? "Started. The first photos take a minute or two." : d.reason || "Saved, but it didn’t start.");
+      toast(d.dispatched ? "Started. The first photos take a minute or two." : d.reason || "Saved, but it didn’t start.", { kind: d.dispatched ? "done" : "info" });
     }
     void look(); // what is done now is no longer offered
   } catch (error) {

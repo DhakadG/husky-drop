@@ -88,13 +88,13 @@ export function actions(state, redraw, kind = DROP) {
     // Pausing an already paused drop would overwrite why it was paused.
     pause: (links) => {
       const open = links.filter((l) => !l.disabled);
-      if (!open.length) return toast("Those drops are already paused.");
+      if (!open.length) return toast("Those drops are already paused.", { kind: "info" });
       return change(open, { disabled: true }, "paused", { disabled: false });
     },
     resume: (links) => change(links, { disabled: false }, "is open again"),
     archive: (links) => {
       const rest = links.filter((l) => !l.archived);
-      if (!rest.length) return toast("Those drops are already archived.");
+      if (!rest.length) return toast("Those drops are already archived.", { kind: "info" });
       return change(rest, { archived: true }, "archived", { archived: false });
     },
     unarchive: (links) => change(links, { archived: false }, "taken out of the archive"),
