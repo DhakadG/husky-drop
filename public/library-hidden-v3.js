@@ -10,7 +10,7 @@ import { bones } from "./library-view-v3.js";
 import { toast } from "./v3-feedback.js";
 
 const rules = () => index.status.hidden || NO_RULES;
-const nameOf = (id) => index.data?.byId.get(id)?.name || "This folder";
+const nameOf = (id) => index.sure?.byId.get(id)?.name || "This folder";
 
 // ---- Saving ----
 
@@ -22,7 +22,7 @@ async function setFolder(id, as) {
   if (was === as) return;
   try {
     await save({ folders: [id], as });
-    const out = hider(index.data?.byId || new Map(), rules()).folder(id);
+    const out = hider(index.sure?.byId || new Map(), rules()).folder(id);
     toast(`${nameOf(id)} is ${out ? "kept out of" : "in"} the timeline`, { action: "Undo", onAction: () => save({ folders: [id], as: was }).catch(failed) });
   } catch (error) {
     failed(error);
@@ -34,7 +34,7 @@ export const areHidden = (files) => files.length > 0 && files.every((f) => f.hid
 // A photo that only its folder keeps out needs a rule of its own to show.
 export async function hidePhotos(files, yes, onDone) {
   const all = filesOf(files);
-  const byId = index.data?.byId || new Map();
+  const byId = index.sure?.byId || new Map();
   const { folder } = hider(byId, rules());
   const ids = (out) => all.filter((f) => !!folder(f.in) === out).map((f) => f.id);
   const jobs = [[ids(yes), ""], [ids(!yes), yes ? "hide" : "show"]].filter(([list]) => list.length);
@@ -54,9 +54,9 @@ export async function hidePhotos(files, yes, onDone) {
 let here = null; // the folder on the page
 export function folderButton(head) {
   here = head;
-  $("keep-out").hidden = !head || !index.data;
+  $("keep-out").hidden = !head || !index.sure;
   if ($("keep-out").hidden) return;
-  const by = hider(index.data.byId, rules()).folder(head.id);
+  const by = hider(index.sure.byId, rules()).folder(head.id);
   const own = rules().folders[head.id] || "";
   $("keep-out").classList.toggle("is-on", !!by);
   $("keep-out").replaceChildren(i3(by ? "eye-off" : "images"), h("span", "", by ? "Not in timeline" : "In timeline"));
@@ -71,7 +71,7 @@ export function folderButton(head) {
   };
   const above = by && by !== head.id ? [h("p", "t-caption b3-menu-note", `Kept out by ${nameOf(by)}`)] : [];
   $("keep-out-menu").replaceChildren(...above,
-    pick(ruleFor(index.data.byId, rules(), head.id, true), "images", "Show in the timeline", !by),
+    pick(ruleFor(index.sure.byId, rules(), head.id, true), "images", "Show in the timeline", !by),
     pick("all", "eye-off", "Keep out, with all subfolders", by === head.id && own === "all"),
     pick("only", "folder", "Keep out only what is right here", own === "only"));
 }
@@ -89,7 +89,7 @@ function toggle(f, on) {
   const input = Object.assign(h("input", ""), { type: "checkbox", checked: on });
   input.setAttribute("role", "switch");
   input.setAttribute("aria-label", `${f.name} in the timeline`);
-  input.addEventListener("change", () => setFolder(f.id, ruleFor(index.data.byId, rules(), f.id, input.checked)));
+  input.addEventListener("change", () => setFolder(f.id, ruleFor(index.sure.byId, rules(), f.id, input.checked)));
   return h("label", "c-switch", input, h("span", "c-switch-track"));
 }
 
@@ -125,12 +125,12 @@ const section = (title, text, ...rows) => h("section", "b3-dupe b3-tree", h("div
 
 let memo = {};
 function treeNow() {
-  if (memo.data === index.data) return memo;
-  const sums = totals(index.data);
-  const full = index.data.folders.filter((f) => sums.get(f.id)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  if (memo.data === index.sure) return memo;
+  const sums = totals(index.sure);
+  const full = index.sure.folders.filter((f) => sums.get(f.id)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   const known = new Set(full.map((f) => f.id));
   const below = Map.groupBy(full, (f) => (known.has(f.in) ? f.in : ""));
-  return (memo = { data: index.data, sums, below, rule: hider(index.data.byId, rules()), guesses: shoots(index.data, sums, rules()) });
+  return (memo = { data: index.sure, sums, below, rule: hider(index.sure.byId, rules()), guesses: shoots(index.sure, sums, rules()) });
 }
 
 export function drawHidden(view, redraw) {
@@ -141,8 +141,8 @@ export function drawHidden(view, redraw) {
   $("dupes").replaceChildren();
   $("stage").replaceChildren();
   drawNotes();
-  if (!index.data && index.error) return indexFailed();
-  if (!index.data) {
+  if (!index.sure && index.error) return indexFailed();
+  if (!index.sure) {
     $("sum").textContent = "Reading the list of your folders";
     bones(false);
     $("bones").hidden = false;
@@ -151,7 +151,7 @@ export function drawHidden(view, redraw) {
   const tree = treeNow();
   const top = tree.below.get("") || [];
   view.open ||= new Set(top.length < 4 ? top.map((f) => f.id) : []);
-  const out = index.data.all.filter((f) => f.hid).length;
+  const out = index.sure.all.filter((f) => f.hid).length;
   const single = Object.entries(rules().files).filter(([, as]) => as === "hide").map(([id]) => id);
   $("sum").textContent = out ? `${count(out, "file")} kept out. They stay in Drive, in Folders and in search.` : "Everything is in the timeline. What you switch off here stays in Drive, in Folders and in search.";
   const parts = [];

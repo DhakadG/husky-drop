@@ -357,7 +357,7 @@ async function show({ focus = false } = {}) {
     mark(id);
   }
   if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
-  linked = now.ask && !index.data; // its photos come with the index
+  linked = now.ask && !index.sure; // its photos come with the index, the newest ones with the server's
   if (!linked) viewerPage();
   watch();
 }
@@ -450,7 +450,7 @@ whenIndexed(() => {
   countDuplicates();
   if (now?.ask && index.state !== "off") draw(now);
   else if (now?.loaded) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
-  if (!linked || !index.data) return;
+  if (!linked || !(index.sure || (index.error && index.data))) return;
   linked = false;
   viewerPage();
 });

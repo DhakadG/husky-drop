@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The library opens with what it knew
+
+A measured load with everything in the browser's cache took 3.5 seconds. Drive was not the reason: 1.45 s went to our own 44 modules, found layer by layer over six round trips, 0.45 s to the question which read is current, and 0.4 s to 180 cached pages.
+
+- **Modules side by side:** `library-v3.html` names every module in a `modulepreload`. `library-open-test.mjs` walks the imports and fails when one is missing. The files keep `max-age=0`: without hashes in their names, a longer life could mix two versions after a deploy.
+- **Opens from last time:** `library-saved-v3.js` keeps the last index status and the list of video copies in this browser's Cache storage. The pages of the index come from the HTTP cache with `only-if-cached`, so an old cache never costs a second download. The server is asked at the same moment, and what it says replaces the saved state.
+- **Sure or not:** `index.sure` is empty until the server has answered. Duplicates, Changes in Drive and Timeline folders wait for it, because a copy that was kept last time can be gone now.
+- **Trash and hidden folders** are kept too, so nothing flashes back on a reload.
+- **Signing out** clears it, and so does any 401, in the old admin as well. When a session ran out by itself, the last state can show for the moment until the server says 401.
+- **First tap:** the viewer's code loads three seconds after the page, not on the first tap.
+
 ## 2026-12-23 — A quick close counts
 
 - **Viewer:** X, Escape or Back while a photo was still opening did nothing, because PhotoSwipe drops a `close()` that comes during its opening. On a slow connection that was most quick closes. `closeAnyTime` in `share-viewer-engine.js` keeps the wish and closes when the opening ends.

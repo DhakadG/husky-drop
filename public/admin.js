@@ -248,6 +248,7 @@ async function tryToken() {
 
 async function logout() {
   await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+  await window.caches?.delete("arukura-library").catch(() => {}); // library-saved-v3.js
   location.reload();
 }
 

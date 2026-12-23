@@ -13,6 +13,7 @@ let open = null; // the open viewer
 let opening = false;
 let leave = null; // closes it without a step in the history
 let timer = 0;
+const WARM_MS = 3000; // after the page has its photos
 let under = null; // the address of the page it lies on
 export let page = { title: () => "", more: async () => {}, rest: () => false };
 host.frame = () => import("./library-frame-v3.js");
@@ -58,14 +59,16 @@ function openItem(id = new URLSearchParams(location.search).get("item")) {
 
 // ---- Opening ----
 
+// The viewer's own code, once. Fetched ahead, so that the first tap opens as fast as the next.
+const code = () => Promise.all([import("./share-viewer.js"), host.frame()]).then(async ([viewer]) => (await viewer.loadPswp(), viewer));
+
 async function openAt(at) {
   if (open) return void open.goTo(at);
   if (opening) return;
   opening = true;
   try {
     const here = address();
-    const [{ openViewer, loadPswp }] = await Promise.all([import("./share-viewer.js"), host.frame()]);
-    await loadPswp();
+    const { openViewer } = await code();
     if (here !== address()) return; // the owner went elsewhere meanwhile
     under = here;
     setLightboxItems(shownFiles().map((f) => playable(f)));
@@ -105,4 +108,5 @@ function click(event) {
 export function startViewer(options) {
   page = options;
   for (const id of ["grid", "months"]) $(id).addEventListener("click", click);
+  setTimeout(() => code().catch((error) => console.warn("The viewer loads on the first tap.", error.message)), WARM_MS);
 }
