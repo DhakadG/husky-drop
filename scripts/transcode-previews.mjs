@@ -23,6 +23,9 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { colourTags, filters, fitsAsIs, planCopy } from "./lib/video-plan.mjs";
+import { quietCrash, reasonOf } from "./lib/public-log.mjs";
+
+quietCrash();
 
 const execFileAsync = promisify(execFile);
 
@@ -75,7 +78,7 @@ function initWebSocket() {
   try {
     ws = new WebSocket(wsUrl);
   } catch (err) {
-    console.warn(`[ws] could not create WebSocket: ${err.message}`);
+    console.warn(`[ws] could not create WebSocket: ${reasonOf(err)}`);
     return;
   }
 
@@ -332,7 +335,7 @@ async function transcodeOne(file, dir, slot) {
     // channel layout it will not resample, or a codec it cannot decode. A
     // silent preview beats no preview, so try once more without it.
     if (probe.hasAudio === false) throw error;
-    console.log(`retry [w${slot}] ${file.name}: dropping audio after ${error.message.slice(0, 90)}`);
+    console.log(`retry [w${slot}] dropping audio after ${reasonOf(error)}`);
     reportStage("transcoding", { percent: 10, speed: "1.0x" });
     ({ via } = await transcodeVideo(input, output, probe, onTick, { silent: true }));
     via = `${via}-silent`;
@@ -343,7 +346,7 @@ async function transcodeOne(file, dir, slot) {
   // comes out too big gets one budgeted transcode instead of a failure that
   // turns permanent after three nights.
   if (via === "remux" && size > MAX_PREVIEW_BYTES) {
-    console.log(`retry [w${slot}] ${file.name}: remux is ${Math.round(size / 1e6)} MB, transcoding to the budget`);
+    console.log(`retry [w${slot}] remux is ${Math.round(size / 1e6)} MB, transcoding to the budget`);
     ({ via } = await transcodeVideo(input, output, { ...probe, isCompliant: false }, onTick));
     via = `${via}-budget`;
     ({ size } = await stat(output));
@@ -486,7 +489,7 @@ try {
     try {
       res = await api(`/api/admin/previews/pending?limit=${fetchLimit}${cachedParam}${shardParam}`);
     } catch (err) {
-      console.warn(`[pending] fetch failed: ${err.message}, retrying in 5s...`);
+      console.warn(`[pending] failed: ${reasonOf(err)}, retrying in 5s...`);
       await new Promise((r) => setTimeout(r, 5000));
       continue;
     }
@@ -566,7 +569,7 @@ try {
           const origMb = (file.size / 1e6).toFixed(1);
           const prevMb = (size / 1e6).toFixed(1);
           console.log(
-            `ok   [w${slot}] ${file.name} (${origMb} MB -> ${prevMb} MB in ${Math.round(elapsed / 1000)}s, ${via})`
+            `ok   [w${slot}] (${origMb} MB -> ${prevMb} MB in ${Math.round(elapsed / 1000)}s, ${via})`
           );
         } catch (error) {
           processedCount += 1;
@@ -580,7 +583,7 @@ try {
             error: error.message,
           });
 
-          console.log(`skip [w${slot}] ${file.name}: ${error.message}`);
+          console.log(`skip [w${slot}]: ${reasonOf(error)}`);
         } finally {
           // Flush batch to KV periodically or when size exceeds threshold
           if (
