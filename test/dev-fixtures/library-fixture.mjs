@@ -59,6 +59,12 @@ PAGES[1].files.push({ ...PAGES[1].files[120], id: "heic120", rev: "h120", name: 
 // `fx=moved`: what Drive says a moment later. Two photos trashed, one moved, one renamed, one copied, a folder renamed.
 PAGES.push({ folders: [{ id: "camera", name: "Phone uploads", in: "root" }], files: [{ ...indexed(6), in: "trip" }, { ...indexed(5), name: "Best of Spiti.jpg" }, { ...indexed(8), id: "copy8", in: "day3" }] });
 
+// A small folder with one of each reason for the review page of Google Photos.
+if (process.env.SHOOT) {
+  const odd = (i, over) => ({ ...indexed(400 + i), id: `odd${i}`, rev: `odd${i}`, name: `IMG_${900 + i}.jpg`, mime: "image/jpeg", dur: 0, w: 4000, h: 3000, thumb: true, in: "mixed", cam: "Fujifilm X-T5", taken: Date.UTC(2026, 8, 14, 9) + i * 60_000, ...over });
+  PAGES[1].files.push(...Array.from({ length: 12 }, (_, i) => odd(i, {})), odd(12, { taken: 0 }), odd(13, { taken: 0, cam: "", mine: 0 }), odd(14, { cam: "" }), odd(15, { name: "IMG_915.nef" }), odd(16, { name: "cover.psd" }), odd(17, { name: "clip.mp4", mime: "video/mp4", dur: 2000, taken: 0 }), odd(18, { size: 3e8 }), odd(19, { rev: "odd3", size: odd(3).size, in: "mixedin" }), odd(20, { rev: "odd3", size: odd(3).size }), odd(21, { rev: "odd5", size: odd(5).size, in: "shoot" }));
+  INDEX_FOLDERS.push({ id: "mixed", name: "Mixed bag", in: "root" }, { id: "mixedin", name: "From the group", in: "mixed" });
+}
 if (process.env.SHOOT) PAGES[1].files.push(...Array.from({ length: 140 }, (_, i) => ({ ...indexed(300 + i), id: `s${i}`, rev: `s${i}`, name: `SHOOT_${i}.${i % 2 ? "nef" : "jpg"}`, mime: "image/jpeg", dur: 0, in: "shoot", taken: Date.UTC(2026, 4, 2, 9) + i * 60_000 }))), INDEX_FOLDERS.push({ id: "shoot", name: "Product shoot", in: "root" });
 let polls = 0; // `fx=later`: the change comes with the second question
 function indexFixture(url, request) {
