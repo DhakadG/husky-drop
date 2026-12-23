@@ -53,8 +53,13 @@ export async function libraryFile(request, env, ctx, id) {
 
 // The owner sees all of it, the place included.
 export async function libraryInfo(env, id) {
-  const info = validId(id || "") ? await fileInfo(env, id) : null;
-  return info ? json(info) : json({ error: "file not found" }, 404);
+  if (!validId(id || "")) return json({ error: "not found" }, 404);
+  try {
+    const info = await fileInfo(env, id);
+    return info ? json(info) : json({ error: "file not found" }, 404);
+  } catch (error) {
+    return refusal(error);
+  }
 }
 
 // The page names the files, then follows a link: a link is what the browser

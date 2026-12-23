@@ -111,7 +111,7 @@ const hiddenFixture = (body) => setHidden(new Request("http://x/", { method: "PO
 
 const CAMERA = {
   file: { name: "IMG_2041.jpg", mime: "image/jpeg", size: 5_242_880, width: 4032, height: 3024, megapixels: 12.19, createdAt: 1_766_000_000_000 },
-  exif: { cameraMake: "Husky Labs", cameraModel: "Fixture Camera", lens: "Synthetic 24mm", exposureTime: 0.008, aperture: 5.6, isoSpeed: 100, focalLength: 24, meteringMode: "Pattern", location: { latitude: 32.2432, longitude: 77.1892, altitude: 2050 } },
+  exif: { time: "2026:12:12 18:04:00", cameraMake: "Husky Labs", cameraModel: "Fixture Camera", lens: "Synthetic 24mm", exposureTime: 0.008, aperture: 5.6, isoSpeed: 100, focalLength: 24, meteringMode: "Pattern", location: { latitude: 32.2432, longitude: 77.1892, altitude: 2050 } },
 };
 let asked = ["v402"];
 const ANSWERS = {
