@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Activity and guest profiles tell the whole story again
+
+Twenty rows of `docs/v3/FEATURE-GAPS.md` (W-258 to W-295).
+
+- **Activity shows one card per person and day** with what they did in one line, and every step when opened. The flat list is one press away.
+- **More counts as activity:** files viewed, uploads that started, files that could not be sent, drops that paused themselves, and the owner's own changes, which say "You". `SAY` in `public/admin-activity-data-v3.js` is the list. Progress, clicks and timing samples stay out.
+- **Filters:** person, link, days, order, and chips for opens and downloads. A drop and a share can have the same slug, so links are kept apart by kind. "Today" starts at midnight for the reader; the server's days are UTC, so one more day is asked for. The numbers above the list follow the filters.
+- **A guest's page** has their devices with network, screen, language and warnings, the drops and shares they used, and all numbers. A device that another account also uses is counted, not listed.
+- The server keeps the newest 200 events of a day for this view. The page says so when a day is full.
+
 ## 2026-12-23 — Home shows live uploads in full again
 
 Seven rows of `docs/v3/FEATURE-GAPS.md` (W-251 to W-257).

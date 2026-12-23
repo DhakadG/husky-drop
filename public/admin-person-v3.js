@@ -1,7 +1,9 @@
 import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
-import { ago, blockTargets, feed, joined, nameOf, short } from "./admin-people-data-v3.js";
+import { device, feed, ownDevices, told } from "./admin-activity-data-v3.js";
+import { deviceItem, usedItem } from "./admin-activity-v3.js";
+import { ago, blockTargets, joined, nameOf, short } from "./admin-people-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
 import { join, split } from "./admin-matches-v3.js";
@@ -53,8 +55,9 @@ function tile(label, value, cls = "") {
   return h("div", `c-kpi-tile ${cls}`.trim(), h("span", "c-kpi-tile-label", label), h("span", "c-kpi-tile-value", value));
 }
 
+const JOIN = { uploads: " to ", downloads: " from ", opens: " ", views: " in " };
 function row(e) {
-  const text = e.icon === "upload" ? `${e.what} to ${e.where}` : e.icon === "alert" || !e.where ? [e.what, e.where].filter(Boolean).join(" · ") : e.icon === "download" ? `${e.what} from ${e.where}` : `${e.of === "drop" ? "Opened" : "Viewed"} ${e.where}`;
+  const text = [[e.what, e.where].filter(Boolean).join(e.kind === "problems" ? " · " : JOIN[e.kind]), e.note].filter(Boolean).join(" · ");
   const time = h("time", "t-caption", ago(e.at));
   Object.assign(time, { dateTime: new Date(e.at).toISOString(), title: new Date(e.at).toLocaleString("en-GB") });
   return h("li", e.icon === "alert" ? "is-warn" : "", i3(e.icon), h("span", "", `${text}${e.times > 1 ? ` ×${e.times}` : ""}${e.on ? " · " : ""}`, h("span", "p3-on", e.on)), time);
@@ -99,6 +102,8 @@ function sub(p, target, bans) {
   return [
     ...(bans.length ? [h("span", "c-status is-ended t-caption", `Blocked since ${short(bans[0].at)}`)] : []),
     ...names.map((text) => h("span", "t-body-small", text)),
+    ...(p.places.length ? [h("span", "p3-place t-body-small", i3("map-pin"), p.places.slice(0, 3).join(" · "))] : []),
+    h("span", "p3-place t-body-small", i3("clock"), `First seen ${short(p.first)}, last ${ago(p.last)}`),
     ...(target.items.length ? [] : [h("span", "t-body-small", "Only a typed name is known, so this guest can’t be blocked.")]),
   ];
 }
@@ -155,6 +160,23 @@ function same(p, accounts) {
   return [h("h2", "t-label", "Also this person"), h("ul", "p3-joined", ...joined(p).map((x) => joinedChip(p, x)))];
 }
 
+function numbers(p) {
+  const n = (v) => (v || 0).toLocaleString();
+  const errors = tile("Errors", n(p.errors));
+  errors.classList.toggle("is-alert", p.errors > 0);
+  return [tile("Files sent", n(p.uploads)), tile("Data sent", fmtBytes(p.bytes || 0)), tile("Opens", n(p.dropOpens + p.shareOpens)), tile("Album visits", n(p.views)), tile("Downloads", n(p.downloads)), errors];
+}
+
+const fillList = (id, list, empty) => draw($(id), [key, list, Math.floor(Date.now() / 60_000)], () => (list.length ? list.map((x) => (id === "person-devices" ? deviceItem(x) : usedItem(x, id === "person-shares" ? "share" : "drop"))) : [h("li", "a3-empty", empty)]));
+function used(p, target, names) {
+  fillList("person-devices", ownDevices(data.sessions, target.devices).map((s) => device(s, names)), "No device details yet. They are saved from the next visit on.");
+  $("person-shared").hidden = !target.shared;
+  $("person-shared").textContent = `${target.shared === 1 ? "1 more device is" : `${target.shared} more devices are`} also used by another account.`;
+  const last = (list) => [...list].sort((a, b) => b.last - a.last);
+  fillList("person-drops", last(p.links), "No drop so far.");
+  fillList("person-shares", last(p.shares), "No share so far.");
+}
+
 function paint() {
   if ($("person-view").hidden) return;
   const p = person();
@@ -172,11 +194,13 @@ function paint() {
   const target = blockTargets(key, p.emails, data);
   const bans = matching(target);
   draw($("person-acts"), [key, target.items, bans], () => acts(p, target, bans));
-  draw($("person-sub"), [key, p.names, target.items.length, bans], () => sub(p, target, bans));
-  draw($("person-tiles"), [key, p.uploads, p.shareOpens, target.devices.length, p.first], () => [tile("Uploads", `${p.uploads.toLocaleString()} ${p.uploads === 1 ? "file" : "files"}`), tile("Views", p.shareOpens.toLocaleString()), tile("Devices", String(target.devices.length + target.shared)), tile("First seen", short(p.first), "a3-wide")]);
+  draw($("person-sub"), [key, p.names, p.places, p.last, target.items.length, bans, Math.floor(Date.now() / 60_000)], () => sub(p, target, bans));
+  draw($("person-tiles"), [key, p.uploads, p.bytes, p.dropOpens, p.shareOpens, p.views, p.downloads, p.errors], () => numbers(p));
   const accounts = p.emails[0] ? [] : allGuests().people.flatMap((x) => x.emails.slice(0, 1)).sort();
   $("person-same").hidden = !accounts.length && !(p.emails[0] && p.aliases?.length);
   draw($("person-same"), [key, p.aliases, accounts], () => same(p, accounts));
-  const rows = feed(data.events, { names: placeNames(state) });
+  const names = placeNames(state);
+  used(p, target, names);
+  const rows = feed(told(data.events).filter((e) => !/^(link|share)(new|edit|del)$|^(filedel|livedismiss)$/.test(e.t)), { names });
   draw($("person-events"), [rows, Math.floor(Date.now() / 60_000)], () => (rows.length ? rows.map(row) : [h("li", "a3-empty", "Nothing but short visits.")]));
 }

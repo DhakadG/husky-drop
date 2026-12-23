@@ -24,12 +24,20 @@ const events = [
   { t: "lock", at: back(66), s: "wedding-album", l: "", d: "d-unknown", k: "device:d-unknown", c: phone },
   { t: "share-dl", at: back(200), s: "wedding-album", l: "", u: "rahul@example.com", f: "IMG_4411.JPG", d: "d-rahul", k: "email:rahul@example.com", c: phone },
   { t: "file", at: back(300), s: "himachal", l: "Himachal trip 2026", u: "Rahul Mehta", n: 86, si: "up-rahul", d: "d-rahul-pc", p: "FpPc", k: "email:rahul@example.com", c: { o: "Windows", l: "Pune, IN" } },
+  { t: "share-browse", at: back(19), s: "wedding-album", l: "", u: "rahul@example.com", e: "rahul@example.com", d: "d-rahul", k: "email:rahul@example.com", c: phone, m: "viewed 24 file(s), browsed 2 folder(s)" },
+  { t: "start", at: back(9), s: "himachal", l: "Himachal trip 2026", u: "Priya Sharma", si: "up-priya", d: "d-priya", k: "device:d-priya", c: phone },
+  { t: "open", at: back(10), s: "himachal", l: "Himachal trip 2026", d: "d-priya", k: "device:d-priya", c: phone },
+  { t: "drop-upload_error", at: back(6), s: "himachal", l: "Himachal trip 2026", f: "VID_0092.MOV", m: "The connection was lost", d: "d-priya", k: "device:d-priya", c: phone },
+  { t: "linkedit", at: back(30), s: "himachal", l: "Himachal trip 2026", k: "email:lena@example.com", e: "lena@example.com" },
+  { t: "clienterror", at: back(301), s: "himachal", l: "Himachal trip 2026", m: "Script error", d: "d-rahul-pc", k: "email:rahul@example.com", c: { o: "Windows", l: "Pune, IN" } },
+  { t: "open", at: back(DAY * 9), s: "himachal", l: "Himachal trip 2026", u: "Ananya", k: "name:ananya", c: null },
   { t: "file", at: back(DAY), s: "himachal", l: "Himachal trip 2026", u: "Ananya", n: 52, si: "up-ananya", k: "name:ananya", c: null },
-];
+].sort((a, b) => b.at - a.at);
 const session = (did, fp, email, os, loc) => ({ key: did, did, fp, email, os, loc, ua: "", meta: {}, slug: "himachal", first: back(DAY * 9), last: back(20), visits: 4 });
 const sessions = [
-  session("d-rahul", "FpRahul", "rahul@example.com", "iPhone", "Mumbai, IN"),
-  session("d-rahul-pc", "FpPc", "rahul@example.com", "Windows", "Pune, IN"),
+  { ...session("d-rahul", "FpRahul", "rahul@example.com", "iPhone", "Mumbai, IN"), meta: { osVersion: "19.1", browser: "Safari", screen: "393×852", tz: "Asia/Kolkata", lang: "en-IN", conn: "4g", cores: 6, touch: 5 } },
+  { ...session("d-rahul-pc", "FpPc", "rahul@example.com", "Windows", "Pune, IN"), meta: { osVersion: "11", browserName: "Chrome", city: "Pune", asn: "Example Telecom", screen: "1920×1080", tz: "Asia/Kolkata", lang: "en-US", cores: 12, mem: 32, vpn: true, suspect: 31 } },
+  session("d-rahul-tab", "", "rahul@example.com", "", ""),
   session("d-sana", "FpPc", "sana@example.com", "Windows", "Pune, IN"),
   session("d-priya", "", "", "iPhone", "Mumbai, IN"),
   session("d-unknown", "FpUnknown", "", "Android", "Mumbai, IN"),

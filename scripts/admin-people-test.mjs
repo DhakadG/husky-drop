@@ -1,7 +1,8 @@
 // The v3 People pages: who did what, what a block covers, and the rows behind it.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { blockTargets, blockedPeople, csv, feed, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
+import { blockTargets, blockedPeople, csv, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
+import { choices, device, feed, ownDevices, pick, sorted, totals, visits } from "../public/admin-activity-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
 import { sessionsOf } from "../src/live-diagnostics.js";
 import { IDENTITY_SCHEMA, buildPeople, personEvents, withVisitor } from "../src/people.js";
@@ -89,9 +90,41 @@ const events = [
   { t: "file", si: "u", s: "t", n: 3, at: 9, k: "device:x" }, { t: "sessionclose", si: "u", s: "t", n: 5, at: 8 }, { t: "file", si: "u", s: "t", n: 2, at: 7, k: "device:x" },
   { t: "share-open", s: "t", at: 6, k: "a" }, { t: "share-open", s: "t", at: 5, k: "a" }, { t: "linkedit", s: "t", at: 4 }, { t: "lock", s: "t", at: 3 }];
 const names = new Map([["drop:t", "Trip"], ["share:t", "Trip gallery"]]);
-assert.deepEqual(feed(events, { names }).map((r) => [r.what, r.where, r.times]), [["Sent 5 files", "Trip", 1], ["Viewed", "Trip gallery", 2], ["Wrong passwords", "Trip", 1]]);
+assert.deepEqual(feed(events, { names }).map((r) => [r.what, r.where, r.times]), [["Sent 5 files", "Trip", 1], ["Opened", "Trip gallery", 2], ["Changed this drop", "Trip", 1], ["Wrong passwords", "Trip", 1]]);
 assert.equal(events[0].n, 3, "the events are not changed");
-assert.equal(feed(events, { names, view: "problems" }).length, 1);
+assert.equal(pick(events, { chip: "problems" }, { names }).length, 1);
+
+// ---- Activity: filters, numbers and cards ----
+const noon = new Date(2026, 11, 23, 12).getTime();
+const hour = 3600_000;
+const seen = [
+  { t: "share-browse", s: "t", k: "a", u: "Ana", at: noon, m: "viewed 3 file(s), browsed 1 folder(s)" },
+  { t: "share-browse", s: "t", k: "a", u: "Ana", at: noon - 1, m: "viewed 4 file(s), browsed 0 folder(s)" },
+  { t: "share-performance", s: "t", k: "a", at: noon - 2 },
+  { t: "share-dl", s: "t", k: "a", u: "Ana", f: "one.jpg", at: noon - 3 },
+  { t: "linkedit", s: "t", k: "email:me@x.com", e: "me@x.com", at: noon - 4 },
+  { t: "drop-upload_error", s: "t", k: "b", u: "Ben", f: "two.mov", m: "Drive said no", at: noon - hour, c: { o: "Android" } },
+  { t: "file", s: "t", si: "1", k: "b", u: "Ben", n: 2, b: 10, at: noon - 20 * hour },
+  { t: "lock", s: "t", k: "b", u: "Ben", at: noon - 21 * hour },
+];
+assert.deepEqual(feed(seen).slice(0, 3).map((r) => [r.who, r.what]), [["Ana", "Viewed 7 files"], ["Ana", "Downloaded one.jpg"], ["You", "Changed this drop"]], "looking is one line, and the owner is not a guest");
+assert.deepEqual(totals(seen.filter((e) => e.t !== "share-performance")), { people: 2, opens: 0, files: 2, bytes: 10, views: 7, downloads: 1, problems: 2 });
+const count = (filter) => pick(seen, filter, {}, noon).length;
+assert.deepEqual([count({}), count({ days: 1 }), count({ chip: "downloads" }), count({ person: "b" }), count({ person: "you" }), count({ link: "you" }), count({ link: "shares" })], [7, 5, 1, 3, 1, 1, 3]);
+assert.deepEqual([count({ link: "drop:t" }), count({ link: "share:t" })], [4, 4], "a drop and a share with one slug stay apart; a wrong password can be either");
+assert.deepEqual([count({ q: "android" }), count({ q: "said no" }), count({ q: "me@x" })], [1, 1, 1], "the search looks at device, message and e-mail too");
+assert.deepEqual(choices(seen), { people: [["a", "Ana"], ["b", "Ben"]], drops: [["drop:t", "t"]], shares: [["share:t", "t"]] });
+const byDay = visits(pick(seen, {}));
+assert.deepEqual(byDay.map((d) => [d.day, d.cards.map((c) => c.who)]), [["2026-12-23", ["Ana", "You", "Ben"]], ["2026-12-22", ["Ben"]]]);
+assert.deepEqual([byDay[1].cards[0].did, byDay[1].cards[0].problems, byDay[0].cards[0].did], ["2 files sent", 1, "7 files viewed · 1 download"]);
+assert.deepEqual(visits(pick(seen, {}), "oldest").map((d) => d.day), ["2026-12-22", "2026-12-23"]);
+assert.equal(visits([{ t: "open", si: "1", s: "t", at: noon }, { t: "open", si: "2", s: "t", at: noon - 1 }])[0].cards.length, 2, "two strangers are two cards");
+assert.equal(sorted(feed(seen), "most")[0].who, "Ben");
+const laptop = device({ os: "Windows", loc: "Pune, IN", visits: 3, slug: "t", meta: { osVersion: "11", browser: "Chrome", vpn: true, cores: 8, mem: 16 } }, new Map([["share:t", "Trip"]]));
+assert.deepEqual([laptop.title, laptop.browser, laptop.risks, laptop.facts.map((f) => f[2])], ["Windows 11", "Chrome", ["VPN"], ["Pune, IN", "8 cores · 16 GB", "Trip"]]);
+assert.deepEqual([device({}).title, device({}).facts], ["A device", []]);
+assert.equal(ownDevices([{ did: "d1" }, { did: "d2" }], [{ did: "d1", fp: "f" }]).length, 1, "somebody else's device is not listed");
+assert.equal(peopleRows([person({ key: "a", bytes: 1, last: 9 }), person({ key: "b", bytes: 5, last: 1 })], { sort: "files" })[0].p.key, "b");
 assert.equal(tomorrow(Date.parse("2026-12-31T23:00:00Z")), "2027-01-01");
 
 assert.equal(csv(["Who"], [['=HYPERLINK("x")'], ["-1"], ["Ana, B"]]), '\uFEFF"Who"\r\n"\'=HYPERLINK(""x"")"\r\n"\'-1"\r\n"Ana, B"\r\n');
