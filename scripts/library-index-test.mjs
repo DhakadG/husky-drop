@@ -113,4 +113,18 @@ during = null;
 const last = await call("index");
 assert.equal(await names(last.live), "abcd", "no file twice, none lost");
 assert.equal((await call(`index/${first.live.run}/0`)).code, "replaced");
+
+// ---- A big Drive in one night: the read once stopped after 40 pages and started over the next night ----
+const many = 60;
+PAGES.files = Object.fromEntries(Array.from({ length: many }, (_, n) => [n ? `p${n}` : "", { files: [photo(`n${n}`, "trip")], ...(n < many - 1 && { nextPageToken: `p${n + 1}` }) }]));
+let clash = 3;
+during = async (kind, place) => {
+  if (place && clash-- > 0) await MEDIA_BUCKET.put("library/state.json", r2.get("library/state.json").text); // somebody puts a file in the trash
+};
+await readNightly({ ...env, INDEX_CHUNK: "200" }, {});
+during = null;
+const big = await call("index");
+assert.deepEqual([big.next, big.live.files], [null, many + 2], "one night reads it to the end");
+await readNightly(env, {});
+assert.ok((await call("index")).next, "the free plan does a few pages only");
 console.log("library-index-test: ok");

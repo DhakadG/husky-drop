@@ -30,6 +30,8 @@ export const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,camer
 const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
 const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
 const CHUNK_MS = 20_000;
+const NIGHT_PAGES = 1000; // about five requests each, below the 10,000 of the paid plan
+const NIGHT_MS = 13 * 60_000; // a cron run may last 15 minutes; 76,000 files took 9.5
 
 export async function loadState(env) {
   const obj = await env.MEDIA_BUCKET.get(STATE);
@@ -166,10 +168,12 @@ async function step(env) {
   return done;
 }
 
-async function steps(env, left, until) {
+// `tries` is how often somebody else may write in between before this gives up.
+async function steps(env, left, until, tries = 0) {
   const state = await step(env);
-  if (!state?.next || left <= 1 || Date.now() > until) return;
-  await steps(env, left - 1, until);
+  const { next } = state || (tries ? (await loadState(env)).state : {});
+  if (!next || left <= 1 || Date.now() > until) return;
+  await steps(env, left - 1, until, state ? tries : tries - 1);
 }
 
 // ---- Routes and the nightly read ----
@@ -206,5 +210,5 @@ export async function readNightly(env, ctx) {
   if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return;
   const { state } = await loadState(env);
   if (!state.live) return;
-  await steps(env, Math.floor(chunkBudget(env) / 5), Date.now() + 10 * 60_000).catch((error) => appLog(env, ctx, { level: "warn", area: "library", message: `The nightly library read stopped: ${error.message}` }));
+  await steps(env, chunkBudget(env) > 50 ? NIGHT_PAGES : CHUNK_PAGES - 2, Date.now() + NIGHT_MS, 5).catch((error) => appLog(env, ctx, { level: "warn", area: "library", message: `The nightly library read stopped: ${error.message}` }));
 }

@@ -359,7 +359,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `POST /api/library/index/changes` (same origin) asks Drive what changed since the last call and answers like
   the GET: changed rows are one more page of `live`, of two rows with one id the later is right. `more: true`
   means call again at once, `read: true` that only a whole read helps. Within 30 seconds (10 with
-  `?now=1`, the Refresh button), or while a whole read runs, it answers with `waited: true` and does not ask Drive. `lost: true`: Drive forgot our place, and
+  `?now=1`, the Refresh button), or while a whole read runs, it answers with `waited: true` (and `reading: true` for the second reason) and does not ask Drive. `lost: true`: Drive forgot our place, and
   the last whole read is under an hour old, so only the owner can start the next one.
 - `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files, links: [[file, folder, shortcut]]}`. A file row is
   like in `list`, without `link` and without empty fields, plus `taken` (the camera's clock, as if in UTC),
