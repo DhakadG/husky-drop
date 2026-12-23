@@ -29,9 +29,11 @@ globalThis.fetch = async (input) => {
   if (url.pathname.endsWith("/startPageToken")) return Response.json({ startPageToken: "t1" });
   const q = url.searchParams.get("q");
   const place = url.searchParams.get("pageToken") || "";
+  // As Drive does: one question for two folders leaves out those shared by link.
   const parents = [...q.matchAll(/'([^']+)' in parents/g)].map((m) => m[1]);
   const kind = parents.join("+") || (q.startsWith("mimeType=") ? "folders" : "files");
   calls.push(`${kind}:${place}`);
+  if (parents.length > 1) return Response.json({ files: [] });
   const status = fail?.(kind, place);
   if (status) return new Response("no", { status });
   await during?.(kind, place);
@@ -114,6 +116,18 @@ const last = await call("index");
 assert.equal(await names(last.live), "abcd", "no file twice, none lost");
 assert.equal((await call(`index/${first.live.run}/0`)).code, "replaced");
 
+// ---- Several shared folders in one step, one of them with a second page that Drive forgets once ----
+PAGES.folders[""].files.push(folder("lent", "", false));
+PAGES.lent = { "": { files: [photo("e", "lent")], nextPageToken: "l2" }, l2: { files: [photo("f", "lent")] } };
+let lost = true;
+fail = (kind, place) => (place === "l2" && lost ? ((lost = false), 400) : 0);
+await call("index", "POST");
+if ((await call("index")).next) await call("index", "POST");
+const lent = await call("index");
+assert.equal([...new Set(await names(lent.live))].sort().join(""), "abcdef", "every shared folder is read, all its pages");
+fail = null;
+PAGES.lent = { "": { files: [] } };
+
 // ---- A big Drive in one night: the read once stopped after 40 pages and started over the next night ----
 const many = 60;
 PAGES.files = Object.fromEntries(Array.from({ length: many }, (_, n) => [n ? `p${n}` : "", { files: [photo(`n${n}`, "trip")], ...(n < many - 1 && { nextPageToken: `p${n + 1}` }) }]));
@@ -121,6 +135,7 @@ let clash = 3;
 during = async (kind, place) => {
   if (place && clash-- > 0) await MEDIA_BUCKET.put("library/state.json", r2.get("library/state.json").text); // somebody puts a file in the trash
 };
+calls.length = 0;
 await readNightly({ ...env, INDEX_CHUNK: "200" }, {});
 during = null;
 const big = await call("index");
