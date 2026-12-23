@@ -79,7 +79,7 @@
       "public/admin-system-v3.css",
       "src/pipelines.js", "src/runners.js",
       "src/applog.js",
-      "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-google.js"
+      "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-dates.js", "src/photos-google.js"
     ],
     "html": [
       "public/admin-v3.html"

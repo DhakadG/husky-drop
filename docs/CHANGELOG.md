@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Missing dates and cameras can be written into photos
+
+Google Photos puts a photo without a date on the day of the upload, and its API cannot set one. The date has to be inside the file. The new job writes what the owner filled in and confirmed, into the photo in Drive. This changes the rule "Drive is only read": an import still only reads, and a confirmed detail is written.
+
+- exiftool adds only what is missing, without encoding the picture again. The picture's data is compared for each photo, and a workflow proves it on real tools for each kind of file.
+- The old version is kept in Drive before anything is written. Only the owner's files are changed; a file of somebody else gets the date in the copy that is sent.
+- New bytes mean a new checksum, so the ledger of sent photos, "keep on purpose" and the library's date are told first. Exact copies are written together.
+- Dates are not written while photos are sent, and the other way round.
+
+The page for it comes separately. The write to a real Drive is tested against a stand-in only.
+
 ## 2026-12-23 — Videos stand on the day they were taken
 
 Drive tells no recording date of a video, so the timeline and the albums used the day of its last change. A nightly job (`video-dates.yml`) now reads the date from the files themselves with ffprobe. Drive is only read.
