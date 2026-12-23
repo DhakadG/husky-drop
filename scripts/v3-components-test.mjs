@@ -26,6 +26,17 @@ for (const f of files) {
 const spec = Object.assign({}, ...(await Promise.all(["2a", "2b", "2c"].map(async (b) => JSON.parse(await read(`docs/v3/_discovery/components-${b}.json`))))));
 const kebab = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 for (const set of Object.keys(spec).filter((k) => !k.startsWith("_"))) assert.match(all, new RegExp(`\\.c-${kebab(set)}\\b`), `no .c-${kebab(set)} block for Figma set ${set}`);
+// Whoever has its own `transition` list must name scale there, or it does not move when pressed.
+for (const name of ["button", "icon-button", "filter-chip", "menu__item", "dialog__btn", "toast__action", "folder-card"]) {
+  const lists = [...all.matchAll(new RegExp(`\\.c-${name}(?:,[^{}]*)?\\s*\\{([^}]*transition:[^}]*)\\}`, "g"))].map((m) => m[1]);
+  assert.ok(lists.some((list) => /transition:[^;]*scale var\(--dur-release\)/.test(list)), `.c-${name} does not move when pressed`);
+}
+{
+  const { leave } = await import(new URL("public/motion-v3.js", root));
+  let removed = false;
+  leave({ remove: () => { removed = true; } });
+  assert.ok(removed, "without motion a thing leaves at once");
+}
 const { digitsOnly } = await import(new URL("public/v3-inputs.js", root));
 assert.equal(digitsOnly(" 12a-3 4"), "1234", "PIN keeps digits only");
 assert.equal(digitsOnly(null), "", "PIN tolerates empty input");

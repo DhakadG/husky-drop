@@ -23,7 +23,8 @@
     color var(--dur-fast),
     border-color var(--dur-fast),
     opacity var(--dur-fast),
-    box-shadow var(--dur-fast);
+    box-shadow var(--dur-fast),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-button .ico3 {
@@ -137,7 +138,8 @@
     color var(--dur-fast),
     border-color var(--dur-fast),
     opacity var(--dur-fast),
-    box-shadow var(--dur-fast);
+    box-shadow var(--dur-fast),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-icon-button::after {
@@ -214,7 +216,8 @@
     color var(--dur-fast),
     border-color var(--dur-fast),
     opacity var(--dur-fast),
-    box-shadow var(--dur-fast);
+    box-shadow var(--dur-fast),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-filter-chip::after {

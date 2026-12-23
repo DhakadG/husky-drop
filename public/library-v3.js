@@ -23,6 +23,7 @@ import { bones, contents, folderCard, forgetTiles, layout, photos, resize, stead
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
+import { play } from "./motion-v3.js";
 
 const LISTS = {
   shared: { name: "Shared with me", line: "Folders other people shared with you. Arukura can open them but not change them." },
@@ -374,6 +375,7 @@ async function show({ focus = false } = {}) {
   if (now) now.scroll = now.top || 0;
   select(false);
   now = viewOf(id);
+  if (focus) play(document.querySelector(".b3-main"), [{ opacity: 0 }, {}]); // another place, never the same one redrawn
   network();
   tellSearch(now);
   forgetTiles();

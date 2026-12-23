@@ -18,7 +18,7 @@ import { mountLive, showLive } from "./share-live-v3.js";
 import { startSlideshow } from "./share-slideshow-v3.js";
 import { closeTools, keyRow, mountTools, playKey, qualityMark, qualityWords, toggleTools, toolKeys } from "./share-viewer-tools-v3.js";
 import { until } from "./share-v3.js";
-import { fly, onScreen } from "./motion-v3.js";
+import { aside, fly, leave, onScreen } from "./motion-v3.js";
 
 const DRAWERS = { // the panels beside the photo; one is open at a time
   info: { label: "Info", width: 340, fill: (file) => void fillInfo(file) },
@@ -283,7 +283,7 @@ function closePanel() {
   if (!ui?.panel) return false;
   infoSeq += 1; // an answer still on its way is not for the next panel
   const hadFocus = ui.panel.contains(document.activeElement);
-  ui.panel.remove();
+  leave(ui.panel, aside());
   ui.panel = null;
   ui[ui.kind].setAttribute("aria-expanded", "false");
   resized();

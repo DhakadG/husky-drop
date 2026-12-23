@@ -22,7 +22,7 @@ for (const [k, v] of Object.entries(tokens.space)) has(`--space-${k}: ${v}px;`, 
 for (const [k, v] of Object.entries(tokens.radius)) has(`--radius-${k}: ${v}px;`, "radius");
 for (const [k, v] of Object.entries(tokens.motionMs)) has(`--dur-${k}: ${v}ms;`, "motion");
 for (const [k, v] of Object.entries(tokens.shadow)) has(`--elevation-${k}: ${v};`, "shadow");
-has(`--ease-shared: ${tokens.ease.shared};`, "ease");
+for (const [k, v] of Object.entries(tokens.ease)) has(`--ease-${k}: ${v};`, "ease");
 has(`--font-sans: ${tokens.font.stack};`, "font stack");
 
 // c) type roles

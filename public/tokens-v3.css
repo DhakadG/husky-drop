@@ -65,10 +65,12 @@
   --dur-enter: 220ms;
   --dur-grace: 250ms;
   --dur-shared: 260ms;
+  --dur-release: 260ms;
   --focus-width: 2px;
   --focus-gap: 2px;
   --disabled-opacity: 0.42;
   --ease-shared: cubic-bezier(0.28, 0.84, 0.42, 1);
+  --ease-press: cubic-bezier(0.34, 1.56, 0.64, 1);
   --elevation-control: 0 1px 2px 0 rgb(26 23 23 / 0.04);
   --elevation-card: 0 1px 2px 0 rgb(26 23 23 / 0.04), 0 8px 24px -6px rgb(26 23 23 / 0.04);
   --elevation-overlay: 0 1px 2px 0 rgb(26 23 23 / 0.06), 0 12px 32px -4px rgb(26 23 23 / 0.12);
@@ -116,7 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-press: 0ms; --dur-fast: 0ms; --dur-exit: 0ms; --dur-base: 0ms; --dur-enter: 0ms; --dur-shared: 0ms; }
+  :root { --dur-press: 0ms; --dur-fast: 0ms; --dur-exit: 0ms; --dur-base: 0ms; --dur-enter: 0ms; --dur-shared: 0ms; --dur-release: 0ms; }
 }
 
 /* Browsers without light-dark() (before Safari 17.5 / Chrome 123) get the
