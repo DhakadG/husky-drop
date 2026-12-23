@@ -1,7 +1,7 @@
 // The owner's library (/library): addresses, loading and paging.
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { address, crumbs, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
+import { address, idForTrash, pairUp, route, summary } from "./library-data-v3.js";
 import { withCopies } from "./library-copies-v3.js";
 import { drawChanges } from "./library-changes-v3.js";
 import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
@@ -9,8 +9,10 @@ import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { drawHidden, folderButton } from "./library-hidden-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { gone, index, openIndex, readFavs, whenChecked, whenIndexed } from "./library-index-v3.js";
-import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
+import { onlyPicked, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
+import { cantOpen, empty, noFolder, oldNote } from "./library-empty-v3.js";
+import { folderFromIndex, recentFromIndex } from "./library-folder-data-v3.js";
 import { faces } from "./library-people-v3.js";
 import { startViewer, viewerPage, viewerStep, viewing } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
@@ -88,7 +90,7 @@ function draw(view) {
   if (view !== now) return;
   if (view.ask) drawIndexed(view);
   else drawFolder(view);
-  $("select").hidden = $("view").hidden;
+  $("select").hidden = $("view").hidden || !!view.early; // until Drive has said what is there now
   paintSelection();
   for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
 }
@@ -104,8 +106,9 @@ function drawFolder(view) {
   const more = !!view.next;
   contents({ ...view, files }, view.sort === "custom" ? placed(view.cards, view.head) : view.cards, size, () => draw(view));
   $("sum").textContent = view.list && !files.length ? (view.folders.length || more ? LISTS[view.id].line : "") : [summary({ ...view, files, more }), !view.list && coverLine(view.head)].filter(Boolean).join(" · ");
-  $("more").hidden = !more;
-  sortButton(view.head, view.list ? "" : view.sort);
+  $("more").hidden = !more || !!view.early;
+  if (view.early && view.error) $("notes").prepend(oldNote(view, () => load(view)));
+  sortButton(view.head, view.list || view.early ? "" : view.sort);
   $("sort-box").hidden = view.list || !!view.sort || (!more && view.folders.length + files.length < 2);
   $("view").hidden = $("grid").hidden;
   if (!more && !view.folders.length && !files.length) empty(view);
@@ -139,45 +142,12 @@ function drawRecent(view) {
   $("view").hidden = false;
 }
 
-const EMPTY = {
-  shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
-};
-function empty(view) {
-  const [title, body] = EMPTY[view.id] || ["Nothing in this folder yet", "Add photos in Google Drive, or send a drop link to collect them."];
-  const up = !view.list && crumbs(view.head).at(-2);
-  const acts = [];
-  if (up) {
-    const a = Object.assign(h("a", "c-button is-secondary", `Back to ${up.name}`), { href: address(up.id) });
-    a.dataset.go = "";
-    acts.push(a);
-  }
-  if (view.head.canAdd) {
-    const ask = Object.assign(h("button", "c-button is-secondary", i3("inbox"), "Collect photos here"), { type: "button" });
-    ask.addEventListener("click", openCollect);
-    acts.push(ask);
-  }
-  if (view.head.link) acts.push(Object.assign(h("a", "c-button is-primary", i3("external"), "Open in Drive"), { href: view.head.link, target: "_blank", rel: "noopener noreferrer" }));
-  stage("folder", title, body, acts);
-}
-
-function stage(icon, title, body, acts) {
-  $("stage").replaceChildren(h("section", "c-empty-block", h("span", "b3-art", i3(icon)), h("h2", "c-empty-block-title t-heading", title), h("p", "c-empty-block-body t-body-small", body), h("div", "b3-acts", ...acts)));
-}
-
-const FAILED = {
-  access: ["lock", "Can’t open this folder", "It was deleted, or it is not shared with you."],
-  slow: ["clock", "Google Drive is busy", "It asked us to slow down. Try again in a minute."],
-  disconnected: ["drive", "Arukura can’t reach your Drive", "Google took back Arukura’s access, or the sign-in ran out. Drop links and shares stop working until you connect it again."],
-};
 function failed(view, error) {
+  view.error = error;
+  if (noFolder(view)) view.early = false;
   if (view !== now || error.status === 401) return;
-  const [icon, title, body] = FAILED[error.code] || ["alert", "Can’t load this folder", "Check your connection and try again."];
-  $("bones").hidden = true;
-  $("title").textContent = view.head?.name || "Library";
-  const again = Object.assign(h("button", "c-button is-secondary", i3("retry"), "Try again"), { type: "button" });
-  again.addEventListener("click", () => load(view));
-  const settings = Object.assign(h("a", "c-button is-primary", "Open settings"), { href: "/admin/settings?ui=3" });
-  stage(icon, title, body, error.code === "disconnected" ? [settings, again] : [again]);
+  if (view.early) draw(view);
+  else cantOpen(view, error, () => load(view));
 }
 
 // ---- The line at the top: Drive asked us to wait, or there is no network ----
@@ -240,8 +210,35 @@ async function firstPage(view) {
 
 function take(view, page) {
   const card = (f) => view.cards.find((c) => c.folder.id === f.id && c.folder.name === f.name) || folderCard(f);
-  Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(card), loaded: true });
-  for (const c of view.cards) c.asked = false; // its count can be another one now
+  Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(card), loaded: true, early: false });
+}
+
+// The folder as the index knows it, until Drive answers.
+async function openEarly(view) {
+  if (!index.data || view.loaded || view.early || view.list || noFolder(view)) return;
+  const head = folderFromIndex(index.data, view.id, view.order)?.folder;
+  if (!head || ordering(head)) return;
+  const sort = await guestSort(head);
+  if (view.loaded || view.early || view !== now || noFolder(view)) return;
+  view.sort = sort;
+  take(view, folderFromIndex(index.data, view.id, sort ? orderFor(sort) : view.order, sort));
+  if (view.id === "root") view.recent = recentFromIndex(index.data);
+  Object.assign(view, { loaded: false, early: true, at: index.status.live?.at });
+  named(view);
+  draw(view);
+}
+
+function named(view) {
+  if (view !== now) return;
+  trail(view.head);
+  document.title = `${view.head.name} · Arukura`;
+}
+
+// Reads on until the page is as long as what is shown now, so that it never shrinks under the hand.
+async function asLong(view, page) {
+  if (!page.next || page.files.length + page.folders.length >= view.files.length + view.folders.length) return page;
+  const next = await list(listUrl(view, page.next));
+  return asLong(view, { ...page, folders: [...page.folders, ...next.folders], files: [...page.files, ...next.files], next: next.next });
 }
 
 // The open folder once more, as far as it was loaded, while the old one stays on the page.
@@ -249,36 +246,40 @@ async function loadAgain() {
   const view = now;
   for (const [key, other] of seen) if (other !== view && !other.ask) seen.delete(key);
   if (!view || view.ask || ordering(view.head)) return;
-  if (!view.loaded) return load(view);
-  const rest = async (page) => {
-    if (!page.next || page.files.length + page.folders.length >= view.files.length + view.folders.length) return page;
-    const more = await list(listUrl(view, page.next));
-    return rest({ ...page, folders: [...page.folders, ...more.folders], files: [...page.files, ...more.files], next: more.next });
-  };
+  if (!view.loaded) {
+    await load(view);
+    if (view.error) throw Object.assign(view.error, { seen: view.at });
+    return;
+  }
   let page = null;
   try {
-    page = await firstPage(view).then(rest);
+    page = await asLong(view, await firstPage(view));
   } catch (error) {
-    if (error.code === "access") return load(view); // deleted: its own page says so
+    if (error.code === "access") {
+      view.loaded = false;
+      return failed(view, error); // deleted: its own page says so
+    }
     throw Object.assign(error, { seen: view.at });
   }
   const recent = view.recent && (await list("/api/library/list?folder=recent").catch(() => null));
   take(view, page);
   if (recent) view.recent = recent.files;
+  for (const c of view.cards) c.asked = false; // its count can be another one now
   if (view === now) steady(() => draw(view));
 }
 
 async function load(view) {
-  clear(view);
+  view.error = null;
+  if (!view.early) {
+    clear(view);
+    openEarly(view).catch((error) => console.warn("The folder waits for Drive.", error.message));
+  }
   try {
     // The week's photos are an extra: without them the folders still show.
     const recent = view.id === "root" ? list("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
-    take(view, await firstPage(view));
-    if (view === now) {
-      trail(view.head);
-      document.title = `${view.head.name} · Arukura`;
-    }
-    draw(view);
+    take(view, await asLong(view, await firstPage(view)));
+    named(view);
+    if (view === now) steady(() => draw(view));
     if (recent) view.recent = await recent;
     if (recent) draw(view);
   } catch (error) {
@@ -296,7 +297,7 @@ function more(view, page) {
 
 async function loadMore() {
   const view = now;
-  if (!view?.next || view.busy) return;
+  if (!view?.next || view.busy || view.early) return;
   if (view.ask) {
     view.limit += PHOTOS_AT_ONCE;
     draw(view);
@@ -379,7 +380,8 @@ async function show({ focus = false } = {}) {
   $("more-go").textContent = "Load more";
   $("more-go").disabled = false;
   mark(id);
-  if (now.loaded) {
+  const wait = !now.loaded;
+  if (!wait) {
     clear(now);
     document.title = `${now.head.name} · Arukura`;
     draw(now);
@@ -393,7 +395,7 @@ async function show({ focus = false } = {}) {
   }
   if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
   linked = !!now.ask && !index.sure && new URLSearchParams(location.search).has("item"); // the newest photos come with the server's answer
-  if (!linked) viewerPage();
+  if (!linked && !(wait && viewing())) viewerPage(); // a photo opened while Drive was still thinking stays open
   watch();
 }
 
@@ -479,7 +481,7 @@ startArrange({
     return show();
   },
 });
-startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next });
+startViewer({ title: () => $("title").textContent, more: loadMore, rest: () => !!now?.next && !now.early });
 startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: now && !now.list && now.id !== "root" ? now.id : "" }) });
 readFavs().catch(console.error);
 whenIndexed(() => {
@@ -487,7 +489,8 @@ whenIndexed(() => {
   paintRefresh();
   countDuplicates();
   if (now?.ask && index.state !== "off") steady(() => draw(now));
-  else if (now?.loaded) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
+  else if (now && !now.loaded) openEarly(now).catch((error) => console.warn("The folder waits for Drive.", error.message));
+  else if (now) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
   if (!linked || !(index.sure || (index.error && index.data))) return;
   linked = false;
   if (!viewing()) viewerPage();
