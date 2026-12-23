@@ -65,7 +65,7 @@ body:has(#drops-bulk:not([hidden])) .c-toast-region { bottom: 92px; }
   .a3-poster:not(:empty) { page: poster; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6mm; height: 296mm; padding: 24mm 20mm 0; background: #fff; color: #1a1917; text-align: center; font: 400 15pt/22pt var(--font-sans); overflow: hidden; }
   .a3-poster > * { margin: 0; max-width: 100%; }
   .a3-poster-brand { display: flex; align-items: center; gap: 2.5mm; font-weight: 600; font-size: 13pt; }
-  .a3-poster-brand .d3-mark { width: 8mm; height: 8mm; background: #135861; print-color-adjust: exact; }
+  .a3-poster-brand .d3-mark { width: 8mm; height: 8mm; color: #135861; }
   .a3-poster h1 { font: 600 34pt/40pt var(--font-sans); letter-spacing: -0.02em; }
   .a3-poster h2 { font: 600 20pt/26pt var(--font-sans); overflow-wrap: anywhere; }
   .a3-poster svg { width: 96mm; border: 0.3mm solid #dcd8d0; border-radius: 6mm; print-color-adjust: exact; }
