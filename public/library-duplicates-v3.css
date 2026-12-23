@@ -35,3 +35,13 @@
 .b3-changes .b3-file-text .t-caption { overflow-wrap: anywhere; }
 .b3-changes .b3-file-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .b3-changes .b3-file-icon { overflow: hidden; }
+/* Other sizes and formats of one photo. */
+.b3-crowd > ul { display: grid; gap: var(--space-4); }
+.b3-dupes .b3-crowd li { display: flex; align-items: center; gap: var(--space-8); width: 100%; }
+.b3-crowd li > span { flex: 1; }
+.b3-crowd li .ico3 { flex: none; width: 16px; height: 16px; }
+.b3-crowd li .c-button { flex: none; }
+.b3-helium { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.b3-helium p { flex: 1 1 280px; margin: 0; color: var(--color-text-2); }
+.b3-marks { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.b3-marks:empty { display: none; }

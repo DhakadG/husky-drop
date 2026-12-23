@@ -5,6 +5,7 @@ import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, o
 import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
+import { askWhich } from "./library-helium.js";
 import { listPeople, tagPeople } from "./library-people.js";
 import { askForCopies, listCopies, playCopy } from "./library-videos.js";
 import { addToAlbum, createAlbum } from "./share-album.js";
@@ -131,6 +132,7 @@ function libraryItem(request, env, ctx, [kind, ...parts]) {
 function libraryPost(request, env, p) {
   if (p === "duplicates") return setApart(request, env);
   if (p === "duplicates/trash") return trashCopies(request, env);
+  if (p === "duplicates/ask") return askWhich(request, env);
   if (p === "index") return readOn(env);
   if (p === "index/changes") return followDrive(env);
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
