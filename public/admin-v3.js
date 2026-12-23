@@ -6,7 +6,7 @@ import { leaveDrop, loadDrop, openDrop, renderDrop } from "./admin-drop-v3.js";
 import { renderDrops, resetDrops } from "./admin-drops-v3.js";
 import { failedJobs } from "./admin-jobs-data-v3.js";
 import { openJobs, renderJobs } from "./admin-jobs-v3.js";
-import { loadLog, renderLog } from "./admin-log-v3.js";
+import { loadAlerts, loadLog, onRead, renderLog, unread } from "./admin-log-v3.js";
 import { applySettings, keepSaved, openSettings, renderSettings } from "./admin-settings-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
 import { loadGuests, openPeople, renderPeople } from "./admin-people-v3.js";
@@ -172,13 +172,19 @@ function renderShell() {
   $("drive-banner").hidden = !driveDown || bannerClosed;
   if (!driveDown) bannerClosed = false;
   const live = state.live.filter((x) => x.state === "uploading").length;
+  const errors = unread().length;
+  const news = errors ? `${errors} unread ${errors === 1 ? "error" : "errors"}` : "";
+  const wrong = [driveDown && "Drive is disconnected", failed?.length && "A job failed", news].filter(Boolean).join(". ");
+  const dots = { home: [driveDown ? 0 : live, `${live} sending files now`], system: [errors, wrong], log: [errors, news] };
   for (const dot of document.querySelectorAll("[data-dot]")) {
-    const home = dot.dataset.dot === "home";
-    dot.hidden = !(home ? live && !driveDown : failed?.length || driveDown);
-    if (home) dot.firstChild.textContent = live;
-    dot.title = home ? `${live} sending files now` : driveDown ? "Drive is disconnected" : "A job failed";
+    const [n, title] = dots[dot.dataset.dot];
+    dot.hidden = !n && !(dot.dataset.dot === "system" && wrong);
+    dot.classList.toggle("is-count", n > 0);
+    dot.firstChild.textContent = n > 99 ? "99+" : n || "";
+    dot.title = title;
   }
 }
+onRead(() => state.overview && renderShell());
 
 function render() {
   const { view } = route;
@@ -214,6 +220,7 @@ async function refresh() {
     again && route.view === "share" && loadShare(),
     route.view === "people" && slow && loadGuests(),
     again && route.view === "log" && loadLog(),
+    (slow || route.view === "log") && loadAlerts(),
   ]);
   if (!on) return;
   if (overview.status === "fulfilled") {
