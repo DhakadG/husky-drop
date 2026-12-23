@@ -1,4 +1,4 @@
-import { actions, linkItems, moreButton } from "./admin-actions-v3.js";
+import { actions, linkItems, moreButton, noteLine } from "./admin-actions-v3.js";
 import { dropRows, noRows } from "./admin-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 
@@ -69,7 +69,7 @@ function row(r) {
   more.dataset.k = `more-${r.slug}`;
   const tr = h("tr", picked.has(r.slug) ? "is-picked" : "",
     ...(picking ? [h("td", "a3-pick", check(`Select ${r.label}`, picked.has(r.slug), (on) => pick(r.slug, on), `pick-${r.slug}`))] : []),
-    h("td", "a3-main-cell", name, ...(r.sending ? [h("span", "c-status is-live t-caption", `${r.sending} live`)] : []), h("span", "a3-path t-caption", `/d/${r.slug}`)),
+    h("td", "a3-main-cell", name, ...(r.sending ? [h("span", "c-status is-live t-caption", `${r.sending} live`)] : []), h("span", "a3-path t-caption", `/d/${r.slug}`), noteLine(r.notes)),
     h("td", "a3-state", h("span", `c-status is-${r.status.group} t-caption`, r.status.text)),
     h("td", "num", r.files.toLocaleString(), h("span", "a3-unit", r.files === 1 ? " file" : " files")),
     h("td", "num", fmtBytes(r.bytes)),

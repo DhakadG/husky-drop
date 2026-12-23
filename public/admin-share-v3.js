@@ -4,6 +4,7 @@ import { loadComments, renderComments } from "./admin-comments-v3.js";
 import { ago, linkStatus } from "./admin-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
+import { shareNotes } from "./admin-lists-data-v3.js";
 import { loadPicks, renderPicks } from "./admin-picks-v3.js";
 import { shareForm } from "./admin-share-form-v3.js";
 import { fileCount, forgetCover, inDrive, picture, shareAccess } from "./admin-shares-v3.js";
@@ -98,7 +99,7 @@ function facts(x) {
   const [icon, access] = shareAccess(x);
   const fact = (name, text) => h("span", "a3-fact t-caption", i3(name), h("span", "", text));
   const closes = x.expiresAt ? `${x.expiresAt < Date.now() ? "Closed" : "Closes"} ${new Date(x.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "No closing date";
-  return [h("span", `c-status is-${status.group} t-caption`, status.text), copyBox(linkUrl(slug, SHARE)), h("div", "a3-fact-list", fact("clock", closes), fact(icon, access), fact("eye", plural(x.stats.opens, "view")))];
+  return [h("span", `c-status is-${status.group} t-caption`, status.text), copyBox(linkUrl(slug, SHARE)), h("div", "a3-fact-list", fact("clock", closes), fact(icon, access), fact("eye", plural(x.stats.opens, "open")), ...shareNotes({ ...x, expiresAt: 0 }).map(([i, text]) => fact(i, text)))];
 }
 
 // ---- Files ----
@@ -139,7 +140,7 @@ function viewer(v) {
 
 function viewers(x) {
   const list = data.viewers;
-  const note = x.requireAuth ? "" : "Guests who don’t sign in with Google are counted in the views, but not listed.";
+  const note = x.requireAuth ? "" : "Guests who don’t sign in with Google are counted in the opens, but not listed.";
   if (list.length) return [h("ul", "a3-people a3-viewers", ...list.map(viewer)), ...(note ? [h("p", "a3-empty t-caption", note)] : [])];
   return [h("div", "a3-first", h("span", "a3-first-icon", i3("users")), h("h2", "t-heading", "No one to list yet"), h("p", "t-body-small", note || "Guests show up here after they open the gallery."))];
 }
@@ -169,7 +170,7 @@ export function renderShare() {
   if (!ready) return;
   document.title = `${x.label} · Arukura`;
   draw($("share-acts"), [slug, x.mode], () => topButtons(x));
-  draw($("share-facts"), [slug, x.state, x.expiresAt, x.hasPin, x.requireAuth, x.mode, x.stats.opens], () => facts(x));
+  draw($("share-facts"), [slug, x.state, x.expiresAt, x.hasPin, x.requireAuth, x.mode, x.stats.opens, shareNotes(x)], () => facts(x));
   $("share-files").textContent = fileCount(x);
   $("share-files").hidden = x.index?.files == null;
   const { folders } = data;

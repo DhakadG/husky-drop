@@ -2,7 +2,7 @@ import { ask, fillMenu, moreButton, saveCsv } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { ago, blockedPeople, csv, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
-import { activityPanel, filtering, fillTools, listed, picked, showTools, tools, wants, wireTools } from "./admin-activity-v3.js";
+import { activityPanel, filtering, fillTools, listed, onlyLink, picked, showTools, tools, wants, wireTools } from "./admin-activity-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
 import { loadMatches, matchState, matches, matchesPanel } from "./admin-matches-v3.js";
@@ -257,9 +257,18 @@ export function renderPeople(next) {
   paint();
 }
 
+// #activity opens that tab, and #drop:slug or #share:slug what happened with that link.
+function openTab() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const link = /^(drop|share):./.test(hash);
+  if (link) onlyLink(hash);
+  if (link || hash === "activity") tab("activity");
+}
+
 export function openPeople(next, nextGo) {
   state = next;
   go = nextGo;
+  openTab();
   loadGuests().then(reach).then(paint);
   loadMatches().then(paint); // on its own, so a failure does not hide the guests
 }
@@ -275,7 +284,7 @@ const COLUMNS = { people: ["Who", "Email", "Names", "What", "Where", "When", "Fi
 
 $("people-csv").addEventListener("click", () => saveCsv(on, csv(COLUMNS[on], rowsOf(on).map(sheets[on]))));
 
-tabs($("people-tabs"), (name) => {
+const tab = tabs($("people-tabs"), (name) => {
   on = name;
   paint();
 });

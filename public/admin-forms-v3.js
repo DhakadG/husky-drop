@@ -2,6 +2,7 @@ import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { MAX_DAYS, dayValue } from "./admin-form-data-v3.js";
 import { toast } from "./v3-feedback.js";
+import { showHide } from "./v3-inputs.js";
 
 // The form behind New drop, New share and both Settings tabs. A `kind` says what
 // is different: its fields, its values and its address (admin-form-v3.js for
@@ -53,13 +54,7 @@ export function fields(prefix) {
     eye.setAttribute("aria-label", "Show the password");
     eye.setAttribute("aria-pressed", "false");
     const box = text("pin", "Password", { type: "password", autocomplete: "new-password", maxLength: 80 }, { icon: "key", hint: "Guests type this once per device.", after: [eye] });
-    eye.addEventListener("click", () => {
-      const input = $(`${prefix}-pin`);
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      eye.setAttribute("aria-pressed", show);
-      eye.replaceChildren(i3(show ? "eye-off" : "eye"));
-    });
+    showHide(eye, () => $(`${prefix}-pin`));
     return box;
   }
 

@@ -34,14 +34,14 @@ const back = (min) => Date.now() - min * 60_000;
 const link = (slug, label, files, gb, daysAgo, over = {}) => ({
   slug, label, archived: false, disabled: false, disabledReason: "", state: "active", folderId: `folder-${slug}`, folderName: label, folderPending: false,
   hasPin: false, requireAuth: false, createdAt: back(60 * 24 * 40), expiresAt: null, lastDay: daysAgo == null ? null : day(daysAgo),
-  settings: { concurrency: 4, chunkMB: 32, adaptiveConcurrency: true, perUploaderFolders: false, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 0, maxTotalFiles: 0, maxSessions: 0 },
   theme: { welcome: "Send the full-resolution photos and videos here." }, notify: { enabled: false, start: true, complete: false },
   stats: { opens: 31, sessions: 12, files, bytes: gb * GB }, ...over,
+  settings: { concurrency: 4, chunkMB: 32, adaptiveConcurrency: true, perUploaderFolders: false, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 0, maxTotalFiles: 0, maxSessions: 0, ...over.settings },
 });
 const links = (fx) => [
   link("himachal", "Himachal trip 2026", 214, 6.1, 0, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderName: "Himachal" }),
   link("wedding", "Wedding · Sana & Kabir", 1402, 38.2, 0, { requireAuth: true }),
-  link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached" }),
+  link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached", settings: { maxTotalBytes: 2 * GB, maxTotalFiles: 200 } }),
   link("diwali-2026", "Diwali 2026", 412, 9.8, 30, { state: "expired", expiresAt: back(60 * 24 * 20) }),
   link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19, { folderId: null, folderName: null, folderPending: true }),
   ...(fx === "many" ? Array.from({ length: 12 }, (_, i) => link(`extra-${i}`, i ? `Extra ${i}` : "A very long drop title that goes on and on <b>and</b> never seems to want to stop anywhere", i * 7, i, i ? 40 + i : null, i === 3 ? { archived: true, state: "archived" } : {})) : []),
@@ -86,7 +86,7 @@ const bodies = {
     settings: ownerSettings(fx),
     driveDown: fx === "drive",
     quota: quota(fx),
-    totals: {},
+    totals: { opens: 155, sessions: 60, files: 2145, bytes: 57.5 * GB },
     links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
