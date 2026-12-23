@@ -372,6 +372,7 @@
       "public/share-viewer-v3.js",
       "public/share-viewer-tools-v3.js",
       "public/share-viewer-parts-v3.js",
+      "public/share-viewer-details-v3.js",
       "public/share-preview.js",
       "src/exif.js"
     ],

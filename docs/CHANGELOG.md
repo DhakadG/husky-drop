@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The library's Info panel shows the camera details
+
+- **Shutter, aperture, ISO and everything else the camera wrote** are in the library's Info panel, as in an album. They were only in albums.
+- **One reader.** `fileInfo` in `src/share-media.js` answers for both; an album still hides the place when its owner said so. The panel parts moved to `share-viewer-details-v3.js`.
+
 ## 2026-12-23 — Folders are quicker to pick
 
 Six rows of `docs/v3/FEATURE-GAPS.md` (W-221 to W-246).

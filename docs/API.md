@@ -336,6 +336,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   and `self` is the id to send, so that the file it points to stays.
 - `GET /api/library/file/:id` downloads a file, with Range. `?inline=1` shows photos, videos and audio
   in the page; every other type stays a download.
+- `GET /api/library/info/:id` returns `{file, exif}` like `POST /api/share/file-info`, always with the
+  location. It is asked for when the Info panel opens.
 - `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
   download link that works for 10 minutes and only with the admin session.
 - `POST /api/library/album` `{name}` makes an empty album in the Drive folder "Arukura albums" and returns
