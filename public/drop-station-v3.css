@@ -5,9 +5,8 @@
 html:has(.drop4) { background: #1d3f94; }
 body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-top { height: 68px; padding: 0 var(--edge); background: none; }
-.drop4 .d3-brand { gap: 10px; color: #14120c; }
-.drop4 .d3-brand .t-label { font: 700 20px/1 var(--font-sans); font-stretch: 112%; }
-.drop4 .d3-mark { background-color: #14120c; }
+.drop4 .d3-brand { --lit: #c1271d; color: #14120c; }
+.drop4 .d3-mark { color: #14120c; }
 .drop4 main.d3-main { display: flex; flex-direction: column; }
 .drop4 .d3-main > section:not(.hidden) { flex: 1; }
 

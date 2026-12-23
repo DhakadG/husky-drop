@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A logo you can see, and it moves
+
+- **Larger, and one rule for all pages:** the mark is 32px with the name in capitals beside it, where it was 24px with small text. On a phone the library keeps five 44px buttons next to it.
+- **The palindrome:** in capitals the name reads the same both ways. Every 12 seconds the door rolls up and becomes the bar of the A, a light runs from the K to both ends, and all of it goes backwards. The logo rests in between, while a dialog is open, and for people who asked for less motion.
+- **Icons:** every v3 page now has the same tab icon, a PNG for browsers without SVG icons, and the home-screen icon; the admin still showed the old droplet. The tab icon has a larger mark, because the door blurred at 16px.
+- **[BRAND.md](BRAND.md)** has the rules and the files.
+
 ## 2026-12-23 — Six small sounds
 
 - **Made in the page:** `sound-v3.js` builds six tones with Web Audio: tap, on, off, open, done and error. Nothing is downloaded and there is no new dependency. "Off" is "on" played backwards.
