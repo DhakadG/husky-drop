@@ -4,7 +4,7 @@
 // is unavailable the same data is buffered in memory and the caller flushes
 // it to KV on the next alarm.
 
-import { EVENT_CAP, cleanText, dayKey } from "./util.js";
+import { EVENT_CAP, EVENT_NOISE, cleanText, dayKey, eventRoom } from "./util.js";
 import { bumpShareStats, mergeEventsKV } from "./store.js";
 
 const DAY_MS = 86400_000;
@@ -110,7 +110,8 @@ export class Analytics {
 
   recentEvents(limit) {
     if (!this.ready) return [];
-    const rows = this.sql.exec("SELECT record_json FROM activity_events ORDER BY at DESC LIMIT ?", limit).toArray();
+    const skip = [...EVENT_NOISE];
+    const rows = this.sql.exec(`SELECT record_json FROM activity_events WHERE json_extract(record_json, '$.t') NOT IN (${skip.map(() => "?").join()}) ORDER BY at DESC LIMIT ?`, ...skip, limit).toArray();
     return rows.map((row) => JSON.parse(row.record_json)).filter(Boolean);
   }
 
@@ -125,13 +126,17 @@ export class Analytics {
     const rows = this.ready
       ? this.sql.exec("SELECT day, record_json FROM activity_events WHERE day >= ? AND day < ? ORDER BY at DESC", oldest, before).toArray()
       : [];
+    const room = new Map();
+    const full = new Set(); // days with more than the page gets
     for (const row of rows) {
       const bucket = byDay.get(row.day);
-      if (!bucket || bucket.length >= EVENT_CAP) continue;
-      const record = JSON.parse(row.record_json);
-      if (record) bucket.push(record);
+      const record = bucket && JSON.parse(row.record_json);
+      if (!record) continue;
+      if (!room.has(row.day)) room.set(row.day, eventRoom(EVENT_CAP));
+      if (room.get(row.day)(record)) bucket.push(record);
+      else if (!EVENT_NOISE.has(record.t)) full.add(row.day);
     }
-    return { days: [...byDay].map(([day, events]) => ({ day, events })), oldest };
+    return { days: [...byDay].map(([day, events]) => ({ day, events, ...(full.has(day) ? { full: true } : {}) })), oldest };
   }
 
   recordEvent(record) {

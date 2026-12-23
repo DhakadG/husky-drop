@@ -12,7 +12,8 @@ Twenty rows of `docs/v3/FEATURE-GAPS.md` (W-258 to W-295).
 - **More counts as activity:** files viewed, uploads that started, files that could not be sent, drops that paused themselves, and the owner's own changes, which say "You". `SAY` in `public/admin-activity-data-v3.js` is the list. Progress, clicks and timing samples stay out.
 - **Filters:** person, link, days, order, and chips for opens and downloads. A drop and a share can have the same slug, so links are kept apart by kind. "Today" starts at midnight for the reader; the server's days are UTC, so one more day is asked for. The numbers above the list follow the filters.
 - **A guest's page** has their devices with network, screen, language and warnings, the drops and shares they used, and all numbers. A device that another account also uses is counted, not listed.
-- The server keeps the newest 200 events of a day for this view. The page says so when a day is full.
+- **One big upload no longer hides everybody else.** The server gives the newest 200 events of a day, and the pages write up to five measurements per file sent, so 50 files could push out every visit of that day. Measurements (`EVENT_NOISE` in `src/util.js`) now count apart, for a day, for a guest and for the newest events. The page says when a day still had more.
+- **Errors** on a guest's page also count files that could not be sent.
 
 ## 2026-12-23 — Home shows live uploads in full again
 

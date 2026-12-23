@@ -9,6 +9,19 @@ export const LOCK_MAX_SECONDS = 3600;
 export const COMPLETION_FLUSH_MS = 4000;
 export const RECENT_CAP = 200;
 export const EVENT_CAP = 200;
+// What the pages measure while a guest is there: up to five of these per file
+// sent. They count apart from what the owner reads, or one upload would push
+// everybody's visits off the list.
+export const EVENT_NOISE = new Set([
+  "share-clicks", "share-layout", "share-performance", "share-session_end", "share-media_view_end", "share-file-info", "share-zip_requested", "share-zip_started",
+  "drop-clicks", "drop-upload_start", "drop-upload_session_created", "drop-upload_resumed", "drop-upload_retry", "drop-upload_progress", "drop-upload_bytes_complete", "drop-upload_complete",
+  "drop-network_offline", "drop-network_online", "drop-session_end",
+]);
+// Whether there is still room for a record, for each of the two kinds.
+export function eventRoom(limit) {
+  const had = { told: 0, noise: 0 };
+  return (r) => had[EVENT_NOISE.has(r?.t) ? "noise" : "told"]++ < limit;
+}
 export const SHARE_TOKEN_TTL = 15 * 60; // seconds a gallery download token lives
 export const SHARE_ZIP_TICKET_TTL = 15 * 60; // seconds a server ZIP ticket lives
 export const SHARE_ZIP_TRACKED_TTL = 2 * 3600; // tracked: status and retry must outlast a 40 min download

@@ -174,7 +174,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-284 | People: person card grid | partly | Rows lack kind, devices, place, uploads, views, blocked tag. | P2 |
 | W-287 | People: person profile view | works | Places, first and last visit under the name. | done |
 | W-290 | People: block / unblock account or device cookie | partly | Blocks every account and device together (CHANGELOG: on purpose); cannot block or unblock one chosen device. | P2 |
-| W-292 | People: profile stat cards | works | Six numbers: files, data, opens, album visits, downloads, errors. | done |
+| W-292 | People: profile stat cards | works | Six numbers: files, data, opens, files viewed, downloads, errors. | done |
 | W-293 | People: profile devices list | works | All facts of the old card. Devices that another account uses are counted, not listed. | done |
 | W-294 | People: 'Drop links used' and 'Shares viewed' lists | works | With files, size and last visit. | done |
 | W-295 | People: profile timeline | works | Same lines as in Activity. | done |
