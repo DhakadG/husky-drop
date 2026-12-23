@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Google Photos can be connected
+
+The first step of sending albums to Google Photos. Settings has a card that connects, checks and disconnects. Nothing is uploaded yet. The whole plan with Google's limits is in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
+
+- **Its own permission:** the same Google client as Drive, but a separate token that can only add photos and change what this app added. It is encrypted in R2 and stays in the Worker, because the jobs run on GitHub in a public repository.
+- **The return from Google:** the admin cookie is `SameSite=Strict` and does not come along, so the callback trusts only a signed state of ten minutes and the owner's address. It shares the return address of admin sign-in, so Google Cloud needs no new one.
+- **Disconnect does not revoke:** Google may end the Drive permission of the same client with it.
+
 ## 2026-12-23 — A logo you can see, and it moves
 
 - **Larger, and one rule for all pages:** the mark is 32px with the name in capitals beside it, where it was 24px with small text. On a phone the library keeps five 44px buttons next to it.

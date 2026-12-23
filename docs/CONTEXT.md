@@ -76,6 +76,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `store.js` | KV state: counters, events, upload history, PIN lockouts, notification emails |
 | `drive.js` | every Google Drive call; token caching, folder walks, metadata, trash |
 | `auth.js` | Google OAuth for *viewers* (attribution on share links), separate from admin auth |
+| `photos-auth.js` | The owner's Google Photos permission: connect, encrypted token, status. Plan in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md) |
 | `applog.js` | the app log (SQLite in the DO) that the admin Logs tab reads |
 
 **Drop side**
@@ -188,7 +189,7 @@ socket, routes), one module per screen (`admin-home-v3.js`, `admin-drops-v3.js` 
 `admin-people-v3.js` (People, Activity, Blocked), `admin-matches-v3.js` (its Matches tab, and joining two profiles), `admin-person-v3.js` (one guest) and `admin-block-v3.js`
 (the block dialog; what a block covers is worked out in `admin-people-data-v3.js`, no DOM,
 `scripts/admin-people-test.mjs`),
-`admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`),
+`admin-settings-v3.js` (System, Settings at `/admin/settings`, stored by `src/settings.js`), `admin-photos-v3.js` (the Google Photos card there),
 `admin-jobs-v3.js` and `admin-log-v3.js` (System: Jobs at `/admin/pipelines`, Log at `/admin/logs`; the wording and
 the button of every job row are in `admin-jobs-data-v3.js`, no DOM, `scripts/admin-system-test.mjs`),
 `admin-previews-v3.js` (video previews at `/admin/previews`, below System; its wording is in `admin-previews-data-v3.js`, the same test),

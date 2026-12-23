@@ -16,6 +16,7 @@ mentions.
 | [BRAND.md](BRAND.md) | The logo, the palindrome idea, colours, motion and every logo file. |
 | [CHANGELOG.md](CHANGELOG.md) | Newest first, with the reasoning. The fastest way to learn why something looks odd. |
 | [DEPLOY.md](DEPLOY.md) | Secrets, bindings, first deploy, the GitHub integration. |
+| [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md) | Sending photos to Google Photos: Google's limits, the decisions, what is built. |
 | [EMAIL.md](EMAIL.md) | Notification and digest email. |
 | [SECURITY.md](SECURITY.md) | Threat model and the controls that answer it. |
 | [v3/](v3/README.md) | The v3 audit and overhaul plan (2026-11-18): every file reviewed, fix-now list, target architecture, roadmap, UI/UX redesign. |

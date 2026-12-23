@@ -78,6 +78,9 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .x3-part .a3-switch { margin-block: -6px; }
 .x3-part { display: grid; gap: var(--space-16); }
 .x3-part h2, .x3-drive h2, .x3-drive p { margin: 0; }
+.x3-photos { margin: 0; color: var(--color-text-2); }
+.x3-photos.is-warn { color: var(--color-warn); }
+.x3-acts { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .x3-photo { display: flex; align-items: center; gap: var(--space-12); }
 .x3-photo .c-avatar { width: 64px; height: 64px; font-size: 24px; }
 .x3-drive { display: flex; align-items: center; gap: var(--space-16); }

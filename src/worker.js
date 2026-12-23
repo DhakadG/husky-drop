@@ -15,6 +15,7 @@
 import { libraryApi } from "./library.js";
 import { readNightly } from "./library-index.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
+import { photosCallback, photosConnect, photosDisconnect, photosStatus } from "./photos-auth.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -295,7 +296,7 @@ async function api(request, env, url, ctx) {
   if (m === "POST" && p === "/api/auth/logout") return authLogout();
 
   if (m === "GET" && p === "/api/admin/auth/login") return adminAuthLogin(request, env, url);
-  if (m === "GET" && p === "/api/admin/auth/callback") return adminAuthCallback(request, env, url);
+  if (m === "GET" && p === "/api/admin/auth/callback") return (await photosCallback(env, url)) || adminAuthCallback(request, env, url);
   if (m === "POST" && p === "/api/admin/login") return adminLogin(request, env);
   if (m === "POST" && p === "/api/admin/logout") return adminLogout();
 
@@ -311,6 +312,9 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
     if (m === "GET" && p === "/api/admin/settings") return adminSettings(env);
     if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
+    if (m === "GET" && p === "/api/admin/photos") return photosStatus(env);
+    if (m === "DELETE" && p === "/api/admin/photos") return photosDisconnect(env);
+    if (m === "GET" && p === "/api/admin/photos/connect") return photosConnect(env, url);
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);

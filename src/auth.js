@@ -36,7 +36,7 @@ function authSigningKey(env) {
   return hmacKey(env.SHARE_SIGNING_KEY || `${requireSecret(env, "ADMIN_TOKEN")}:hd-viewer-v1`);
 }
 
-async function signPayload(env, obj) {
+export async function signPayload(env, obj) {
   const body = b64url(new TextEncoder().encode(JSON.stringify(obj)));
   const key = await authSigningKey(env);
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
@@ -54,7 +54,7 @@ export async function viewerCookie(env, { email, name, picture }) {
   return `${VIEWER_COOKIE}=${value}; Path=/; Max-Age=${VIEWER_TTL}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-async function verifyPayload(env, token) {
+export async function verifyPayload(env, token) {
   const dot = String(token || "").indexOf(".");
   if (dot < 1) return null;
   const body = token.slice(0, dot);
@@ -74,7 +74,8 @@ async function verifyPayload(env, token) {
 // verified tokeninfo. Both the viewer flow (authCallback) and the admin flow
 // (adminAuthCallback) need identical steps here, only what happens with the
 // resulting email differs.
-async function exchangeGoogleCode(env, code, redirectUri) {
+// `grant` holds the tokens: only photos-auth.js reads it.
+export async function exchangeGoogleCode(env, code, redirectUri) {
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -104,10 +105,10 @@ async function exchangeGoogleCode(env, code, redirectUri) {
   // tokeninfo returns email_verified as the string "true"; the email is the
   // whole admin allow-list, so an unverified address is never trusted.
   if (info.aud !== env.GOOGLE_CLIENT_ID || !info.email || String(info.email_verified) !== "true") return null;
-  return info;
+  return { ...info, grant: tokenData };
 }
 
-function googleAuthRedirect(env, redirectUri, state) {
+export function googleAuthRedirect(env, redirectUri, state, extra = {}) {
   const p = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri,
@@ -116,6 +117,7 @@ function googleAuthRedirect(env, redirectUri, state) {
     prompt: "select_account",
     access_type: "online",
     state,
+    ...extra,
   });
   return Response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${p.toString()}`, 302);
 }
