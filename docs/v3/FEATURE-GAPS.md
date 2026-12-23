@@ -101,22 +101,22 @@ The library did not ask for those copies. It gets the same list now.
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
 | W-019 | Drop gate: top-bar status pill | missing | Pill is screen-reader only; 'secure', 'live progress', 'offline', 'paused' labels no longer visible. | P2 |
-| W-029 | Drop gate: wrong PIN message | partly | Messages kept; card shake lost (no .shake style loaded on v3). | P2 |
+| W-029 | Drop gate: wrong PIN message | works | The coach half shakes. | done |
 | W-036 | Uploader: check size and type before upload | missing | Was a wish; no pre-upload size/type check. | wish |
-| W-038 | Uploader: per-link logo and colours | partly | Logo only; accent colour and page background (colour and image) ignored. | P1 |
-| W-041 | Uploader: drop zone board | partly | Click/Enter kept; board title and 'Release to add N files' text gone; zone hidden during upload. | P2 |
-| W-046 | Uploader: already-in-Drive check (skipped / upload anyway) | partly | Skipped tab works only while sending; receipt hides file list, so 'Upload anyway' unreachable afterwards. | P1 |
-| W-047 | Uploader: per-file row status and progress | partly | Row shows percent only; 'sent / size' and 'starting'/'checking previous upload' texts lost. | P1 |
-| W-048 | Uploader: per-file retry | partly | Per-row retry only while sending; receipt has one Retry-all; canceled files unretryable afterwards. | P1 |
-| W-060 | Uploader: time left (clock / ETA) | partly | 'about N min left' only; finish clock time 'in by', total time after done, 'estimating' state lost. | P1 |
-| W-061 | Uploader: bytes sent and speed | partly | Percentage number gone; speed hidden on phones. | P1 |
-| W-063 | Uploader: file log with filter chips | partly | No filters on phones; 'N of total' line lost; whole list disappears once sending ends. | P1 |
+| W-038 | Uploader: per-link logo and colours | works | Page colour paints the board, accent the coach, a background picture shows behind the board; always readable. | done |
+| W-041 | Uploader: drop zone board | works | “Let go to add all N” is back. The zone still hides while sending: a drop anywhere on the page works. | done |
+| W-046 | Uploader: already-in-Drive check (skipped / upload anyway) | works | The list stays on the receipt with “Upload anyway”. | done |
+| W-047 | Uploader: per-file row status and progress | works | Sent of size, starting, finding where it stopped, and why it tries again. | done |
+| W-048 | Uploader: per-file retry | works | Per file, on the receipt too, canceled files included. | done |
+| W-060 | Uploader: time left (clock / ETA) | works | Time left, clock time it will be done, total time on the receipt. | done |
+| W-061 | Uploader: bytes sent and speed | works | Percentage, bytes and speed, on phones too. | done |
+| W-063 | Uploader: file log with filter chips | works | Filters on phones, “N of M shown” when a list is cut, and the list stays after sending. | done |
 | W-064 | Uploader: resume banner after a previous visit | partly | Count lost; v3 banner has no <b>, so maybeShowResumeBanner throws TypeError (see X-1). | done |
 | W-065 | Uploader: resume a file after the tab closed | partly | Engine kept, but PIN drops with saved records cannot pick files (X-1). | P2 |
-| W-072 | Uploader: trust strip and footer | partly | 'Collector-only' strip and 'Powered by' gone; keep-tab-open hint hidden on phones. Privacy/Terms added. | P2 |
+| W-072 | Uploader: trust strip and footer | works | Keep-this-tab-open is on phones again. The two slogans stay out. | done |
 | W-082 | Uploader: decorative background blobs | missing | Decorative blobs gone (planned cut). | left out |
-| W-083 | Done: completion card | partly | Receipt replaces done card; 'videos get a streaming copy overnight' note lost. | P2 |
-| W-086 | Done: Add more files | partly | 'Send more files' only when all arrived; oversize-only partial receipt shows no buttons at all. | P1 |
+| W-083 | Done: completion card | works | The overnight streaming note is on the receipt. | done |
+| W-086 | Done: Add more files | works | “Send more files” is on every receipt, unless the link is closed or full. | done |
 | GX-1 | Drop: unfinished upload plus PIN link | partly | PIN drop with saved unfinished upload: showMain throws before wiring pickers and name; page half-dead. Code read, not run. | done |
 
 ### Admin

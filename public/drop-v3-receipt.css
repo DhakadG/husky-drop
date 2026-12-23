@@ -2,7 +2,7 @@
 
 .d3-receipt { display: none; }
 body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) .d3-receipt { display: flex; }
-body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) :is(.d3-up, #log, #resume-banner, #done-card, #ready-until) { display: none; }
+body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) :is(.d3-up, #retry-all, #resume-banner, #done-card, #ready-until) { display: none; }
 
 @media (min-width: 960px) {
   body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"])[data-phase] .d3-ready {
@@ -68,13 +68,6 @@ body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) :is(
 .d3-receipt-title { margin: 0; color: var(--color-text); font: 600 32px/40px var(--font-sans); letter-spacing: -0.64px; }
 .d3-receipt-sub { margin: 0; color: var(--color-text-2); max-width: 420px; }
 
-.d3-receipt-card { border-radius: var(--radius-card); background-color: var(--color-surface); border: 1px solid var(--color-border); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
-.d3-receipt-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-12); align-items: center; }
-.d3-receipt-row p { margin: 0; overflow-wrap: anywhere; }
-.d3-receipt-err { color: var(--color-err); }
-.d3-receipt-note { display: flex; gap: var(--space-8); align-items: center; margin: 0; color: var(--color-text-2); }
-.d3-receipt-note .ico3 { width: 16px; height: 16px; }
-.d3-receipt-note span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .d3-receipt-actions { display: flex; flex-direction: row; gap: var(--space-12); flex-wrap: wrap; }
 
 @media (max-width: 959px) {
