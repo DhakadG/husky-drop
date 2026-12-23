@@ -8,7 +8,7 @@ const K = globalThis.offlineKeys;
 const AT_ONCE = 4;
 const NEVER = Date.UTC(2100, 0); // a saved address does not run out
 const PHOTO_BYTES = 400_000; // both sizes of one photo, measured roughly
-const VIDEO_BYTES_PER_S = 300_000; // a 720p preview
+const VIDEO_BYTES_PER_S = 1_000_000; // the most that our own copy of a video takes
 
 const open = () => caches.open(K.cacheName(slug));
 const store = (cache, key, data) => cache.put(key, new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } }));

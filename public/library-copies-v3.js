@@ -1,4 +1,4 @@
-// Our own 720p copies of the videos in the library: they play in every browser, and
+// Our own copies of the videos in the library: they play in every browser, and
 // they have a picture and a length where Google Drive made none for the original.
 import { api } from "./admin-api-v3.js";
 import { isVideo } from "./library-data-v3.js";
@@ -15,7 +15,7 @@ const read = () => (known ??= api("/api/library/videos").catch((error) => {
 export function join(files, { copies, failed, asked }) {
   const [lost, waits] = [new Set(failed), new Set(asked)];
   for (const f of files.filter(isVideo)) {
-    const [copy, ms, w, h] = copies[f.id] || [];
+    const [copy, ms, w, h, rough] = copies[f.id] || [];
     if (!copy) {
       Object.assign(f, { copy: "", wait: waits.has(f.id), lost: lost.has(f.id) });
       continue;
@@ -23,6 +23,7 @@ export function join(files, { copies, failed, asked }) {
     f.copy = copy.replace(/[^a-z0-9]/gi, "").slice(0, 16);
     f.pic = `${encodeURIComponent(copy)}/${f.copy}`;
     f.dur ||= ms;
+    f.rough = !!rough;
     if (!f.w || !f.h) Object.assign(f, { w, h });
   }
   return files;

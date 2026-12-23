@@ -105,7 +105,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `share-changes.js` | Drive change feed, scheduling, stalled-job resume, R2 orphan sweeps |
 | `share-stats.js` | the endpoints the share page and admin use to read the index |
 | `share-previews.js` | RAW/HEIC/TIFF → WebP "preview-equivalents" and WebP thumbnails, both made by GitHub runners |
-| `previews.js` | 720p **video** previews (a separate, older pipeline) |
+| `previews.js` | **Video** copies, 1080p at most (a separate, older pipeline); `COPY_VERSION` makes old ones again, the recipe is `scripts/lib/video-plan.mjs` |
 | `images.js`, `images-run.js`, `images-rules.js` | the image-archive re-encode jobs and their recurring rules |
 | `pipelines.js` | the admin Pipelines tab: one read-only view over all of the above |
 | `runners.js` | starts a GitHub workflow, and switches it on first when GitHub had put it to sleep |
@@ -240,7 +240,7 @@ no watch mode, and `npm test` runs all of them in sequence after ESLint.
 | `skylos.yml` | PR diffs only | static analysis gate (a whole-repo run fails on a pre-existing `innerHTML` backlog, so it is scoped) |
 | `deep-review.yml` | manual | whole-file and whole-surface review; results land on the `reviews` branch ([REVIEW.md](REVIEW.md)) |
 | `transcode-share-previews.yml` | 22:15 UTC + dispatch | RAW/HEIC → WebP previews **and** WebP thumbnails, 8 shards |
-| `transcode-previews.yml` | 21:30 UTC + dispatch | 720p video previews |
+| `transcode-previews.yml` | 21:30 UTC + dispatch | Video copies |
 | `transcode-images.yml` | dispatch | image-archive re-encode jobs |
 
 CodeRabbit also reviews every PR as a GitHub App (nothing in the repo
