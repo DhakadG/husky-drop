@@ -121,6 +121,7 @@ async function startHoverPreview(fig, file, opts = {}) {
   try {
     const video = await getPreviewVideo(file);
     if (!fig.isConnected || off() || opts.isCurrent?.() === false) {
+      fig.classList.remove("buffering");
       lease.release("preview");
       return;
     }
@@ -154,9 +155,14 @@ async function startHoverPreview(fig, file, opts = {}) {
   }
 }
 
+// The library loads a small original whole. Nobody waits for it now, unless its picture is being drawn.
+export function leaveWhole(file) {
+  if (!file._posterBusy) file.whole?.stop();
+}
+
 export function stopHoverPreview(fig, file, opts = {}) {
   videoWarmLease(file).release("preview");
-  file.whole?.stop();
+  leaveWhole(file);
   fig.classList.remove("previewing", "buffering");
   const video = previewVideos.get(file.id);
   if (!video) return;
