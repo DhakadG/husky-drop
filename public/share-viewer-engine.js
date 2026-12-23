@@ -413,8 +413,11 @@ export function createViewerAssetEngine(options = {}) {
 // Escape did nothing. This one waits for the opening to end.
 export function closeAnyTime(pswp) {
   const close = pswp.close.bind(pswp);
+  let wanted = false;
+  pswp.on("openingAnimationEnd", () => wanted && close());
   pswp.close = () => {
-    if (pswp.opener.isOpening) pswp.on("openingAnimationEnd", close);
+    if (pswp.opener.isOpening) wanted = true;
     else close();
   };
+  pswp.stay = () => (wanted = false); // Forward right after Back
 }

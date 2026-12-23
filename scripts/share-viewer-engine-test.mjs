@@ -349,6 +349,10 @@ assert.equal(verifyFullAsset({ declaredBytes: 0, blobBytes: 26500000, expectedWi
   closeAnyTime(pswp);
   pswp.close();
   assert.equal(closes, 0, "still opening");
+  pswp.stay();
+  ended();
+  assert.equal(closes, 0, "Forward right after Back keeps it open");
+  pswp.close();
   ended();
   assert.equal(closes, 1, "closed when the opening ended");
   pswp.opener.isOpening = false;

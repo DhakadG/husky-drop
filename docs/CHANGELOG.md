@@ -26,7 +26,7 @@ A measured load with everything in the browser's cache took 3.5 seconds. Drive w
 
 ## 2026-12-23 — A quick close counts
 
-- **Viewer:** X, Escape or Back while a photo was still opening did nothing, because PhotoSwipe drops a `close()` that comes during its opening. On a slow connection that was most quick closes. `closeAnyTime` in `share-viewer-engine.js` keeps the wish and closes when the opening ends.
+- **Viewer:** X, Escape or Back while a photo was still opening did nothing, because PhotoSwipe drops a `close()` that comes during its opening. On a slow connection that was most quick closes. `closeAnyTime` in `share-viewer-engine.js` keeps the wish and closes when the opening ends. Forward right after Back takes it back. Escape needs its own line, because PhotoSwipe listens to keys only once it is open.
 
 ## 2026-12-23 — A bar that follows, five photo sizes, and a viewer that says how to leave
 
