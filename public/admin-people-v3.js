@@ -259,10 +259,10 @@ export function renderPeople(next) {
 
 // #activity opens that tab, and #drop:slug or #share:slug what happened with that link.
 function openTab() {
-  const hash = decodeURIComponent(location.hash.slice(1));
-  const link = /^(drop|share):./.test(hash);
-  if (link) onlyLink(hash);
-  if (link || hash === "activity") tab("activity");
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  const link = /^(drop|share):./.test(wanted);
+  if (link) onlyLink(wanted);
+  if (link || wanted === "activity") tab("activity");
 }
 
 export function openPeople(next, nextGo) {
