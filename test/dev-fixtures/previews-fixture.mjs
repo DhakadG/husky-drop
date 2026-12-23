@@ -22,13 +22,13 @@ const RUNS = [
   { id: "r1", trigger: "schedule", startedAt: back(1440), finishedAt: back(1440), done: 0, skipped: 0, bytes: 0, previewBytes: 0, items: [] },
 ];
 const worker = (name, stage, percent) => ({ fileId: name, name, size: 4e8, stage, percent, speed: "2.1x", fps: 60, etaSec: 40 });
-const LIVE = { active: true, runId: "9", trigger: "manual", runners: { 0: {}, 1: {} }, shards: 2, parallel: 4, total: 46, done: 17, skipped: 1, bytesIn: 6.8e9, bytesOut: 5.1e8, startedAt: back(12), recent: [], workers: { "0:0": worker("IMG_5001.MOV", "transcoding", 64), "0:1": worker("A video with a very long file name that does not fit.mp4", "downloading", 20), "1:0": worker("IMG_5003.MOV", "uploading", 95) } };
+const LIVE = { active: true, runId: "9", trigger: "manual", runners: { 0: {}, 1: {} }, shards: 2, parallel: 4, total: 46, done: 17, skipped: 1, bytesIn: 6.8e9, bytesOut: 5.1e8, startedAt: back(12), recent: [{ name: "IMG_5000.MOV", ok: true, size: 4e8, previewSize: 3e7, ms: 9000 }, { name: "IMG_4999.MOV", ok: false, error: "Drive download failed" }], workers: { "0:0": worker("IMG_5001.MOV", "transcoding", 64), "0:1": worker("A video with a very long file name that does not fit.mp4", "downloading", 20), "1:0": worker("IMG_5003.MOV", "uploading", 95) } };
 
 function overview(fx, rows, failed) {
   const none = fx === "first";
   const run = fx === "many";
   const drive = none ? { totals: { videos: null, ready: null, pending: null, failed: 1, bytes: 0, previewBytes: 9e8 }, folders: null, runs: [] } : { totals: sum(rows), folders: rows, runs: RUNS };
-  return { ...drive, foldersLoading: none, failed, queue: null, active: run ? { id: 9, status: "in_progress" } : null, live: run ? LIVE : { ...LIVE, active: false, workers: {}, runners: {} }, nextRunAt: Date.now() + 300 * MIN, dispatchConfigured: true };
+  return { ...drive, foldersLoading: none, failed, orphans: none ? 0 : 3, queue: { folderIds: ["w2"], fileIds: [], limit: 40 }, active: run ? { id: 9, status: "in_progress" } : null, live: run ? LIVE : { ...LIVE, active: false, workers: {}, runners: {} }, nextRunAt: Date.now() + 300 * MIN, dispatchConfigured: true };
 }
 
 export function previewsFixture(path, fx) {

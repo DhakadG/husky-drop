@@ -120,7 +120,8 @@ function jobRow(v) {
   const doing = busy.get(v.id);
   const bar = v.done == null ? [] : [Object.assign(h("progress", "j3-bar"), { max: 1, value: v.done })];
   if (bar[0]) bar[0].setAttribute("aria-label", `${v.name}: ${Math.round(v.done * 100)}%`);
-  const out = v.out ? [Object.assign(h("a", "c-button is-ghost is-s", i3("external"), h("span", "", "Open in Drive")), { href: v.out, target: "_blank", rel: "noopener" })] : [];
+  const away = (href, icon, text) => Object.assign(h("a", "c-button is-ghost is-s", i3(icon), h("span", "", text)), { href, target: "_blank", rel: "noopener" });
+  const out = [...(v.out ? [away(v.out, "external", "Open in Drive")] : []), ...v.logs.map((url) => away(url, "file-text", "Runner log"))];
   return h("li", "m3-job", h("div", "", h("h3", "t-label", v.name), h("span", `j3-status t-caption is-${v.state}`, doing || v.status)), ...bar, h("p", "t-caption", v.facts), h("p", "t-caption", v.how), h("div", "m3-acts", ...(doing ? [] : v.acts.map((a) => button(v, a))), ...out), files(v.id));
 }
 

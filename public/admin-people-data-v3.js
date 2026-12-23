@@ -93,6 +93,11 @@ export function blockTargets(key, emails, { sessions = [], events = [] }) {
   return { emails: [...mine], devices: list, shared, items };
 }
 
+// Under a guest's name: what they did in 90 days, on what and from where.
+const some = (n, word) => n > 0 && plural(n, word);
+export const facts = (p) => [some(p.dropOpens + p.shareOpens, "open"), p.uploads > 0 && `${plural(p.uploads, "file")} sent`, p.looked > 0 && `${plural(p.looked, "file")} viewed`, some(p.downloads, "download"), some(p.errors, "error"), some(p.devices?.length, "device"), p.places?.[0]].filter(Boolean).join(" · ");
+export const isBlocked = (p, bans) => (bans || []).some((b) => [...p.emails, ...(p.devices || []).map((d) => d.id)].includes(b.value));
+
 export const covers = (emails, devices) => [devices && plural(devices, "device"), emails && (emails === 1 ? "email" : `${emails} emails`)].filter(Boolean).join(" · ");
 
 // Rows saved together are one person. Blocks made on the v2 page have no name.

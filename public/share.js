@@ -254,12 +254,17 @@ export function showGate(needsAuth, needsPin) {
   handleSigninError();
 }
 
+function shakeGate() {
+  if (!V3) return fx.shake($("gate"));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("gate").querySelector(".d3-card").animate({ translate: ["0", "-6px", "6px", "-6px", "6px", "0"] }, 360);
+}
+
 function handleSigninError() {
   const q = new URLSearchParams(location.search);
   const err = q.get("signinError");
   if (!err) return;
   $("gate-err").textContent = err;
-  if (!V3) fx.shake($("gate"));
+  shakeGate();
   q.delete("signinError");
   const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
@@ -300,7 +305,7 @@ async function verifyPinValue(candidate, silent = false) {
     $("gate-err").textContent = V3 && /^wrong/i.test(d.error || "") ? v3.wrongPin(meta) : d.error || "Wrong password.";
   }
   if (V3) $("pin").select(); // the next try replaces this one
-  else fx.shake($("gate"));
+  shakeGate();
   return false;
 }
 

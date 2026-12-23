@@ -74,15 +74,15 @@ The library did not ask for those copies. It gets the same list now.
 | W-167 | Viewer: guide panel | restored | Guide and shortcut list were gone. | done |
 | W-168 | Viewer: fullscreen | restored | Key only. | done |
 | W-169 | Viewer: mobile dock and 'More' sheet | restored | Phones had no rotate, filmstrip, motion or fullscreen. | done |
-| W-170 | Viewer: focus returns to the thumbnail on close | not checked |  | P2 |
+| W-170 | Viewer: focus returns to the thumbnail on close | not checked | Checked: the photo that was open has the focus again. | done |
 
 ### Album page (gallery)
 
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
 | W-093 | Share: owner theme (accent, background, logo) | works | Accent, page colour and background picture work again; colours nobody could read are moved until they can be. | done |
-| W-096 | Share gate: sign-in error message from URL | partly | Error text kept; shake lost. | P2 |
-| W-097 | Share gate: PIN entry and wrong-PIN feedback | partly | PIN, eye, countdown, offline kept; wrong-PIN shake lost. | P2 |
+| W-096 | Share gate: sign-in error message from URL | partly | The card shakes. | done |
+| W-097 | Share gate: PIN entry and wrong-PIN feedback | partly | The card shakes. | done |
 | W-105 | Gallery header: file count, folder count and size chips | works | Folder count is back. | done |
 | W-106 | Gallery header: expiry chip | works | Days left from two weeks on, in amber for the last two days. | done |
 | W-114 | Gallery toolbar: density slider | works | The slider is back under S, M and L, with its nine names, wheel and double-click. | done |
@@ -100,7 +100,7 @@ The library did not ask for those copies. It gets the same list now.
 
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
-| W-019 | Drop gate: top-bar status pill | missing | Pill is screen-reader only; 'secure', 'live progress', 'offline', 'paused' labels no longer visible. | P2 |
+| W-019 | Drop gate: top-bar status pill | missing | A lamp and a word beside the name. | done |
 | W-029 | Drop gate: wrong PIN message | works | The coach half shakes. | done |
 | W-036 | Uploader: check size and type before upload | missing | Was a wish; no pre-upload size/type check. | wish |
 | W-038 | Uploader: per-link logo and colours | works | Page colour paints the board, accent the coach, a background picture shows behind the board; always readable. | done |
@@ -112,7 +112,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-061 | Uploader: bytes sent and speed | works | Percentage, bytes and speed, on phones too. | done |
 | W-063 | Uploader: file log with filter chips | works | Filters on phones, “N of M shown” when a list is cut, and the list stays after sending. | done |
 | W-064 | Uploader: resume banner after a previous visit | partly | Count lost; v3 banner has no <b>, so maybeShowResumeBanner throws TypeError (see X-1). | done |
-| W-065 | Uploader: resume a file after the tab closed | partly | Engine kept, but PIN drops with saved records cannot pick files (X-1). | P2 |
+| W-065 | Uploader: resume a file after the tab closed | partly | Works; the banner no longer breaks the page. | done |
 | W-072 | Uploader: trust strip and footer | works | Keep-this-tab-open is on phones again. The two slogans stay out. | done |
 | W-082 | Uploader: decorative background blobs | missing | Decorative blobs gone (planned cut). | left out |
 | W-083 | Done: completion card | works | The overnight streaming note is on the receipt. | done |
@@ -140,11 +140,11 @@ The library did not ask for those copies. It gets the same list now.
 | W-227 | Drop detail: header, chips and actions | done | Opens and upload visits have a tile, and every limit that is set has a bar. | P1 |
 | W-228 | Drop detail: upload history (who uploaded what) | done | Oldest first is back. "By uploader" is how the list is grouped now. | P2 |
 | W-229 | Drop detail: top uploaders and live now | done | Each guest's share of the size in percent; "Largest first" is the leaderboard. | P2 |
-| W-234 | Drop detail: settings editor and Save | partly | Separate parallel files (1-8), chunk size (8-64 MB) and adaptive toggle replaced by presets. | P2 |
+| W-234 | Drop detail: settings editor and Save | partly | Proposed: leave out. Three presets are easier than three numbers. | P2 |
 | W-236 | Shares: list of share link cards | done | Signed-in guests, files viewed, downloads with bytes, other folder names, closing date, what the index is doing, and filters (Archived is under Ended, as for drops). | P1 |
 | W-237 | Shares card: recent viewers and 'View activity →' | done | "View activity" in the menu of a drop or share opens Activity for that link only. | P2 |
 | W-238 | Shares card: Copy / QR / Share | done | "Send link" in the menu and the QR window, where the device has a share menu. | P2 |
-| W-244 | Shares header: 'Clear orphaned media' | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
+| W-244 | Shares header: 'Clear orphaned media' | partly | The same as W-348. | done |
 | W-245 | New share link: create form | done | Folders can be pasted and the link is copied. No closing date by default on purpose: a gallery is meant to stay. The QR code is one press away instead of opening by itself. | P2 |
 | W-246 | New share link: pasted folder IDs ignored | done | The picker takes a pasted link or ID, and says so when it is a file, gone, or My Drive itself. | P1 |
 | W-251 | Live: metrics strip | works | Speed of all uploads together and files left, above the rows. | done |
@@ -167,47 +167,47 @@ The library did not ask for those copies. It gets the same list now.
 | W-269 | Activity: sessions view grouped by day | works | Days with their number of visitors. | done |
 | W-270 | Activity: session card (expand / collapse) | works | One card per person and day; it stays open over a refresh. | done |
 | W-272 | Activity: timeline rows inside a card | works | Every line with its time, device, place and message. | done |
-| W-274 | Activity: table view (when, who, what, where, detail, device) | partly | Table has no device or detail columns as such; view events absent. | P2 |
-| W-275 | Activity: per-person view | partly | People rows lack events, opens, uploaded, views, downloads, errors, links, devices counts. | P2 |
+| W-274 | Activity: table view (when, who, what, where, detail, device) | partly | Device and details stand under the name. | done |
+| W-275 | Activity: per-person view | partly | Opens, files, views, downloads, errors and devices stand under the name in the list, with the full numbers on the profile. | done |
 | W-279 | People: search and sort header | works | Last seen, sent, viewed, errors. | done |
 | W-280 | People: summary strip | works | Under the list. | done |
-| W-284 | People: person card grid | partly | Rows lack kind, devices, place, uploads, views, blocked tag. | P2 |
+| W-284 | People: person card grid | partly | The same line, with a Blocked mark. | done |
 | W-287 | People: person profile view | works | Places, first and last visit under the name. | done |
 | W-290 | People: block / unblock account or device cookie | partly | Blocks every account and device together (CHANGELOG: on purpose); cannot block or unblock one chosen device. | P2 |
 | W-292 | People: profile stat cards | works | Six numbers: files, data, opens, files viewed, downloads, errors. | done |
 | W-293 | People: profile devices list | works | All facts of the old card. Devices that another account uses are counted, not listed. | done |
 | W-294 | People: 'Drop links used' and 'Shares viewed' lists | works | With files, size and last visit. | done |
 | W-295 | People: profile timeline | works | Same lines as in Activity. | done |
-| W-300 | Image archive: recent and picked folder chips | partly | Picked folders kept; recent-folder chips gone. | P2 |
-| W-301 | Image archive: 'Scan' + folder tree | partly | Auto scan and tree; no numeric already-done column. | P2 |
-| W-305 | Image archive: file-type chips | partly | Type checkboxes have no counts (counts appear per folder). | P2 |
-| W-313 | Image archive: impact card | partly | Lost by-type size breakdown and largest-files list. | P2 |
-| W-319 | Image archive: jobs panel 'Progress & history' | partly | Job settings show size and mode; quality, format, parallel, job id gone. | P2 |
-| W-324 | Image archive: 'output folder' and 'runner log' links | partly | Output folder kept; runner log link gone. | P2 |
-| W-325 | Image archive: job 'files' list | partly | File list lacks "failed only" filter and via/quality tags. | P2 |
-| W-327 | Video previews: stat cards | partly | Preview storage tile (and originals size) gone. | P2 |
-| W-328 | Video previews: 'Run now' (videos limit, runners) | partly | Make all now; videos limit and runner count inputs gone. | P2 |
-| W-331 | Video previews: run state pill + 'open on GitHub' | partly | No run state pill, runner count, next scheduled time, GitHub link on page. | P2 |
-| W-332 | Video previews: queue line and no-token note | partly | No standing queue line or token note; only a toast after pressing. | P2 |
-| W-333 | Video previews: runs table + 'Retry this run's failures' | partly | "Retry this run's failures" gone; skipped column folded into facts. | P2 |
-| W-334 | Video previews: live 'Transcoding now' monitor | partly | Live view lacks "just finished", rate, fps/speed per worker. | P2 |
-| W-336 | Video previews: coverage toolbar, folder rows and 'Process selected' | partly | Shift-click and drag selection, per-folder process button gone; tree flattened by album. | P2 |
-| W-339 | Pipelines: 'Running now' / 'Nothing running' banner | partly | Rows show states; no Running/Nothing banner or next scheduled work. | P2 |
-| W-340 | Pipelines: share index card | partly | Name, status, files kept; partial index, changes pending, last-run trigger and error not shown. | P2 |
-| W-342 | Pipelines: 'Recent jobs' disclosure | missing | Searched jobs files for share-index job history; only GitHub runs. | P2 |
-| W-343 | Pipelines: RAW / HEIC previews card + 'Run now' | partly | Waiting and totals kept; kept-as-original count and reported-run history gone. | P2 |
-| W-344 | Pipelines: GitHub runs list + 'Cancel' | partly | Run list and cancel kept; runner progress dots gone. | P2 |
-| W-345 | Pipelines: WebP thumbnails card | missing | Only live progress; past made, already WebP, failed, size before/after gone. | P2 |
-| W-346 | Pipelines: Video previews and Image archive summary cards | partly | Summary rows and open links kept; video "queued request yes/no" flag gone. | P2 |
-| W-348 | Pipelines: 'Clear orphaned media' (R2 sweep) | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
+| W-300 | Image archive: recent and picked folder chips | partly | The folder picker shows the ones used lately. | done |
+| W-301 | Image archive: 'Scan' + folder tree | partly | Each folder says how many are to do and done. | done |
+| W-305 | Image archive: file-type chips | partly | Each kind has its count. | done |
+| W-313 | Image archive: impact card | partly | By kind of file, and the largest. | done |
+| W-319 | Image archive: jobs panel 'Progress & history' | partly | Size, quality, format and parallel files. | done |
+| W-324 | Image archive: 'output folder' and 'runner log' links | partly | Both links. | done |
+| W-325 | Image archive: job 'files' list | partly | Failed ones come first; each says its quality and way. | done |
+| W-327 | Video previews: stat cards | partly | Size of the previews. | done |
+| W-328 | Video previews: 'Run now' (videos limit, runners) | partly | Make all now takes all that wait (it stopped at 40), and the server picks the runners. | done |
+| W-331 | Video previews: run state pill + 'open on GitHub' | partly | Runners, next run and a link to GitHub. | done |
+| W-332 | Video previews: queue line and no-token note | partly | What you asked for, and the token note, stand under the title. | done |
+| W-333 | Video previews: runs table + 'Retry this run's failures' | partly | Try the failed ones again, in each run. | done |
+| W-334 | Video previews: live 'Transcoding now' monitor | partly | Rate, runners, speed and what just finished. | done |
+| W-336 | Video previews: coverage toolbar, folder rows and 'Process selected' | partly | Choosing folders and Make previews does the same. Proposed: leave out dragging and Shift. | P2 |
+| W-339 | Pipelines: 'Running now' / 'Nothing running' banner | partly | Beside Worker online. | done |
+| W-340 | Pipelines: share index card | partly | Not complete, changed since, and why the last runs started. | done |
+| W-342 | Pipelines: 'Recent jobs' disclosure | missing | Past runs under Album lists. | done |
+| W-343 | Pipelines: RAW / HEIC previews card + 'Run now' | partly | Kept files and past runs under Thumbnails. | done |
+| W-344 | Pipelines: GitHub runs list + 'Cancel' | partly | How many runners are finished. | done |
+| W-345 | Pipelines: WebP thumbnails card | missing | Past runs with made, there already, failed and size. | done |
+| W-346 | Pipelines: Video previews and Image archive summary cards | partly | The video page says what is asked for. | done |
+| W-348 | Pipelines: 'Clear orphaned media' (R2 sweep) | partly | Counts while it checks. | done |
 | W-351 | Admin: confirm or undo for every destructive action | missing | Was a wish. Run cancel, preview stop, unlink, rule run still unconfirmed. | wish |
 | W-352 | Logs: nav alerts badge | done | Unread errors of the last day on System and on the Log tab. | P1 |
 | W-353 | Logs: alerts strip (unread errors, area chips, mark all read) | done | `#log-alerts` in `public/admin-log-v3.js`. | P1 |
 | W-356 | Logs: log rows with detail | done | Read errors are dimmed. Times stay exact on purpose: they are grouped by day and compared with what a guest reports. | P2 |
 | W-357 | Logs: selection toolbar (select all, copy, mark read, clear) | done | Select, with Shift for a range. The CSV export stays. | P1 |
 | W-422 | People: delete a guest's data | missing | Was a wish. Searched people files for erase/delete guest data; none. | wish |
-| AX-1 | Previews: orphaned-previews count | missing | Old coverage header showed "N orphaned"; no orphan count in admin-previews*-v3.js. | P2 |
-| AX-2 | Previews: streaming saved per playthrough | missing | Old "Saved X of streaming per full playthrough" line; searched previews v3 for saved/playthrough. | P2 |
+| AX-1 | Previews: orphaned-previews count | missing | Said under the title. | done |
+| AX-2 | Previews: streaming saved per playthrough | missing | Said under the title. | done |
 
 ## Order of work
 

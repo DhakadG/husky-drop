@@ -13,6 +13,8 @@
 .p3-table.is-blocked .a3-act { width: 130px; }
 .p3-table .a3-with-tile > .c-avatar { flex: none; }
 .p3-table .a3-name, .p3-table .p3-reason, .p3-table .a3-fact > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p3-facts { overflow: hidden; color: var(--color-text-2); text-overflow: ellipsis; white-space: nowrap; }
+.p3-facts b { color: var(--color-err); font-weight: 600; }
 .p3-table .a3-fact { max-width: 100%; font: inherit; }
 .p3-table .a3-fact .ico3 { flex: none; width: 16px; height: 16px; }
 .p3-table .p3-what .a3-fact { color: var(--color-text); }
@@ -53,6 +55,7 @@
   .p3-table tbody .p3-who { grid-area: 1 / 1 / 2 / 4; }
   .p3-table tbody .p3-who .a3-with-tile { height: 22px; }
   .p3-table tbody .p3-who .c-avatar { align-self: start; }
+  .p3-table .p3-facts { display: none; }
   .p3-table tbody .p3-when { grid-area: 1 / 4; font-size: 13px; text-align: right; }
   .p3-table tbody .p3-what { grid-area: 2 / 2; min-width: 0; }
   .p3-table tbody .p3-where { grid-area: 2 / 3 / 3 / 5; display: flex; min-width: 0; margin-left: -7px; }

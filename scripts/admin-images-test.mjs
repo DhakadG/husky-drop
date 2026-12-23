@@ -53,7 +53,7 @@ assert.deepEqual(acts("done", { converting: "archive" }), ["to-archive"], "a hal
 assert.deepEqual([acts("done", {}, "replace"), acts("planned", {}, "replace"), acts("undone")], [[], ["cancel"], []]);
 const run = jobView({ id: "j", status: "running", options: { mode: "copy" }, fileCount: 10, progress: { done: 4, failed: 1, bytesIn: 100, bytesOut: 20 }, startedAt: now - 300_000 }, now);
 assert.deepEqual([run.done, run.facts], [0.5, "5 of 10 photos · 1 failed · about 5 min left"]);
-assert.equal(run.how, "100 B to 20 B, 80% smaller · Copies");
+assert.equal(run.how, "100 B to 20 B, 80% smaller · Copies · full size");
 assert.equal(jobView({ id: "j", status: "done", options: { mode: "copy" }, fileCount: 2, progress: { done: 1, failed: 1 }, finishedAt: now }).state, "paused", "a job with failed photos is not green");
 assert.deepEqual(itemRows([{ id: "a", ok: true }, { id: "b", ok: false, soft: true, error: "x" }, { id: "c", ok: true, undoError: "no" }]).map((r) => [r.name, r.bad]), [["c", true], ["a", false], ["b", false]]);
 assert.deepEqual(ruleView({ id: "r", name: "R", every: "daily", enabled: true, options: { mode: "archive", folderIds: ["a"] } }).what, "Every night · 1 folder · puts originals away");

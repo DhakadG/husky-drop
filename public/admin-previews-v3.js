@@ -1,7 +1,7 @@
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { ago } from "./admin-people-data-v3.js";
-import { MOST, albums, failedRows, liveView, runs, started, totals } from "./admin-previews-data-v3.js";
+import { MOST, albums, failedRows, lead, liveView, runs, started, totals } from "./admin-previews-data-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // System, Video previews (/admin/previews): which videos have a small copy for guests, and the button to make the rest.
@@ -43,7 +43,7 @@ async function readDrive(fresh) {
   try {
     const d = await api(`/api/admin/previews/coverage${fresh ? "?fresh=1" : ""}`);
     seen.folders = d.folders;
-    if (seen.data) Object.assign(seen.data, { totals: d.totals, failed: d.failed });
+    if (seen.data) Object.assign(seen.data, { totals: d.totals, failed: d.failed, orphans: d.orphans });
     seen.notes = [d.unreadable?.length && `Couldn’t read ${d.unreadable.join(", ")}.`, d.tooDeep && `${d.tooDeep} folders are too deep to be looked at.`].filter(Boolean).join(" ");
     if (fresh) toast("The folders are up to date");
   } catch {
@@ -82,7 +82,8 @@ function button(cls, icon, text, run, label = text) {
 async function startRun(body, forget) {
   try {
     if (forget) await api("/api/admin/previews/retry", "POST", forget);
-    const { ok, text } = started(await api(RUN, "POST", body));
+    // Without a number the server makes 40.
+    const { ok, text } = started(await api(RUN, "POST", { limit: Math.max(seen.data?.totals.videos || 0, 40), ...body }));
     toast(text, ok ? {} : { kind: "error" });
     return ok;
   } catch (error) {
@@ -104,7 +105,7 @@ async function stop() {
 }
 
 // A video that was given up is left out until its tries are cleared.
-const retry = (id) => startRun({ fileIds: [id] }, { fileIds: [id] });
+const retry = (...ids) => startRun({ fileIds: ids }, { fileIds: ids });
 
 async function runPicked() {
   if (await startRun({ folderIds: [...picked] })) picked.clear();
@@ -163,9 +164,12 @@ function folders() {
 
 // ---- The rest ----
 
+const itemRow = (i) => h("li", i.ok ? "" : "is-failed", i3(i.ok ? "check" : "alert"), h("span", "t-body-small", i.name), h("span", "t-caption", i.note));
 function livePanel(v) {
   const file = (w) => h("li", "", i3("video"), h("div", "", h("span", "m3-file t-body-small", w.name), h("span", "t-caption", `${w.stage} · ${w.size}`), bar(w.done, `${w.name}: ${Math.round(w.done * 100)}%`)));
-  return [h("div", "m3-live-head", h("h2", "t-heading", `Making previews · ${v.title}`), h("span", "t-body-small", v.facts), stopButton()), bar(v.done, "All videos of this run"), h("ul", "m3-now", ...v.now.map(file))];
+  const away = Object.assign(h("a", "j3-link t-caption", "Open on GitHub"), { href: v.url, target: "_blank", rel: "noopener" });
+  const ended = v.ended.length ? [h("h3", "t-label", "Just finished"), h("ul", "m3-ended", ...v.ended.map(itemRow))] : [];
+  return [h("div", "m3-live-head", h("h2", "t-heading", `Making previews · ${v.title}`), h("span", "t-body-small", v.facts), ...(v.url ? [away] : []), stopButton()), bar(v.done, "All videos of this run"), h("ul", "m3-now", ...v.now.map(file)), ...ended];
 }
 
 function failedRow(f) {
@@ -179,7 +183,8 @@ function runRow(r) {
     head.lastChild.remove();
     return h("li", "", h("div", "j3-line", ...head.childNodes));
   }
-  return h("li", "", h("details", "m3-run", head, h("ul", "", ...r.items.map((i) => h("li", i.ok ? "" : "is-failed", i3(i.ok ? "check" : "alert"), h("span", "t-body-small", i.name), h("span", "t-caption", i.note))))));
+  const again = r.again.length ? [button("is-secondary", "refresh", "Try the failed ones again", () => retry(...r.again), `Try the failed ones again: ${r.status}, ${ago(r.at)}`)] : [];
+  return h("li", "", h("details", "m3-run", head, h("ul", "", ...r.items.map(itemRow)), ...again));
 }
 
 const tile = ([label, value, bad]) => h("div", `c-kpi-tile${bad ? " is-wrong" : ""}`, h("span", "c-kpi-tile-label", label), h("span", "c-kpi-tile-value", value));
@@ -211,7 +216,7 @@ export function renderPreviews() {
   draw($("previews-totals"), d.totals, () => totals(d.totals).map(tile));
   $("previews-live").hidden = !v;
   if (v) draw($("previews-live"), v, () => livePanel(v));
-  $("previews-next").textContent = d.nextRunAt ? `New videos are done every night. Next: ${new Date(d.nextRunAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.` : "";
+  $("previews-next").textContent = lead(d);
   draw($("previews-folders"), [seen.folders, seen.reading, view, q, [...picked]], folders);
   $("previews-fresh").disabled = seen.reading;
   $("previews-notes").textContent = seen.notes;

@@ -1,6 +1,6 @@
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
-import { albumRows, isBusy, jobName, jobRows, outcome, pageRows, runRows, totals } from "./admin-jobs-data-v3.js";
+import { albumRows, busyLine, isBusy, jobName, jobRows, outcome, pageRows, runRows, totals } from "./admin-jobs-data-v3.js";
 import { ago } from "./admin-people-data-v3.js";
 import { ask } from "./admin-actions-v3.js";
 import { showLog } from "./admin-log-v3.js";
@@ -10,6 +10,7 @@ import { toast } from "./v3-feedback.js";
 
 const STARTING_MS = 30_000; // GitHub shows a new run only after some seconds
 const DONE = { Cancel: "cancelled", Pause: "paused", Stop: "stopped", Resume: "resumed" };
+const opened = new Set(); // whose past runs are open
 const starting = new Map(); // row id -> when its button was pressed
 let state = null;
 let redraw = () => {};
@@ -45,10 +46,11 @@ export function openJobs(next, nextRedraw, nextGo) {
 }
 
 // The bucket is swept a page at a time; each answer says where the next one starts.
-async function sweep(path, sum = { cursor: null, scannedSoFar: 0, removedSoFar: 0 }) {
+async function sweep(path, tell, sum = { cursor: null, scannedSoFar: 0, removedSoFar: 0 }) {
   const r = await api(path, "POST", sum);
   const next = { cursor: r.cursor, scannedSoFar: sum.scannedSoFar + r.scanned, removedSoFar: sum.removedSoFar + r.removed };
-  return r.cursor ? sweep(path, next) : { ok: true, text: `Old previews: ${next.removedSoFar.toLocaleString()} removed` };
+  tell(`${next.scannedSoFar.toLocaleString()} checked`);
+  return r.cursor ? sweep(path, tell, next) : { ok: true, text: `Old previews: ${next.removedSoFar.toLocaleString()} removed` };
 }
 
 async function run(row, [, label, path, body], button) {
@@ -56,8 +58,9 @@ async function run(row, [, label, path, body], button) {
   if (sweeping && !(await ask({ title: "Remove old previews?", body: "This removes small preview copies that no open album uses. Your files in Google Drive stay as they are, and a preview is made again when it is needed.", ok: "Remove previews" }))) return;
   button.disabled = true;
   try {
-    const { ok, text } = sweeping ? await sweep(path) : outcome(await api(path, "POST", body), path);
+    const { ok, text } = sweeping ? await sweep(path, (text) => (button.lastChild.textContent = text)) : outcome(await api(path, "POST", body), path);
     if (ok && ["Run now", "Retry now", "Retry failed", "Read now", "Continue"].includes(label)) starting.set(row.id, Date.now());
+    if (sweeping) button.lastChild.textContent = label;
     if (text || ok) toast(text || `${jobName(row)}: ${DONE[label] || "started"}`, ok ? {} : { kind: "error" });
   } catch (error) {
     toast(`${jobName(row)}: ${error.message || "that didn’t work"}`, { kind: "error" });
@@ -101,11 +104,21 @@ function bar(row) {
   return el;
 }
 
+function past(row) {
+  if (!row.past?.length) return [];
+  const head = h("summary", "j3-link t-caption", "Past runs");
+  head.dataset.k = `past-${row.id}`;
+  const list = h("details", "j3-past", head, h("ul", "", ...row.past.map((text) => h("li", "t-caption", text))));
+  list.open = opened.has(row.id);
+  list.addEventListener("toggle", () => (list.open ? opened.add(row.id) : opened.delete(row.id)));
+  return [list];
+}
+
 function jobRow(row) {
   const wait = starting.has(row.id) && !["running", "queued"].includes(row.state);
   const status = h("span", `j3-status t-caption is-${wait ? "queued" : row.state}`, wait ? "Starting…" : row.status);
   const name = h("div", "j3-name", h("h2", "t-label", row.name, ...(row.of ? [h("span", "j3-of", h("i", "", " · "), row.of)] : [])), status);
-  const more = h("div", "j3-more", ...(row.done != null ? [bar(row)] : []), h("p", "t-body-small", wait ? "It can take a minute to show up here." : row.detail), ...links(row));
+  const more = h("div", "j3-more", ...(row.done != null ? [bar(row)] : []), h("p", "t-body-small", wait ? "It can take a minute to show up here." : row.detail), ...links(row), ...past(row));
   return h("li", `j3-row is-${row.state}`, h("span", "j3-tile", i3(row.icon)), name, more, h("div", "j3-acts", ...(wait ? [] : row.actions.map((a) => actionButton(row, a)))));
 }
 
@@ -140,7 +153,7 @@ export function renderJobs(next) {
   const p = state.jobs;
   // An answer from this page is newer than a failed load of the overview.
   const down = state.jobsFailed || (state.failedLoad && !p);
-  const word = down ? "Can’t reach the Worker" : `Worker online · Drive ${state.driveDown ? "disconnected" : "connected"}`;
+  const word = down ? "Can’t reach the Worker" : `Worker online · Drive ${state.driveDown ? "disconnected" : "connected"}${p ? ` · ${busyLine(p)}` : ""}`;
   $("jobs-online").textContent = word;
   $("jobs-online").className = `c-status t-caption ${down || state.driveDown ? "is-failed" : "is-open"}`;
   $("jobs-loading").hidden = !!p || state.jobsFailed;

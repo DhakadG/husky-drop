@@ -11,6 +11,13 @@ body.drop4 {
 }
 body.drop4 { --edge: clamp(20px, 4vw, 64px); background: var(--st-yellow); }
 .drop4 .d3-top { height: 68px; padding: 0 var(--edge); background: none; }
+/* How the link is doing: a lamp and a word. */
+.drop4 .d3-top { justify-content: flex-start; gap: var(--space-24); }
+.drop4 .d3-pill { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; color: var(--board-soft); font-size: 14px; line-height: 20px; }
+.drop4 .d3-pill::first-letter { text-transform: uppercase; }
+.drop4 .d3-pill::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-8); border-radius: 50%; background: var(--board-ink); }
+.drop4 .d3-pill[data-state="live"]::before { background: var(--color-ok); }
+.drop4 .d3-pill:is([data-state="offline"], [data-state="paused"])::before { background: var(--color-err); }
 .drop4 .d3-brand { --lit: var(--board-lit); color: var(--board-ink); }
 .drop4 .d3-mark { color: var(--board-ink); }
 .drop4 main.d3-main { display: flex; flex-direction: column; }

@@ -23,7 +23,10 @@ export function pipelines(fx) {
   };
   if (calm || fx === "nogithub") return base;
   base.github.runs = [runner(), runner({ id: 8, kind: "video-previews", status: "queued" })];
-  base.shareThumbs.runs = [thumbs()];
+  const day = 24 * 60 * MIN;
+  base.shareThumbs.runs = [thumbs({ shardsTotal: 2, shards: { 0: { total: 300, finished: true }, 1: { total: 300 } } }), thumbs({ id: "6", startedAt: now - day, finishedAt: now - day, made: 120, had: 2020, failed: 2, bytesIn: 9e8, bytesOut: 2e8 })];
+  Object.assign(base.sharePreviews, { keptOriginal: 31, runs: [{ id: "p1", startedAt: now - 2 * day, finishedAt: now - 2 * day, done: 18, kept: 4, skipped: 1 }] });
+  base.shareIndex.jobs = [{ id: "i2", slug: "wedding-album", trigger: "changes", status: "done", startedAt: now - 60 * MIN, finishedAt: now - 58 * MIN }, { id: "i1", slug: "wedding-album", trigger: "schedule", status: "failed", error: "Drive said: quota exceeded (403)", startedAt: now - day, finishedAt: now - day }];
   if (fx === "many") {
     base.github.runs = [runner({ status: "completed", conclusion: "failure" }), runner({ id: 8, kind: "video-previews", status: "completed", conclusion: "success" })];
     base.shareThumbs.runs = [thumbs({ updatedAt: now - 60 * MIN })]; // a runner that crashed and never said so

@@ -78,6 +78,8 @@ export function impact(sum, cfg) {
     time: `About ${minutes(sum.eta / cfg.parallel)}`,
     left: Object.entries(sum.skipped).sort((a, b) => b[1] - a[1]).map(([why, n]) => [WHY[why] || why, n]),
     leftCount: sum.scanned - sum.files,
+    types: Object.entries(sum.byType).filter(([, t]) => t.picked).sort((a, b) => b[1].bytes - a[1].bytes).map(([t, x]) => [plural(x.picked, `${TYPE_LABELS[t]} photo`), `${fmtBytes(x.bytes)} to ${fmtBytes(x.est)}`]),
+    largest: sum.largest.map((r) => [r.n, fmtBytes(r.s)]),
   };
 }
 export const kinds = (types) => Object.keys(TYPE_LABELS).filter((t) => types[t]).map((t) => `${types[t].toLocaleString()} ${TYPE_LABELS[t]}`).join(", ");
@@ -114,6 +116,8 @@ function left(j, done, now) {
   return `about ${minutes(((spent / done) * (j.fileCount - done)) / 1000)} left`;
 }
 
+const recipe = (o) => [o.maxMp ? `${o.maxMp} MP at most` : "full size", o.quality && `quality ${o.quality}`, o.format && o.format !== "same" && FORMATS[o.format], o.parallel && `${o.parallel} at a time`];
+const FORMATS = { jpeg: "as JPEG", webp: "as WebP", avif: "as AVIF" };
 export function jobView(j, now = Date.now()) {
   const p = j.progress || {};
   const seen = (p.done || 0) + (p.failed || 0) + (p.skipped || 0);
@@ -126,13 +130,14 @@ export function jobView(j, now = Date.now()) {
     status: j.converting ? "Half moved" : [word, j.finishedAt && !isLive(j) && ago(j.finishedAt)].filter(Boolean).join(" "),
     done: j.fileCount && !["planned", "done", "undone", "cancelled"].includes(j.status) ? Math.min(1, seen / j.fileCount) : null,
     facts: [`${seen.toLocaleString()} of ${plural(j.fileCount, "photo")}`, p.failed && `${p.failed} failed`, p.skipped && `${p.skipped} left alone`, left(j, seen, now)].filter(Boolean).join(" · "),
-    how: [size, { copy: "Copies", archive: "Originals put away", replace: "Originals overwritten" }[j.options.mode], j.rule && "from a rule"].filter(Boolean).join(" · "),
+    how: [size, { copy: "Copies", archive: "Originals put away", replace: "Originals overwritten" }[j.options.mode], j.rule && "from a rule", ...recipe(j.options)].filter(Boolean).join(" · "),
+    logs: (j.runIds || []).slice(-1).map((id) => `https://github.com/DhakadG/husky-drop/actions/runs/${encodeURIComponent(id)}`),
     out: j.outputs?.[0] ? `https://drive.google.com/drive/folders/${encodeURIComponent(j.outputs[0])}` : "",
   };
 }
 
 export const itemRows = (items) => items
-  .map((i) => ({ name: i.name || i.id, bad: (!i.ok && !i.soft) || !!(i.undoError || i.convertError), ok: i.ok && !i.undoError, note: i.undoError ? `Could not be undone: ${i.undoError}` : i.convertError ? `Could not be moved: ${i.convertError}` : i.ok ? `${fmtBytes(i.sizeIn)} to ${fmtBytes(i.size)}${i.undone ? ", undone" : ""}` : i.error || "failed" }))
+  .map((i) => ({ name: i.name || i.id, bad: (!i.ok && !i.soft) || !!(i.undoError || i.convertError), ok: i.ok && !i.undoError, note: i.undoError ? `Could not be undone: ${i.undoError}` : i.convertError ? `Could not be moved: ${i.convertError}` : i.ok ? `${fmtBytes(i.sizeIn)} to ${fmtBytes(i.size)}${i.q ? `, quality ${i.q}` : ""}${i.via ? `, ${i.via}` : ""}${i.undone ? ", undone" : ""}` : i.error || "failed" }))
   .sort((a, b) => b.bad - a.bad);
 
 // ---- Rules ----

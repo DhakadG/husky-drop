@@ -43,6 +43,8 @@
 .j3-link { position: relative; padding: 0; border: 0; background: none; color: var(--color-accent); font-family: inherit; text-decoration: none; cursor: pointer; }
 .j3-link::after { content: ""; position: absolute; inset: -13px -6px; } /* 44px target */
 .j3-link:hover { text-decoration: underline; }
+.j3-past ul { display: grid; gap: var(--space-4); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+.j3-past li { color: var(--color-text-2); overflow-wrap: anywhere; }
 .j3-acts { display: flex; gap: var(--space-8); }
 
 .l3-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
@@ -100,6 +102,7 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 @media (max-width: 767px) {
   .j3-totals { grid-template-columns: 1fr 1fr; }
   .j3-line { gap: var(--space-12); }
+  #jobs-runs .j3-num { flex: 1 1 0; text-align: right; }
   #jobs-albums, #jobs-runs { gap: 0; padding: 0 var(--space-12); border: 1px solid var(--color-border); background: var(--color-surface); }
   .s3-page { gap: var(--space-12); }
   .s3-tabs { display: none; }

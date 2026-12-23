@@ -1,7 +1,7 @@
 // The v3 People pages: who did what, what a block covers, and the rows behind it.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { blockTargets, blockedPeople, csv, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
+import { blockTargets, blockedPeople, csv, facts, isBlocked, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
 import { choices, device, feed, ownDevices, pick, sorted, totals, visits } from "../public/admin-activity-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
 import { Analytics } from "../src/live-analytics.js";
@@ -145,6 +145,9 @@ assert.deepEqual(sorted(feed(mostly), "most").map((r) => r.key), ["a", "b", "c"]
 const twice = [{ t: "file", s: "t", si: "1", k: "b", n: 3, at: noon }, { t: "file", s: "t", si: "2", k: "b", n: 4, at: noon }, { t: "file", s: "t", si: "1", k: "b", n: 2, at: noon - 1 }];
 assert.equal(totals(pick(twice, {})).files, 9, "two uploads that end together both count");
 assert.deepEqual([pick(twice, { q: "sent 5 files" }).length, pick(twice, { q: "sent 3 files" }).length], [2, 0], "the number on the line is found");
+const busyGuest = person({ dropOpens: 1, shareOpens: 2, uploads: 1, looked: 25, downloads: 0, errors: 0, devices: [{ id: "d1" }], emails: ["a@x.com"], places: ["Pune, IN"] });
+assert.equal(facts(busyGuest), "3 opens · 1 file sent · 25 files viewed · 1 device · Pune, IN");
+assert.deepEqual([isBlocked(busyGuest, [{ kind: "device", value: "d1" }]), isBlocked(busyGuest, [{ kind: "email", value: "b@x.com" }]), isBlocked(busyGuest, null)], [true, false, false]);
 const laptop = device({ os: "Windows", loc: "Pune, IN", visits: 3, slug: "t", meta: { osVersion: "11", browser: "Chrome", vpn: true, cores: 8, mem: 16 } }, new Map([["share:t", "Trip"]]));
 assert.deepEqual([laptop.title, laptop.browser, laptop.risks, laptop.facts.map((f) => f[2])], ["Windows 11", "Chrome", ["VPN"], ["Pune, IN", "8 cores · 16 GB", "Trip"]]);
 assert.deepEqual([device({}).title, device({}).facts], ["A device", []]);
