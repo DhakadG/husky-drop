@@ -7,7 +7,7 @@ import { picture } from "./library-dupe-parts-v3.js";
 import { button } from "./library-found-v3.js";
 import { leave, save } from "./library-photos-parts-v3.js";
 import { dateJobs, isBusy, writeDates } from "./library-photos-run-v3.js";
-import { editsFor, fixed, fromField, missesCamera, missesDate, neighbours, stateOf, suggester, timeText, toField } from "./library-photos-suggest-v3.js";
+import { editsFor, fixed, fromField, lacks, missesCamera, missesDate, neighbours, stateOf, suggester, timeText, toField, whole } from "./library-photos-suggest-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 const WHY = {
@@ -63,11 +63,11 @@ function acts(view, f) {
   const out = act("close", "Leave out", () => leave(view, [f], true));
   if (fixed(f)) return [out];
   const { state } = now(view, f);
-  if (state === "running" || state === "written") return [];
-  const own = act("edit", state === "none" ? "Fill in" : "Change", () => void ask(view, f), "is-secondary");
+  if (state === "running" || (state === "written" && !lacks(f, editOf(view, f)))) return [];
+  const own = act("edit", state === "none" || state === "written" ? "Fill in" : "Change", () => void ask(view, f), "is-secondary");
+  if (state === "written") return [own];
   if (state !== "none") return [own, act("retry", "Send as it is", () => (put(view, f), keep(view)))];
-  const { at, cam } = guess(view, f);
-  return [...(at || cam ? [act("check", "Use this", () => void take(view, [f]), "is-secondary")] : []), own, out];
+  return [...(whole(f, guess(view, f)) ? [act("check", "Use this", () => void take(view, [f]), "is-secondary")] : []), own, out];
 }
 
 export function detail(view, f) {
@@ -142,7 +142,7 @@ async function ask(view, f) {
 // ---- A whole group, and writing ----
 
 export function useAll(view, files) {
-  const some = files.filter((f) => !view.pick.off.has(f.id) && !editOf(view, f) && (guess(view, f).at || guess(view, f).cam));
+  const some = files.filter((f) => !view.pick.off.has(f.id) && !editOf(view, f) && whole(f, guess(view, f)));
   if (some.length < 2) return [];
   return [button("c-button is-ghost is-s", async () => {
     await take(view, some);

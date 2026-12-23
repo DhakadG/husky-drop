@@ -117,6 +117,11 @@ export function stateOf(f, edit, jobs = []) {
   return { state: !misses || job?.status === "done" ? "written" : "open" };
 }
 
+// What this one still misses, also after `edit` was written.
+export const lacks = (f, edit = {}) => (missesDate(f) && !edit.taken) || (missesCamera(f) && !edit.make && !edit.model);
+// Whether a suggestion can be taken without looking: a camera alone would leave the date out.
+export const whole = (f, { at, cam }) => !!at || (!!cam && !missesDate(f));
+
 // For the server. Exact copies get the same, so that they stay copies.
 export function editsFor({ all }, files, set) {
   const same = Map.groupBy(all.filter((f) => f.mine), sameBytes);
