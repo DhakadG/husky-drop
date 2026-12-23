@@ -42,16 +42,16 @@ const source = (x, id, from, to) => again(x, async () => {
 
 const open = (x, job, size, mime) => again(x, async () => {
   x.count.n += 1;
-  const r = await x.api(`/api/admin/photos/jobs/${job}/open`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ size, mime }) });
+  const r = await x.api(`/api/admin/photos/jobs/${job}/open`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ size, mime, run: x.count.run, asks: x.count.n }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw oops(d.code || "upload", d.google || r.status);
   return d;
-}, { tries: 5, pause: 5000 });
+}, { tries: 5, pause: 5000, keepOn: (error) => !["stopped", "day"].includes(error.code) });
 
 async function post(x, url, headers, body) {
   x.count.n += 1;
   const r = await fetch(url, { method: "POST", headers, body });
-  if (!r.ok) throw oops("upload", r.status);
+  if (!r.ok) throw oops(r.status === 429 ? "busy" : "upload", r.status);
   return r;
 }
 
@@ -85,23 +85,27 @@ async function content(x, f) {
   return { size: bytes.length, read: async (from, to) => bytes.subarray(from, to) };
 }
 
+// These end the run: the file itself is fine.
+const JOB = ["stopped", "day", "busy", "permission", "off", "expired"];
+
 // The file with its upload token, or with why there is none.
 async function send(x, job, f) {
   if (f.fail || f.item) return f;
   try {
     const { size, read } = await content(x, f);
-    const token = await again(x, async () => put(x, { ...(await open(x, job, size, f.mime)), size, read }), { tries: 2, pause: 5000, keepOn: (error) => error.code === "upload" });
+    const token = await again(x, async () => put(x, { ...(await open(x, job, size, f.mime)), size, read }), { tries: 2, pause: 5000, keepOn: (error) => ["upload", "busy"].includes(error.code) });
     if (!token) throw oops("upload");
     return { ...f, token };
   } catch (error) {
+    if (JOB.includes(error.code)) throw error;
     const fail = /^[a-z]{1,20}$/.test(error.code || "") ? error.code : "upload";
     x.say(`a file failed: ${fail} ${error.status || ""}`);
     return { ...f, fail };
   }
 }
 
-// `api(path, init)` asks the Worker. `count.n` adds up the requests to Google.
-export function sender({ api, sharp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), piece = PIECE, say = console.log }) {
-  const x = { api, sharp, wait, piece, say, count: { n: 0 } };
+// `api(path, init)` asks the Worker. `count.n` adds up the requests to Google of this `count.run`.
+export function sender({ api, sharp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), piece = PIECE, say = console.log, run = crypto.randomUUID() }) {
+  const x = { api, sharp, wait, piece, say, count: { n: 0, run } };
   return { count: x.count, send: (job, f) => send(x, job, f), again: (run, how) => again(x, run, how) };
 }

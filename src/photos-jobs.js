@@ -16,7 +16,9 @@ const planKey = (id) => `library/photos/plan/${id}.json`;
 const AT_ONCE = 20;
 const ALBUM_MAX = 20_000;
 const FILES_MAX = 50_000;
-const ASKS_MAX = 9000; // of the 10,000 that Google allows in a day
+const ASKS_MAX = 9000; // of the 10,000 that Google allows in a day: no new batch after this
+const ASKS_END = 9700; // and no new file after this
+const PIECE = 64 * 1024 * 1024; // what the runner sends in one request
 const KEEP = 30;
 const FAILS_KEPT = 100;
 const SILENT_MS = 6 * 3600_000;
@@ -26,6 +28,14 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/
 const asksOf = (book) => (book.asks.day === today() ? book.asks.n : 0);
 const book = async (env) => (await readJson(env, JOBS, EMPTY)).value;
 const placeOf = (job) => `${job.album}:${job.at}`;
+
+// The runner tells how much it asked since it began, so telling it twice counts once.
+const untold = (job, { run, asks }) => Math.max(0, Math.min(10_000, Number(asks) || 0) - (job.told && job.told.run === run ? job.told.n : 0));
+function spend(all, job, body, own = 0) {
+  const more = untold(job, body);
+  all.asks = { day: today(), n: asksOf(all) + more + own };
+  if (more) job.told = { run: cleanText(body.run || "", 40), n: Number(body.asks) };
+}
 
 // Changes one job; `edit` may return false to leave it.
 async function change(env, id, edit) {
@@ -85,12 +95,14 @@ export async function startPhotoJob(request, env, ctx) {
 }
 
 export async function controlPhotoJob(env, id, action) {
-  const now = await book(env);
-  if (action === "continue" && now.jobs.some((j) => j.id !== id && LIVE.includes(j.status))) return json({ error: "another folder is being sent", code: "busy" }, 409);
-  const done = await change(env, id, (job) => {
+  let other = false;
+  const done = await change(env, id, (job, all) => {
+    other = action === "continue" && all.jobs.some((j) => j.id !== id && LIVE.includes(j.status));
+    if (other) return false;
     if (action === "stop" ? !LIVE.includes(job.status) : job.status !== "stopped") return false;
     Object.assign(job, { status: action === "stop" ? "stopped" : "running", trouble: "" });
   });
+  if (other) return json({ error: "another folder is being sent", code: "busy" }, 409);
   if (!done) return json({ error: "this job is not in that state any more" }, 409);
   if (action === "continue") await dispatch(env, id);
   return listPhotoJobs(env);
@@ -101,10 +113,11 @@ export async function wakePhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return;
   const now = await book(env);
   if (asksOf(now) >= ASKS_MAX) return; // still the same day for Google
-  const job = now.jobs.find((j) => j.status === "waiting" || (j.status === "running" && Date.now() - j.movedAt > SILENT_MS));
+  const due = (j) => j.status === "waiting" || (j.status === "running" && Date.now() - j.movedAt > SILENT_MS);
+  const job = now.jobs.find(due);
   if (!job) return;
-  await change(env, job.id, (j) => void Object.assign(j, { status: "running" }));
-  await dispatch(env, job.id);
+  // It may have been stopped a moment ago.
+  if (await change(env, job.id, (j) => due(j) && void Object.assign(j, { status: "running" }))) await dispatch(env, job.id);
 }
 
 // ---- For the runner ----
@@ -128,13 +141,19 @@ async function fileRow(env, id) {
   return { id, key, name: cleanText(f.name || "file", 200), size: Number(f.size), mime: f.mimeType, words: wordsFor(f), item: (await noted(env, key))?.item || "" };
 }
 
+// The owner can press Stop at any time, and that stays.
+const whileRunning = (env, id, set, also = () => {}) => change(env, id, (j, all) => {
+  also(all, j);
+  if (j.status === "running") Object.assign(j, set);
+});
+
 export async function nextPhotos(env, id) {
   const now = await book(env);
   const job = now.jobs.find((j) => j.id === id);
   if (!job) return json({ error: "job not found" }, 404);
   if (job.status !== "running") return json({ status: job.status, files: [] });
   if (asksOf(now) >= ASKS_MAX) {
-    await change(env, id, (j) => void Object.assign(j, { status: "waiting" }));
+    await whileRunning(env, id, { status: "waiting" });
     return json({ status: "waiting", files: [] });
   }
   const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
@@ -144,10 +163,16 @@ export async function nextPhotos(env, id) {
 
 const failure = (error) => json({ error: error.message, code: error.code || "away", google: error.status || 0 }, error.code === "busy" ? 429 : 502);
 
+const NOT_RUNNING = () => json({ error: "this job does not run", code: "stopped" }, 409);
+
 export async function openPhoto(request, env, id) {
-  const { size, mime } = await request.json().catch(() => ({}));
-  if (!(await book(env)).jobs.some((j) => j.id === id && j.status === "running")) return json({ error: "this job does not run" }, 409);
+  const body = await request.json().catch(() => ({}));
+  const { size, mime } = body;
+  const now = await book(env);
+  const job = now.jobs.find((j) => j.id === id && j.status === "running");
+  if (!job) return NOT_RUNNING();
   if (!(size > 0) || !/^(image|video)\/[\w.+-]+$/.test(mime || "")) return json({ error: "size and type?" }, 400);
+  if (asksOf(now) + untold(job, body) + Math.ceil(size / PIECE) > ASKS_END) return json({ error: "that is all for today", code: "day" }, 429);
   try {
     return json(await openUpload(env, { size, mime }));
   } catch (error) {
@@ -187,33 +212,32 @@ async function store(env, album, rows, count) {
   }
 }
 
-const addAsks = (env, n) => updateJson(env, JOBS, EMPTY, (old) => ({ ...old, asks: { day: today(), n: asksOf(old) + n } }), 8);
 const FAIL = /^[a-z]{1,20}$/;
 
-// { place, asks, files: [the rows of nextPhotos with `token` or `fail`] }. The same batch may come twice.
+// { place, run, asks, files: [the rows of nextPhotos with `token` or `fail`] }. The same batch may come twice.
 export async function storePhotos(request, env, ctx, id) {
   const body = await request.json().catch(() => ({}));
   const job = (await book(env)).jobs.find((j) => j.id === id);
   if (!job) return json({ error: "job not found" }, 404);
+  if (job.status !== "running") return NOT_RUNNING(); // Stop broke files off: they are not failures
   if (body.place !== placeOf(job)) return json({ error: "this batch is stored already", code: "place" }, 409);
   const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
   const album = albums[job.album];
   const rows = wholeBatch(body.files, album.files.slice(job.at, job.at + AT_ONCE));
   if (!rows) return json({ error: "this is not the whole batch" }, 400);
-  const count = { n: Math.max(0, Math.min(5000, Number(body.asks) || 0)) };
+  const count = { n: 0 };
   const good = rows.filter(canGo);
   let result = { sent: 0, had: 0, fails: [] };
   try {
     if (good.length) result = await store(env, album, good, count);
   } catch (error) {
-    await addAsks(env, count.n);
-    if (FINAL.includes(error.code)) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: error.code }));
+    await whileRunning(env, id, FINAL.includes(error.code) ? { status: "stopped", trouble: error.code } : {}, (all, j) => spend(all, j, body, count.n));
     return failure(error);
   }
   const fails = [...rows.filter((f) => !canGo(f)).map((f) => [f.id, FAIL.test(f.fail) ? f.fail : "upload"]), ...result.fails];
   const after = await change(env, id, (j, all) => {
     if (body.place !== placeOf(j)) return false;
-    all.asks = { day: today(), n: asksOf(all) + count.n };
+    spend(all, j, body, count.n);
     moveOn(j, { ...result, fails, files: rows.length }, albums);
   });
   if (after?.status === "done") appLog(env, ctx, { area: "photos", message: `job ${id} is done: ${after.sent} sent, ${after.had} were there, ${after.total - after.sent - after.had} failed` });
@@ -236,15 +260,21 @@ function moveOn(j, { sent, had, fails, files }, albums) {
   if (j.album >= albums.length) Object.assign(j, { status: "done", finishedAt: Date.now() });
 }
 
+// The day's limit: the night starts it again. After Stop there is nothing to change.
+function ended(trouble) {
+  if (!trouble || trouble === "stopped") return {};
+  return ["busy", "day"].includes(trouble) ? { status: "waiting" } : { status: "stopped", trouble: FAIL.test(trouble) ? trouble : "upload" };
+}
+
 // The runner's time is up, or it cannot go on. A new run takes over at the same place.
 export async function endPhotoRun(request, env, id) {
-  const { trouble = "" } = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => ({}));
+  const { trouble = "" } = body;
   const job = (await book(env)).jobs.find((j) => j.id === id);
-  if (job?.status !== "running") return json({ status: job?.status || "gone" });
-  if (trouble === "busy") await change(env, id, (j) => void Object.assign(j, { status: "waiting" })); // the day's limit: the night starts it again
-  else if (trouble) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: FAIL.test(trouble) ? trouble : "upload" }));
-  else await dispatch(env, id);
-  return json({ ok: true });
+  if (!job) return json({ status: "gone" });
+  const after = await whileRunning(env, id, ended(trouble), (all, j) => spend(all, j, body));
+  if (!trouble && after.status === "running") await dispatch(env, id);
+  return json({ ok: true, status: after.status });
 }
 
 export function photoJobs(request, env, ctx, [id, action]) {

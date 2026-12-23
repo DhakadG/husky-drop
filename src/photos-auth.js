@@ -38,6 +38,7 @@ async function kept(env) {
 // ---- Asking Google ----
 
 const trouble = (code) => Object.assign(new Error(`Google Photos: ${code}`), { code });
+const WAIT_MS = 15_000;
 let memory = null; // { of, tok, exp }: one hour, in this isolate only
 
 export async function photosToken(env) {
@@ -49,6 +50,7 @@ export async function photosToken(env) {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: own.token, grant_type: "refresh_token" }),
+    signal: AbortSignal.timeout(WAIT_MS),
   });
   const answer = await r.json().catch(() => ({}));
   if (!r.ok) throw trouble(answer.error === "invalid_grant" ? "expired" : "away");
@@ -58,7 +60,7 @@ export async function photosToken(env) {
 
 // The smallest question there is: may this app ask at all?
 async function check(env) {
-  const r = await fetch("https://photoslibrary.googleapis.com/v1/albums?pageSize=1", { headers: { authorization: `Bearer ${await photosToken(env)}` } });
+  const r = await fetch("https://photoslibrary.googleapis.com/v1/albums?pageSize=1", { headers: { authorization: `Bearer ${await photosToken(env)}` }, signal: AbortSignal.timeout(WAIT_MS) });
   if (r.ok) return "";
   const text = await r.text();
   if (r.status === 403 && /SERVICE_DISABLED|has not been used|is disabled/i.test(text)) return "api";

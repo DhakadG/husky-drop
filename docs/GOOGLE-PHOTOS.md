@@ -50,6 +50,9 @@ app, its button opens the page in Google Cloud where the Photos Library API is e
 | the answer to step 3 is lost | the files are marked "creating"; the album is read before anything is made again |
 | the runner's time is up (4.5 hours) | another run goes on at the same place |
 | 9,000 requests in a day | the job waits until 08:10 UTC, just after midnight in California, when Google counts anew |
+| the day ends in the middle of a batch (9,700 requests) | the job waits too; that batch starts again |
+| the owner presses *Stop* in the middle of a batch | none of its files count as failed; *Continue* takes them again |
+| two photos of one batch have the same name | Google gets the second as "name (2)", so a lost answer can’t mix them up |
 | a run falls silent for 6 hours | the next wake, at 08:10 or 22:45 UTC, starts it again |
 | Google or Drive refuses a whole batch | the job stops and says why; *Continue* goes on |
 | the owner deleted a photo in Google Photos | it is not sent again |

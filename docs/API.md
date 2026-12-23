@@ -309,8 +309,10 @@ how many requests of today's limit are used. A job has `status` (`running`, `wai
 `stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
 `{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
 409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
-`GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, asks, files}`
-(409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`.
+`GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, files}`
+(409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`. Each also takes `run` and
+`asks`, the requests to Google since that run began, so a repeated call counts once. `open` and `store` answer
+409 `stopped` after Stop, and `open` 429 `day` when the file does not fit into the day any more.
 `GET /api/admin/images/source/:fileId` answers a `Range`.
 
 ### `/api/library/*` (admin session; POST from the same origin only)
