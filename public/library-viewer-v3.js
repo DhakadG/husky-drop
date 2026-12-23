@@ -12,6 +12,7 @@ import { vs } from "./share-viewer-state.js";
 let open = null; // the open viewer
 let opening = false;
 let leave = null; // closes it without a step in the history
+let stay = null; // takes back a leave() that came while it still opened
 let timer = 0;
 let under = null; // the address of the page it lies on
 export let page = { title: () => "", more: async () => {}, rest: () => false };
@@ -59,7 +60,10 @@ function openItem(id = new URLSearchParams(location.search).get("item")) {
 // ---- Opening ----
 
 async function openAt(at) {
-  if (open) return void open.goTo(at);
+  if (open) {
+    stay();
+    return void open.goTo(at);
+  }
   if (opening) return;
   opening = true;
   try {
@@ -73,6 +77,7 @@ async function openAt(at) {
     open = vs.pswp;
     let stepped = false; // closed by Back, so the address is right already
     leave = () => (stepped = true) && open.close();
+    stay = () => (stepped = open.stay()); // false
     open.on("destroy", () => {
       clearTimeout(timer);
       open = leave = null;
