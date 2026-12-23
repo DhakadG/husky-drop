@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The folder list of "To Google Photos" counts subfolders
+
+Most folders in the list said "0 photos". The number counted only the files directly in a folder, and photos of a trip are often one level down. It now counts the subfolders too, and folders with nothing to send are not in the list.
+
 ## 2026-12-23 — A design check of the new screens
 
 Sixteen screens were judged from pictures of sample data. What scored low is changed:

@@ -5,6 +5,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, count } from "./library-data-v3.js";
 import { picture } from "./library-dupe-parts-v3.js";
 import { button, drawNotes, indexFailed } from "./library-found-v3.js";
+import { totals } from "./library-hidden-data-v3.js";
 import { index } from "./library-index-v3.js";
 import { ALBUM_MAX, albums, bytes, dateless, maybes, sortOut } from "./library-photos-data-v3.js";
 import { openRuns, runs, startButtons } from "./library-photos-run-v3.js";
@@ -186,9 +187,11 @@ function drawFolder(view) {
 
 function drawChoice() {
   up("");
-  const top = index.sure.folders.filter((f) => f.names.length === 1).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  const sums = totals(index.sure); // with the subfolders: a trip often has its photos one level down
+  const goes = (f) => (sums.get(f.id)?.n || 0) - (sums.get(f.id)?.out || 0);
+  const top = index.sure.folders.filter((f) => f.names.length === 1 && goes(f)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   $("sum").textContent = "Choose a folder. You see what would go, and leave out what you don’t want, before anything is sent.";
-  $("dupes").replaceChildren(...runs(), section("Your folders", "For a subfolder, open it under Folders and press To Google Photos.", ...top.map((f) => row("folder", f.name, f.line, go(`${address("photos")}?group=${f.id}`, "c-button is-secondary is-s", "Look")))));
+  $("dupes").replaceChildren(...runs(), section("Your folders", "Only folders with something in the timeline. For a subfolder, open it under Folders and press To Google Photos.", ...top.map((f) => row("folder", f.name, count(goes(f), "item"), go(`${address("photos")}?group=${f.id}`, "c-button is-secondary is-s", "Look")))));
 }
 
 export function drawPhotos(view, redraw) {
