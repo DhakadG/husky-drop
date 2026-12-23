@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The library has the albums' viewer: filmstrip, turning, motion, quality
+
+The library's viewer showed one photo at a time and nothing else. The filmstrip, turning and the rest existed only in albums.
+
+- The library now opens the same viewer (`share-viewer.js`): the filmstrip in 13 sizes, turning photos and videos, back and forward by 10, fullscreen, the transitions, the mark of the quality on the screen, and the list of shortcuts. Resting on a photo or zooming in loads the original; from 50 MB on it loads only when asked, in Info.
+- It is one engine with two frames. The page names its frame (`page.frame` in `share-urls.js`): `share-viewer-v3.js` for albums, `library-frame-v3.js` for the library, which has the owner's bars and Info. The old album has none. The styles that both need moved from `style.css` to `viewer.css`. `scripts/library-player-test.mjs` fails when the library's frame lacks a part that the engine asks for.
+- When the viewer reaches the end of a page and loads the next one, the filmstrip grows with it, in albums too. There it stopped at the first 200.
+- Reloading a photo that was opened from the timeline, videos, favourites or search lost the photo: the address was read before the index had arrived.
+
 ## 2026-12-23 — The library notices what changes in Drive
 
 Files deleted in Drive stayed in the timeline and in search until the next nightly read, as tiles that said "no preview".

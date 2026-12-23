@@ -60,6 +60,7 @@ import {
 // Gallery density runs 1-9 in quarter steps; the strip slider stays integer.
 const V3 = document.documentElement.dataset.ui === "3";
 Object.assign(host, { relayout: scheduleLayout, more: loadNextPage, tools: setGalleryToolsOpen });
+if (V3) host.frame = () => import("./share-viewer-v3.js");
 let v3 = null; // share-v3.js, loaded by init() on the v3 page only
 const clampTileScale = (value) => {
   const n = Number(value);
