@@ -1,6 +1,6 @@
 // What of a folder would go to Google Photos, in which album, and why the rest stays out.
 import assert from "node:assert/strict";
-import { albums, bytes, dateless, elsewhere, maybes, sortOut } from "../public/library-photos-data-v3.js";
+import { albums, bytes, dateless, elsewhere, lastAlbum, maybes, sortOut, sourceOf } from "../public/library-photos-data-v3.js";
 
 const T = Date.UTC(2026, 4, 2);
 const file = (id, folder, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", size: 1000 + id.length, rev: `c${id}`, in: folder, added: 5, at: T, taken: T, cam: "", w: 4000, h: 3000, dur: 0, mine: 1, hid: "", ...over });
@@ -44,11 +44,17 @@ assert.equal(bytes(files.slice(0, 0)), 0);
 const two = ["ben", "deep", "asha"];
 const both = sortOut(data, two);
 assert.deepEqual([ids(both.files), ids(both.out.copies)], [["a1", "a2j", "big", "linked", "nosum1", "nosum2"], []]);
-const over = (by, roots = two) => albums(data, roots, sortOut(data, roots).files, by).map((a) => [a.name, a.files.length, a.at.folder, a.at.key, a.own]);
-assert.deepEqual(over("folder"), [["Ben", 3, "ben", "", false], ["Asha", 2, "asha", "", false], ["Day 1", 1, "deep", "", false]], "each keeps the album it has when it is sent alone");
-assert.deepEqual(over("one"), [["Ben and 2 more", 6, "ben", "", true]]);
-assert.deepEqual(over("one", ["asha", "ben"]), [["Trip", 6, "asha", "", true]], "folders of one trip are called after it");
-assert.deepEqual(over("folder", ["trip"]).map((a) => a.slice(2)), [["trip", "asha", false], ["trip", "ben", false], ["trip", "", false]], "one folder as before");
+const over = (by, roots = two) => albums(data, roots, sortOut(data, roots).files, by).map((a) => [a.name, a.files.length, a.key]);
+assert.deepEqual(over("folder"), [["Ben", 3, "ben"], ["Asha", 2, "asha"], ["Day 1", 1, "deep"]]);
+assert.deepEqual(over("one"), [["Ben and 2 more", 6, ""]]);
+assert.deepEqual(over("one", ["asha", "ben"]), [["Trip", 6, ""]], "folders of one trip are called after it");
+
+// Where a folder goes next: where it went last.
+const went = [{ folder: "asha", album: "k1", name: "Goa", at: 1 }, { folder: "asha", album: "k2", name: "Trip", at: 2 }, { folder: "asha", album: "", name: "Old", at: 3, gone: true }];
+const next = (name, by, folders = ["asha"]) => lastAlbum(went, new Set(folders), name, by);
+assert.deepEqual([next("Asha", "folder"), next("Goa", "folder"), next("Asha", "folder", ["ben"]), next("Trip · Phone A", "camera"), next("Trip", "camera")], ["k2", "k1", "", "", "k2"]);
+assert.deepEqual(both.files.map((f) => sourceOf(f, two)).sort(), ["asha", "asha", "ben", "ben", "ben", "deep"]);
+assert.deepEqual(files.filter((f) => !f.under).map((f) => sourceOf(f, ["trip"])), ["trip"]);
 
 const some = [
   file("s", "x", { name: "Screenshot_2026.png" }), file("w", "x", { name: "IMG-20260502-WA0004.jpg", w: 900, h: 900 }),

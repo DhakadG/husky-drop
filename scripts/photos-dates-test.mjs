@@ -143,7 +143,7 @@ const put = (from) => api(`/api/admin/photos/dates/${id}/file?place=${next.place
 assert.equal((await put("nonsense")).status, 400);
 
 // ---- Never while something is sent, and the other way round ----
-const send = () => photoJobs(new Request("https://x/", { method: "POST", body: JSON.stringify({ folder: "f", name: "F", albums: [{ key: "", name: "F", files: ["only"] }] }) }), env, { waitUntil() {} }, []);
+const send = () => photoJobs(new Request("https://x/", { method: "POST", body: JSON.stringify({ folder: "f", name: "F", albums: [{ to: "", name: "F", files: ["only"] }] }) }), env, { waitUntil() {} }, []);
 assert.equal((await send()).status, 409, "dates are being written");
 assert.equal(await onTheWay(env, ["anything"]), true);
 assert.equal((await start([{ ids: ["a"], model: "Y" }])).status, 409);

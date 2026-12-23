@@ -111,12 +111,18 @@ export function titleOf({ byId }, roots) {
   return `${names[0]} and ${roots.length - 1} more`;
 }
 
-// `at` is how the server knows an album again: { folder, key }. An album over several folders
-// belongs to none of them, so there it goes by its name (`own`).
+// The folder that a file is counted under: the first one below the root, or the root.
+export const sourceOf = (f, roots) => f.under || roots[0];
+// The key of the album that these folders went into last, or "". One of the same name goes first. A
+// folder sent by camera is in several albums, so there only the name counts.
+export function lastAlbum(went, folders, name, by) {
+  const rows = went.filter((w) => !w.gone && folders.has(w.folder)).sort((a, b) => b.at - a.at);
+  return (rows.find((w) => w.name === name) || (by !== "camera" && rows[0]))?.album || "";
+}
+
 export function albums(data, roots, files, by) {
   const { byId } = data;
   const list = [roots].flat();
-  const many = list.length > 1;
   const own = titleOf(data, list);
   const of = {
     one: () => ({ key: "", name: own }),
@@ -130,8 +136,7 @@ export function albums(data, roots, files, by) {
     groups.get(key).files.push(f);
   }
   const time = whenTaken;
-  const place = (g) => (many ? { at: { folder: g.key || list[0], key: "" }, own: by !== "folder" } : { at: { folder: list[0], key: g.key }, own: false });
-  for (const g of groups.values()) Object.assign(g, place(g)).files.sort((a, b) => time(a) - time(b));
+  for (const g of groups.values()) g.files.sort((a, b) => time(a) - time(b));
   return [...groups.values()].sort((a, b) => !a.key - !b.key || b.files.length - a.files.length);
 }
 

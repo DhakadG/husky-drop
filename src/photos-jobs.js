@@ -1,11 +1,12 @@
 // Sending chosen files to Google Photos: the jobs, and what the runner asks for
 // (scripts/send-photos.mjs). The plan of a job never changes; the place in it moves
 // on after each batch. Only one job runs, because Google wants one caller at a time.
-//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked, name } }, asks: { day, n }, dates: [jobs of photos-dates.js] }
-//   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId] }] }
+//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked, name } }, went, asks: { day, n }, dates: [jobs of photos-dates.js] }
+//   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId], folders, from }] }   photos-plan.js has `went` and the rest
 import { appLog } from "./applog.js";
-import { driveMeta, validId } from "./library-drive.js";
+import { driveMeta } from "./library-drive.js";
 import { addItems, albumGone, makeAlbum, makeItems, noted, openUpload } from "./photos-google.js";
+import { aim, ALBUM_MAX, FILES_MAX, fits, forgetAlbum, readPlan, record, recordOf } from "./photos-plan.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { startWorkflow } from "./runners.js";
 import { cleanText, json } from "./util.js";
@@ -15,8 +16,6 @@ export const EMPTY = { jobs: [], albums: {}, asks: { day: "", n: 0 }, dates: [] 
 export const planKey = (id) => `library/photos/plan/${id}.json`;
 export const SET = "library/photos/set.json"; // { <checksum>-<bytes>: { taken, make, model } }: what the owner filled in for files that Arukura may not change
 const AT_ONCE = 20;
-const ALBUM_MAX = 20_000;
-const FILES_MAX = 50_000;
 const ASKS_MAX = 9000; // of the 10,000 that Google allows in a day: no new batch after this
 const ASKS_END = 9700; // and no new file after this
 const PIECE = 64 * 1024 * 1024; // what the runner sends in one request
@@ -79,56 +78,38 @@ export async function onTheWay(env, ids) {
   return ids.some((id) => left.has(id));
 }
 
-// Albums from before names were kept: the plans that made them know.
-async function named(env, now) {
-  if (Object.values(now.albums).every((a) => a.name !== undefined)) return now;
-  const plans = await Promise.all(now.jobs.map((j) => readJson(env, planKey(j.id), { albums: [] })));
-  const names = new Map(plans.flatMap(({ value }) => value.albums.map((a) => [a.key, a.name])));
-  const fill = (all) => Object.fromEntries(Object.entries(all).map(([key, a]) => [key, { ...a, name: a.name ?? names.get(key) ?? "" }]));
-  return (await updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: fill(old.albums) }))) || { ...now, albums: fill(now.albums) };
+// Albums from before names were kept, and the record of what went where: the older plans know both.
+async function settled(env, now) {
+  if (now.went && Object.values(now.albums).every((a) => a.name !== undefined)) return now;
+  const read = await Promise.all(now.jobs.map(async (j) => [j.id, (await readJson(env, planKey(j.id), { albums: [] })).value.albums]));
+  const plans = new Map(read);
+  const names = new Map(read.flatMap(([, albums]) => albums.map((a) => [a.key, a.name])));
+  const settle = (old) => {
+    const albums = Object.fromEntries(Object.entries(old.albums).map(([key, a]) => [key, { ...a, name: a.name ?? names.get(key) ?? "" }]));
+    return { ...old, albums, went: old.went || recordOf(old, plans) };
+  };
+  return (await updateJson(env, JOBS, EMPTY, settle)) || settle(now);
 }
-const nameOf = (a) => (a.id && a.name) || "";
+
+// The albums that the owner can add to, the last used first.
+function albumsOf({ albums, went }) {
+  const rows = Map.groupBy(Object.values(went), (w) => w.album);
+  const about = ([key, { name }]) => ({ key, name, n: (rows.get(key) || []).reduce((n, w) => n + w.n, 0), at: Math.max(0, ...(rows.get(key) || []).map((w) => w.at)) });
+  return Object.entries(albums).filter(([, a]) => a.id && a.name).map(about).sort((a, b) => b.at - a.at || a.name.localeCompare(b.name, "en", { numeric: true }));
+}
 
 export async function listPhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return json({ jobs: [] });
-  const now = await named(env, await book(env));
-  const albums = [...new Set(Object.values(now.albums).map(nameOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums, asks: asksOf(now), of: ASKS_MAX });
-}
-
-function readPlan(body) {
-  const folder = validId(body.folder || "") ? body.folder : "";
-  const albums = (Array.isArray(body.albums) ? body.albums : []).map((a) => ({
-    key: `${validId(a.folder || "") ? a.folder : folder}|${cleanText(a.key || "", 200)}`,
-    name: cleanText(a.name || "", 400).trim(),
-    own: a.own === true,
-    files: [...new Set(Array.isArray(a.files) ? a.files : [])].filter((id) => typeof id === "string" && validId(id)),
-  })).filter((a) => a.files.length);
-  const total = albums.reduce((n, a) => n + a.files.length, 0);
-  if (!folder || !total || total > FILES_MAX || albums.some((a) => !a.name || a.files.length > ALBUM_MAX)) return null;
-  return { folder, name: cleanText(body.name || "", 200), albums, total };
-}
-
-// An album that the owner named: the one of that name that is there already, else a new one, whatever
-// folder the files come from. Two albums of the plan with one name become one.
-function aim(plan, { albums }) {
-  const same = (name) => Object.entries(albums).find(([, a]) => nameOf(a).toLowerCase() === name.toLowerCase());
-  const merged = new Map();
-  for (const { key, name, own, files } of plan.albums) {
-    const there = own && same(name);
-    const at = there ? there[0] : own ? `=${name}` : key;
-    const album = merged.get(at) || { key: at, name: there ? there[1].name : name, files: [] };
-    merged.set(at, { ...album, files: [...new Set([...album.files, ...files])] });
-  }
-  const made = [...merged.values()];
-  return { ...plan, albums: made, total: made.reduce((n, a) => n + a.files.length, 0) };
+  const now = await settled(env, await book(env));
+  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums: albumsOf(now), went: Object.values(now.went), asks: asksOf(now), of: ASKS_MAX });
 }
 
 export async function startPhotoJob(request, env, ctx) {
   if (!env.MEDIA_BUCKET) return json({ error: "this needs the media bucket", code: "off" }, 503);
   const asked = readPlan(await request.json().catch(() => ({})));
-  const plan = asked && aim(asked, await named(env, await book(env)));
-  if (!plan || plan.albums.some((a) => a.files.length > ALBUM_MAX)) return json({ error: `name a folder and 1 to ${FILES_MAX} files in albums of up to ${ALBUM_MAX}` }, 400);
+  const plan = asked && aim(asked, (await settled(env, await book(env))).albums);
+  if (asked && !plan) return json({ error: "that album is not there any more. Reload the page and choose again", code: "album" }, 409);
+  if (!plan || !fits(plan)) return json({ error: `name a folder and 1 to ${FILES_MAX} files in albums of up to ${ALBUM_MAX}` }, 400);
   const id = `gp-${crypto.randomUUID().slice(0, 8)}`;
   await env.MEDIA_BUCKET.put(planKey(id), JSON.stringify({ albums: plan.albums }));
   const job = { id, folder: plan.folder, name: plan.name, status: "running", startedAt: Date.now(), movedAt: Date.now(), albums: plan.albums.length, total: plan.total, album: 0, at: 0, sent: 0, had: 0, failed: {}, fails: [] };
@@ -245,14 +226,16 @@ async function store(env, album, rows, count) {
   try {
     const made = await makeItems(env, id, rows.filter((f) => f.token), count);
     const had = [...made.had, ...rows.filter((f) => f.item && !f.token).map((f) => [f, f.item])];
-    const lost = await addItems(env, id, had, count);
+    const { lost, fresh } = await addItems(env, id, had, count);
     // The owner deleted these in Google Photos. They do not come back by themselves.
     const deleted = lost.map((f) => [f.id, "deleted"]);
-    return { sent: made.done, had: had.length - deleted.length, fails: [...made.failed.map((f) => [f.id, "refused"]), ...deleted] };
+    const old = new Set([...had.map(([f]) => f), ...made.failed]);
+    const into = [...rows.filter((f) => !old.has(f)), ...fresh].map((f) => f.id);
+    return { into, sent: made.done, had: had.length - deleted.length, fails: [...made.failed.map((f) => [f.id, "refused"]), ...deleted] };
   } catch (error) {
     // The owner deleted the album: the next try makes a new one.
     if (error.code === "refused" && (await albumGone(env, id, count))) {
-      await updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: Object.fromEntries(Object.entries(old.albums).filter(([key]) => key !== album.key)) }), 8);
+      await updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: Object.fromEntries(Object.entries(old.albums).filter(([key]) => key !== album.key)), ...(old.went && { went: forgetAlbum(old.went, album.key) }) }), 8);
       throw Object.assign(error, { code: "away" });
     }
     throw error;
@@ -273,7 +256,7 @@ export async function storePhotos(request, env, ctx, id) {
   if (!rows) return json({ error: "this is not the whole batch" }, 400);
   const count = { n: 0 };
   const good = rows.filter(canGo);
-  let result = { sent: 0, had: 0, fails: [] };
+  let result = { into: [], sent: 0, had: 0, fails: [] };
   try {
     if (good.length) result = await store(env, album, good, count);
   } catch (error) {
@@ -284,6 +267,7 @@ export async function storePhotos(request, env, ctx, id) {
   const after = await change(env, id, (j, all) => {
     if (body.place !== placeOf(j)) return false;
     spend(all, j, body, count.n);
+    record(all, album, result.into, j.folder);
     moveOn(j, { ...result, fails, files: rows.length }, albums);
   });
   if (after?.status === "done") appLog(env, ctx, { area: "photos", message: `job ${id} is done: ${after.sent} sent, ${after.had} were there, ${after.total - after.sent - after.had} failed` });

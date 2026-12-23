@@ -98,7 +98,11 @@
 .b3-send.is-off .b3-dupe-picture { opacity: 0.3; }
 .b3-send-mark { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); }
 .b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
-.b3-send-into { display: grid; width: min(100%, 420px); gap: var(--space-4); }
+.b3-dupes .b3-tree-row { padding-block: var(--space-4); }
+.b3-send-into { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.b3-send-into .d3-input { flex: 0 1 340px; min-width: 0; }
+.b3-send-into select { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--color-text); font: 400 16px/24px var(--font-sans); text-overflow: ellipsis; cursor: pointer; }
+.b3-send-into option { background: var(--color-surface-raised); color: var(--color-text); }
 .b3-send-into p { display: flex; align-items: center; gap: var(--space-8); margin: 0; }
 .b3-send-into p .ico3 { flex: none; width: 14px; height: 14px; }
 .b3-dupe .b3-send-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

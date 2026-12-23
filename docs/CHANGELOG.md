@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Google Photos: choose the album, and see what went where
+
+- Each part of a send has a list of the albums that Arukura made, with "New album" on top. Before, there was a text field behind a small button, and a name decided between an old and a new album. Two albums of one name could not be told apart, and a new one of an old name was not possible.
+- The album is chosen by its key now. When it is not there any more, the server refuses, because photos in the wrong album cannot be taken back by the app.
+- The album that a folder went into last time is chosen already.
+- "What went where" lists each album with its folders, the number of files and the day. The list of jobs keeps 30, so this record is kept apart from them, and it stays when an album is deleted. It was made once from the older jobs.
+
 ## 2026-12-23 — The fill-in dialog of Google Photos helps now
 
 - The picture in the dialog was broken: it asked for a size that the server does not have. The fixture server took any size, so nobody saw it. It is as strict as the real one now.

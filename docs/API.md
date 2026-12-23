@@ -304,12 +304,13 @@ Google, which comes back through `/api/admin/auth/callback` to
 `/admin/settings?photos=on|cancelled|late|account|part|failed`. `DELETE /api/admin/photos`
 forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
 
-`GET /api/admin/photos/jobs` returns `{jobs, albums, asks, of}`: the last 30 jobs, newest first, the
-names of the albums that the app made, and how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
+`GET /api/admin/photos/jobs` returns `{jobs, albums, went, asks, of}`: the last 30 jobs, newest first, the
+albums that the app made as `{key, name, n, at}`, the last used first, which folder went into which album as
+`{folder, album, name, n, at, gone?}` (`n` counts each file once), and how many requests of today's limit are used. A job has `status` (`running`, `waiting`,
 `stopped`, `done`), `trouble`, `total`, `sent`, `had` and `failed: {code: n}`. `POST` starts one:
-`{folder, name, albums: [{key, name, files: [fileId]}]}`, up to 50,000 files, 20,000 in an album.
-An album can name its own `folder`. With `own: true` the owner chose the name: the files go into the album of that name if the app made one, else into a new one.
-409 while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
+`{folder, name, albums: [{to, name, files: [fileId], folders?, from?}]}`, up to 50,000 files, 20,000 in an album.
+`to` is the key of an album from the list, or `""` for a new one called `name`. `folders` names the folders that the files come
+from, and `from` says which one for each file. 409 `album` when that album is not there any more, and 409 `busy` while another one runs. `POST …/jobs/:id/stop` and `/continue`. For the runner:
 `GET …/:id/next`, `POST …/:id/open` `{size, mime}`, `POST …/:id/store` `{place, files}`
 (409 when that batch is stored already) and `POST …/:id/end` `{trouble?}`. Each also takes `run` and
 `asks`, the requests to Google since that run began, so a repeated call counts once. `open` and `store` answer

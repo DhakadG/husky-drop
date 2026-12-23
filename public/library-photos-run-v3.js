@@ -47,7 +47,8 @@ function hold(next) {
 }
 const readRuns = async () => hold(await api("/api/admin/photos/jobs"));
 
-export const albumNames = () => known?.albums || []; // the ones this app made
+export const theirAlbums = () => known?.albums || []; // the ones this app made
+export const went = () => known?.went || [];
 
 export function openRuns(again) {
   redraw = again;
@@ -87,14 +88,24 @@ export async function writeDates(edits) {
   return "";
 }
 
-async function start(folder, name, albums, open) {
+// "“Goa” and 2 new albums"
+export function whereTo(albums) {
+  const old = [...new Set(albums.filter((a) => a.to).map((a) => a.name))];
+  const fresh = new Set(albums.filter((a) => !a.to).map((a) => a.name.toLowerCase())).size;
+  const named = old.length > 3 ? [`${old.length} albums of before`] : old.map((name) => `“${name}”`);
+  const all = [...named, ...(fresh ? [fresh === 1 ? `the new album “${albums.find((a) => !a.to).name}”` : `${fresh} new albums`] : [])];
+  return all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : all[0];
+}
+
+async function start({ folder, name, open, parcel, sent }, albums) {
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   $("send-title").textContent = `Send ${count(n, "item")} to Google Photos?`;
   const bare = open ? ` ${count(open, "photo")} ${open === 1 ? "has" : "have"} details that are not written yet, and would go without them.` : "";
-  $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.${bare}`;
+  $("send-body").textContent = `They go into ${whereTo(albums)}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.${bare}`;
   if (!(await confirmDialog($("send-box")))) return;
   try {
-    hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map((a) => ({ ...a.at, name: a.name, own: a.own, files: a.files.map((f) => f.id) })) }));
+    hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map(parcel) }));
+    sent();
     const [job] = known.jobs;
     if (job.trouble) toast(TROUBLE[job.trouble] || "The job did not start.", { kind: "error" });
     else toast("Started. You can close this page, it goes on by itself.");
@@ -107,15 +118,15 @@ const connection = () => Object.assign(h("a", "c-button is-primary is-s", i3("im
 const more = (icon, text) => h("p", "t-body-small", i3(icon), " ", text);
 const busyWith = () => (isDating() ? "Dates are being written into Drive. You can send when that is done." : "One folder is sent at a time. You can start this one when the other is done.");
 const everSent = () => known.jobs.some((j) => j.sent);
-export function startButtons(folder, name, albums, { tooLarge, open }) {
+export function startButtons(albums, tooLarge, job) {
   if (!known || !link) return [];
   if (!link.on || link.problem) return [h("div", "b3-acts", connection())];
   if (isBusy()) return [more("hourglass", busyWith())];
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
   const first = n > TRIAL && !everSent();
-  const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums, open), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
-  const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL), open), i3("upload"), `Try ${TRIAL} first`)] : [];
+  const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(job, albums), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
+  const trial = first ? [button("c-button is-primary is-s", () => void start(job, sample(albums, TRIAL)), i3("upload"), `Try ${TRIAL} first`)] : [];
   return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again, also when you delete it there.")] : [])];
 }
 
