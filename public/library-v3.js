@@ -509,6 +509,6 @@ whenIndexed(() => {
   if (!viewing()) viewerPage();
 });
 
-whenSignedOut(() => location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.search })}`));
+whenSignedOut(() => location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.search + location.hash })}`));
 show();
 api("/api/library/home").then(rail, (error) => console.warn("The side bar stays short.", error.message));

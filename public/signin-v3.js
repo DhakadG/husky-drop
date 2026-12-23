@@ -25,12 +25,17 @@ function kept(key, value) {
 }
 
 // The place on the board that an address belongs to: the longest one that fits.
-export function placeOf(path) {
-  const fits = PLACES.filter(([to]) => path === to || path.startsWith(`${to}/`) || path.startsWith(`${to}?`));
+export function placeOf(address) {
+  const [path] = address.split(/[?#]/);
+  const fits = PLACES.filter(([to]) => path === to || path.startsWith(`${to}/`));
   return fits.sort((a, b) => b[0].length - a[0].length)[0]?.[0] || "/admin";
 }
 // Only the owner's own pages, never another site. The server checks it again.
-export const ownPage = (path) => (/^\/(admin|library)(?=[/?]|$)/.test(path || "") && !/[\\\s]|\/\//.test(path.split("?")[0]) ? path : "");
+export function ownPage(path) {
+  const text = String(path || "").slice(0, 600);
+  const url = text.startsWith("/") && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
+  return url?.host === "here.invalid" && /^\/(admin|library)(?=\/|$)/.test(url.pathname) && !url.pathname.includes("//") ? url.pathname + url.search + url.hash : "";
+}
 export const greeting = (hour) => (hour < 4 || hour >= 22 ? "Late train?" : hour < 12 ? "Good morning." : hour < 17 ? "Good afternoon." : "Good evening.");
 export const countdown = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 // A drop or album address that a guest pasted here by mistake, on this site only.
@@ -191,9 +196,12 @@ function net() {
 function comeBack() {
   const q = new URLSearchParams(location.search);
   const reason = q.get("adminSigninError") || (q.has("ended") ? "ended" : "");
-  here.next = ownPage(q.get("next")) || (location.pathname === "/admin" ? "" : location.pathname);
-  for (const key of ["adminSigninError", "ended", "next"]) q.delete(key);
-  history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}`);
+  const next = ownPage(q.get("next"));
+  if (q.has("shared")) $("stay-short").checked = true; // chosen before the way through Google
+  for (const key of ["adminSigninError", "ended", "next", "shared"]) q.delete(key);
+  const at = `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`;
+  here.next = next || (location.pathname === "/admin" ? "" : at);
+  history.replaceState(null, "", at);
   if (!reason) return;
   if (reason === "ended") return notice("info", "clock", "Your ticket ran out. Sign in to go on where you were.");
   const other = /unauthorized/.test(reason);
@@ -203,7 +211,7 @@ function comeBack() {
 
 export function askSignIn(onIn, ended) {
   signal("stop", READY);
-  if (ended) here.next = location.pathname + location.search;
+  if (ended) here.next = location.pathname + location.search + location.hash;
   else comeBack();
   const last = kept("a3-went");
   here.picked = here.next ? placeOf(here.next) : PLACES.some(([to]) => to === last) ? last : "/admin";

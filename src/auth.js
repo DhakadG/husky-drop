@@ -196,7 +196,8 @@ export async function adminCookie(env, shared) {
 // Where to go after the sign-in: only pages of the owner, never another site.
 export function ownerPage(path) {
   const text = String(path || "").slice(0, 600);
-  return /^\/(admin|library)(?=[/?]|$)/.test(text) && !/[\\\s]|\/\//.test(text.split("?")[0]) ? text : "";
+  const url = text.startsWith("/") && URL.canParse(text, "https://here.invalid") ? new URL(text, "https://here.invalid") : null; // ".." goes before the check
+  return url?.host === "here.invalid" && /^\/(admin|library)(?=\/|$)/.test(url.pathname) && !url.pathname.includes("//") ? url.pathname + url.search + url.hash : "";
 }
 
 export async function mintAdminSession(env, ttl = ADMIN_SESSION_TTL) {
@@ -257,7 +258,7 @@ export async function adminAuthCallback(request, env, url) {
 
 function redirectAdminWithError(url, message, state) {
   const next = ownerPage(state?.next);
-  const q = new URLSearchParams({ ...(state?.ui === 2 ? { ui: 2 } : {}), ...(next ? { next } : {}), adminSigninError: message });
+  const q = new URLSearchParams({ ...(state?.ui === 2 ? { ui: 2 } : {}), ...(next ? { next } : {}), ...(state?.shared ? { shared: 1 } : {}), adminSigninError: message });
   return Response.redirect(`${url.origin}/admin?${q.toString()}`, 302);
 }
 

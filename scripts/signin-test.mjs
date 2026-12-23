@@ -6,13 +6,13 @@ globalThis.matchMedia = () => ({ matches: true });
 const { countdown, greeting, guestPage, ownPage, placeOf } = await import("../public/signin-v3.js");
 const { adminAuthCallback, adminAuthLogin, adminCookie, ownerPage, signPayload, verifyAdminSession } = await import("../src/auth.js");
 
-const good = ["/library", "/library/folder/a?ui=3", "/library/photos?group=a//b", "/admin", "/admin/people?ui=3"];
-const bad = ["", null, "//evil.example", "/library//evil.example", "https://evil.example/library", "/\\evil.example", "/admin\\..", "/administrator", "/d/abc", "javascript:alert(1)"];
+const good = ["/library", "/library/folder/a?ui=3", "/library/photos?group=a//b", "/admin", "/admin/people?ui=3", "/admin/create/share?ui=3#drop:trip"];
+const bad = ["", null, "//evil.example", "/library//evil.example", "https://evil.example/library", "/\\evil.example", "/admin\\..", "/administrator", "/library/%2e%2e/s/trip", "/admin/../s/trip", "admin", "/d/abc", "javascript:alert(1)"];
 for (const check of [ownPage, ownerPage]) {
   assert.deepEqual(good.map(check), good, "the owner's own pages must stay");
   assert.deepEqual(bad.map(check), bad.map(() => ""), "nothing else may be a return address");
 }
-assert.deepEqual(["/library/videos", "/admin", "/admin/shares/x", "/admin/create"].map(placeOf), ["/library", "/admin", "/admin/shares", "/admin"]);
+assert.deepEqual(["/library/videos", "/admin", "/admin/shares/x", "/admin/create", "/library#x", "/library?ui=3"].map(placeOf), ["/library", "/admin", "/admin/shares", "/admin", "/library", "/library"]);
 assert.equal(guestPage("https://a.example/s/trip?x=1", "https://a.example"), "/s/trip?x=1");
 assert.equal(guestPage(" /d/trip ", "https://a.example"), "/d/trip");
 for (const link of ["https://b.example/s/trip", "/admin", "trip", "http://"]) assert.equal(guestPage(link, "https://a.example"), "", link);
@@ -50,7 +50,8 @@ assert.equal((await adminAuthCallback(null, env, new URL(`https://a.example/?${n
 const spoiled = await signIn({ next: "/library" }, "x");
 assert.ok(spoiled[0].includes("adminSigninError") && !spoiled[1], "a state that was not signed here lets nobody in");
 email = "someone@example.com";
-const other = await signIn({ next: "/library" });
+const other = await signIn({ next: "/library", shared: 1 });
+assert.ok(other[0].includes("shared=1"), "a shared device stays one after a wrong account");
 assert.ok(/unauthorized/.test(other[0]) && other[0].includes("next=%2Flibrary") && !other[1]);
 
 const html = fs.readFileSync("public/admin-v3.html", "utf8");
