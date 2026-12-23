@@ -176,8 +176,8 @@ are `library-arrange-v3.js` with `src/share-arrange.js`; `share-order-v3.js` sor
 The index of the whole Drive is read each night (`src/library-index.js`). In between `src/library-changes.js` follows Drive's own list of changes, asked by
 `library-index-v3.js` each minute while the page is open; the page of changes is `library-changes-v3.js` with `library-changes-data-v3.js`. **A picture that fails is never proof that a file was deleted.**
 Duplicates are `library-duplicates-v3.js` with
-`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-player-v3.js` lets the albums' player (`share-preview.js`, `share-viewer-video.js`, styles in `player.css`) play them: what that code needs from its page is in `share-urls.js`, so it never loads `share.js`. `library-viewer-v3.js` shows one photo or video
-(`?item=` in the address); it shares the look of the guest viewer, not its engine. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
+`library-duplicates-data-v3.js` and `src/library-duplicates.js`, which asks Drive again before it trashes a copy. `library-copies-v3.js` adds our 720p copies to the rows of videos (`src/library-videos.js`). `library-player-v3.js` lets the albums' player (`share-preview.js`, `share-viewer-video.js`, styles in `player.css`) play them: what that code needs from its page is in `share-urls.js`, so it never loads `share.js`. `library-viewer-v3.js` opens one photo or video
+(`?item=` in the address) in the albums' viewer, with the bars and Info of `library-frame-v3.js`: `page.frame` in `share-urls.js` names the frame, and styles that both pages need are in `viewer.css`. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
 the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 
 `/admin` serves `admin-v3.html` (an `/admin/...` address without a v3 screen, such as `/admin/activity`, sends itself to `?ui=2`): `admin-v3.js` (sign-in, shell, polling, live

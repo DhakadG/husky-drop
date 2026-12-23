@@ -9,7 +9,7 @@ import { rotateCurrentMedia, resetCurrentRotation, saveViewerMotion } from "./sh
 import { rotationFor, updateAssetLadder, syncAssetLadderVisibility } from "./share-viewer-assets.js";
 import { SHORTCUTS, GUIDE_SECTIONS } from "./share-viewer-video.js";
 import { toggleFileInfo, setFileInfoOpen } from "./share-viewer-info.js";
-import { mountStripSizeControl } from "./share-viewer-strip.js";
+import { mountStripSizeControl, syncStrip } from "./share-viewer-strip.js";
 
 // Viewer panels and chrome: motion, guide, fullscreen, filmstrip toggle,
 // mobile dock/sheet, toolbar registration.
@@ -95,6 +95,7 @@ export function toggleFilmstrip() {
   const root = vs.pswp?.element;
   if (!root) return;
   const hidden = root.classList.toggle("pswp-filmstrip-hidden");
+  if (!hidden) syncStrip(vs.pswp.currIndex); // it did not move while it was away
   vs.viewerChromeMetrics.refresh();
   syncMobileViewerActions();
   trackEvent("filmstrip_toggle", hidden ? "hidden" : "visible");

@@ -48,6 +48,16 @@ export function mountStrip(instance, bar) {
   syncStripActive();
 }
 
+// Draws the thumbnails again from this one on.
+export function fillStrip(from = 0) {
+  if (!vs.strip || vs.strip.destroyed) return;
+  const row = vs.strip.wrapperEl;
+  [...row.children].slice(from).forEach((el) => el.remove());
+  row.append(...lightboxItems.slice(from).map((f, i) => stripSlide(f, from + i)));
+  applyStripScale(vs.pswp.element, true);
+  syncStripActive();
+}
+
 export function stopFilmstripPropagation(host) {
   // These listeners are installed after Swiper, so Swiper receives the event
   // first and PhotoSwipe's parent gesture/zoom handlers do not receive it.
@@ -131,7 +141,7 @@ export function stripSlide(f, i) {
     img.alt = "";
     if (vs.v3) img.onerror = () => img.remove(); // a plain tile, not a broken picture
     el.appendChild(img);
-  } else {
+  } else if (!isVideo) { // a video has its play mark
     const span = document.createElement("span");
     span.textContent = iconFor(f.mime);
     el.appendChild(span);
@@ -144,15 +154,13 @@ export function stripSlide(f, i) {
 
 export function syncStripActive() {
   if (!vs.strip) return;
-  vs.strip.slides.forEach((el) => {
-    el.classList.toggle("active", Number(el.dataset.i) === vs.pswp?.currIndex);
-  });
+  vs.strip.wrapperEl.querySelector(".active")?.classList.remove("active");
+  vs.strip.wrapperEl.children[vs.pswp?.currIndex]?.classList.add("active");
 }
 
 export function syncStrip(index) {
   if (!vs.strip) return;
-  vs.strip.update();
-  vs.strip.slideTo(index, 0, false);
+  // No update() here: it measures every thumbnail, and only a new size or new files need that.
   requestAnimationFrame(() => centerStripSlide(index));
   syncStripActive();
 }

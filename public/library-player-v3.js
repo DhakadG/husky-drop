@@ -5,13 +5,14 @@ import { isVideo, thumb } from "./library-data-v3.js";
 import { installHoverPreview, stopHoverPreview, videoWarmLease } from "./share-preview.js";
 import { page } from "./share-urls.js";
 
+const HEAVY_BYTES = 50 * 1024 * 1024; // as in src/share-previews.js: from here on the original loads when asked
 window.shareTrekker = { track() {} }; // the owner's own visits are not counted
 
 export function playable(f, tile = null) {
   const id = encodeURIComponent(f.id);
   const pic = f.thumb || f.pic ? thumb(f) : "";
   return {
-    id: f.id, name: f.name, mime: f.mime, size: f.size, w: f.w, h: f.h, row: f, _el: tile,
+    id: f.id, name: f.name, mime: f.mime, size: f.size, w: f.w, h: f.h, row: f, _el: tile, heavy: f.size >= HEAVY_BYTES,
     thumb: pic, thumbs: pic ? { base: pic, mid: pic, max: `${pic}/max` } : null,
     dl: `/api/library/file/${id}`, dlExpiresAt: Infinity,
     preview: f.copy ? `/api/library/video/${id}/${f.copy}` : "", previewExpiresAt: Infinity,
