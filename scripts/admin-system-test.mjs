@@ -1,6 +1,6 @@
 // The v3 System pages: what a job row says, which button it gets, and how log pages join.
 import assert from "node:assert/strict";
-import { albums, failedRows, lead, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
+import { albums, failedRows, howMany, lead, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
 import { readFileSync } from "node:fs";
 import { albumRows, between, busyLine, byArea, failedJobs, isBusy, jobName, jobRows, joinLog, logText, outcome, pageRows, pretty, runRows, unreadOf } from "../public/admin-jobs-data-v3.js";
 
@@ -83,6 +83,9 @@ assert.deepEqual(albumRows(told).rows.map((x) => x.status.split(" · ")[1]), ["n
 assert.deepEqual([busyLine(told), busyLine(base())], ["1 job running", "Nothing is running"]);
 
 // ---- Video previews ----
+const has = { data: { totals: { videos: 80 } }, folders: [{ folderId: "a", videos: 9, ready: 2 }, { folderId: "b", videos: 5, ready: 5 }] };
+assert.deepEqual([{ fileIds: ["x"] }, { folderIds: ["a", "b"] }, {}].map((body) => howMany(body, has)), [1, 7, 80], "one video again does not start all that wait");
+assert.equal(howMany({}, { data: null }), 40);
 globalThis.fmtBytes ??= (n) => `${n} B`; // a page script in the browser
 const dir = (folderId, parentId, name, [videos, ready, bad = 0]) => ({ slug: "a", label: "Album", folderId, parentId, name, videos, ready, failed: bad, pending: videos - ready - bad });
 const dirs = [dir("r", null, "Root", [0, 0]), dir("x", "r", "Day 1", [3, 3]), dir("y", "r", "Day 2", [4, 1, 1]), dir("z", "y", "Night", [2, 0, 2])];

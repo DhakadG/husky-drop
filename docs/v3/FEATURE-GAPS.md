@@ -167,8 +167,8 @@ The library did not ask for those copies. It gets the same list now.
 | W-269 | Activity: sessions view grouped by day | works | Days with their number of visitors. | done |
 | W-270 | Activity: session card (expand / collapse) | works | One card per person and day; it stays open over a refresh. | done |
 | W-272 | Activity: timeline rows inside a card | works | Every line with its time, device, place and message. | done |
-| W-274 | Activity: table view (when, who, what, where, detail, device) | partly | Device and details stand under the name. | done |
-| W-275 | Activity: per-person view | partly | Opens, files, views, downloads, errors and devices stand under the name in the list, with the full numbers on the profile. | done |
+| W-274 | Activity: table view (when, who, what, where, detail, device) | partly | Device and details stand under the name, on a desktop. | done |
+| W-275 | Activity: per-person view | partly | Opens, files, views, downloads, errors and devices stand under the name in the list on a desktop, with the full numbers on the profile. | done |
 | W-279 | People: search and sort header | works | Last seen, sent, viewed, errors. | done |
 | W-280 | People: summary strip | works | Under the list. | done |
 | W-284 | People: person card grid | partly | The same line, with a Blocked mark. | done |
