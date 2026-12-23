@@ -91,7 +91,7 @@ export async function listPhotoJobs(env) {
 function readPlan(body) {
   const folder = validId(body.folder || "") ? body.folder : "";
   const albums = (Array.isArray(body.albums) ? body.albums : []).map((a) => ({
-    key: `${folder}|${cleanText(a.key || "", 200)}`,
+    key: `${validId(a.folder || "") ? a.folder : folder}|${cleanText(a.key || "", 200)}`,
     name: cleanText(a.name || "", 400).trim(),
     own: a.own === true,
     files: [...new Set(Array.isArray(a.files) ? a.files : [])].filter((id) => typeof id === "string" && validId(id)),

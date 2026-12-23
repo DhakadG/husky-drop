@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Several folders go to Google Photos together
+
+The page listed top folders only, one at a time. It is now a tree with a search field, and any number of folders and subfolders can be ticked. They go into one album, one for each folder or one for each camera. A file that two of them hold goes once.
+
+One album over several folders has the name of the folder they are all in, or of the first one. It goes by that name, so it is added to when it is there already.
+
 ## 2026-12-23 — The owner chooses the Google Photos album
 
 An album was always named after its folder. *Album* on the review page now takes any name, and offers the albums that Arukura made before. A folder can so be added to the album of a trip, and folders that belong together end in one album.

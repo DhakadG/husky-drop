@@ -76,3 +76,12 @@ export function opened(view, key, items, draw, cls = "b3-send-tiles") {
   }, `Show more of ${items.length.toLocaleString("en")}`)];
 }
 export const look = (view, key) => view.open.set(key, view.open.get(key) || TILES_AT_ONCE);
+
+// The page is drawn again after each choice and while a job runs. The keyboard
+// stays on the same control: by its file or album, else by its words.
+export function focused(box) {
+  const at = box.contains(document.activeElement) && document.activeElement;
+  if (!at) return () => {};
+  const same = (el) => (at.dataset.file ? el.dataset.file === at.dataset.file : !el.dataset.file && el.ariaLabel === at.ariaLabel && el.textContent === at.textContent && el.value === at.value);
+  return () => [...box.querySelectorAll(at.localName)].find(same)?.focus({ preventScroll: true }); // the caret of a text field goes to the end
+}

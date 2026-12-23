@@ -99,5 +99,5 @@ export function notGoing(view, sorted) {
   const rows = Object.keys(OUT).filter((why) => sorted.out[why].length).map((why) => reason(view, why, sorted));
   if (mine.length) rows.unshift(group(line("close", "Left out by you", `${count(mine.length, "file")} · press one to put it back`, lookButton(view, "out mine", "what you left out")), opened(view, "out mine", mine, (f) => tile(view, f, "out mine", true))));
   const n = mine.length + Object.values(sorted.out).reduce((sum, files) => sum + files.length, 0);
-  return n ? [section("Not going", `${count(n, "file")} of this folder ${n === 1 ? "stays" : "stay"} out, and this is why.`, ...rows)] : [];
+  return n ? [section("Not going", `${count(n, "file")} ${n === 1 ? "stays" : "stay"} out, and this is why.`, ...rows)] : [];
 }

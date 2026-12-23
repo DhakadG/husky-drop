@@ -40,6 +40,15 @@ assert.deepEqual(of("folder"), [["Asha", 3], ["Ben", 3], ["Trip", 1]], "loose fi
 assert.deepEqual(of("camera"), [["Trip · Phone A", 1], ["Trip · other cameras", 6]]);
 assert.deepEqual(ids(dateless(files)), ["a2j"], "Drive says nothing about the date of a video, so it is not counted");
 assert.equal(bytes(files.slice(0, 0)), 0);
+// Several folders at once: also one inside another, each file once.
+const two = ["ben", "deep", "asha"];
+const both = sortOut(data, two);
+assert.deepEqual([ids(both.files), ids(both.out.copies)], [["a1", "a2j", "big", "linked", "nosum1", "nosum2"], []]);
+const over = (by, roots = two) => albums(data, roots, sortOut(data, roots).files, by).map((a) => [a.name, a.files.length, a.at.folder, a.at.key, a.own]);
+assert.deepEqual(over("folder"), [["Ben", 3, "ben", "", false], ["Asha", 2, "asha", "", false], ["Day 1", 1, "deep", "", false]], "each keeps the album it has when it is sent alone");
+assert.deepEqual(over("one"), [["Ben and 2 more", 6, "ben", "", true]]);
+assert.deepEqual(over("one", ["asha", "ben"]), [["Trip", 6, "asha", "", true]], "folders of one trip are called after it");
+assert.deepEqual(over("folder", ["trip"]).map((a) => a.slice(2)), [["trip", "asha", false], ["trip", "ben", false], ["trip", "", false]], "one folder as before");
 
 const some = [
   file("s", "x", { name: "Screenshot_2026.png" }), file("w", "x", { name: "IMG-20260502-WA0004.jpg", w: 900, h: 900 }),
