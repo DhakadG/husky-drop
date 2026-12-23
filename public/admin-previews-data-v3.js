@@ -78,7 +78,7 @@ export function liveView(live, now = Date.now()) {
     title: total ? `${seen.toLocaleString()} of ${total.toLocaleString()}` : "Starting",
     done: total ? Math.min(1, seen / total) : 0,
     facts: [min && (min < 90 ? `About ${min} min left` : `About ${Math.round(min / 60)} h left`), rate(live, now), plural(Object.keys(live.runners || {}).length || 1, "runner"), smaller(live.bytesIn, live.bytesOut), skipped && `${skipped} failed`].filter(Boolean).join(" · "),
-    now: Object.entries(live.workers || {}).sort().map(([id, w]) => ({ id, name: w.name, stage: STAGES[w.stage] || STAGES.transcoding, done: (w.percent || 0) / 100, size: [fmtBytes(w.size || 0), w.speed, w.fps && `${w.fps} fps`].filter(Boolean).join(" · ") })),
+    now: Object.entries(live.workers || {}).sort().map(([id, w]) => ({ id, name: w.name, stage: STAGES[w.stage] || STAGES.transcoding, done: (w.percent || 0) / 100, size: [fmtBytes(w.size || 0), w.speed, w.fps && `${w.fps}\u00a0fps`].filter(Boolean).join(" · ") })),
   };
 }
 

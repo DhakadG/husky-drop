@@ -292,7 +292,9 @@ body.share3::after { content: none; }
   .g3-favs { margin-left: 0; }
   .g3-favword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .share3 .g3-head { column-gap: 6px; }
-  .share3 .g3-play { width: 44px; margin-left: 0; padding: 0; gap: 0; font-size: 0; }
+  .share3 .g3-play:not(.g3-offline-btn) { width: 44px; margin-left: 0; padding: 0; gap: 0; font-size: 0; }
+  .share3 .g3-offline-btn { flex: 0 1 auto; min-width: 44px; margin-left: 0; }
+  .g3-offline-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .share3.has-favs .g3-view { width: 44px; padding: 0; gap: 0; font-size: 0; } /* the word stays for screen readers; three buttons fit one row */
 }
 

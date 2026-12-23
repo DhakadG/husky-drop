@@ -5,7 +5,8 @@ import { face } from "./admin-faces-v3.js";
 
 // People > Activity: the filters above the list, the numbers of what they
 // leave, and one card per person and day. The flat list is in admin-people-v3.js.
-export const tools = { ...NO_FILTER, days: 3, sort: "newest", as: "visits" };
+const DAYS = 3;
+export const tools = { ...NO_FILTER, days: DAYS, sort: "newest", as: "visits" };
 const open = new Set(); // cards the owner opened; a redraw keeps them open
 const MOST = 100; // lines in one card
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
@@ -54,6 +55,9 @@ function press(box, attr, value) {
 export function showTools() {
   for (const key of ["person", "link", "days", "sort"]) $(`act-${key}`).value = String(tools[key]);
   $("act-clear").hidden = !filtering();
+  // On a phone the lists are folded away: the button says how many are set.
+  const set = [tools.person, tools.link, tools.days !== DAYS].filter(Boolean).length;
+  $("act-more").lastChild.textContent = set ? `Filters · ${set}` : "Filters";
   press($("act-as"), "as", tools.as);
 }
 
@@ -71,8 +75,9 @@ export function wireTools(changed, refresh) {
   $("act-clear").addEventListener("click", () => {
     Object.assign(tools, { chip: "all", person: "", link: "" });
     changed();
-    $("act-person").focus();
+    $($("act-more").offsetParent ? "act-more" : "act-person").focus();
   });
+  $("act-more").addEventListener("click", (event) => event.currentTarget.setAttribute("aria-expanded", String(event.currentTarget.ariaExpanded !== "true")));
   $("act-refresh").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -136,7 +141,7 @@ export function activityPanel(events, ctx, { table, none, pathOf }) {
 export function deviceItem(d) {
   const facts = d.facts.map(([icon, label, value]) => h("div", "", h("dt", "", i3(icon), label), h("dd", "", value)));
   const risks = d.risks.map((text) => h("span", "p3-risk t-caption", i3("alert"), text));
-  return h("li", "", h("div", "p3-device-head", i3("smartphone"), h("div", "", h("b", "t-label", d.title), h("small", "", [d.browser, plural(d.visits, "visit"), d.last && `last ${ago(d.last)}`].filter(Boolean).join(" · "))), ...risks), ...(facts.length ? [h("dl", "", ...facts)] : []));
+  return h("li", "", h("div", "p3-device-head", i3("smartphone"), h("div", "", h("b", "t-label", d.title), h("small", "", [d.browser, plural(d.visits, "visit"), d.last && `last ${ago(d.last)}`].filter(Boolean).join(" · "))), h("span", "p3-risks", ...risks)), ...(facts.length ? [h("dl", "", ...facts)] : []));
 }
 
 export function usedItem(x, of) {

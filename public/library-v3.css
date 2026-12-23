@@ -12,7 +12,7 @@
 .b3-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); position: relative; z-index: 1; }
 .b3-app .c-library-rail { position: sticky; top: 0; height: 100dvh; min-height: 0; overflow-y: auto; }
 .b3-app .c-rail-sublink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b3-app .c-library-tab-bar, .b3-bar .d3-brand, .b3-to-find, .b3-cancel { display: none; }
+.b3-app .c-library-tab-bar, .b3-bar .d3-brand, .b3-cancel { display: none; }
 .b3-bar { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; }
 .b3-bar { position: sticky; top: 0; z-index: 4; margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-32)) 0; padding: var(--space-12) var(--space-32); background: var(--color-bg); transition: translate 260ms var(--ease-shared), box-shadow 260ms; }
 .b3-bar.is-stuck { box-shadow: 0 1px 0 var(--color-border); }
@@ -176,15 +176,14 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-app { display: block; }
   .b3-app .c-library-rail { display: none; }
   .b3-app .c-library-tab-bar { display: flex; position: fixed; inset: auto 0 0; z-index: 2; width: auto; }
-  .b3-bar { gap: 0; } /* five buttons of 44px beside the name */
+  .b3-bar { gap: 0; } /* four buttons of 44px beside the name */
   .b3-bar .d3-brand { --mark: 28px; display: flex; gap: 8px; }
   .b3-bar .d3-brand .t-label { font-size: 15px; }
   .b3-bar:has(#bar-month:not(:empty)) .d3-brand .t-label { display: none; } /* room for the month */
   .b3-find { display: none; }
-  .b3-to-find { display: inline-flex; }
   #filters { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
   /* The search page: the box takes the bar, and the list lies on the page. */
-  [data-at="search"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #filters, #view, #refresh), [data-at="found"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #view, #refresh) { display: none; }
+  [data-at="search"] .b3-bar :is(.d3-brand, .b3-gap, #filters, #view, #refresh), [data-at="found"] .b3-bar :is(.d3-brand, .b3-gap, #view, #refresh) { display: none; }
   :is([data-at="search"], [data-at="found"]) .b3-find { display: flex; flex: 1; min-width: 0; }
   .b3-bar > :is(button, a) { flex: none; }
   :is([data-at="search"], [data-at="found"]) .b3-cancel { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); text-decoration: none; }

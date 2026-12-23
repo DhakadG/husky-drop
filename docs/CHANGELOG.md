@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A design check of the new screens
+
+Sixteen screens were judged from pictures of sample data. What scored low is changed:
+
+- **Activity on a phone** showed one guest under six rows of filters. The kinds are now one row that scrolls, and the four lists open with "Filters", which says how many are set. On a desktop everything is on one line.
+- **To Google Photos:** the way back is above the title, and the button to connect or start is beside the choice of albums.
+- **People:** the line under a name has room, and "Blocked" is a mark beside the name, on phones too. A guest known only by the device was never marked.
+- **Smaller things:** numbers use the full width on Jobs and Video previews, bars and device facts line up, the folder picker names both ways to choose, the Info panel closes with an arrow, "Save offline" has its words on a phone, and the library on a phone has one search button.
+- The line beside the name on a drop page is hidden when the link does not open. The page says why.
+
 ## 2026-12-23 — The last small gaps
 
 31 rows of `docs/v3/FEATURE-GAPS.md`. Three stay open: W-234, W-290 and W-336.
@@ -13,7 +23,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - **Video previews** show what the previews weigh, what was asked for, previews without a video, the speed of a run and what it just finished. The failed videos of one run can be tried again together.
 - **Image archive:** photos per kind, the largest ones, what is done before in each folder, the settings of a job and a link to its log.
 - **People:** a line under each name with opens, files, downloads, errors, devices and place, or Blocked. In Activity it is the device and the details.
-- **Guests:** the drop page says beside the name whether it is live, paused or offline. A wrong password shakes the card of an album again.
+- **Guests:** the drop page says beside the name whether it is live or offline. A wrong password shakes the card of an album again, unless the device asks for less motion.
 
 ## 2026-12-23 — What the code review found
 

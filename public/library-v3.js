@@ -442,7 +442,7 @@ new ResizeObserver(([entry]) => {
   if (width === wide) return;
   wide = width;
   layout(size);
-  if (now?.loaded) trail(now.head);
+  if (now?.loaded && now.head) trail(now.head);
 }).observe($("title").closest("main"));
 
 // ---- The rail ----

@@ -135,7 +135,7 @@ function fillInfo() {
   if (file.heavy && canDecodeOriginal(file)) acts.push(button("c-button is-secondary", "", () => void vs.viewerAssets?.ensureFull(file, { force: true }), i3("image"), "Show full quality"));
   if (f.link) acts.push(inDrive(f));
   const list = h("dl", "c-viewer-info-list", ...infoRows(f, index.data).map(([label, value]) => h("div", "c-viewer-info-row", h("dt", "t-caption", label), h("dd", "t-body-small", value))));
-  ui.panel.replaceChildren(h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"), button("vw3-icon", "Close info", toggleInfo, i3("close"))),
+  ui.panel.replaceChildren(h("div", "c-viewer-info-head", h("h2", "c-viewer-info-title t-heading", "Info"), button("vw3-icon", "Close info", toggleInfo, i3(matchMedia("(max-width: 767px)").matches ? "close" : "chevron-right"))),
     list, ...acts);
   void addCamera(list, file);
 }
