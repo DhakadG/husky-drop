@@ -177,7 +177,9 @@ await recovers("follow");
   assert.equal(line({}, true)[1], "Checking Google Drive");
   assert.match(line({ checked: { at, error: { code: "slow" } } })[2], /slow down.*2 min ago/);
   assert.match(line({ checked: { at: 0, error: {} } }, false, false)[2], /^You’re offline\.$/);
-  assert.equal(line({ status: { ...status, next: { files: 1, phase: "files" } } })[1], "Not finished yet", "a read under way is not up to date");
+  const next = { files: 1, phase: "files" };
+  assert.equal(line({ status: { ...status, next } })[1], "Everything is up to date", "changes are followed while a whole read is open");
+  assert.equal(line({ status: { live: null, next } })[1], "Not finished yet");
   assert.equal(line({ state: "reading", status: { ...status, next: { files: 1, phase: "files" } } }, true)[1], "Reading your whole Drive");
 }
 
