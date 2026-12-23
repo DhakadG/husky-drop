@@ -1,11 +1,15 @@
 // Loads the index of the whole Drive into the page, has it read again, and follows what changes in Drive.
 import { api } from "./admin-api-v3.js";
 import { changes, headline } from "./library-changes-data-v3.js";
-import { withCopies } from "./library-copies-v3.js";
+import { newerCopies, savedCopies, withCopies } from "./library-copies-v3.js";
+import { save, saved, savedPages } from "./library-saved-v3.js";
 import { buildIndex, withPeople } from "./library-search-data-v3.js";
 
 // state: "off" (not asked for yet), "loading", "reading" (Drive is being read) or "ready".
-export const index = { state: "off", status: { live: null, next: null }, data: null, error: null, news: "" }; // `news`: what changed in Drive while the page was open
+// `sure` is the data once the server has answered. Until then `data` can be what this browser
+// kept from last time: fine to look at, not to say which copies can go.
+let old = false;
+export const index = { state: "off", status: { live: null, next: null }, data: null, get sure() { return old ? null : this.data; }, error: null, news: "" }; // `news`: what changed in Drive while the page was open
 let run = "";
 let pages = [];
 let drawn = ""; // what `data` was made of
@@ -16,11 +20,13 @@ const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
 const back = new Map(); // put back from this page, and when
+const remember = () => index.status.live && save("status", { ...index.status, gone: [...gone.keys()] });
 export function hide(ids, yes) {
   for (const id of ids) {
     (yes ? gone : back).set(id, Date.now());
     (yes ? back : gone).delete(id);
   }
+  remember();
   if (index.data) build(index.status.skip);
 }
 export function setPeople(list) {
@@ -31,6 +37,7 @@ export function setPeople(list) {
 // What stays out of the timeline, as the server just saved it.
 export function setRules(hidden) {
   index.status.hidden = hidden;
+  remember();
   drawn = "";
   if (index.data) build(index.status.skip);
   changed();
@@ -58,20 +65,35 @@ function set(now) {
   changed();
 }
 
+const drawnOf = (read, hidden) => [read.run, read.pages, ...gone.keys(), JSON.stringify(hidden)].join();
+
 async function loadPages({ live, next, skip, hidden, gone: lately = [] }, asked) {
   // The server knows what was in the trash when we asked. A file put back in Drive shows again.
   for (const [id, at] of gone) if (at < asked) gone.delete(id);
   for (const id of lately) if (!(back.get(id) >= asked)) gone.set(id, gone.get(id) || 0);
   const read = live || next;
   if (!read) return;
-  const state = [read.run, read.pages, ...gone.keys(), JSON.stringify(hidden)].join();
-  if (state === drawn) return; // tens of thousands of rows: sorted only when something changed
+  const state = drawnOf(read, hidden);
+  const more = pages.length && (await newerCopies(pages.flatMap((page) => page.files)));
+  if (state === drawn && !more) return; // tens of thousands of rows: sorted only when something changed
   const kept = read.run === run ? pages : [];
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
-  const more = await Promise.all(missing);
-  await withCopies(more.flatMap((page) => page.files));
-  [run, pages, drawn] = [read.run, [...kept, ...more], state];
+  const added = await Promise.all(missing);
+  await withCopies(added.flatMap((page) => page.files));
+  [run, pages, drawn] = [read.run, [...kept, ...added], state];
   build(skip);
+}
+
+// The library as this browser saw it last, while the server is still thinking.
+async function openSaved() {
+  const status = await saved("status");
+  const all = status?.live && (await savedPages(status.live));
+  if (!all) return;
+  await savedCopies(all.flatMap((page) => page.files));
+  for (const id of status.gone) gone.set(id, 0);
+  index.status = status;
+  [run, pages, drawn, old] = [status.live.run, all, drawnOf(status.live, status.hidden), true];
+  build(status.skip);
 }
 
 // The files as the read before this one found them, for the page of changes. What was followed after it is a change.
@@ -84,11 +106,12 @@ export async function readBefore() {
   return before.data;
 }
 
-async function take(ask) {
-  const asked = Date.now();
+async function take(ask, asked = Date.now()) {
   const status = await ask;
   index.status = status;
   await loadPages(status, asked);
+  old = false;
+  remember();
   return status;
 }
 
@@ -117,9 +140,14 @@ export const readDrive = () => (index.state === "reading" ? null : guard("readin
 // The first visit to search or the timeline starts the first read.
 export async function openIndex() {
   if (!people) readPeople().catch(console.error);
-  if (index.state !== "off" && !(index.error && !index.data)) return;
+  if (index.state !== "off" && !(index.error && !index.sure)) return;
+  index.state = "loading";
+  const asked = Date.now(); // what goes to the trash from here on is news to that answer
+  const answer = api("/api/library/index");
+  answer.catch(() => {}); // told below
+  if (!index.data) await openSaved().catch((error) => console.warn("The library's last state did not open.", error.message));
   await guard("loading", async () => {
-    await take(api("/api/library/index")).catch((error) => {
+    await take(answer, asked).catch((error) => {
       if (error.code !== "replaced") throw error;
       return take(api("/api/library/index")); // a newer read finished in between
     });
@@ -134,7 +162,9 @@ const EVERY_MS = 60_000;
 let asking = false;
 
 async function askDrive(was = index.data) {
+  const unsure = old;
   const status = await take(api("/api/library/index/changes", "POST"));
+  if (unsure) set({ error: null }); // the first answer had failed
   if (status.read) return readDrive();
   if (status.more) return askDrive(was);
   if (index.data === was) return;
