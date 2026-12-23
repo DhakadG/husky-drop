@@ -4,6 +4,7 @@ import { crumbs, current, lightboxItems, meta } from "./share-state.js";
 import { trackEvent } from "./share-beacon.js";
 import { ensureFreshDownload } from "./share-download.js";
 import { createMusic } from "./share-music-v3.js";
+import { leave } from "./motion-v3.js";
 import { h, i3 } from "./share-tools-v3.js";
 import { slideAfter, total, unseen } from "./share-viewer-parts-v3.js";
 import { loadNextPage } from "./share.js";
@@ -374,8 +375,7 @@ function close() {
   music?.stop().catch(() => {});
   held?.release().catch(() => {});
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  root.close();
-  root.remove();
+  leave(root, { opacity: 0 }); // still open meanwhile: a closed dialog is not shown
   done(queue[at]);
 }
 

@@ -109,7 +109,6 @@ html:has(.land4) { scroll-behavior: smooth; background: var(--st-yellow, #ffcb05
 .l4-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0; cursor: pointer; list-style: none; }
 .l4-faq summary::-webkit-details-marker { display: none; }
 .l4-faq h3 { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; }
-.l4-faq summary .ico3 { transition: transform 200ms cubic-bezier(.23, 1, .32, 1); }
 .l4-faq [open] summary .ico3 { transform: rotate(180deg); }
 .l4-faq p { max-width: 36em; padding: 0 40px 22px 0; color: var(--color-text-2); }
 .l4-faq summary:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: 4px; }
