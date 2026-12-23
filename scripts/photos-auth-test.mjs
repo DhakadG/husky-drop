@@ -62,6 +62,8 @@ await assert.rejects(photosToken({ ...env, ADMIN_TOKEN: "other" }), { code: "exp
 await photosCallback(env, page({ code: "c", state })); // connected again: the short token is asked anew
 google.refresh = 400;
 assert.equal((await status()).problem, "expired");
+const full = { ...env, MEDIA_BUCKET: { ...env.MEDIA_BUCKET, put: async () => Promise.reject(new Error("R2 is away")) } };
+assert.match((await photosCallback(full, page({ code: "c", state }))).headers.get("location"), /photos=failed$/, "back to Settings, not an error page");
 
 await photosDisconnect(env);
 assert.equal((await status()).on, false);
