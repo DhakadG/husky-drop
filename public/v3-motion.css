@@ -22,8 +22,8 @@
   /* What is pressed gives way at once and comes back with a small bounce; components name `scale` in their own `transition`. Photo tiles are left out: their place is measured while they are under the finger. */
   :where(button, summary, [role="button"]) { transition: scale var(--dur-release) var(--ease-press); }
   a.a3-pill, a.a3-fact, .c-rail-user-link, a.d3-brand, .g-dl, .d3-eye { transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press); }
-  :is(button, summary, a.a3-pill, a.a3-fact, .c-rail-user-link, a.d3-brand, .g-dl, a.c-button, a.c-icon-button, a.c-filter-chip, a.c-folder-card, .c-rail-link, .c-rail-sublink, .c-library-tab-bar a, .c-tab-bar a):not(.c-photo-tile, .c-viewer-thumb):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active)) { --dur-release: var(--dur-press); scale: 0.96; }
-  :is(summary, .c-menu__item, .c-folder-card, .c-rail-link, .c-rail-sublink, .c-log-line):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active)) { scale: 0.985; } /* wide things move as many pixels as small ones */
+  :where(:is(button, summary, a.a3-pill, a.a3-fact, .c-rail-user-link, a.d3-brand, .g-dl, a.c-button, a.c-icon-button, a.c-filter-chip, a.c-folder-card, .c-rail-link, .c-rail-sublink, .c-library-tab-bar a, .c-tab-bar a):not(.c-photo-tile, .c-viewer-thumb):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active))) { --dur-release: var(--dur-press); scale: 0.96; }
+  :where(:is(summary, .c-menu__item, .c-folder-card, .c-rail-link, .c-rail-sublink, .c-log-line):active:not(:disabled, [aria-disabled="true"], :has(:is(button, a):active))) { scale: 0.985; } /* wide things move as many pixels as small ones */
   .c-icon-button:active:not(:disabled, [aria-disabled="true"]), .vw3-icon:active:not(:disabled) { scale: 0.88; }
   button:focus[aria-pressed="true"] > .ico3 { animation: v3-pop 340ms var(--spring-shared); } /* only the one just pressed */
 
