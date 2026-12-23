@@ -22,6 +22,7 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
+import { colourTags, filters, fitsAsIs, planCopy } from "./lib/video-plan.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -38,8 +39,6 @@ const trigger = process.env.GITHUB_EVENT_NAME === "workflow_dispatch" ? "manual"
 
 // Maximum preview size allowed by Cloudflare Worker request body (ceiling is 90 MB)
 const MAX_PREVIEW_BYTES = 88 * 1024 * 1024;
-// Target ceiling for duration-based bitrate budgeting (safe 78 MB margin)
-const BUDGET_PREVIEW_BYTES = 78 * 1024 * 1024;
 
 // Cloudflare Free Tier has 1,000 KV writes/day. Batching 25 items per KV report
 // allows processing 4,000+ files with only ~160 KV writes total.
@@ -132,7 +131,7 @@ async function probeVideo(filePath) {
       "ffprobe",
       [
         "-v", "error",
-        "-show_entries", "format=duration,size,bit_rate:stream=width,height,codec_name,codec_type,r_frame_rate,bit_rate:stream_tags=rotate",
+        "-show_entries", "format=duration,size,bit_rate:stream=width,height,codec_name,codec_type,pix_fmt,color_transfer,r_frame_rate,bit_rate:stream_tags=rotate",
         "-of", "json",
         filePath,
       ],
@@ -150,7 +149,7 @@ async function probeVideo(filePath) {
     const bitrate = Number(info.format?.bit_rate) || 0;
     const rotation = Number(videoStream?.tags?.rotate) || 0;
 
-    return {
+    const probe = {
       duration,
       width,
       height,
@@ -159,16 +158,10 @@ async function probeVideo(filePath) {
       hasAudio,
       bitrate,
       rotation,
-      isCompliant:
-        videoCodec === "h264" &&
-        (!hasAudio || ["aac", "mp3"].includes(audioCodec)) &&
-        width > 0 && width <= 1280 &&
-        height > 0 && height <= 720 &&
-        bitrate > 0 && bitrate <= 2_600_000 &&
-        // A long recording at a compliant bitrate still remuxes to far more
-        // than the upload limit; those go through the budgeted transcode.
-        (!duration || (duration * bitrate) / 8 <= BUDGET_PREVIEW_BYTES),
+      pixels: videoStream?.pix_fmt || "",
+      transfer: videoStream?.color_transfer || "",
     };
+    return { ...probe, isCompliant: fitsAsIs(probe) };
   } catch {
     return {
       duration: 0,
@@ -193,7 +186,7 @@ function transcodeVideo(input, output, probe, onProgress, { silent = false } = {
   // the retry path for audio we cannot decode or resample.
   const dropAudio = silent || probe.hasAudio === false;
 
-  // Fast remux: if original is already 720p or smaller, H.264 + AAC, and fits budget,
+  // Fast remux: if the original is H.264 + AAC, 1080p or smaller, and fits the budget,
   // skip CPU-intensive re-encoding and just remux with +faststart!
   if (probe.isCompliant) {
     const remuxArgs = [
@@ -216,61 +209,24 @@ function transcodeVideo(input, output, probe, onProgress, { silent = false } = {
     });
   }
 
-  // Calculate dynamic bitrate based on duration so long clips NEVER exceed the 90 MB ceiling:
-  // targetBps = (BUDGET_BYTES * 8) / durationSec
-  let maxVideoBps = 2_400_000;
-  let audioBps = 96_000;
-  let audioBitrateStr = "96k";
-  let crf = "26";
-
-  if (duration > 0) {
-    const totalTargetBps = Math.floor((BUDGET_PREVIEW_BYTES * 8) / duration);
-    if (totalTargetBps < 2_500_000) {
-      if (totalTargetBps < 120_000) {
-        // Very long video (> 75 mins)
-        audioBps = 32_000;
-        audioBitrateStr = "32k";
-        maxVideoBps = Math.max(40_000, totalTargetBps - audioBps);
-        crf = "32";
-      } else if (totalTargetBps < 300_000) {
-        // Long video (30-75 mins)
-        audioBps = 48_000;
-        audioBitrateStr = "48k";
-        maxVideoBps = Math.max(70_000, totalTargetBps - audioBps);
-        crf = "30";
-      } else {
-        // Medium video (5-30 mins)
-        audioBps = 64_000;
-        audioBitrateStr = "64k";
-        maxVideoBps = Math.max(120_000, totalTargetBps - audioBps);
-        crf = "28";
-      }
-    }
-  }
-
-  const maxrateStr = `${Math.round(maxVideoBps / 1000)}k`;
-  const bufsizeStr = `${Math.round((maxVideoBps * 2) / 1000)}k`;
-
-  // Scale filter: ensures 720p maximum width and strictly even dimensions (required by libx264 yuv420p)
-  const vf = "scale='min(1280,iw)':-2:force_original_aspect_ratio=decrease,pad='ceil(iw/2)*2':'ceil(ih/2)*2'";
-
+  const plan = planCopy(duration);
   const args = [
     "-y", "-hide_banner", "-nostats",
     "-progress", "pipe:1",
     "-i", input,
-    "-vf", vf,
+    "-vf", filters(plan.side, probe.transfer),
     "-c:v", "libx264",
-    "-preset", "veryfast",
-    "-crf", crf,
-    "-maxrate", maxrateStr,
-    "-bufsize", bufsizeStr,
-    "-pix_fmt", "yuv420p",
+    "-preset", "fast",
+    "-crf", String(plan.crf),
+    "-maxrate", `${Math.round(plan.video / 1000)}k`,
+    "-bufsize", `${Math.round(plan.video / 500)}k`,
+    ...colourTags(probe.transfer),
     // Six workers share four vCPUs; letting each x264 grab every core just makes
     // them fight. ponytail: fixed at 2, revisit if runners get bigger.
     "-threads", "2",
     ...(dropAudio
       ? ["-an"]
-      : ["-c:a", "aac", "-b:a", audioBitrateStr, "-ac", "2", "-ar", "48000"]),
+      : ["-c:a", "aac", "-b:a", `${plan.audio / 1000}k`, "-ac", "2", "-ar", "48000"]),
     "-movflags", "+faststart",
     "-map_metadata", "-1",
     output,
@@ -374,7 +330,7 @@ async function transcodeOne(file, dir, slot) {
   } catch (error) {
     // Audio is the usual reason ffmpeg refuses a file: no stream at all, a
     // channel layout it will not resample, or a codec it cannot decode. A
-    // silent 720p preview beats no preview, so try once more without it.
+    // silent preview beats no preview, so try once more without it.
     if (probe.hasAudio === false) throw error;
     console.log(`retry [w${slot}] ${file.name}: dropping audio after ${error.message.slice(0, 90)}`);
     reportStage("transcoding", { percent: 10, speed: "1.0x" });

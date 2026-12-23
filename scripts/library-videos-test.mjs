@@ -30,7 +30,7 @@ const closed = await Promise.all(["videos", "video/a/Copya1"].map((path) => work
 assert.deepEqual(closed.map((r) => r.status), [401, 401], "only the owner");
 
 const known = await (await call("videos")).json();
-assert.deepEqual(known, { copies: { a: ["Copy_a-1", 5000, 1280, 720] }, failed: ["bad"], asked: [] });
+assert.deepEqual(known, { copies: { a: ["Copy_a-1", 5000, 1280, 720, 1] }, failed: ["bad"], asked: [] }, "1: a copy of the old kind, whatever its size");
 
 const part = await call("video/a/Copya1", { headers: { range: "bytes=4-5" } });
 assert.deepEqual([part.status, part.headers.get("content-range"), ranges], [206, "bytes 4-5/9", ["bytes=4-5"]], "seeking asks for a part");
@@ -52,7 +52,7 @@ assert.equal((await call("videos", { body: { files: [{ id: "x", mime: "image/png
 assert.equal((await call("videos", { body: { files: [{ id: "far", name: "far.mov", size: 5, mime: "video/quicktime" }, { id: "bad", name: "b", size: 1, mime: "video/mp4" }] } })).status, 202);
 await call("videos", { body: { files: [{ id: "far", name: "far.mov", size: 5, mime: "video/quicktime" }] } });
 const { pending } = await (await listPendingPreviews(new Request("https://x/?cached=1"), env)).json();
-assert.deepEqual(pending.map((f) => f.id).sort(), ["bad", "far"], "once each, and a failed one gets another chance");
+assert.deepEqual(pending.map((f) => f.id), ["bad", "far", "a"], "once each; a failed one gets another chance; an old copy comes last");
 assert.equal(pending.find((f) => f.id === "far").size, 5);
 const later = join([video("far")], await (await call("videos")).json())[0];
 assert.equal(tileState(later), "preparing");

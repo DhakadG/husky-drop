@@ -1,6 +1,6 @@
 // Low-res video previews. Originals stay untouched; a GitHub Actions job
 // (.github/workflows/transcode-previews.yml) pulls videos that have no
-// preview yet, runs ffmpeg, and PUTs a 720p MP4 back here. The worker stores
+// preview yet, runs ffmpeg, and PUTs an MP4 (1080p at most) back here. The worker stores
 // it in a private "_previews" folder under DRIVE_PARENT_ID (never inside a
 // shared folder, so folder-level "anyone with link" grants never reach it).
 //
@@ -25,6 +25,11 @@ const FOLDER_NAME = "_previews";
 const MAX_PREVIEW_BYTES = 90 * 1024 * 1024; // Workers request-body ceiling with margin
 const MAX_TRIES = 3;
 const RUNS_KEPT = 20;
+// Which recipe (scripts/lib/video-plan.mjs) made a copy. The first one squeezed every video into
+// 2.4 Mbps, portrait ones at three times the pixels: those are made again, the videos without a
+// copy first. The old copy plays until the new one is there.
+const COPY_VERSION = 2;
+export const isRough = (entry) => !!entry && (entry.v || 1) < COPY_VERSION; // its w and h can be the copy's own, so they say nothing
 // GitHub-hosted Linux runners: 4 vCPU each, 20 concurrent jobs on a public repo.
 const MAX_SHARDS = 20;
 const MAX_RUN_LIMIT = 5000;
@@ -362,14 +367,18 @@ export async function listPendingPreviews(request, env) {
   }
   const tree = await scanShares(env, !cached);
   const byId = new Map(tree.flatMap((node) => node.videos.map((v) => [v.id, v])));
-  const eligible = (id) => !index.files[id] && (index.failed[id]?.tries || 0) < MAX_TRIES;
-  const ordered = [];
-  const push = (v) => v && eligible(v.id) && !ordered.some((o) => o.id === v.id) && ordered.push(v);
+  const eligible = (id) => (index.failed[id]?.tries || 0) < MAX_TRIES;
+  const wantsCopy = new Map();
+  const push = (v) => v && !index.files[v.id] && eligible(v.id) && !wantsCopy.has(v.id) && wantsCopy.set(v.id, v);
   const queue = index.queue || {};
   for (const id of queue.fileIds || []) push(byId.get(id));
   for (const v of index.asked) push(v); // from the library: these may be in no share
   for (const node of tree) if ((queue.folderIds || []).includes(node.folderId)) node.videos.forEach(push);
   for (const node of tree) node.videos.forEach(push);
+  // A copy the owner asked for can be of a video that is in no share, so only its id is known.
+  const again = Object.entries(index.files).filter(([id, entry]) => isRough(entry) && eligible(id))
+    .sort(([, a], [, b]) => (b.h || 0) - (a.h || 0)).map(([id]) => byId.get(id) || { id, name: id, size: 0, mime: "video/mp4" });
+  const ordered = [...wantsCopy.values(), ...again];
   const wanted = Math.max(limit, Number(queue.limit) || 0);
   const mine = shards > 1 ? ordered.filter((v) => shardOf(v.id, shards) === shard) : ordered;
   return json({
@@ -500,6 +509,7 @@ function applyPreviewReport(env, ctx, index, b) {
     // the share page can get them.
     index.files[d.id] = {
       id: d.previewId,
+      v: COPY_VERSION,
       size: Number(d.previewSize) || 0,
       at: now,
       ms: Math.max(0, Math.round(Number(d.durationMs) || 0)),
