@@ -24,7 +24,7 @@
   letter-spacing: -0.12px;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--dur-fast), opacity var(--dur-fast);
+  transition: color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-tabs [role="tab"]::before {

@@ -140,6 +140,7 @@ export function fillMenu(button, items) {
   }));
   const at = button.getBoundingClientRect();
   const height = menu.childElementCount * 36 + 14;
+  menu.style.transformOrigin = at.bottom + 4 + height > innerHeight ? "bottom right" : "top right";
   menu.style.left = `${Math.max(8, at.right - 220)}px`;
   menu.style.top = `${at.bottom + 4 + height > innerHeight ? Math.max(8, at.top - 4 - height) : at.bottom + 4}px`;
 }

@@ -1,3 +1,5 @@
+import { leave } from "./motion-v3.js";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ICONS = { undo: "pause", error: "alert", done: "check-circle" };
 
@@ -58,7 +60,7 @@ export function toast(message, { kind = "done", action, onAction, ms = 5000 } = 
     if (closed) return;
     closed = true;
     stop();
-    root.remove();
+    leave(root);
   };
   const label = action || (kind === "undo" ? "Undo" : "");
   if (label) {
