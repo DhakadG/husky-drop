@@ -1045,6 +1045,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
 
   if (decodedPath.startsWith("/api/library/thumb/gone")) return sendStatus(response, 404, "Not Found");
   if (decodedPath.startsWith("/api/library/thumb/")) {
+    if (![undefined, "base", "max"].includes(decodedPath.split("/")[6])) return sendStatus(response, 404, "Not Found"); // as src/library.js has it
     const body = thumbSvg(Number(decodedPath.split("/")[4].replace(/\D/g, "")) || 0);
     response.writeHead(200, { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) });
     response.end(body);

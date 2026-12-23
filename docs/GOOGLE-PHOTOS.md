@@ -74,7 +74,8 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 - **The page suggests, the owner decides.** `public/library-photos-suggest-v3.js` looks at the
   name of the file, then at the photos before and after it, then at the folder, and says why.
   When they do not agree it only says so. The day of the last change in Drive is never
-  suggested. Nothing is filled in without a click, and nothing written without a second one.
+  suggested. The camera is suggested when the photos with a name like it agree. The dialog also shows
+  the nearest files, and starts with a guess from them when there is no better date. Nothing is filled in without a click, and nothing written without a second one.
 - **Copies elsewhere:** the owner's exact copies in other folders are written too.
 - **The picture is not touched.** Only what is missing is added; a date that is there is
   never replaced. For each photo the runner compares the picture's data before and after,

@@ -250,11 +250,13 @@
   <form method="dialog">
     <div id="date-photo"></div>
     <p class="t-caption" id="date-name"></p>
+    <p class="t-body-small" id="date-why"></p>
     <div class="d3-field" id="date-when"><label class="t-label" for="date-at">When it was taken, on the clock there</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><input type="datetime-local" id="date-at" step="1" min="1990-01-01T00:00:00" /></div></div>
     <div id="date-camera">
       <div class="d3-field"><label class="t-label" for="date-make">Maker of the camera or phone</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#camera"/></svg><input type="text" id="date-make" maxlength="40" autocomplete="off" /></div></div>
       <div class="d3-field"><label class="t-label" for="date-model">Model</label><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg><input type="text" id="date-model" maxlength="60" autocomplete="off" /></div></div>
     </div>
+    <div id="date-beside"><p class="t-label">Beside it in the folder. Press one to take its details</p><ul id="date-near"></ul></div>
     <div class="b3-filter-acts"><button class="c-button is-ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="c-button is-primary" type="submit" value="ok"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Keep</button></div>
   </form>
 </dialog>

@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The fill-in dialog of Google Photos helps now
+
+- The picture in the dialog was broken: it asked for a size that the server does not have. The fixture server took any size, so nobody saw it. It is as strict as the real one now.
+- The dialog was empty when the photos around were of several days. It now starts with the time of the nearest dated file, and says that this is a guess. Such a guess is never part of "Use suggestions", because that goes on into Drive.
+- The camera is suggested too, when all photos with a name like it agree, or all in the folder. Pictures from messengers and screenshots get none. Maker and model come from the file of a neighbour.
+- Up to four files beside it are shown with their time and camera. A press takes the details of one.
+
 ## 2026-12-23 — Small marks on the photos instead of badges
 
 On small tiles the length badge covered the whole width and was cut off, so 1:05:00 read as 05:00. RAW had a box of 28 px, and "no preview" was a dark column.
