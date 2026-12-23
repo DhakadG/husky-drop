@@ -98,7 +98,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >   starts a targeted share-index job for exactly the ids that changed.
 >
 > Admin (cookie session `hd_admin` OR `Authorization: Bearer ADMIN_TOKEN`):
-> - `POST /api/admin/login` `{token}` - sets HttpOnly cookie (7d); login is
+> - `POST /api/admin/login` `{token, shared?}` - sets HttpOnly cookie (7d; with `shared` until the browser closes, 12 h at most); login is
 >   rate limited 5 / 15 min / IP. `POST /api/admin/logout` clears it.
 > - `GET /api/admin/timeseries?days=30&slug=` - per-day rollups
 >   `{rows:[{day,opens,sessions,files,bytes,shareOpens,downloads,servedBytes}]}`
@@ -401,6 +401,9 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 
 Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
 `disconnected` (503) or `drive` (502).
+
+`GET /api/admin/auth/login?next=<path>&shared=1` signs in with Google and returns to `next`, which may only be
+a page below `/admin` or `/library`. `shared=1` is the short session of `POST /api/admin/login`.
 
 `GET /api/admin/auth/login?ui=2` signs in from the old admin: Google returns the
 owner to `/admin?ui=2` instead of `/admin`, with `adminSigninError` added if sign-in failed.

@@ -185,7 +185,7 @@ Duplicates are `library-duplicates-v3.js` with
 (`?item=` in the address) in the albums' viewer, with the bars and Info of `library-frame-v3.js`: `page.frame` in `share-urls.js` names the frame, and styles that both pages need are in `viewer.css`. `scripts/library-test.mjs` and `scripts/library-search-test.mjs` cover them;
 the folder ID picks the fixture state, and `?fx=` does on search and the timeline.
 
-`/admin` serves `admin-v3.html` (an `/admin/...` address without a v3 screen, such as `/admin/activity`, sends itself to `?ui=2`): `admin-v3.js` (sign-in, shell, polling, live
+`/admin` serves `admin-v3.html` (an `/admin/...` address without a v3 screen, such as `/admin/activity`, sends itself to `?ui=2`): `signin-v3.js` (the sign-in: board, ticket, signal), `admin-v3.js` (shell, polling, live
 socket, routes), one module per screen (`admin-home-v3.js` with `admin-live-v3.js`, `admin-drops-v3.js` for the list,
 `admin-drop-v3.js` for one drop, `admin-create-v3.js` for a new one), `admin-shares-v3.js` and `admin-share-v3.js`
 (the shares list and one share; the server side is `src/share-detail.js`),
