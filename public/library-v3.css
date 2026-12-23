@@ -193,6 +193,7 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-sheet-head::before { content: ""; position: absolute; top: -4px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--color-border-strong); }
   .b3-sheet-head h2 { font: 600 18px/24px var(--font-sans); letter-spacing: -.27px; }
   .library3:has(.b3-pick:not([hidden])) #view { display: none; }
+  .b3-sheet button.b3-file { width: 100%; border: 0 solid var(--color-border); border-bottom-width: 1px; background: none; color: inherit; text-align: left; cursor: pointer; }
   .b3-sheet .b3-file { border-bottom: 1px solid var(--color-border); }
   .b3-bar { margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-16)) 0; padding: var(--space-8) var(--space-16); }
   #sizes .c-menu__item { height: 44px; }
