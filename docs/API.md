@@ -296,6 +296,13 @@ under 200,000 characters) for a new photo, or send `photoAt: 0` to remove it.
 and `showLocation` only preset the v3 form for a new share. Changes reach every
 guest after about a minute (KV).
 
+`GET /api/admin/photos` says whether Google Photos is connected: `{on, at, problem, setup}`.
+`problem` is `""`, `api` (the Photos API is off in Google Cloud, `setup` opens the page),
+`expired` (connect again) or `away`. `GET /api/admin/photos/connect` sends the owner to
+Google, which comes back through `/api/admin/auth/callback` to
+`/admin/settings?photos=on|cancelled|late|account|part|failed`. `DELETE /api/admin/photos`
+forgets the token. It is never part of an answer. See [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md).
+
 ### `/api/library/*` (admin session; POST from the same origin only)
 
 The owner's library at `/library`, read live from Drive (`src/library.js`).
