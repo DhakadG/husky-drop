@@ -1,0 +1,106 @@
+// What of a folder would go to Google Photos, in which albums, and why the rest
+// stays out. No DOM. Limits and decisions: docs/GOOGLE-PHOTOS.md.
+import { isVideo, RAW } from "./library-data-v3.js";
+
+const DEEP = 40;
+export const ALBUM_MAX = 20_000;
+const PHOTO_MAX = 200 * 1024 ** 2;
+const VIDEO_MAX = 20 * 1024 ** 3;
+const TAKES = /^(avif|bmp|gif|hei[cf]|ico|jpe?g|png|tiff?|webp|3gp|3g2|asf|avi|divx|m2ts?|m4v|mkv|mmv|mod|mov|mp4|mpe?g|mpg|mts|tod|wmv)$/i;
+const LIVE_MS = 4000;
+const SHORT_MS = 3000;
+
+const stem = (f) => `${f.in}/${f.name.replace(/\.[^.]+$/, "").toLowerCase()}`;
+const ending = (f) => f.name.match(/\.([^.]+)$/)?.[1] || f.mime.split("/")[1] || "";
+const tooLarge = (f) => f.size > (isVideo(f) ? VIDEO_MAX : PHOTO_MAX);
+
+// The first folder below `root` on the way to `id`: "" for root itself, null when it is elsewhere.
+function branchOf(byId, root) {
+  const known = new Map([[root, ""]]);
+  return function branch(id, depth = 0) {
+    if (known.has(id)) return known.get(id);
+    const up = byId.get(id)?.in;
+    const above = up && depth < DEEP ? branch(up, depth + 1) : null;
+    known.set(id, above === "" ? id : above);
+    return known.get(id);
+  };
+}
+
+// The files right in the folder and its subfolders, and those that a shortcut puts there.
+function inside({ all, byId, links = [] }, root) {
+  const branch = branchOf(byId, root);
+  const files = new Map(all.map((f) => [f.id, f]));
+  const found = new Map();
+  const add = (f, folder) => {
+    const under = f ? branch(folder) : null;
+    if (under !== null && !(found.get(f.id)?.under)) found.set(f.id, { ...f, under });
+  };
+  for (const f of all) add(f, f.in);
+  for (const [id, folder] of links) add(files.get(id), folder);
+  return [...found.values()];
+}
+
+// { files, out: { hidden, raw, copies, kind, large }, alone }: every file is in one list only.
+// `alone` counts the RAW files without a photo of the same name.
+export function sortOut(data, root) {
+  const all = inside(data, root);
+  const developed = new Set(all.filter((f) => !RAW.test(f.name) && !isVideo(f)).map(stem));
+  const out = { hidden: [], raw: [], copies: [], kind: [], large: [] };
+  const seen = new Set();
+  const why = (f) => {
+    if (f.hid) return "hidden";
+    if (RAW.test(f.name)) return "raw";
+    if (!TAKES.test(ending(f))) return "kind";
+    if (tooLarge(f)) return "large";
+    const same = `${f.rev}-${f.size}`; // a revision that starts with "m" is no checksum
+    if (!f.rev.startsWith("m") && seen.has(same)) return "copies";
+    seen.add(same);
+    return "";
+  };
+  // A copy in a subfolder says more about who took it than a loose one.
+  const files = all.sort((a, b) => !a.under - !b.under || a.added - b.added).filter((f) => {
+    const reason = why(f);
+    if (reason) out[reason].push(f);
+    return !reason;
+  });
+  return { files, out, alone: out.raw.filter((f) => !developed.has(stem(f))).length };
+}
+
+// ---- What the owner may not want in the gallery. Only offered, never left out by itself ----
+
+const MAYBE = [
+  { id: "screens", icon: "smartphone", name: "Screenshots", fits: (f) => /screen[ _-]?(shot|rec)/i.test(f.name) },
+  { id: "messages", icon: "message", name: "From messengers", fits: (f) => /^(img|vid)-\d{8}-wa\d+|whatsapp|^telegram/i.test(f.name) },
+  { id: "live", icon: "live", name: "Moving part of Live Photos", fits: (f, stills) => isVideo(f) && f.dur > 0 && f.dur <= LIVE_MS && stills.has(stem(f)) },
+  { id: "short", icon: "video", name: "Videos under 3 seconds", fits: (f) => isVideo(f) && f.dur > 0 && f.dur < SHORT_MS },
+  { id: "small", icon: "image", name: "Small pictures, under 1 megapixel", fits: (f) => !isVideo(f) && f.w > 0 && f.w * f.h < 1e6 },
+];
+export function maybes(files) {
+  const stills = new Set(files.filter((f) => !isVideo(f)).map(stem));
+  const groups = Map.groupBy(files, (f) => MAYBE.find((m) => m.fits(f, stills)));
+  return MAYBE.filter((m) => groups.has(m)).map((m) => ({ id: m.id, icon: m.icon, name: m.name, files: groups.get(m) }));
+}
+
+// ---- Albums ----
+
+export function albums({ byId }, root, files, by) {
+  const own = byId.get(root)?.name || "Album";
+  const of = {
+    one: () => ({ key: "", name: own }),
+    folder: (f) => ({ key: f.under, name: f.under ? byId.get(f.under)?.name || own : own }),
+    camera: (f) => ({ key: f.cam || "", name: `${own} · ${f.cam || "other cameras"}` }),
+  }[by];
+  const groups = new Map();
+  for (const f of files) {
+    const { key, name } = of(f);
+    if (!groups.has(key)) groups.set(key, { key, name, files: [] });
+    groups.get(key).files.push(f);
+  }
+  const time = (f) => f.taken || f.at;
+  for (const g of groups.values()) g.files.sort((a, b) => time(a) - time(b));
+  return [...groups.values()].sort((a, b) => !a.key - !b.key || b.files.length - a.files.length);
+}
+
+export const bytes = (files) => files.reduce((n, f) => n + f.size, 0);
+// Photos without a date inside land on the day of the upload. Drive tells no date of a video.
+export const dateless = (files) => files.filter((f) => !isVideo(f) && !f.taken);

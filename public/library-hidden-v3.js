@@ -54,9 +54,10 @@ export async function hidePhotos(files, yes, onDone) {
 let here = null; // the folder on the page
 export function folderButton(head) {
   here = head;
-  $("keep-out").hidden = !head || !index.sure;
+  $("keep-out").hidden = $("to-photos").hidden = !head || !index.sure;
   if ($("keep-out").hidden) return;
   const by = hider(index.sure.byId, rules()).folder(head.id);
+  $("to-photos").href = `${address("photos")}?group=${head.id}`;
   const own = rules().folders[head.id] || "";
   $("keep-out").classList.toggle("is-on", !!by);
   $("keep-out").replaceChildren(i3(by ? "eye-off" : "images"), h("span", "", by ? "Not in timeline" : "In timeline"));
