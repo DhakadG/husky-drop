@@ -138,9 +138,13 @@ async function guard(state, work) {
 export const readDrive = () => (index.state === "reading" ? null : guard("reading", readOn));
 
 // The first visit to search or the timeline starts the first read.
-export async function openIndex() {
+let opening = null;
+export function openIndex() {
   if (!people) readPeople().catch(console.error);
-  if (index.state !== "off" && !(index.error && !index.sure)) return;
+  if (index.state === "off" || (index.error && !index.sure && index.state === "ready")) opening = openNow();
+  return opening;
+}
+async function openNow() {
   index.state = "loading";
   const asked = Date.now(); // what goes to the trash from here on is news to that answer
   const answer = api("/api/library/index");
@@ -161,14 +165,15 @@ export async function openIndex() {
 const EVERY_MS = 60_000;
 let asking = null;
 
-// Says in words what changed.
+// Says in words what changed. null: the server did not ask Drive this time.
 async function askDrive(now, was = index.data) {
   const unsure = old;
   const status = await take(api(`/api/library/index/changes${now}`, "POST"));
   if (unsure) set({ error: null }); // the first answer had failed
   if (status.read) return void readDrive();
   if (status.more) return askDrive(now, was);
-  if (index.data === was) return "";
+  if (status.lost) throw Object.assign(new Error("Drive forgot our place in its changes"), { code: "lost" });
+  if (index.data === was) return status.waited ? null : "";
   const news = headline(changes(was, index.data));
   index.news = news || index.news;
   changed();
@@ -178,7 +183,10 @@ async function askDrive(now, was = index.data) {
 // One at a time. `now` is the owner's own press, which the server lets through sooner.
 export function checkDrive(now = "") {
   asking ??= askDrive(now).then(
-    (news) => (index.checked = { at: Date.now(), error: null, news: news || "" }),
+    (news) => {
+      if (news === null && index.checked.error) return; // still not answered
+      index.checked = { at: Date.now(), error: null, news: news || "" };
+    },
     (error) => {
       console.warn("Drive did not say what changed.", error.message);
       index.checked = { ...index.checked, error, news: "" };

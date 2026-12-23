@@ -37,7 +37,7 @@ globalThis.fetch = async (path, { cache: how } = {}) => {
   asked.push(path);
   const [, run, n] = path.match(/index\/(r\d)\w*\/(\d)$/) || [];
   if (run) return how === "only-if-cached" && !local.has(`${run}/${n}`) ? new Response("", { status: 504 }) : Response.json(PAGES[`${run}/${n}`]);
-  if (/^\/api\/library\/index(\/changes)?$/.test(path)) return (await answer).clone();
+  if (/^\/api\/library\/index(\/changes(\?now=1)?)?$/.test(path)) return (await answer).clone();
   if (path === "/api/library/videos") return Response.json({ copies: {}, failed: [], asked: [] });
   return Response.json({ people: [], files: [] });
 };
@@ -128,6 +128,31 @@ async function recovers(how) {
 }
 await recovers("retry");
 await recovers("follow");
+
+// Pressed while the first answer is on its way: one clean result.
+{
+  const { index, openIndex, checkDrive } = await fresh("press");
+  const go = hold();
+  openIndex();
+  const pressed = openIndex().then(() => checkDrive("?now=1"));
+  go();
+  await pressed;
+  assert.ok(index.sure && !index.checked.error && index.checked.at, "waited for the first answer");
+  // Drive fails, and the answer after that did not ask it again.
+  answer = new Response("{}", { status: 503 });
+  await checkDrive();
+  assert.ok(index.checked.error);
+  answer = Response.json({ ...status, waited: true });
+  await checkDrive("?now=1");
+  assert.ok(index.checked.error, "an answer without asking Drive does not say all is well");
+  answer = Response.json({ ...status, lost: true });
+  await checkDrive("?now=1");
+  assert.equal(index.checked.error.code, "lost");
+  answer = Response.json(status);
+  await checkDrive("?now=1");
+  assert.equal(index.checked.error, null);
+  await tick();
+}
 
 // Something goes to the trash while the answer is on its way: the answer does not know it yet.
 {
