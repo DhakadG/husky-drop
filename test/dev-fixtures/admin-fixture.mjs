@@ -116,7 +116,7 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
-  const handler = rest ? KINDS[rest[1]] : WRITES[path];
+  const handler = rest ? KINDS[rest[1]] : path.startsWith("/api/admin/photos/jobs/") ? controlPhotos : WRITES[path];
   const run = request.method === "GET" && bodies[path] ? null : handler;
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
@@ -202,25 +202,31 @@ const shareRoute = (c) => {
   if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);
   return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });
 };
+function controlPhotos({ fx, path, send }) {
+  const [, id, word] = path.match(/jobs\/([^/]+)\/(\w+)$/) || [];
+  const job = jobsOf(fx).find((j) => j.id === id);
+  if (!job) return send(404, { error: "job not found" });
+  Object.assign(job, { status: word === "stop" ? "stopped" : "running", trouble: "" });
+  return send(200, { jobs: jobsOf(fx) });
+}
 const KINDS = {
   shares: shareRoute,
   links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
-let sending = [];
+const sending = {}; // fixture -> its jobs, once something changed
 const photoJob = (over) => ({ id: "gp-1", folder: "trip", name: "Himachal trip 2026", status: "running", startedAt: back(9), movedAt: back(1), finishedAt: back(1), albums: 2, total: 1204, album: 0, at: 0, sent: 380, had: 12, failed: {}, fails: [], ...over });
 const PHOTO_JOBS = { photosrun: [{}], photoswait: [{ status: "waiting" }], photosdone: [{ status: "done", sent: 1190, failed: { gone: 2 } }, { id: "gp-0", name: "Office offsite", status: "stopped", trouble: "github" }] };
+const jobsOf = (fx) => (sending[fx] ||= (PHOTO_JOBS[fx] || []).map(photoJob));
 let photosOff = null; // the fixture whose Google Photos was disconnected
 const WRITES = {
   "/api/admin/photos/jobs": async ({ request, fx, send }) => {
     if (request.method === "POST") {
       const { name, albums } = await readBody(request);
-      sending = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
+      sending[fx] = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
     }
-    send(200, { jobs: sending.length ? sending : (PHOTO_JOBS[fx] || []).map(photoJob), asks: 0, of: 9000 });
+    send(200, { jobs: jobsOf(fx), asks: 0, of: 9000 });
   },
-  "/api/admin/photos/jobs/gp-1/stop": ({ send }) => send(200, { jobs: (sending = [photoJob({ status: "stopped" })]) }),
-  "/api/admin/photos/jobs/gp-1/continue": ({ send }) => send(200, { jobs: (sending = [photoJob()]) }),
   "/api/admin/photos": ({ fx, send }) => { photosOff = fx; send(200, { on: false }); },
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),

@@ -52,14 +52,15 @@ async function earlier(n) {
 }
 
 // The days of the chosen range that are not here yet. The server gives 14 at a time.
+const missing = () => (guests.oldest && wants() ? Math.round((Date.parse(guests.oldest) - Date.parse(wants())) / 86400_000) : 0);
+let reaching = null; // one at a time; the range may have grown meanwhile
 async function reach() {
-  const missing = guests.oldest && wants() ? Math.round((Date.parse(guests.oldest) - Date.parse(wants())) / 86400_000) : 0;
-  if (missing < 1) return;
-  try {
-    await earlier(Math.min(14, missing));
-  } catch {
-    toast("Couldn’t load earlier days. Try again.", { kind: "error" });
-  }
+  if (reaching) await reaching;
+  if (missing() < 1) return;
+  const from = guests.oldest;
+  reaching ||= earlier(Math.min(14, missing())).catch(() => toast("Couldn’t load earlier days. Try again.", { kind: "error" })).finally(() => (reaching = null));
+  await reaching;
+  if (guests.oldest !== from) await reach();
 }
 
 async function older(button) {
@@ -257,18 +258,18 @@ export function renderPeople(next) {
   paint();
 }
 
-// #activity opens that tab, and #drop:slug or #share:slug what happened with that link.
-function openTab() {
+// /admin/activity and #activity open that tab, and #drop:slug or #share:slug what happened with that link.
+function openTab(first) {
   const wanted = decodeURIComponent(location.hash.slice(1));
   const link = /^(drop|share):./.test(wanted);
   if (link) onlyLink(wanted);
-  if (link || wanted === "activity") tab("activity");
+  if (link || wanted === "activity" || first) tab("activity");
 }
 
-export function openPeople(next, nextGo) {
+export function openPeople(next, nextGo, first) {
   state = next;
   go = nextGo;
-  openTab();
+  openTab(first);
   loadGuests().then(reach).then(paint);
   loadMatches().then(paint); // on its own, so a failure does not hide the guests
 }

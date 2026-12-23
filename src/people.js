@@ -101,6 +101,9 @@ const parsed = (rows) => withVisitor(rows.flatMap((row) => {
 
 const ERRORS = new Set(["clienterror", "drop-client_error", "drop-upload_error", "share-client_error", "share-promise_rejection", "share-zip_failed"]);
 
+// Files that were looked at: one batch of looking has the number in its message.
+const lookedAt = (r) => (r.t === "share-view" ? 1 : r.t === "share-browse" ? Number(/viewed (\d+) file/.exec(r.m || "")?.[1]) || 0 : 0);
+
 // Inside the DO: fold every event of the last `days` into profiles.
 export function buildPeople(sql, days = 90) {
   const ids = identityMap(sql);
@@ -110,7 +113,7 @@ export function buildPeople(sql, days = 90) {
   for (const r of parsed(rows)) {
     const key = personKey(r, ids);
     if (!key) continue;
-    const p = people.get(key) || { key, emails: new Set(), names: new Set(), devices: new Map(), places: new Set(), first: r.at, last: r.at, events: 0, dropOpens: 0, uploads: 0, bytes: 0, shareOpens: 0, views: 0, downloads: 0, errors: 0, links: new Map(), shares: new Map() };
+    const p = people.get(key) || { key, emails: new Set(), names: new Set(), devices: new Map(), places: new Set(), first: r.at, last: r.at, events: 0, dropOpens: 0, uploads: 0, bytes: 0, shareOpens: 0, views: 0, looked: 0, downloads: 0, errors: 0, links: new Map(), shares: new Map() };
     people.set(key, p);
     const email = key.startsWith("email:") ? key.slice(6) : "";
     if (email) p.emails.add(email);
@@ -124,6 +127,7 @@ export function buildPeople(sql, days = 90) {
     if (r.t === "open") p.dropOpens += 1;
     if (r.t === "share-open") p.shareOpens += 1;
     if (r.t === "share-view" || r.t === "share-browse") p.views += 1;
+    p.looked += lookedAt(r);
     if (r.t === "share-dl") p.downloads += 1;
     if (r.t === "file") {
       p.uploads += Number(r.n) || 1;

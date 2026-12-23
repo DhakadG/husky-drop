@@ -192,7 +192,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out"]) $(id).hidden = true;
+  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";

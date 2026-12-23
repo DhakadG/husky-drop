@@ -174,7 +174,8 @@ export const jobName = (x) => (x.of ? `${x.name}: ${x.of}` : x.name);
 export const isBusy = (rows) => rows.some((x) => ["running", "queued"].includes(x.state));
 
 // Several of these answers are a success that did nothing, with the reason next to it.
-export function outcome(d = {}) {
+export function outcome(d = {}, path = "") {
+  if (d.jobs?.some((j) => j.trouble && path.includes(j.id))) return { ok: false, text: "GitHub did not start it. Try again." };
   const no = d.dispatched === false || d.started === false || d.cancelled === false || d.skipped;
   if (no) return { ok: false, text: String(d.reason || d.skipped || "Nothing was started.") };
   if ("changes" in d) return { ok: true, text: d.changes ? `${plural(d.changes, "change")} in Drive, ${plural(d.shares, "share")} affected` : "Nothing changed in Drive" };

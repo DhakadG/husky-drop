@@ -64,6 +64,7 @@ function match(path) {
   if (/^\/admin\/pipelines\/?$/.test(path)) return { view: "jobs" };
   if (/^\/admin\/images\/?$/.test(path)) return { view: "images" };
   if (/^\/admin\/previews\/?$/.test(path)) return { view: "previews" };
+  if (/^\/admin\/activity\/?$/.test(path)) return { view: "people", tab: "activity" };
   if (/^\/admin\/logs\/?$/.test(path)) return { view: "log" };
   if (/^\/admin\/settings\/?$/.test(path)) return { view: "settings" };
   const [, list, slug] = path.match(/^\/admin\/(links|shares|people)(?:\/([^/]+))?\/?$/) || [];
@@ -87,7 +88,7 @@ function show(focus) {
   document.title = `${route.title || VIEWS[route.view].title} · Arukura`;
   if (route.view === "create") openCreate(route.of, () => state.overview?.ownerName || "", () => refresh().catch(() => {}));
   if (route.slug) OPEN[route.view](state, route.slug, redraw, go);
-  if (route.view === "people") openPeople(state, go);
+  if (route.view === "people") openPeople(state, go, route.tab);
   if (route.view === "jobs") openJobs(state, redraw, go);
   if (route.view === "images") openImages();
   if (route.view === "previews") openPreviews();

@@ -1190,6 +1190,7 @@ function installTileSizeControl() {
     localStorage.setItem("lhdb_gallery_scale", String(tileScale));
     applyHoverZoom();
     scheduleLayout();
+    range.dispatchEvent(new Event("sized")); // also after the wheel and the double click
     if (report) trackEvent("layout", label, { control: "tile-size", step: tileScale });
   };
   range.addEventListener("input", () => apply(range.value, true));

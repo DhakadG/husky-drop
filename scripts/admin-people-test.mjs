@@ -52,11 +52,14 @@ write({ t: "start", at: now - 40, s: "other", l: "Other", u: "Mia", si: "up1", d
 write({ t: "file", at: now - 10, s: "trip", l: "Trip", u: "Rahul", si: "up1", n: 86, b: 5 });
 write({ t: "lock", at: now - 5, s: "", d: "d9" });
 write({ t: "lock", at: now - 4, s: "wed", d: "d8" });
+write({ t: "share-browse", at: now - 60, s: "wed", u: "Rahul", d: "d1", m: "viewed 24 file(s), browsed 2 folder(s)" });
+write({ t: "share-view", at: now - 61, s: "wed", u: "Rahul", d: "d1" });
 const people = buildPeople(log);
 assert.equal(withVisitor([{ t: "start", s: "a", si: "1", at: 9, e: "new@x.com" }, { t: "file", s: "a", si: "1", at: 5 }])[1].e, undefined, "an upload is never given to a later visitor");
 assert.equal(feed([{ t: "file", si: "u", s: "t", n: 1, at: 9, k: "a" }, { t: "file", si: "u", s: "t", n: 1, at: 8, k: "b" }]).length, 2, "two guests on one browser stay apart");
 const rahul = people.find((p) => p.key === "device:d1");
 assert.equal(rahul?.uploads, 86, "files count for the device that sent them, not for a second person with the same name");
+assert.deepEqual([rahul.views, rahul.looked], [2, 25], "how often, and how many files");
 assert.equal(people.some((p) => p.key.startsWith("name:")), false);
 assert.equal(personEvents(log, "device:d1").length, 2);
 assert.deepEqual([people.find((p) => p.key === "device:d8").problem.t, people.find((p) => p.key === "device:d9").problem], ["lock", undefined], "a wrong admin token is not a guest's problem with a link");
@@ -137,7 +140,11 @@ assert.deepEqual(byDay.map((d) => [d.day, d.cards.map((c) => c.who)]), [["2026-1
 assert.deepEqual([byDay[1].cards[0].did, byDay[1].cards[0].problems, byDay[0].cards[0].did], ["2 files sent", 1, "7 files viewed · 1 download"]);
 assert.deepEqual(visits(pick(seen, {}), "oldest").map((d) => d.day), ["2026-12-22", "2026-12-23"]);
 assert.equal(visits([{ t: "open", si: "1", s: "t", at: noon }, { t: "open", si: "2", s: "t", at: noon - 1 }])[0].cards.length, 2, "two strangers are two cards");
-assert.equal(sorted(feed(seen), "most")[0].who, "Ben");
+const mostly = [...Array.from({ length: 5 }, (_, i) => ({ t: "share-browse", s: "t", k: "a", u: "Ana", at: noon - i, m: "viewed 1 file(s)" })), { t: "open", s: "t", k: "c", u: "Ana", at: noon - 9 }, { t: "open", s: "t", k: "b", u: "Ben", at: noon - 10 }, { t: "open", s: "t", k: "b", u: "Ben", at: noon - 11 }];
+assert.deepEqual(sorted(feed(mostly), "most").map((r) => r.key), ["a", "b", "c"], "every event counts, and two guests called Ana stay apart");
+const twice = [{ t: "file", s: "t", si: "1", k: "b", n: 3, at: noon }, { t: "file", s: "t", si: "2", k: "b", n: 4, at: noon }, { t: "file", s: "t", si: "1", k: "b", n: 2, at: noon - 1 }];
+assert.equal(totals(pick(twice, {})).files, 9, "two uploads that end together both count");
+assert.deepEqual([pick(twice, { q: "sent 5 files" }).length, pick(twice, { q: "sent 3 files" }).length], [2, 0], "the number on the line is found");
 const laptop = device({ os: "Windows", loc: "Pune, IN", visits: 3, slug: "t", meta: { osVersion: "11", browser: "Chrome", vpn: true, cores: 8, mem: 16 } }, new Map([["share:t", "Trip"]]));
 assert.deepEqual([laptop.title, laptop.browser, laptop.risks, laptop.facts.map((f) => f[2])], ["Windows 11", "Chrome", ["VPN"], ["Pune, IN", "8 cores · 16 GB", "Trip"]]);
 assert.deepEqual([device({}).title, device({}).facts], ["A device", []]);
