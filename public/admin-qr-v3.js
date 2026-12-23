@@ -1,6 +1,6 @@
-import { DROP, linkUrl } from "./admin-actions-v3.js";
+import { DROP, canShare, copyBox, linkUrl, systemShare } from "./admin-actions-v3.js";
 import { posterText } from "./admin-data-v3.js";
-import { $, h, s } from "./admin-dom-v3.js";
+import { $, h, i3, s } from "./admin-dom-v3.js";
 
 // The QR code of a drop or a share: on screen, as a PNG and on an A4 poster.
 
@@ -27,6 +27,7 @@ function drawQr(url, label) {
     ink.fillRect(x * scale, y * scale, scale, scale);
   }
   const svg = s("svg", { viewBox: `0 0 ${side} ${side}`, role: "img", "aria-label": `QR code for ${label}`, "shape-rendering": "crispEdges" }, s("path", { d: `M0 0h${side}v${side}h-${side}z`, fill: "#fff" }), s("path", { d, fill: "#000" }));
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg"); // the saved file needs it, the page does not
   return { svg, png: canvas.toDataURL("image/png") };
 }
 
@@ -48,10 +49,15 @@ export function showQr(link, kind = DROP) {
   const { svg, png } = drawQr(url, link.label);
   $("qr-title").textContent = link.label;
   $("qr-code").replaceChildren(svg);
-  $("qr-url").textContent = url.replace(/^https?:\/\//, "");
+  const open = Object.assign(h("a", "c-button is-secondary", i3("external"), "Open"), { href: url, target: "_blank", rel: "noopener" });
+  const send = h("button", "c-button is-secondary", i3("share"), "Send");
+  send.type = "button";
+  send.addEventListener("click", () => systemShare(link, kind));
+  $("qr-link").replaceChildren(copyBox(url), open, ...(canShare() ? [send] : []));
   $("qr-pin-row").hidden = !link.hasPin;
   $("qr-pin").value = link.pin || "";
   Object.assign($("qr-save"), { href: png, download: `${link.slug}-qr.png` });
+  Object.assign($("qr-svg"), { href: `data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`, download: `${link.slug}-qr.svg` });
   $("qr-print").onclick = () => printPoster(link, kind, svg);
   $("qr").showModal();
 }

@@ -123,27 +123,27 @@ The library did not ask for those copies. It gets the same list now.
 
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
-| W-188 | Admin: sign-in page (Google or admin token) | partly | Google and token sign-in kept; token show/hide eye gone. | P2 |
+| W-188 | Admin: sign-in page (Google or admin token) | done | The token has its show/hide eye again. | P2 |
 | W-193 | Admin: sign out everywhere / active sessions | missing | Was a wish. Searched v3 for sessions / sign out everywhere; only single-browser logout. | wish |
-| W-198 | Admin shell: 'live updates on/off' status pill | missing | No live-updates on/off indicator; rail shows Drive state only. Searched admin-v3.js socket handlers. | P2 |
-| W-201 | Overview: stat cards | partly | Lost tiles: drop count, link opens, upload visits, total files, total bytes, gallery opens, downloads, data served. | P1 |
-| W-204 | Overview: 'Live now' mini panel | partly | All live sessions shown with progress; rows no longer link to the drop; no open-live-view. | P2 |
-| W-205 | Overview: recent activity mini list | partly | Six recent entries; "see all" button gone (Activity under People). | P2 |
-| W-208 | Admin: QR modal | partly | Lost Copy, Open link, Share link buttons; download is PNG, not SVG. Print poster added. | P1 |
-| W-212 | Drops: list of drop link cards | partly | List lost expiry, parallelism, chunk size, folder mode, PIN pill, opens, sessions, budget, Refresh button. | P1 |
+| W-198 | Admin shell: 'live updates on/off' status pill | done | Home says when live updates are off and it is trying again. Nothing is shown while they work. | P2 |
+| W-201 | Overview: stat cards | done | "All time" on Home: drops, opens, upload visits, files and bytes, shares, opens, downloads and data served. | P1 |
+| W-204 | Overview: 'Live now' mini panel | done | A live row links to its drop. Home is the live view, so there is nothing more to open. | P2 |
+| W-205 | Overview: recent activity mini list | done | "See all" opens the Activity tab. | P2 |
+| W-208 | Admin: QR modal | done | Copy, Open, Send (where the device has a share menu), PNG, SVG and the poster. | P1 |
+| W-212 | Drops: list of drop link cards | done | Closing date, password, sign-in, opens, upload visits and limits under the name. Files at once, part size and folder per guest are in the drop's Settings. No Refresh button on purpose: the list reloads by itself. | P1 |
 | W-220 | Drops: expire now | missing | Was a wish. No expire-now action; date input minimum is today. | wish |
 | W-221 | New drop link: basics step | partly | Folder picker only: typed/pasted folder ID lost; URL not auto-copied. | P1 |
 | W-223 | New drop link: success card | partly | Lost "Share this drop's folder" and "Create another"; copy, QR, open drop, gallery link kept. | P2 |
 | W-224 | New drop link: 'Share this drop's folder' | missing | Searched admin-create-v3.js, admin-drop-v3.js for prefilled new share from a drop; none. | P1 |
 | W-225 | Drive folder picker dialog | partly | Lost recent-folder chips, per-row Select/Add, Parent button, adding several folders per opening. | P1 |
 | W-226 | Drops: remove the empty Drive folder of a deleted drop | missing | Was a wish. Delete never offers to trash the folder. | wish |
-| W-227 | Drop detail: header, chips and actions | partly | Opens and Sessions stats and budget bar gone. | P1 |
-| W-228 | Drop detail: upload history (who uploaded what) | partly | Flat table now grouped by person; sorts Oldest and By uploader lost. | P2 |
-| W-229 | Drop detail: top uploaders and live now | partly | No top-6 leaderboard with % share; live shown as per-person chip only. | P2 |
+| W-227 | Drop detail: header, chips and actions | done | Opens and upload visits have a tile, and every limit that is set has a bar. | P1 |
+| W-228 | Drop detail: upload history (who uploaded what) | done | Oldest first is back. "By uploader" is how the list is grouped now. | P2 |
+| W-229 | Drop detail: top uploaders and live now | done | Each guest's share of the size in percent; "Largest first" is the leaderboard. | P2 |
 | W-234 | Drop detail: settings editor and Save | partly | Separate parallel files (1-8), chunk size (8-64 MB) and adaptive toggle replaced by presets. | P2 |
-| W-236 | Shares: list of share link cards | partly | Lost unique viewers, file views (on purpose: "Views are visits"), downloaded bytes, folder names, close date, index status, Archived section. | P1 |
-| W-237 | Shares card: recent viewers and 'View activity →' | partly | Viewers tab kept; "View activity" filtered to this share gone. | P2 |
-| W-238 | Shares card: Copy / QR / Share | partly | Copy and QR kept; system share sheet (navigator.share) gone. | P2 |
+| W-236 | Shares: list of share link cards | done | Signed-in guests, files viewed, downloads with bytes, other folder names, closing date, what the index is doing, and filters (Archived is under Ended, as for drops). | P1 |
+| W-237 | Shares card: recent viewers and 'View activity →' | done | "View activity" in the menu of a drop or share opens Activity for that link only. | P2 |
+| W-238 | Shares card: Copy / QR / Share | done | "Send link" in the menu and the QR window, where the device has a share menu. | P2 |
 | W-244 | Shares header: 'Clear orphaned media' | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
 | W-245 | New share link: create form | partly | Paste-folder-IDs lost (see 246); closes defaults never (was 14 days); no auto-copy or auto-QR. | P2 |
 | W-246 | New share link: pasted folder IDs ignored | missing | Searched share form and admin-folders-v3.js: no paste-ID/URL field, picker only. | P1 |

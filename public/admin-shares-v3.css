@@ -2,7 +2,7 @@
 .a3-tile { position: relative; display: grid; flex: none; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-surface-2); color: var(--color-text-3); }
 .a3-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .a3-with-tile { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
-.a3-names { display: grid; min-width: 0; }
+.a3-names { display: grid; flex: 1; min-width: 0; }
 .a3-names .a3-name { max-width: 100%; }
 .a3-table .a3-access-cell { width: 170px; }
 

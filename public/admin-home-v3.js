@@ -1,4 +1,5 @@
 import { activity, ago, daily, monthToDate, storage } from "./admin-data-v3.js";
+import { allTime } from "./admin-lists-data-v3.js";
 import { $, draw, h, i3, s } from "./admin-dom-v3.js";
 import { renderLiveNow, spark } from "./admin-live-v3.js";
 import { roll } from "./motion-v3.js";
@@ -8,9 +9,10 @@ import { jobName } from "./admin-jobs-data-v3.js";
 const DAYS = 30;
 const JOBS = "/admin/pipelines?ui=3";
 
-function pills({ live, failed, driveDown }) {
+function pills({ live, failed, driveDown, offline }) {
   const running = live.filter((x) => x.state === "uploading").length;
   const out = [h("span", "a3-pill t-caption", h("i", "a3-dot"), driveDown ? "0 live · paused" : `${running} live`)];
+  if (offline) out.push(h("span", "a3-pill t-caption", i3("refresh"), "Live updates off, trying again"));
   if (failed?.length) {
     const link = h("a", "a3-pill is-err t-caption", i3("alert"), `${failed.length} job${failed.length === 1 ? "" : "s"} failed`, i3("chevron-right"));
     link.href = JOBS;
@@ -100,7 +102,7 @@ const fill = (id, kids, empty) => $(id).replaceChildren(...(kids.length ? kids :
 
 export function renderLive(state) {
   // Kept while nothing changed: the socket redraws every second, and a new link would lose the focus.
-  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown], () => pills(state));
+  draw($("home-pills"), [state.live.filter((x) => x.state === "uploading").length, state.failed?.length, state.driveDown, state.offline], () => pills(state));
   renderLiveNow(state);
 }
 
@@ -117,5 +119,7 @@ export function renderHome(state) {
   $("home-tiles").replaceChildren(...tiles(state));
   $("home-chart").replaceChildren(...chart(series, $("home-metric").value));
   fill("home-activity", activityList(state), "No activity yet.");
+  const all = allTime(overview);
+  draw($("home-total"), all, () => all.map(([icon, text]) => h("li", "", i3(icon), h("span", "", text))));
   renderLive(state);
 }

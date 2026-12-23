@@ -1,13 +1,15 @@
-import { SHARE, actions, linkItems, moreButton } from "./admin-actions-v3.js";
+import { SHARE, actions, linkItems, moreButton, noteLine } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
-import { linkStatus } from "./admin-data-v3.js";
+import { linkStatus, noRows } from "./admin-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
+import { shareNotes } from "./admin-lists-data-v3.js";
 
 // The shares list (/admin/shares?ui=3).
 
 let state = null;
 let act = null;
 let q = "";
+let filter = "all";
 
 // ---- Pictures ----
 
@@ -64,36 +66,40 @@ function row(x) {
   const more = moreButton(`Actions for ${x.label}`, () => linkItems(inDrive(state.overview.shares.find((s) => s.slug === x.slug) || x), act));
   more.dataset.k = `more-${x.slug}`;
   return h("tr", "",
-    h("td", "a3-main-cell", h("span", "a3-with-tile", tile(x.slug), h("span", "a3-names", name, h("span", "a3-path t-caption", `/s/${x.slug}`)))),
+    h("td", "a3-main-cell", h("span", "a3-with-tile", tile(x.slug), h("span", "a3-names", name, h("span", "a3-path t-caption", `/s/${x.slug}`), noteLine(shareNotes(x))))),
     h("td", "a3-state", h("span", `c-status is-${status.group} t-caption`, status.text)),
     h("td", x.index?.files == null ? "num is-none" : "num", fileCount(x), h("span", "a3-unit", x.index?.files === 1 ? " file" : " files")),
-    h("td", "num", x.stats.opens.toLocaleString(), h("span", "a3-unit", x.stats.opens === 1 ? " view" : " views")),
+    h("td", "num", x.stats.opens.toLocaleString(), h("span", "a3-unit", x.stats.opens === 1 ? " open" : " opens")),
     h("td", "a3-access-cell", h("span", "a3-fact", i3(icon), h("span", "", access))),
     h("td", "a3-act", more));
 }
 
 function none() {
-  if (!q.trim()) return [h("span", "a3-first-icon", i3("share")), h("h2", "t-heading", "Create your first share"), h("p", "t-body-small", "A share is a link guests use to see a Drive folder as a gallery."), Object.assign(h("a", "c-button is-primary", "New share"), { href: "/admin/create/share?ui=3" })];
+  if (!state.overview.shares.length) return [h("span", "a3-first-icon", i3("share")), h("h2", "t-heading", "Create your first share"), h("p", "t-body-small", "A share is a link guests use to see a Drive folder as a gallery."), Object.assign(h("a", "c-button is-primary", "New share"), { href: "/admin/create/share?ui=3" })];
+  const { title, body } = noRows(filter, q, "share");
   const all = h("button", "c-button is-secondary", "Show all shares");
   all.type = "button";
   all.addEventListener("click", () => {
     q = $("shares-q").value = "";
+    filter = "all";
+    document.querySelector("#shares-filter [value=all]").checked = true;
     paint();
     $("shares-q").focus();
   });
-  return [h("span", "a3-first-icon", i3("search")), h("h2", "t-heading", `Nothing matches “${q.trim()}”`), h("p", "t-body-small", "Check the spelling, or look in all shares."), all];
+  return [h("span", "a3-first-icon", i3("search")), h("h2", "t-heading", title), h("p", "t-body-small", body), all];
 }
 
 function paint() {
   const all = state.overview.shares;
   const find = q.trim().toLowerCase();
-  const rows = all.filter((x) => `${x.label} ${x.slug}`.toLowerCase().includes(find));
+  const rows = all.filter((x) => (filter === "all" || linkStatus(x).group === filter) && `${x.label} ${x.slug} ${(x.folderNames || []).join(" ")}`.toLowerCase().includes(find));
   $("shares-loading").hidden = true;
   $("shares-table").hidden = !rows.length;
+  $("shares-filter").hidden = !all.length;
   $("shares-none").hidden = rows.length > 0;
   $("shares-q").closest(".c-search-field").classList.toggle("is-few", all.length < 9 && !q);
-  if (!rows.length) draw($("shares-none"), [q, all.length], none);
-  draw($("shares-rows"), rows.map((x) => [x.slug, x.label, x.state, x.index?.files, x.stats.opens, x.hasPin, x.requireAuth, x.mode]), () => rows.map(row));
+  if (!rows.length) draw($("shares-none"), [q, filter, all.length], none);
+  draw($("shares-rows"), rows.map((x) => [x.slug, x.label, x.state, x.index?.files, x.stats.opens, x.hasPin, x.requireAuth, x.mode, shareNotes(x)]), () => rows.map(row));
   $("shares-count").textContent = rows.length === all.length ? plural(all.length, "share") : `${rows.length} of ${plural(all.length, "share")}`;
 }
 
@@ -105,5 +111,9 @@ export function renderShares(next, redraw) {
 
 $("shares-q").addEventListener("input", (event) => {
   q = event.target.value;
+  if (state?.overview) paint();
+});
+$("shares-filter").addEventListener("change", (event) => {
+  filter = event.target.value;
   if (state?.overview) paint();
 });

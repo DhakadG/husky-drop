@@ -48,6 +48,7 @@
       "public/admin-people-v3.js",
       "public/admin-activity-v3.js",
       "public/admin-activity-data-v3.js",
+      "public/admin-lists-data-v3.js",
       "public/admin-activity-v3.css",
       "public/admin-people-data-v3.js",
       "public/admin-matches-v3.js", "public/admin-person-v3.js",

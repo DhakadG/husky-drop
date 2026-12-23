@@ -16,6 +16,9 @@ export const filtering = () => tools.chip !== "all" || !!tools.person || !!tools
 // The oldest server day that the chosen range touches.
 export const wants = () => (tools.days ? new Date(since(tools.days)).toISOString().slice(0, 10) : "");
 
+// What happened with one drop or share, "drop:slug", from its menu.
+export const onlyLink = (link) => Object.assign(tools, NO_FILTER, { link, days: 14 });
+
 // ---- Filters ----
 
 const option = (value, text) => Object.assign(h("option", "", text), { value });
@@ -30,15 +33,16 @@ let had = "";
 export function fillTools(events, ctx) {
   const all = choices(events, ctx);
   const now = JSON.stringify(all);
-  if (now === had) return;
-  had = now;
   const person = $("act-person");
   const link = $("act-link");
-  person.replaceChildren(person.options[0], ...all.people.map(([value, text]) => option(value, text)));
-  link.replaceChildren(...[...link.children].filter((x) => x.tagName === "OPTION"), ...group("Drops", all.drops), ...group("Shares", all.shares));
+  if (now !== had) {
+    had = now;
+    person.replaceChildren(person.options[0], ...all.people.map(([value, text]) => option(value, text)));
+    link.replaceChildren(link.options[0], ...group("Drops", all.drops), ...group("Shares", all.shares));
+  }
   // A choice that these days no longer hold stays chosen, and finds nothing.
   for (const [el, value, kind] of [[person, tools.person, "person"], [link, tools.link, "link"]]) {
-    if (value && ![...el.options].some((o) => o.value === value)) el.append(option(value, `This ${kind}`));
+    if (value && ![...el.options].some((o) => o.value === value)) el.append(option(value, ctx.names?.get(value) || `This ${kind}`));
     el.value = value;
   }
 }

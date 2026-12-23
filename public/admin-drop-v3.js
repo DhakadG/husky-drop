@@ -1,6 +1,7 @@
 import { actions, ask, copyBox, linkItems, linkUrl, moreButton } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { ago, failedFiles, linkStatus, named, people } from "./admin-data-v3.js";
+import { limits } from "./admin-lists-data-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { dropForm } from "./admin-form-v3.js";
 import { initials } from "./admin-data-v3.js";
@@ -152,14 +153,17 @@ function facts(l) {
   ];
 }
 
+const limit = (x) => h("li", "", h("span", "", x.name), Object.assign(h("progress", "j3-bar"), { max: 1, value: x.part, ariaLabel: x.name }), h("span", "num", x.text));
+
 const stat = (label, value, note = "", cls = "") => h("div", `c-kpi-tile ${cls}`.trim(), h("p", "c-kpi-tile-label", label), h("p", "c-kpi-tile-value", value), ...(note ? [h("p", "a3-stat-note t-caption", note)] : []));
 
 function stats(l, wrong) {
   const senders = new Set((data?.uploads || []).map((u) => u.u.toLowerCase())).size;
-  const { maxTotalBytes, maxTotalFiles } = l.settings;
   return [
-    stat("Files", l.stats.files.toLocaleString(), maxTotalFiles ? `of ${maxTotalFiles.toLocaleString()}` : ""),
-    stat("Size", fmtBytes(l.stats.bytes), maxTotalBytes ? `of ${fmtBytes(maxTotalBytes)}` : "", "a3-size"),
+    stat("Files", l.stats.files.toLocaleString()),
+    stat("Size", fmtBytes(l.stats.bytes)),
+    stat("Opens", l.stats.opens.toLocaleString()),
+    stat("Upload visits", l.stats.sessions.toLocaleString()),
     stat("People", data ? `${senders}${data.uploads.length >= KEPT ? "+" : ""}` : "–"),
     stat("Failed", sessions && data ? String(wrong.length) : "–", "", wrong.length ? "is-wrong" : ""),
   ];
@@ -243,13 +247,19 @@ function fold(key, open, summary, body) {
 
 const failedPill = (n) => h("span", "a3-pill is-bad t-caption", i3("alert"), `${n} failed`);
 
+// How much of everything here one guest sent. Not shown when it is all of it.
+function partOf(bytes) {
+  const all = data.uploads.reduce((n, u) => n + (u.s || 0), 0);
+  return bytes && bytes < all ? ` · ${Math.max(1, Math.round((100 * bytes) / all))}%` : "";
+}
+
 function person(p) {
   const key = `who-${p.name}`;
   const chips = [];
   if (p.live) chips.push(h("span", "c-status is-live t-caption", `${p.live.done} of ${p.live.count}`));
   if (p.failed.length) chips.push(failedPill(p.failed.length));
   const summary = h("summary", "", h("span", "c-avatar", initials(p.name)),
-    h("span", "a3-who", h("b", "t-label", p.name), h("span", `t-body-small${p.failed.length ? " is-bad" : ""}`, `${plural(p.files.length, "file")} · ${fmtBytes(p.bytes)}`)),
+    h("span", "a3-who", h("b", "t-label", p.name), h("span", `t-body-small${p.failed.length ? " is-bad" : ""}`, `${plural(p.files.length, "file")} · ${fmtBytes(p.bytes)}${partOf(p.bytes)}`)),
     thumbStrip(p.files), ...chips, i3("chevron-down"));
   return fold(key, !!view.q.trim(), summary, () => {
     const list = h("ul", "a3-files");
@@ -351,6 +361,7 @@ export function renderDrop() {
   draw($("drop-facts"), [slug, l.state, l.expiresAt, l.hasPin, l.requireAuth, l.folderId, l.folderName, l.folderPending], () => facts(l));
   const why = l.disabled && l.disabledReason && l.disabledReason !== "paused by admin" ? `Paused: ${l.disabledReason}` : "";
   draw($("drop-notice"), [why, failed], () => [...(why ? [h("div", "c-notice is-warn", i3("alert", "c-notice__icon"), h("span", "c-notice__text", why))] : []), ...(failed ? [retry()] : [])]);
+  draw($("drop-limits"), limits(l), () => limits(l).map(limit));
   draw($("drop-stats"), [l.stats, l.settings, data?.uploads.length, sessions && wrong.length], () => stats(l, wrong));
   $("drop-files").textContent = l.stats.files.toLocaleString();
   uploads(l, live.filter((x) => x.state === "uploading"), wrong);

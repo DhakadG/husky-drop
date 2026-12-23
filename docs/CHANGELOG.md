@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The lists say more, and lead to what happened
+
+Thirteen rows of `docs/v3/FEATURE-GAPS.md` (W-188 to W-238).
+
+- **Under the name of a drop or a share** are the facts that are set or happened: closing date, password, opens, upload visits, limits, files viewed, downloads, and what the index is doing. Nothing is shown for a zero. `public/admin-lists-data-v3.js` makes them, so the list and the page of a share say the same.
+- **"Views" of a share are called opens**, as for drops, because files viewed now stand next to them.
+- **View activity** in the menu of a link opens Activity for that link only. The address is `/admin/people?ui=3#drop:<slug>`, so it can be bookmarked.
+- **Home** has the totals of all time. They cover the links that still exist; a deleted link takes its numbers with it.
+- **The QR window** can copy, open and send the link, and save the code as SVG.
+- **A drop's page** shows opens, upload visits, each guest's part, and a bar for every limit that is set.
+
 ## 2026-12-23 — The log says what is new
 
 Four rows of `docs/v3/FEATURE-GAPS.md` (W-352, W-353, W-356, W-357).

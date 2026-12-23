@@ -1,4 +1,6 @@
 // Numbers and sentences for the v3 admin home. No DOM here: scripts/admin-v3-test.mjs runs it.
+import { dropNotes } from "./admin-lists-data-v3.js";
+
 const DAY = 86400_000;
 const dayKey = (at) => new Date(at).toISOString().slice(0, 10); // the server's day rows are UTC
 const sum = (rows, key) => rows.reduce((n, r) => n + (Number(r[key]) || 0), 0);
@@ -122,7 +124,7 @@ export function dropRows({ overview, live = [] }, { filter = "all", q = "", sort
   return (overview.links || [])
     .map((l) => ({
       slug: l.slug, label: l.label, folderId: l.folderId, archived: l.archived, disabled: l.disabled, createdAt: l.createdAt,
-      status: linkStatus(l), files: l.stats.files, bytes: l.stats.bytes,
+      status: linkStatus(l), notes: dropNotes(l, now), files: l.stats.files, bytes: l.stats.bytes,
       sending: live.filter((s) => s.slug === l.slug && s.state === "uploading").length,
       last: lastActive(l, { events: overview.events, live }, now),
     }))
@@ -157,7 +159,7 @@ export function failedFiles(sessions, uploads, live = []) {
 }
 
 // One row per person: who is sending now first, then who had trouble.
-const FILE_SORTS = { new: (a, b) => b.at - a.at, size: (a, b) => b.s - a.s, name: (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }) };
+const FILE_SORTS = { new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, size: (a, b) => b.s - a.s, name: (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }) };
 export function people(uploads, live = [], failed = [], { q = "", sort = "new" } = {}) {
   const find = q.trim().toLowerCase();
   const rows = new Map();
@@ -178,7 +180,7 @@ export function people(uploads, live = [], failed = [], { q = "", sort = "new" }
     for (const f of failed) row(f.who).failed.push(f);
   }
   for (const r of rows.values()) r.files.sort(FILE_SORTS[sort]);
-  const within = { new: (a, b) => b.at - a.at, size: (a, b) => b.bytes - a.bytes, name: (a, b) => a.name.localeCompare(b.name) }[sort];
+  const within = { new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, size: (a, b) => b.bytes - a.bytes, name: (a, b) => a.name.localeCompare(b.name) }[sort];
   return [...rows.values()].sort((a, b) => !!b.live - !!a.live || !!b.failed.length - !!a.failed.length || within(a, b));
 }
 

@@ -18,6 +18,7 @@ import { renderShares } from "./admin-shares-v3.js";
 import { renderHome, renderLive } from "./admin-home-v3.js";
 import { installReport } from "./report-v3.js";
 import { toast } from "./v3-feedback.js";
+import { showHide } from "./v3-inputs.js";
 import { enter } from "./motion-v3.js";
 
 // The v3 admin shell (/admin): sign-in, navigation, the live socket and
@@ -100,8 +101,8 @@ function show(focus) {
   page.querySelector("h1").focus({ preventScroll: true });
 }
 
-function go(path) {
-  history.pushState(null, "", path + location.search);
+function go(path, hash = "") {
+  history.pushState(null, "", path + location.search + hash);
   show(true);
 }
 
@@ -111,7 +112,7 @@ document.addEventListener("click", (event) => {
   const url = new URL(a.href);
   if (url.origin !== location.origin || url.searchParams.get("ui") !== "3" || !match(url.pathname)) return;
   event.preventDefault();
-  go(url.pathname);
+  go(url.pathname, url.hash);
 });
 addEventListener("popstate", () => on && show(true));
 
@@ -240,9 +241,13 @@ function connect() {
   if (!on || (socket && socket.readyState <= 1)) return;
   const mine = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/admin/live`);
   socket = mine;
-  mine.onopen = () => (retryMs = 1000);
+  mine.onopen = () => {
+    retryMs = 1000;
+    state.offline = false;
+  };
   mine.onclose = () => {
     if (socket !== mine || !on) return;
+    state.offline = retryMs > 1000; // one short break is normal
     setTimeout(connect, retryMs);
     retryMs = Math.min(30_000, retryMs * 2);
   };
@@ -279,6 +284,7 @@ function start() {
 
 $("google").addEventListener("click", () => (location.href = "/api/admin/auth/login?ui=3"));
 $("token-form").addEventListener("submit", useToken);
+showHide($("token-eye"), () => $("token"));
 $("banner-close").addEventListener("click", () => {
   bannerClosed = true;
   $("drive-banner").hidden = true;
