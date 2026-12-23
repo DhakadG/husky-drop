@@ -80,21 +80,21 @@ The library did not ask for those copies. It gets the same list now.
 
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
-| W-093 | Share: owner theme (accent, background, logo) | partly | Logo only; accent colour, background colour and background image ignored. | P1 |
+| W-093 | Share: owner theme (accent, background, logo) | works | Accent, page colour and background picture work again; colours nobody could read are moved until they can be. | done |
 | W-096 | Share gate: sign-in error message from URL | partly | Error text kept; shake lost. | P2 |
 | W-097 | Share gate: PIN entry and wrong-PIN feedback | partly | PIN, eye, countdown, offline kept; wrong-PIN shake lost. | P2 |
-| W-105 | Gallery header: file count, folder count and size chips | partly | Folder count chip lost; photos, videos, other, size kept. | P1 |
-| W-106 | Gallery header: expiry chip | partly | Shows 'until D Mon'; days-left count and warning style at 2 days lost. | P1 |
-| W-114 | Gallery toolbar: density slider | partly | S/M/L only; continuous slider, level names, wheel, double-click reset lost; largest tile much smaller. | P1 |
-| W-115 | Gallery toolbar: Hover zoom | partly | On/Off only; subtle, medium, large lost (code comment shows intent); hidden on touch. | P1 |
-| W-117 | Gallery: smart sticky toolbar on phones | missing | Sticky hide-on-scroll toolbar gone; breadcrumbs, View and Select scroll away. | P1 |
-| W-118 | Gallery: breadcrumbs and folder navigation | partly | Only a Back-to-parent button; full breadcrumb trail and jump to any ancestor lost. | P1 |
-| W-127 | Gallery: folder card with stats | partly | Cover and one count only; photo/video split, subfolder count with files, size, 'Modified' lost. | P1 |
-| W-128 | Gallery: folder hover card | missing | Folder hover card (counts, size, Taken range, Modified) gone. | P1 |
+| W-105 | Gallery header: file count, folder count and size chips | works | Folder count is back. | done |
+| W-106 | Gallery header: expiry chip | works | Days left from two weeks on, in amber for the last two days. | done |
+| W-114 | Gallery toolbar: density slider | works | The slider is back under S, M and L, with its nine names, wheel and double-click. | done |
+| W-115 | Gallery toolbar: Hover zoom | works | Auto, subtle, medium, large and off. Not on touch, where nothing hovers. | done |
+| W-117 | Gallery: smart sticky toolbar on phones | works | The top bar with search, View and Select stays on phones and hides while scrolling down; so does the way back. | done |
+| W-118 | Gallery: breadcrumbs and folder navigation | works | Every folder above is a button. | done |
+| W-127 | Gallery: folder card with stats | works | Photos, videos, other files, folders, size and last change. | done |
+| W-128 | Gallery: folder hover card | works | Back. | done |
 | W-138 | Gallery: custom cursor and motion effects | partly | Custom cursor and labels, breadcrumb swap, gate shake gone; reveal and pop remain. | left out |
-| W-186 | Download: single file (tile download icon) | partly | Desktop kept; per-tile download icon hidden on phones (640px and below), by CSS comment. | P1 |
+| W-186 | Download: single file (tile download icon) | works | Back on phones, smaller. | done |
 | W-187 | Download: save guidance on iOS / Android | missing | Was a wish. | wish |
-| GX-2 | Gallery phones: tile name and size captions | partly | Old phones always showed name and size; now off unless File names On, and size is gone. | P1 |
+| GX-2 | Gallery phones: tile name and size captions | works | Size is back beside the name. Names stay a choice under View. | done |
 
 ### Drop page (guests upload)
 

@@ -223,12 +223,10 @@ body.share3::after { content: none; }
   .share3 .c-folder-card { flex: none; min-height: 54px; padding-right: var(--space-12); }
   .share3 .c-folder-card-thumb { width: 40px; height: 40px; }
   .share3 .justified { gap: 3px; }
-  .share3 .g-card figcaption, .share3 .g-card .g-dl { display: none; } /* the viewer names and downloads the photo */
   .g3-skeleton > div { height: 90px; }
 }
 @media (hover: none), (max-width: 640px) {
   .share3:not(.show-names) .g-card figcaption { opacity: 0; }
-  .share3 .g-card figcaption span { display: none; } /* a small tile has room for the name only */
 }
 
 /* New since the last visit */
@@ -296,3 +294,43 @@ body.share3::after { content: none; }
   .share3 .g3-play { width: 44px; margin-left: 0; padding: 0; gap: 0; font-size: 0; }
   .share3.has-favs .g3-view { width: 44px; padding: 0; gap: 0; font-size: 0; } /* the word stays for screen readers; three buttons fit one row */
 }
+
+/* The owner's background picture stays behind the paper, so text on it can be read. */
+.v3-paper.has-picture { background: linear-gradient(color-mix(in srgb, var(--color-bg) 84%, transparent) 0 0), var(--link-picture) center / cover fixed; }
+
+/* The way back: every folder above this one. */
+#crumbs { display: flex; align-items: center; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; }
+#crumbs.hidden { display: none; }
+#crumbs > .ico3 { flex: none; width: 14px; height: 14px; color: var(--color-text-3); }
+#crumbs .g3-back { flex: none; white-space: nowrap; }
+#crumbs .g3-back:not(:last-child) { color: var(--color-text-2); }
+#owner-line.is-soon { color: var(--color-warn); }
+
+/* Tile size: three steps, and everything between and beyond them. */
+.share3 .g3-seg #tile-size { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) 0 0; background: none; }
+.share3 #tile-size input { position: static; flex: 1; width: auto; min-width: 0; height: 24px; min-height: 0; margin: 0; padding: 0; opacity: 1; pointer-events: auto; accent-color: var(--color-accent); }
+.share3 #tile-size output { flex: none; width: 112px; text-align: right; color: var(--color-text-2); font: 400 12px/16px var(--font-sans); }
+
+/* Folder cards: what is inside, and when it changed. */
+.share3 .c-folder-card-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); font-variant-numeric: tabular-nums; }
+.share3 .c-folder-card-meta > span { display: inline-flex; align-items: center; gap: 3px; }
+.share3 .c-folder-card-meta .ico3 { width: 13px; height: 13px; }
+.share3 .g3-when { color: var(--color-text-3); }
+.share3 .folder-hover { z-index: 60; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--elevation-card); font: 400 13px/18px var(--font-sans); }
+.share3 .folder-hover dt, .share3 .folder-hover small { color: var(--color-text-2); }
+.share3 .folder-hover dd { font: inherit; font-variant-numeric: tabular-nums; }
+
+.share3 .g3-view-top { display: none; }
+@media (max-width: 640px) {
+  .share3 .d3-top { position: sticky; top: 0; z-index: 20; background: var(--color-bg); transition: transform var(--dur-base) var(--ease-shared); }
+  .share3 .d3-top.is-scroll-hidden { transform: translateY(-100%); }
+  .share3:has(#main:not(.hidden)) .g3-view-top { display: inline-flex; }
+  .share3 #gallery-tools-toggle { display: none; } /* it is in the bar that stays */
+  .share3.selecting .g3-view-top { visibility: hidden; }
+  .share3.share-page .g-card .g-dl { inset: auto 0 0 auto; width: 36px; height: 36px; }
+  .share3.share-page .g-card .g-dl::before { width: 24px; height: 24px; }
+  .share3.share-page .g-card .g-dl svg { width: 14px; height: 14px; }
+  .share3 #crumbs { position: sticky; top: 52px; z-index: 19; margin: 0 calc(-1 * var(--space-16)); padding: 0 var(--space-12); background: var(--color-bg); transition: top var(--dur-base) var(--ease-shared); }
+  .share3:has(.d3-top.is-scroll-hidden) #crumbs { top: -48px; }
+}
+@media (prefers-reduced-motion: reduce) { .share3 .d3-top, .share3 #crumbs { transition: none; } }
