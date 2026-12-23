@@ -28,7 +28,7 @@ const DATES_SILENT_MS = 20 * 60_000; // a runner that writes dates says somethin
 
 // A file must not change while it is sent, so dates are written only when nothing is sent, and the other way round.
 export const isSending = (all) => all.jobs.some((j) => LIVE.includes(j.status));
-const silent = (j) => j.status === "running" && j.movedAt <= Date.now() - DATES_SILENT_MS;
+export const silent = (j) => j.status === "running" && j.movedAt <= Date.now() - DATES_SILENT_MS;
 export const isDating = (all) => (all.dates || []).some((j) => j.status === "running" && !silent(j));
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); // Google's day

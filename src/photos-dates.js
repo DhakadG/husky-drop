@@ -12,7 +12,7 @@ import { driveMeta, takenAt, validId } from "./library-drive.js";
 import { moveApart } from "./library-duplicates.js";
 import { mediaRev } from "./media-cache.js";
 import { sameItem } from "./photos-google.js";
-import { EMPTY, isDating, isSending, JOBS, listPhotoJobs, planKey, SET } from "./photos-jobs.js";
+import { EMPTY, isDating, silent, isSending, JOBS, listPhotoJobs, planKey, SET } from "./photos-jobs.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { startWorkflow } from "./runners.js";
 import { cleanText, json } from "./util.js";
@@ -86,7 +86,7 @@ async function copiesNow(env, ids) {
 async function running(env, id) {
   const all = (await readJson(env, JOBS, EMPTY)).value;
   const job = (all.dates || []).find((j) => j.id === id);
-  if (job?.status !== "running" || isSending(all)) return null;
+  if (job?.status !== "running" || silent(job) || isSending(all)) return null; // a runner that comes too late gets nothing
   const { edits } = (await readJson(env, planKey(id), { edits: [] })).value;
   return { job, edit: edits[job.at] };
 }
