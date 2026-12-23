@@ -7,7 +7,7 @@ the way they are. Goal-by-goal status for the September round lives in
 ## 2026-12-23 — Six small sounds
 
 - **Made in the page:** `sound-v3.js` builds six tones with Web Audio: tap, on, off, open, done and error. Nothing is downloaded and there is no new dependency. "Off" is "on" played backwards.
-- **Only after a press:** one listener for the whole page. Keys that move through photos, background checks and hover stay silent, and so does everything while a video plays aloud or the slideshow runs. One exception: the end of an upload sounds by itself.
+- **Only after a press:** one listener for the whole page. Keys that move through photos, background checks and hover stay silent, and so does everything while a video plays aloud or the slideshow runs. One exception: the end of an upload sounds by itself. Messages that only inform (`kind: "info"`) are silent.
 - **On for the owner, off for guests.** The switch is in the footer of drops and shares, beside the owner's name in the library (on a phone under More), and in Settings. The choice is kept per device.
 
 ## 2026-12-23 — Everything that is pressed, opened or closed moves
