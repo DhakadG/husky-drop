@@ -4,7 +4,7 @@ import { whenTaken } from "./share-order-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
 
-const OWN_FOLDERS = /^_(archive|compressed|previews)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
+const OWN_FOLDERS = /^_(archive|compressed|previews|backup)$/; // filled by the app, as SKIP_FOLDERS in src/share-index.js
 const DAY_MS = 86400_000;
 // Writing a date is slow, and the index does it for every photo: one answer for each day and format.
 const written = new Map();
