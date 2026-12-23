@@ -340,4 +340,19 @@ assert.equal(verifyFullAsset({ declaredBytes: 26500000, blobBytes: 4500000, expe
 assert.equal(verifyFullAsset({ declaredBytes: 26500000, blobBytes: 26500000, expectedWidth: 6165, expectedHeight: 4110, actualWidth: 1600, actualHeight: 1067 }), false, "a thumbnail payload with original byte metadata must not pass the pixel proof");
 assert.equal(verifyFullAsset({ declaredBytes: 0, blobBytes: 26500000, expectedWidth: 6165, expectedHeight: 4110, actualWidth: 6165, actualHeight: 4110 }), false, "the original byte proof is required");
 
+// A close that comes while the viewer still opens is kept, not lost.
+{
+  const { closeAnyTime } = await import("../public/share-viewer-engine.js");
+  let closes = 0;
+  let ended = null;
+  const pswp = { opener: { isOpening: true }, close: () => (closes += 1), on: (name, fn) => name === "openingAnimationEnd" && (ended = fn) };
+  closeAnyTime(pswp);
+  pswp.close();
+  assert.equal(closes, 0, "still opening");
+  ended();
+  assert.equal(closes, 1, "closed when the opening ended");
+  pswp.opener.isOpening = false;
+  pswp.close();
+  assert.equal(closes, 2, "open: at once");
+}
 console.log("share viewer engine tests passed");
