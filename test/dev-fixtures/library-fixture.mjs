@@ -31,7 +31,7 @@ const FOLDERS = {
   // Drive made no picture of the first four: one has our copy, one waits for it, one failed, one has nothing.
   clips: () => ({ folder: head("clips", "Day 4 · Clips"), files: [401, 402, 403, 404].map((n) => video(n, { id: `v${n}`, thumb: false, dur: 0, w: 0, h: 0 })).concat(video(5), photos(6)) }),
   // Every mark that a tile can have, on wide, upright and very bright pictures. v499 is a clip that Drive makes no picture of.
-  tiles: () => ({ folder: head("tiles", "Day 5 · Every tile"), files: [400, 1500, 7000, 65_000, 754_000, 3_900_000].flatMap((dur, i) => [video(410 + i, { id: `v${410 + i * 4}`, dur }), video(430 + i, { id: `v${430 + i * 4}`, dur, w: 1080, h: 1920, size: 6e6 }), file(440 + i)])
+  tiles: () => ({ folder: head("tiles", "Day 5 · Every tile"), files: [400, 1500, 7000, 65_000, 754_000, 3_900_000].flatMap((dur, i) => [video(410 + i, { id: `v${410 + i * 4}`, dur }), video(430 + i, { id: `v${434 + i * 4}`, dur, w: 1080, h: 1920, size: 6e6 }), file(440 + i)])
     .concat(video(499, { id: "v499", name: "IMG_499.mov", thumb: false, dur: 0, w: 1080, h: 1920 }), video(498, { id: "v498", thumb: false, dur: 7000, added: 0, w: 1080, h: 1920 }), video(497, { id: "v497", thumb: false, dur: 0, added: Date.now() }))
     .concat(video(990, { id: "v990", dur: 7000 }), video(991, { id: "v992", dur: 65_000, w: 1080, h: 1920 }), file(993, { name: "DSC_993.ARW" }))
     .concat(file(7, { name: "DSC_7.ARW" }), file(4, { name: "DSC_4.ARW", mime: "image/x-sony-arw" }), file(8, { name: "DSC_8.jpg" }), file(9, { name: "DSC_8.ARW" }), file(10, { name: "DSC_10.HEIC" }), file(11, { name: "DSC_10.ARW" })) }),
