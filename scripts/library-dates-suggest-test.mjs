@@ -1,6 +1,6 @@
 // The date that is suggested for a photo without one, and what is sent to be written.
 import assert from "node:assert/strict";
-import { editsFor, fixed, fromField, neighbours, stateOf, suggester, toField } from "../public/library-photos-suggest-v3.js";
+import { editsFor, fixed, fromField, lacks, neighbours, stateOf, suggester, toField, whole } from "../public/library-photos-suggest-v3.js";
 
 const at = (day, hour = 9, minute = 0) => Date.UTC(2026, 8, day, hour, minute);
 const file = (name, taken = 0, over = {}) => ({ id: name, name, mime: "image/jpeg", in: "trip", rev: `r${name}`, size: 1000, mine: 1, taken, when: at(28), at: at(28), added: at(28), cam: "A", ...over });
@@ -34,6 +34,11 @@ assert.equal(camOf(cams, "scan.jpg"), undefined, "two cameras in the folder say 
 assert.equal(camOf(cams.filter((f) => f.cam !== "Pixel"), "scan.jpg").like.cam, "X-T5");
 assert.equal(camOf(cams.filter((f) => f.cam !== "Pixel"), "IMG-20260907-WA1.jpg"), undefined, "a picture from a messenger is of no camera here");
 assert.equal(camOf(cams, "DSC_1.jpg"), undefined, "nothing is missing");
+const bare = file("DSC_4.jpg", 0, { cam: "" }); // neighbours of two days, one camera
+const half = suggester({ all: [...cams, bare] })(bare);
+assert.deepEqual([half.at, half.cam.like.cam, whole(bare, half)], [undefined, "X-T5", false], "a camera alone is not taken in one go while the date is missing");
+assert.equal(whole({ ...bare, taken: at(5) }, half), true);
+assert.deepEqual([lacks(bare, { make: "F" }), lacks(bare, { make: "F", taken: "x" }), lacks({ ...bare, cam: "X" }, { make: "F" })], [true, false, true], "the date can still be filled in after the camera was written");
 assert.deepEqual(neighbours({ all: cams }, cams[1], 3).map((f) => f.name), ["DSC_1.jpg", "DSC_3.jpg", "IMG_1.jpg"], "its own series first");
 assert.deepEqual(neighbours({ all }, all.at(-1)), []);
 
