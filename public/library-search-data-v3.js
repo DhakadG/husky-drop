@@ -56,7 +56,7 @@ export function buildIndex(pages, skip = [], gone = new Set(), hidden = undefine
   const inside = Map.groupBy(files, (f) => f.in);
   const folders = [...byId.values()].filter((f) => place(f.id)).map((f) => ({ ...f, plain: plain(f.name), path: place(f.id).path, names: place(f.id).names, line: tally(inside.get(f.id) || []) }));
   const cameras = [...Map.groupBy(files.filter((f) => f.cam), (f) => f.cam)].sort((a, b) => b[1].length - a[1].length).map(([name]) => name);
-  return { all: seen, files, folders, cameras, byId }; // `all` has each RAW file on its own
+  return { all: seen, files, folders, cameras, byId, links: [...shortcuts.values()].filter((link) => !gone.has(link[2])) }; // `all` has each RAW file on its own
 }
 
 // The people of the tags, with the photos that are in the index.

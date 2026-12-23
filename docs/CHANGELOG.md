@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Folders open before Drive answers
+
+The timeline opened from the index, but a folder still waited for Drive on each first visit.
+
+- **From the index first:** `library-folder-data-v3.js` builds the folder from the index, in the shape of Drive's own answer: head, trail, folders and the first 200 files, in the order that Drive would use. When Drive answers, tiles and cards that are the same stay where they are, and the photo in the middle of the window does not move.
+- **What waits for Drive:** Select, the order for guests, "Collect photos here" and files that are not photos or videos. The index does not know what may be changed. A folder in which the index knows nothing waits too: it can still hold a PDF.
+- **When Drive does not answer,** the folder stays readable and says how it was made.
+- The empty and failed states moved to `library-empty-v3.js`.
+
 ## 2026-12-23 — A Refresh button
 
 The library already asks Drive what changed once a minute, but nobody could see that or start it.
