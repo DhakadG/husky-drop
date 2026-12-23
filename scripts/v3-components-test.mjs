@@ -61,4 +61,11 @@ motion.play(node, [{}, {}]);
 motion.glide([node])();
 motion.fly(null, null, null, { viewer: node });
 assert.equal(moved, 0, "reduced motion: nothing moves");
+// docs/BRAND.md: every page has the same icons, and the parts of the logo exist.
+const pages = await Promise.all((await readdir(new URL("public/", root))).filter((f) => f.endsWith("-v3.html")).map(async (f) => [f, await read(`public/${f}`)]));
+for (const [f, html] of pages) {
+  const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(icons, ["/favicon-v3.svg", "/favicon-v3.png", "/apple-touch-icon-v3.png"], f);
+}
+await Promise.all(["favicon-v3.svg", "favicon-v3.png", "apple-touch-icon-v3.png", "brand-roof-v3.svg"].map((f) => readFile(new URL(`public/${f}`, root))));
 console.log(`v3-components-test: ok (${files.length} files)`);
