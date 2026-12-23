@@ -4,6 +4,17 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The last small gaps
+
+31 rows of `docs/v3/FEATURE-GAPS.md`. Three stay open: W-234, W-290 and W-336.
+
+- **"Make all now" on Video previews makes all.** It sent no number, and the server then takes 40.
+- **Jobs say more:** past runs under Thumbnails and Album lists, how many runners are finished, an album list that is not complete or older than its folder, what is running now, and a count while old previews are cleaned up. It was all in the answer of `GET /api/admin/pipelines` already.
+- **Video previews** show what the previews weigh, what was asked for, previews without a video, the speed of a run and what it just finished. The failed videos of one run can be tried again together.
+- **Image archive:** photos per kind, the largest ones, what is done before in each folder, the settings of a job and a link to its log.
+- **People:** a line under each name with opens, files, downloads, errors, devices and place, or Blocked. In Activity it is the device and the details.
+- **Guests:** the drop page says beside the name whether it is live, paused or offline. A wrong password shakes the card of an album again.
+
 ## 2026-12-23 — What the code review found
 
 **Google Photos**

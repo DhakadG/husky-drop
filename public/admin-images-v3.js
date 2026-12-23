@@ -4,7 +4,7 @@ import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { pickFolder } from "./admin-folders-v3.js";
 import { MOST_FOLDERS, PRESETS, SWITCHES, cfgOf, cfgOfRule, folderIdOf, impact, kinds, optionsOf, presetOf, problem } from "./admin-images-data-v3.js";
 import { loadImageJobs, renderImageJobs, saveRule } from "./admin-images-jobs-v3.js";
-import { summarize, trialCandidates } from "./admin-images-plan.js";
+import { TYPE_LABELS, summarize, trialCandidates } from "./admin-images-plan.js";
 import { openTrial } from "./admin-images-trial-v3.js";
 import { toast } from "./v3-feedback.js";
 
@@ -104,7 +104,7 @@ function treeRow(f, p) {
   });
   const name = h("span", "m3-name t-body-small", i3("folder"), h("span", "", f.name));
   const out = roots.has(f.id) ? takeOut(f.id, f.name) : h("span");
-  const li = h("li", "m3-tree-row", h("label", "c-checkbox a3-check", input), name, h("span", "t-caption", p.images ? `${kinds(p.types)} · ${fmtBytes(p.bytes)}` : "No photos"), h("span", "t-caption m3-pick", p.picked ? `${p.picked.toLocaleString()} to do` : left.has(f.id) ? "Left out" : p.done ? "Done before" : ""), out);
+  const li = h("li", "m3-tree-row", h("label", "c-checkbox a3-check", input), name, h("span", "t-caption", p.images ? `${kinds(p.types)} · ${fmtBytes(p.bytes)}` : "No photos"), h("span", "t-caption m3-pick", left.has(f.id) ? "Left out" : [p.picked && `${p.picked.toLocaleString()} to do`, p.done && `${p.done.toLocaleString()} done before`].filter(Boolean).join(" · ")), out);
   li.style.paddingLeft = `${Math.min(f.depth, 6) * 20}px`;
   return li;
 }
@@ -140,11 +140,13 @@ function button(cls, icon, text, run) {
   return el;
 }
 
+const more = (title, rows) => h("details", "m3-more", h("summary", "t-body-small", h("span", "", title), i3("chevron-down")), h("ul", "", ...rows.map(([text, value]) => h("li", "t-caption", h("span", "", text), h("b", "", value)))));
+
 function impactPanel(sum, c, wrong) {
   if (!sum) return [h("h2", "t-heading", "What will happen"), h("p", "t-body-small", scanning ? "Reading your folders…" : "Choose a folder, and this shows how much smaller its photos get. Nothing changes before you start.")];
   const v = impact(sum, c);
   if (wrong) return [h("h2", "t-heading", "What will happen"), h("p", "m3-warn t-body-small", i3("alert"), wrong)];
-  const why = h("details", "m3-more", h("summary", "t-body-small", h("span", "", `${v.leftCount.toLocaleString()} left alone`), i3("chevron-down")), h("ul", "", ...v.left.map(([text, n]) => h("li", "t-caption", h("span", "", text), h("b", "", n.toLocaleString())))));
+  const why = more(`${v.leftCount.toLocaleString()} left alone`, v.left.map(([text, n]) => [text, n.toLocaleString()]));
   if (!sum.files) return [h("h2", "t-heading", "Nothing to do"), h("p", "t-body-small", "No photo in these folders would get smaller with these settings."), why];
   const bar = Object.assign(h("progress", "j3-bar"), { max: 1, value: v.share });
   bar.setAttribute("aria-label", v.smaller);
@@ -152,6 +154,7 @@ function impactPanel(sum, c, wrong) {
   return [
     h("h2", "t-heading", v.title), h("p", "m3-sizes", h("span", "", fmtBytes(v.from)), i3("arrow-right"), h("b", "", `about ${fmtBytes(v.to)}`)), bar,
     h("ul", "m3-facts", fact("arrow-down-wide-narrow", v.smaller), fact("clock", v.time), fact(c.mode === "copy" ? "images" : "archive", NOTES[c.mode]), fact("drive", `Drive keeps both, so it fills by about ${fmtBytes(v.to)}.`)),
+    more("By kind of file", v.types), more("The largest", v.largest),
     ...(v.leftCount ? [why] : []),
     h("div", "m3-go", button("is-primary", "play", "Start", start), button("is-secondary", "eye", "Try one photo", async () => openTrial(trialCandidates(scan, c, left), c))),
   ];
@@ -238,6 +241,7 @@ export function renderImages() {
     el.checked = el.value === preset;
     el.closest("label").querySelector("em").textContent = scan ? `About ${fmtBytes(summarize(scan, { ...c, ...PRESETS[el.value] }, left).est)}` : "";
   }
+  for (const el of form.elements.types) el.nextSibling.textContent = [TYPE_LABELS[el.value], sum?.byType[el.value]?.count.toLocaleString()].filter(Boolean).join(" · ");
   $("images-own").textContent = preset ? "" : "Your own settings";
   $("images-quality").textContent = c.quality;
   $("images-speed").textContent = `${c.parallel} at a time`;

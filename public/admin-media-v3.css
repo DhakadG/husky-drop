@@ -36,7 +36,7 @@
 .m3-album summary .t-caption { color: var(--color-text-2); }
 :is(.m3-album, .m3-run, .m3-more) summary > .ico3 { flex: none; width: 16px; height: 16px; color: var(--color-text-2); }
 :is(.m3-album, .m3-run, .m3-more)[open] > summary > .ico3 { rotate: 180deg; }
-.m3-album ul, .m3-run ul { margin: 0; padding: 0 0 var(--space-8); list-style: none; }
+.m3-album ul, .m3-run ul, .m3-ended { margin: 0; padding: 0 0 var(--space-8); list-style: none; }
 .m3-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 96px 190px; align-items: center; gap: var(--space-12); min-height: 44px; }
 .m3-row .j3-bar { width: 100%; margin: 0; }
 .m3-ok { display: grid; place-items: center; width: 20px; color: var(--color-ok); }
@@ -52,10 +52,11 @@
 .m3-side .j3-line .t-caption { color: var(--color-text-2); overflow-wrap: anywhere; }
 .m3-side .j3-line .is-failed { color: var(--color-err); }
 .m3-run ul { max-height: 300px; overflow-y: auto; }
-.m3-run li { display: flex; align-items: baseline; gap: var(--space-8); padding: var(--space-4) 0; }
-.m3-run li .ico3 { flex: none; align-self: center; width: 14px; height: 14px; color: var(--color-ok); }
-.m3-run li.is-failed .ico3 { color: var(--color-err); }
-.m3-run li .t-body-small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.m3-run > .c-button { margin-bottom: var(--space-12); }
+:is(.m3-run, .m3-ended) li { display: flex; align-items: baseline; gap: var(--space-8); padding: var(--space-4) 0; }
+:is(.m3-run, .m3-ended) li .ico3 { flex: none; align-self: center; width: 14px; height: 14px; color: var(--color-ok); }
+:is(.m3-run, .m3-ended) li.is-failed .ico3 { color: var(--color-err); }
+:is(.m3-run, .m3-ended) li .t-body-small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
   .m3-totals { grid-template-columns: 1fr 1fr; }
@@ -139,6 +140,8 @@
 .m3-facts, .m3-impact .m3-more ul { display: grid; gap: var(--space-8); padding: 0; list-style: none; }
 .m3-facts li { display: flex; gap: var(--space-12); }
 .m3-facts .ico3 { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--color-text-2); }
+.m3-impact .m3-more li span { min-width: 0; overflow-wrap: anywhere; }
+.m3-impact .m3-more li b { flex: none; }
 .m3-impact .m3-more li { display: flex; justify-content: space-between; gap: var(--space-12); color: var(--color-text-2); }
 .m3-go { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .m3-go .c-button { flex: 1; }

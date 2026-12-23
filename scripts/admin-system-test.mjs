@@ -1,8 +1,8 @@
 // The v3 System pages: what a job row says, which button it gets, and how log pages join.
 import assert from "node:assert/strict";
-import { albums, failedRows, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
+import { albums, failedRows, lead, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
 import { readFileSync } from "node:fs";
-import { albumRows, between, byArea, failedJobs, isBusy, jobName, jobRows, joinLog, logText, outcome, pageRows, pretty, runRows, unreadOf } from "../public/admin-jobs-data-v3.js";
+import { albumRows, between, busyLine, byArea, failedJobs, isBusy, jobName, jobRows, joinLog, logText, outcome, pageRows, pretty, runRows, unreadOf } from "../public/admin-jobs-data-v3.js";
 
 const now = Date.now();
 const base = (over = {}) => ({ now, github: { configured: true, runs: [] }, shareIndex: { shares: [] }, sharePreviews: {}, shareThumbs: { runs: [], files: 5 }, videoPreviews: {}, images: {}, ...over });
@@ -71,6 +71,17 @@ assert.deepEqual([off.state, off.actions[0][1]], ["failed", "Run now"], "a workf
 assert.match(readFileSync(new URL("../public/admin-system-v3.css", import.meta.url), "utf8"), /\.j3-line \.a3-name::after \{ content: none; \}/);
 const ended = (over) => runRows(base({ github: { runs: [run({ status: "completed", conclusion: "success", startedAt: now - 180_000, event: "schedule", ...over })] } }))[0];
 assert.deepEqual([ended().status, ended().how, ended({ startedAt: now - 9e9 }).status, ended({ conclusion: "timed_out" }).state], ["Done · took 3 min", "Nightly", "Done", "failed"]);
+// ---- Past runs ----
+const told = base({
+  shareIndex: { shares: [{ slug: "a", label: "Trip", files: 1, indexedAt: now, complete: false }, { slug: "b", label: "Old", files: 1, indexedAt: now, complete: true, needsReindex: true }], jobs: [{ slug: "a", trigger: "changes", status: "failed", error: "quota", finishedAt: now }] },
+  shareThumbs: { files: 5, runs: [report({ finishedAt: 0 }), report({ id: "6", startedAt: now, finishedAt: now, made: 0, had: 0, failed: 0 })] },
+  sharePreviews: { keptOriginal: 3, runs: [{ startedAt: now - 1, done: 2, kept: 1 }] },
+});
+const pastOf = (id) => pageRows(told).find((x) => x.id === id).past.map((text) => text.split(": ").slice(1).join(": "));
+assert.deepEqual([pastOf("thumbs"), pastOf("index")], [["nothing to do", "2 RAW or HEIC files done, 1 kept as they are"], ["Trip, failed. quota, after a change in Drive"]], "the run that goes now is not a past one");
+assert.deepEqual(albumRows(told).rows.map((x) => x.status.split(" · ")[1]), ["not complete", "changed since"]);
+assert.deepEqual([busyLine(told), busyLine(base())], ["1 job running", "Nothing is running"]);
+
 // ---- Video previews ----
 globalThis.fmtBytes ??= (n) => `${n} B`; // a page script in the browser
 const dir = (folderId, parentId, name, [videos, ready, bad = 0]) => ({ slug: "a", label: "Album", folderId, parentId, name, videos, ready, failed: bad, pending: videos - ready - bad });
@@ -78,10 +89,12 @@ const dirs = [dir("r", null, "Root", [0, 0]), dir("x", "r", "Day 1", [3, 3]), di
 assert.deepEqual(albums(dirs)[0].rows.map((r) => [r.name, r.status, r.state, r.open]), [["Day 1", "All 3 ready", "ok", false], ["Day 2", "1 of 4 ready · 1 failed", "idle", true], ["Day 2 / Night", "0 of 2 ready · 2 failed", "failed", true]]);
 assert.deepEqual(["waiting", "failed", "done"].map((view) => albums(dirs, { view }).flatMap((a) => a.rows.map((r) => r.id))), [["y"], ["y", "z"], ["x"]]);
 assert.equal(albums([dir("p", "q", "Loop", [1, 0]), dir("q", "p", "Loop", [1, 0])]).length, 1, "folders that point at each other do not hang the page");
-assert.deepEqual(videoTotals({ videos: null, ready: null, pending: null, failed: 0 }).map((x) => x[1]), ["–", "–", "–", "0"], "not read yet is not none");
+assert.deepEqual(videoTotals({ videos: null, ready: null, pending: null, failed: 0 }).map((x) => x[1]), ["–", "–", "–", "0", "–"], "not read yet is not none");
 assert.equal(videoTotals({ videos: 200, ready: 199, pending: 1, failed: 0 })[1][1], "199 · 99%", "100% only when all are ready");
 assert.equal(liveView({ active: false }), null);
-assert.deepEqual([liveView({ active: true }).title, liveView({ active: true, total: 10, done: 4, skipped: 1, startedAt: now - 300_000 }, now).facts], ["Starting", "About 5 min left · 1 failed"]);
+assert.equal(lead({ totals: { videos: 2, ready: 2, bytes: 9, previewBytes: 4 }, nextRunAt: 1, queue: { folderIds: ["a"], fileIds: ["b", "c"] }, orphans: 1 }, () => "03:00"), "New videos are done every night. Next: 03:00. You asked for 1 folder and 2 videos; the next run does them first. A guest who watches everything once loads 5 B less. 1 preview belongs to videos that are in no open album any more.");
+assert.equal(lead({ totals: { videos: null }, dispatchConfigured: false }), "Starting one now needs a GitHub token.");
+assert.deepEqual([liveView({ active: true }).title, liveView({ active: true, total: 10, done: 4, skipped: 1, startedAt: now - 300_000 }, now).facts], ["Starting", "About 5 min left · 0.8 a minute · 1 runner · 1 failed"]);
 assert.deepEqual(failedRows([{ id: "a", name: "a", tries: 3, at: now }]).map((f) => [f.name, f.note.split(" · ")[0]]), [["A video that is not in an open album", "Given up"]]);
 assert.equal(runs([{ id: "1", startedAt: now, finishedAt: now }])[0].status, "Nothing to do");
 assert.deepEqual([{ dispatched: true }, { dispatched: false, reason: "a run is already in progress" }, { reason: "GitHub refused: 502" }].map((d) => started(d).ok), [true, true, false]);

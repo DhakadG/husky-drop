@@ -1,7 +1,7 @@
 import { ask, fillMenu, moreButton, saveCsv } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
-import { ago, blockedPeople, csv, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
+import { ago, blockedPeople, csv, facts, isBlocked, joinDays, known, nameOf, oneVisit, peopleRows, short, tomorrow } from "./admin-people-data-v3.js";
 import { activityPanel, filtering, fillTools, listed, onlyLink, picked, showTools, tools, wants, wireTools } from "./admin-activity-v3.js";
 import { $, draw, h, i3, tabs } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
@@ -83,11 +83,12 @@ const linkTo = (of, slug) => `/admin/${of === "share" ? "shares" : "links"}/${en
 const kindOf = (row) => row.of || (state.overview?.shares.some((x) => x.slug === row.slug) && !state.overview.links.some((x) => x.slug === row.slug) ? "share" : "drop");
 const exists = (of, slug) => !!slug && !!state.overview?.[of === "share" ? "shares" : "links"].some((x) => x.slug === slug);
 
-function who(name, key, sure, warn) {
+function who(name, key, sure, { warn, sub = "", blocked }) {
   const photo = face(sure ? name : "", key?.startsWith("email:") ? key.slice(6) : "", `is-32${warn ? " is-warn" : ""}`);
   const label = h(key ? "a" : "span", "a3-name t-label", name);
   if (key) Object.assign(label, { href: `${personPath(key)}?ui=3` });
-  return h("td", "p3-who", h("span", "a3-with-tile", photo, label));
+  const under = h("small", "p3-facts t-caption", ...(blocked ? [h("b", "", "Blocked"), sub && " · "] : []), sub);
+  return h("td", "p3-who", h("span", "a3-with-tile", photo, sub || blocked ? h("span", "a3-names", label, under) : label));
 }
 
 function where(row, label) {
@@ -125,12 +126,12 @@ const placeOf = (row) => row.label || placeNames(state).get(`${kindOf(row)}:${ro
 
 function personRow(row) {
   const name = nameOf(row.p);
-  return h("tr", "", who(name, row.p.key, known(row.p), row.icon === "alert"), what(row), where(row, placeOf(row)), when(row.at), menu(name, row.p.key, row, row.p));
+  return h("tr", "", who(name, row.p.key, known(row.p), { warn: row.icon === "alert", sub: facts(row.p), blocked: isBlocked(row.p, guests.bans) }), what(row), where(row, placeOf(row)), when(row.at), menu(name, row.p.key, row, row.p));
 }
 function eventRow(row) {
   const p = guests.people?.find((x) => x.key === row.key);
   const key = p ? row.key : "";
-  return h("tr", "", who(row.who, key, !row.who.startsWith("Unknown"), row.icon === "alert"), what(row, row.times), where(row, row.where), when(row.at), menu(row.who, key, row, p));
+  return h("tr", "", who(row.who, key, !row.who.startsWith("Unknown"), { warn: row.icon === "alert", sub: [row.on, row.note].filter(Boolean).join(" · ") }), what(row, row.times), where(row, row.where), when(row.at), menu(row.who, key, row, p));
 }
 
 function blockedRow(g) {
