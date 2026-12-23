@@ -14,8 +14,9 @@ let run = "";
 let pages = [];
 let drawn = ""; // what `data` was made of
 let people = null; // null until the tags were read
+let dates; // of the videos
 export const favs = new Set(); // file ids
-const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone, index.status.hidden), people || []), favs });
+const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone, index.status.hidden, dates), people || []), favs });
 const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
@@ -33,6 +34,19 @@ export function setPeople(list) {
   people = list;
   if (index.data) index.data = withPeople(index.data, people);
   changed();
+}
+// The videos move to their day when this comes. Search works without it.
+async function readDates() {
+  try {
+    const now = { local: {}, utc: {}, ...(await api("/api/library/dates")) };
+    if (JSON.stringify(now) === JSON.stringify(dates)) return;
+    dates = now;
+    save("dates", now);
+    if (index.data) build(index.status.skip);
+    changed();
+  } catch (error) {
+    console.warn("The dates of videos did not load.", error.message);
+  }
 }
 // What stays out of the timeline, as the server just saved it.
 export function setRules(hidden) {
@@ -92,6 +106,7 @@ async function openSaved() {
   await savedCopies(all.flatMap((page) => page.files));
   for (const id of status.gone) gone.set(id, 0);
   index.status = status;
+  dates ??= (await saved("dates")) || undefined;
   [run, pages, drawn, old] = [status.live.run, all, drawnOf(status.live, status.hidden), true];
   build(status.skip);
 }
@@ -141,6 +156,7 @@ export const readDrive = () => (index.state === "reading" ? null : guard("readin
 let opening = null;
 export function openIndex() {
   if (!people) readPeople().catch(console.error);
+  if (index.state === "off") readDates();
   if (index.state === "off" || (index.error && !index.sure && index.state === "ready")) opening = openNow();
   return opening;
 }

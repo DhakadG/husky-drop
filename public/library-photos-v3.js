@@ -96,7 +96,7 @@ function warnings(view, goes) {
   const blank = dateless(goes).length;
   const notes = [];
   if (room !== null && size > room) notes.push(notice("alert", `This needs ${fmtBytes(size)} and your Google account has ${fmtBytes(room)} free. Drive and Photos share that space.`));
-  if (blank) notes.push(notice("calendar", `${count(blank, "photo")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload.`, seeDates(view)));
+  if (blank) notes.push(notice("calendar", `${count(blank, "item")} ${blank === 1 ? "has" : "have"} no date inside. Google Photos would show ${blank === 1 ? "it" : "them"} on the day of the upload.`, seeDates(view)));
   return notes;
 }
 

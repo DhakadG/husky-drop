@@ -1,6 +1,6 @@
 // Search, filters and months of the owner's library, over the index. No DOM.
 import { ago } from "./admin-data-v3.js";
-import { whenTaken } from "./share-order-v3.js";
+import { onClock, whenTaken } from "./share-order-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { count, idForTrash, isVideo, join, pairUp, RAW } from "./library-data-v3.js";
 
@@ -37,12 +37,21 @@ function placeFolders(rows, skip, gone) {
 
 // The page needs one clock: the camera's where it is known, else the owner's.
 
+// Drive says no date of a video; a nightly job reads them from the files (src/library-dates.js).
+// `looked`: the file was read, so a missing date is known to be missing.
+function dated(f, { local, utc }) {
+  const key = `${f.rev}-${f.size}`;
+  if (key in utc) return { ...f, taken: onClock(utc[key]), looked: 1 };
+  return key in local ? { ...f, taken: local[key], looked: 1 } : f;
+}
+const NO_DATES = { local: {}, utc: {} };
+
 // ponytail: everything is held and searched in the page. Tens of thousands of
 // photos are fine; a much larger Drive needs a search on the server.
-export function buildIndex(pages, skip = [], gone = new Set(), hidden = undefined) {
+export function buildIndex(pages, skip = [], gone = new Set(), hidden = undefined, dates = NO_DATES) {
   const skipped = new Set(skip);
   const { folders: byId, place } = placeFolders(pages.flatMap((p) => p.folders), skipped, gone);
-  const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, f])); // a shared file can be listed twice, and of a changed one the last row is right
+  const once = new Map(pages.flatMap((p) => p.files).map((f) => [f.id, dated(f, dates)])); // a shared file can be listed twice, and of a changed one the last row is right
   const shortcuts = new Map(pages.flatMap((p) => p.links || []).map((link) => [link[2] || link.join(), link]));
   const albums = Map.groupBy([...shortcuts.values()].filter((link) => !gone.has(link[2])), ([id]) => id); // also in these folders
   const seen = [...once.values()].filter((f) => place(f.in) && !skipped.has(f.in) && !gone.has(idForTrash(f)));

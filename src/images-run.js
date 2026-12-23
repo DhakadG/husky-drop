@@ -108,7 +108,8 @@ export async function imageSource(request, env, fileId) {
   const tok = await accessToken(env);
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`, { headers: { authorization: `Bearer ${tok}`, ...(range && { range }) }, signal: request.signal });
   if (!r.ok || !r.body) return json({ error: "Drive download failed" }, 502);
-  return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": r.headers.get("content-length") || "" } });
+  const part = r.headers.get("content-range"); // ffprobe jumps to the end of a video only when it sees this
+  return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": r.headers.get("content-length") || "", ...(part && { "content-range": part, "accept-ranges": "bytes" }) } });
 }
 
 export const imageMirrorPath = (env, base, relativePath) => mirrorPath(env, base, relativePath);

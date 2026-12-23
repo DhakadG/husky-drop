@@ -4,6 +4,7 @@ import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryInfo, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
+import { listDates, saveDates } from "./library-dates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
 import { askWhich } from "./library-helium.js";
 import { setHidden } from "./library-hidden.js";
@@ -117,7 +118,7 @@ export function libraryThumb(request, env, ctx, [id, rev, size = "base"]) {
   return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT[size], rev, store: false });
 }
 
-const LISTS = { people: listPeople, favourites: listFavourites, duplicates: listApart, videos: listCopies };
+const LISTS = { people: listPeople, favourites: listFavourites, duplicates: listApart, videos: listCopies, dates: listDates };
 function libraryItem(request, env, ctx, [kind, ...parts]) {
   if (Object.hasOwn(LISTS, kind)) return LISTS[kind](env);
   if (kind === "info") return libraryInfo(env, parts[0]);
@@ -142,6 +143,7 @@ const POST = {
   favourites: setFavourites,
   hidden: setHidden,
   videos: askForCopies,
+  dates: saveDates,
   album: (request, env) => createAlbum(request, env).catch(refusal),
   "album/add": (request, env) => addToAlbum(request, env).catch(refusal),
 };

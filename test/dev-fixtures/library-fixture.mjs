@@ -126,6 +126,7 @@ const ANSWERS = {
     if (body) asked = [...asked, ...body.files.map((f) => f.id)];
     return { copies: { v401: ["copy-401_a", 12_000, 1280, 720], v305: ["copy-305_b", 42_000, 1920, 1080] }, failed: ["v403"], asked };
   },
+  dates: () => ({ local: Object.fromEntries(PAGES.flatMap((p) => p.files).filter((f) => f.mime.startsWith("video/")).map((f, i) => [`${f.rev}-${f.size}`, i % 7 ? Date.UTC(2026, 9, 1 + (i % 28), 9 + (i % 9), i % 60) : 0])), utc: {} }),
   people: ({ body }) => peopleFixture(body),
   duplicates: ({ body }) => apartFixture(body),
   "duplicates/trash": ({ body }) => ({ done: body.ids, failed: [] }),

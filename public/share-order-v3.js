@@ -1,7 +1,8 @@
 // The orders photos can have, for the library and for the guests. No DOM.
 
 // The camera's clock has no time zone, so `at` is moved to look like one too.
-export const whenTaken = (f) => f.taken || (f.at ? f.at - new Date(f.at).getTimezoneOffset() * 60_000 : 0);
+export const onClock = (ms) => ms - new Date(ms).getTimezoneOffset() * 60_000; // a moment, as this place's clock showed it
+export const whenTaken = (f) => f.taken || (f.at ? onClock(f.at) : 0);
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 
 export const FILE_ORDER = {

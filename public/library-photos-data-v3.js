@@ -1,6 +1,7 @@
 // What of a folder would go to Google Photos, in which albums, and why the rest
 // stays out. No DOM. Limits and decisions: docs/GOOGLE-PHOTOS.md.
 import { isVideo, RAW } from "./library-data-v3.js";
+import { whenTaken } from "./share-order-v3.js";
 
 const DEEP = 40;
 export const ALBUM_MAX = 20_000;
@@ -86,9 +87,9 @@ const MAYBE = [
   { id: "small", icon: "image", name: "Small pictures, under 1 megapixel", fits: (f) => !isVideo(f) && f.w > 0 && f.w * f.h < 1e6 },
   { id: "short", icon: "video", name: "Videos under 3 seconds", fits: (f) => isVideo(f) && f.dur > 0 && f.dur < SHORT_MS },
 ];
-// Photos that miss something. They can be in a group above as well. Drive tells neither of a video.
+// What misses something. It can be in a group above as well. A video counts only once its file was read.
 const MISSING = [
-  { id: "nodate", icon: "calendar", name: "Photos without a date inside", fits: (f) => !isVideo(f) && !f.taken },
+  { id: "nodate", icon: "calendar", name: "Without a date inside", fits: (f) => !f.taken && (!isVideo(f) || !!f.looked) },
   { id: "nocam", icon: "camera", name: "Photos that name no camera", fits: (f) => !isVideo(f) && !!f.taken && !f.cam },
 ];
 export function maybes(files) {
@@ -128,12 +129,12 @@ export function albums(data, roots, files, by) {
     if (!groups.has(key)) groups.set(key, { key, name, files: [] });
     groups.get(key).files.push(f);
   }
-  const time = (f) => f.taken || f.at;
+  const time = whenTaken;
   const place = (g) => (many ? { at: { folder: g.key || list[0], key: "" }, own: by !== "folder" } : { at: { folder: list[0], key: g.key }, own: false });
   for (const g of groups.values()) Object.assign(g, place(g)).files.sort((a, b) => time(a) - time(b));
   return [...groups.values()].sort((a, b) => !a.key - !b.key || b.files.length - a.files.length);
 }
 
 export const bytes = (files) => files.reduce((n, f) => n + f.size, 0);
-// Photos without a date inside land on the day of the upload. Drive tells no date of a video.
+// Without a date inside they land on the day of the upload.
 export const dateless = (files) => files.filter(MISSING[0].fits);
