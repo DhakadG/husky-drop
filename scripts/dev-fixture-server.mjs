@@ -477,6 +477,7 @@ function galleryStats() {
 function thumbSvg(n, scale = 1) {
   const height = 600;
   const width = Math.round(height * (n >= 300 ? 16 / 9 : ASPECTS[n % ASPECTS.length]));
+  if (n >= 990) return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fdfdfb"/></svg>`; // snow: white marks must stay readable
   const hue = (n * 47) % 360;
   const at = (x, y) => `${Math.round(x * width)},${Math.round(y * height)}`;
   const peak = 0.2 + (n % 5) * 0.08;
@@ -1042,6 +1043,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     return;
   }
 
+  if (decodedPath.startsWith("/api/library/thumb/gone")) return sendStatus(response, 404, "Not Found");
   if (decodedPath.startsWith("/api/library/thumb/")) {
     const body = thumbSvg(Number(decodedPath.split("/")[4].replace(/\D/g, "")) || 0);
     response.writeHead(200, { "Content-Type": "image/svg+xml", "Content-Length": Buffer.byteLength(body) });
