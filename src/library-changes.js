@@ -58,13 +58,14 @@ async function follow(env, state, etag) {
 
 // Answers like the index status, with `more` when it should be called again at
 // once, `read` when only a whole read can help, `lost` when that has to wait, and
-// `waited` when Drive was not asked, so nobody takes it for news.
+// `waited` when Drive was not asked, so nobody takes it for news (with `reading` because a whole read runs).
 async function told(env, extra) {
   const answer = await indexStatus(env);
   return json({ ...(await answer.json()), ...extra }, answer.status);
 }
 
-const tooSoon = ({ next, askedAt = 0 }, now, pressed) => now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS;
+const reading = ({ next }, now) => now - (next?.movedAt || 0) < STALLED_MS;
+const tooSoon = ({ askedAt = 0 }, now, pressed) => now - askedAt < (pressed ? PRESSED_MS : ALONE_MS);
 
 export async function followDrive(env, pressed = false) {
   if (!env.MEDIA_BUCKET) return indexStatus(env);
@@ -72,6 +73,7 @@ export async function followDrive(env, pressed = false) {
   const { live } = state;
   const now = Date.now();
   if (!live) return told(env, {});
+  if (reading(state, now)) return told(env, { waited: true, reading: true });
   if (tooSoon(state, now, pressed)) return told(env, { waited: true });
   const read = now - live.at > READ_AGAIN_MS;
   if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read: true });

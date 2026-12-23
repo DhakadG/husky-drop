@@ -245,6 +245,7 @@ export function refreshLine({ state, status, checked }, asking, online = true) {
   if (state === "reading") return ["hourglass", "Reading your whole Drive", indexNote(status, state).text];
   if (asking) return ["refresh", "Checking Google Drive", "Looking for new, moved and deleted files."];
   if (checked.error) return ["alert", "Couldn’t refresh", why(checked.error, online, checked.at), "warn"];
+  if (status.reading) return ["hourglass", "Reading your whole Drive", "This happens each night. New files show when it is done."];
   if (!status.live) return ["hourglass", "Not finished yet", "Your Drive was never read to the end. Files show when that is done."];
   if (checked.news) return ["activity", "Updated from Google Drive", `${checked.news[0].toUpperCase()}${checked.news.slice(1)}.`];
   return ["check-circle", "Everything is up to date", checked.at ? `Google Drive was checked ${ago(checked.at)}.` : "", "ok"];
