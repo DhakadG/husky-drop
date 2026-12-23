@@ -8,7 +8,7 @@ import { countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { drawHidden, folderButton } from "./library-hidden-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
-import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v3.js";
+import { gone, index, openIndex, readFavs, whenChecked, whenIndexed } from "./library-index-v3.js";
 import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
 import { faces } from "./library-people-v3.js";
@@ -16,6 +16,7 @@ import { startViewer, viewerPage, viewerStep, viewing } from "./library-viewer-v
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { SIZES, startBar, startSizes } from "./library-bar-v3.js";
+import { paintRefresh, startRefresh } from "./library-refresh-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, resize, steady, trail } from "./library-view-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
@@ -237,13 +238,42 @@ async function firstPage(view) {
   return list(listUrl(view));
 }
 
+function take(view, page) {
+  const card = (f) => view.cards.find((c) => c.folder.id === f.id && c.folder.name === f.name) || folderCard(f);
+  Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(card), loaded: true });
+  for (const c of view.cards) c.asked = false; // its count can be another one now
+}
+
+// The open folder once more, as far as it was loaded, while the old one stays on the page.
+async function loadAgain() {
+  const view = now;
+  for (const [key, other] of seen) if (other !== view && !other.ask) seen.delete(key);
+  if (!view || view.ask || ordering(view.head)) return;
+  if (!view.loaded) return load(view);
+  const rest = async (page) => {
+    if (!page.next || page.files.length + page.folders.length >= view.files.length + view.folders.length) return page;
+    const more = await list(listUrl(view, page.next));
+    return rest({ ...page, folders: [...page.folders, ...more.folders], files: [...page.files, ...more.files], next: more.next });
+  };
+  let page = null;
+  try {
+    page = await firstPage(view).then(rest);
+  } catch (error) {
+    if (error.code === "access") return load(view); // deleted: its own page says so
+    throw Object.assign(error, { seen: view.at });
+  }
+  const recent = view.recent && (await list("/api/library/list?folder=recent").catch(() => null));
+  take(view, page);
+  if (recent) view.recent = recent.files;
+  if (view === now) steady(() => draw(view));
+}
+
 async function load(view) {
   clear(view);
   try {
     // The week's photos are an extra: without them the folders still show.
     const recent = view.id === "root" ? list("/api/library/list?folder=recent").then((r) => r.files, () => []) : null;
-    const page = await firstPage(view);
-    Object.assign(view, { head: page.folder || view.head, folders: page.folders, files: page.files, at: Date.now(), next: page.next, cards: page.folders.map(folderCard), loaded: true });
+    take(view, await firstPage(view));
     if (view === now) {
       trail(view.head);
       document.title = `${view.head.name} · Arukura`;
@@ -255,6 +285,13 @@ async function load(view) {
     failed(view, error);
     if (view === now && error.code === "slow") waitForDrive(() => load(view));
   }
+}
+
+function more(view, page) {
+  view.folders.push(...page.folders);
+  view.files.push(...page.files);
+  view.cards.push(...page.folders.map(folderCard));
+  view.next = page.next;
 }
 
 async function loadMore() {
@@ -270,11 +307,9 @@ async function loadMore() {
   button.disabled = true;
   button.textContent = "Loading…";
   try {
-    const page = await list(listUrl(view, view.next));
-    view.folders.push(...page.folders);
-    view.files.push(...page.files);
-    view.cards.push(...page.folders.map(folderCard));
-    view.next = page.next;
+    const from = view.next;
+    const page = await list(listUrl(view, from));
+    if (view.next === from) more(view, page); // or Refresh made a new list meanwhile
     view.stuck = false;
     draw(view);
   } catch (error) {
@@ -392,6 +427,8 @@ startSizes(size, (next) => {
   resize(size);
 });
 startBar();
+startRefresh(loadAgain);
+whenChecked(paintRefresh);
 let wide = 0;
 new ResizeObserver(([entry]) => {
   const width = Math.floor(entry.contentRect.width);
@@ -447,6 +484,7 @@ startSearch({ go: goTo, current: () => ({ ask: now?.ask || readAsk(""), folder: 
 readFavs().catch(console.error);
 whenIndexed(() => {
   indexChanged();
+  paintRefresh();
   countDuplicates();
   if (now?.ask && index.state !== "off") steady(() => draw(now));
   else if (now?.loaded) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);

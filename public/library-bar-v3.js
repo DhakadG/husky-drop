@@ -5,7 +5,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 const FAR = 80; // px from the top where it always stays
 const TURN = 12; // px the other way before it moves, so a shaking finger does nothing
 const bar = document.querySelector(".b3-bar");
-const busy = () => !$("hits").hidden || !$("select-off").hidden || !!bar.querySelector("#q:focus, :focus-visible") || !!document.querySelector("#sizes:popover-open");
+const busy = () => !$("hits").hidden || !$("select-off").hidden || !!bar.querySelector("#q:focus, :focus-visible") || !!bar.querySelector(".c-menu:popover-open");
 let last = 0;
 let since = 0; // how far it went in one direction
 

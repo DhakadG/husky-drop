@@ -130,27 +130,30 @@ function libraryItem(request, env, ctx, [kind, ...parts]) {
   return json({ error: "not found" }, 404);
 }
 
-function libraryPost(request, env, p) {
-  if (p === "duplicates") return setApart(request, env);
-  if (p === "duplicates/trash") return trashCopies(request, env);
-  if (p === "duplicates/ask") return askWhich(request, env);
-  if (p === "index") return readOn(env);
-  if (p === "index/changes") return followDrive(env);
-  if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
-  if (p === "zip") return libraryZip(request, env);
-  if (p === "people") return tagPeople(request, env);
-  if (p === "favourites") return setFavourites(request, env);
-  if (p === "hidden") return setHidden(request, env);
-  if (p === "videos") return askForCopies(request, env);
-  if (p === "album") return createAlbum(request, env).catch(refusal);
-  if (p === "album/add") return addToAlbum(request, env).catch(refusal);
-  return json({ error: "not found" }, 404);
+const POST = {
+  duplicates: setApart,
+  "duplicates/trash": trashCopies,
+  "duplicates/ask": askWhich,
+  index: (request, env) => readOn(env),
+  "index/changes": (request, env, query) => followDrive(env, query.has("now")),
+  trash: (request, env) => trashFiles(request, env, true),
+  restore: (request, env) => trashFiles(request, env, false),
+  zip: libraryZip,
+  people: tagPeople,
+  favourites: setFavourites,
+  hidden: setHidden,
+  videos: askForCopies,
+  album: (request, env) => createAlbum(request, env).catch(refusal),
+  "album/add": (request, env) => addToAlbum(request, env).catch(refusal),
+};
+function libraryPost(request, env, p, query) {
+  return Object.hasOwn(POST, p) ? POST[p](request, env, query) : json({ error: "not found" }, 404);
 }
 
 export function libraryApi(request, env, ctx, url) {
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Google Drive is not connected", code: "disconnected" }, 503);
   const p = url.pathname.slice("/api/library/".length);
-  if (request.method === "POST") return libraryPost(request, env, p);
+  if (request.method === "POST") return libraryPost(request, env, p, url.searchParams);
   if (request.method !== "GET") return json({ error: "not found" }, 404);
   if (p === "list") return libraryList(env, url);
   if (p === "card") return libraryCard(env, url);

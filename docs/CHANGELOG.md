@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A Refresh button
+
+The library already asks Drive what changed once a minute, but nobody could see that or start it.
+
+- **One press** asks Drive for its changes and loads the open folder again. The old photos stay on the page meanwhile, at the same place. The box under the button says what came of it: up to date, what changed (with a way to "See what changed"), or what went wrong and how old the page is.
+- **It never says "up to date" when Drive was not asked.** The answer has `waited: true` then, and an earlier error stays. `lost: true` says that Drive forgot our place in its changes.
+- **A failed check** of the page itself puts a dot on the button. Before, it was only written to the console.
+- **Read the whole Drive again** is a second choice, because it takes about ten minutes and is rarely needed.
+- `POST /api/library/index/changes?now=1` waits 10 seconds since the last check and not 30. Otherwise about half of all presses would answer from the check before. It is not zero, because two readers at the same place write the same page of the index.
+
 ## 2026-12-23 — The library opens with what it knew
 
 A measured load with everything in the browser's cache took 3.5 seconds. Drive was not the reason: 1.45 s went to our own 44 modules, found layer by layer over six round trips, 0.45 s to the question which read is current, and 0.4 s to 180 cached pages.
