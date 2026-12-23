@@ -120,8 +120,9 @@ export const openEdits = (view, files) => open(view, files).length;
 export function writeBar(view, files) {
   const some = open(view, files).slice(0, AT_ONCE);
   if (!some.length || isBusy()) return [];
+  const trial = some.find((f) => f.mine) || some[0]; // only the owner's own files show that Drive takes it
   const first = some.length > 1 && !dateJobs().some((j) => j.done);
-  const one = first ? [button("c-button is-primary is-s", () => void write(view, some.slice(0, 1)), i3("edit"), "Try one photo")] : [];
+  const one = first ? [button("c-button is-primary is-s", () => void write(view, [trial]), i3("edit"), "Try one photo")] : [];
   const all = button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void write(view, some), i3("drive"), `Write ${some.length > 1 ? "all " : ""}${some.length.toLocaleString("en")} into Drive`);
   return [h("p", "c-notice is-neutral t-body-small b3-send-write", i3("edit", "c-notice__icon"), h("span", "c-notice__text", `${count(some.length, "photo")} ${some.length === 1 ? "has" : "have"} details that are not written yet. Sent now, ${some.length === 1 ? "it goes" : "they go"} without them.`), ...one, all)];
 }
