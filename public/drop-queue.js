@@ -61,6 +61,7 @@ export function setNetworkPaused(offline) {
     setConnection(st.liveSocket && st.liveSocket.readyState === 1 ? "live" : "secure");
     toast("Back online", "Resuming where you left off.", "ok");
     for (const q of queue) if (q.state === "queued") q.retryAt = 0;
+    for (const item of [...uploadingList]) stepBack(item); // requests from before are dead, whatever they say
     // Only what failed: what the guest canceled or what is there already stays out.
     for (const q of [...attention]) if (q.state === "error" || (q.state === "warning" && q.fileId)) retryItem(q);
     pump();
@@ -155,6 +156,7 @@ export function pump() {
 // Once a second the engine hears what moved. A timer of its own: a dead link paints nothing.
 let ticker = 0;
 let heard = { moved: 0, files: 0 };
+let crowded = 0; // seconds with more files on the way than there are lanes
 function startTicking() {
   if (!ticker && st.active) ticker = setInterval(tick, 1000);
 }
@@ -175,7 +177,11 @@ function tick() {
   st.limited = false;
   if (word) crumb(`the link is ${word}`);
   // A big piece could take minutes on the new link: the lanes that are too many stop now and go on later.
-  if (word === "slower") for (const item of uploadingList.slice(st.speed.lanes)) stepBack(item);
+  crowded = st.active > st.speed.lanes ? crowded + 1 : 0;
+  if (word === "slower" || crowded > 15) {
+    crowded = 0;
+    for (const item of uploadingList.slice(st.speed.lanes)) stepBack(item);
+  }
   if (st.speed.lanes > was) pump();
   schedulePaint();
 }
@@ -362,6 +368,7 @@ export async function ensureSession(item) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: sessionBody(item),
+    signal: AbortSignal.timeout?.(30000), // a dead link must not keep the lane
   });
   const d = await r.json().catch(() => ({}));
   if (r.status === 429) throw Object.assign(new Error(`locked for ${d.retryAfter || 60}s`), { status: 429 });
@@ -414,6 +421,7 @@ export function prefetchNextSessions() {
 async function finalizeComplete(item, attempt = 0) {
   const r = await fetch("/api/complete", {
     method: "POST",
+    signal: AbortSignal.timeout?.(30000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       linkId: slug,

@@ -9,11 +9,11 @@ the way they are. Goal-by-goal status for the September round lives in
 - `drop-speed.js` measures what really goes up each second and looks for the fewest files at once that fill the connection. More at once stay only when they bring more. Before, the number grew on every steady connection, also when that brought nothing.
 - The size of the pieces follows the speed of one file, about 12 seconds each, always a multiple of 256 KB. Before, the size could be no multiple with some numbers of files, and Drive then started the file again.
 - When the connection becomes much faster or slower, the search starts again, and files that are too many stop and go on later from where Drive is. A request that dies on a fast connection is noticed after 6 seconds, was 20.
-- A lost network costs a file none of its retries. Back online, only failed files start again. Before, files that the guest had canceled, or that were in Drive already, went too.
+- A lost network costs a file none of its retries. Back online, requests from before are dropped at once and go on from where Drive is, and only failed files start again. Before, files that the guest had canceled, or that were in Drive already, went too.
 - Speed counts bytes that went, so a resumed file no longer shows as a jump.
 - The speed presets are gone, and drops that had one use the engine too.
 - One file still uses one lane, because Drive takes the pieces of a file one after the other. So a single big video is as fast as one connection to Google is.
-- Tried in Chrome with 160 files of 24 MB and a slowed-down stand-in for Drive (40 MB/s, then 1.5 MB/s, offline, then 40 MB/s again). In the first ten seconds after the return: 16 MB/s, was 0.1. In the next 15: 36 MB/s, was 3. On a connection that does not change, it is about as fast as the old automatic mode. Not yet tried: a real phone that leaves Wi-Fi.
+- Tried in Chrome with 160 files of 24 MB and a slowed-down stand-in for Drive (40 MB/s, then 1.5 MB/s, offline, then 40 MB/s again). In the first ten seconds after the return: 12 to 26 MB/s in three runs, was 0.1. In the next 15: 29 to 35 MB/s, was 3. On a connection that does not change, it is about as fast as the old automatic mode. Not yet tried: a real phone that leaves Wi-Fi.
 
 ## 2026-12-23 — Google Photos: choose the album, and see what went where
 

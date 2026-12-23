@@ -1,52 +1,61 @@
 // The upload engine on a made-up link: it has to find the speed that the best fixed number of lanes
 // gives, and find it again when the link changes.
 import assert from "node:assert/strict";
-import { createSpeed } from "../public/drop-speed.js";
+import { Speed } from "../public/drop-speed.js";
 
 const MB = 1024 * 1024;
-const LIMITS = { max: 12, memory: 2048 * MB, piece: 256 * MB };
+const LIMITS = { max: 12, memory: 2048 * MB, largest: 256 * MB };
 
 // link(second) -> { cap: all lanes together, lane: one lane, trip: seconds that a file or piece waits }
-// Returns MB a second, one number for each second. `fixed`: that many lanes, without the engine.
-function run({ link, size, secs, fixed = 0, limitedAt = -1, make = createSpeed }) {
-  let seed = 7;
-  const noise = () => 0.92 + 0.16 * ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const engine = fixed ? null : make(LIMITS);
-  const lanes = [];
-  const seen = [];
-  const words = [];
-  const second = (s) => {
-    let [bytes, files] = [0, 0];
-    for (let i = 0; i < 20; i++) {
-      const { cap, lane, trip } = link(s);
-      const want = fixed || engine.lanes;
-      while (lanes.length < want) lanes.push({ left: size, piece: 0, wait: trip });
-      const busy = lanes.filter((l) => l.wait <= 0).length;
-      const each = busy ? (Math.min(lane, cap / busy) / 20) * noise() : 0;
-      for (const l of lanes) {
-        if (l.wait > 0) {
-          l.wait -= 0.05;
-          continue;
-        }
-        if (l.piece <= 0) l.piece = engine ? engine.piece() : 32 * MB;
-        const n = Math.min(each, l.left, l.piece);
-        l.left -= n;
-        l.piece -= n;
-        bytes += n;
-        if (l.left <= 0) {
-          files++;
-          Object.assign(l, { left: size, piece: 0, wait: trip });
-        } else if (l.piece <= 0) Object.assign(l, { wait: trip, over: lanes.length > want });
-      }
-      for (const l of lanes.filter((x) => x.over || (x.left === size && lanes.length > want))) if (lanes.length > want) lanes.splice(lanes.indexOf(l), 1);
-    }
+const STEPS = 20; // a second
+let seed = 7;
+const noise = () => 0.92 + 0.16 * ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// One lane for a twentieth of a second. Returns the bytes; a full file or piece waits for its answer.
+function move(l, most, size, piece) {
+  if (l.wait > 0) {
+    l.wait -= 1 / STEPS;
+    return 0;
+  }
+  l.piece ||= piece;
+  const n = Math.min(most, l.left, l.piece);
+  l.left -= n;
+  l.piece -= n;
+  return n;
+}
+function answered(l, size, trip) {
+  if (l.left > 0 && l.piece > 0) return 0;
+  const whole = l.left <= 0;
+  Object.assign(l, { free: true, piece: 0, wait: trip, left: whole ? size : l.left });
+  return Number(whole);
+}
+function part({ cap, lane, trip }, lanes, want, piece, size) {
+  while (lanes.length < want) lanes.push({ left: size, piece: 0, wait: trip });
+  const busy = lanes.filter((l) => l.wait <= 0);
+  const each = (Math.min(lane, cap / (busy.length || 1)) / STEPS) * noise();
+  let bytes = 0;
+  let files = 0;
+  for (const l of lanes) {
+    l.free = false;
+    bytes += move(l, each, size, piece);
+    if (busy.includes(l)) files += answered(l, size, trip);
+  }
+  for (const l of lanes.filter((x) => x.free).slice(0, Math.max(0, lanes.length - want))) lanes.splice(lanes.indexOf(l), 1);
+  return [bytes, files];
+}
+// `seen`: MB of each second. `fixed`: that many lanes, without the engine.
+function run({ link, size, secs, fixed = 0, limitedAt = -1 }) {
+  const engine = new Speed(LIMITS);
+  const [lanes, seen, words] = [[], [], []];
+  for (let s = 0; s < secs; s++) {
+    const parts = Array.from({ length: STEPS }, () => part(link(s), lanes, fixed || engine.lanes, engine.piece(), size));
+    const [bytes, files] = [0, 1].map((k) => parts.reduce((n, x) => n + x[k], 0));
     seen.push(bytes / MB);
-    const word = engine?.tick({ t: (s + 1) * 1000, bytes, files, running: lanes.length, waiting: 99, limited: s === limitedAt });
+    const word = engine.tick({ t: (s + 1) * 1000, bytes, files, running: lanes.length, waiting: 99, limited: s === limitedAt });
     if (word) words.push([s, word]);
-    if (word === "slower") lanes.splice(engine.lanes); // the queue stops the lanes that are too many
-  };
-  for (let s = 0; s < secs; s++) second(s);
-  return { seen, words, lanes: engine?.lanes };
+    if (word === "slower" && !fixed) lanes.splice(engine.lanes); // the queue stops the lanes that are too many
+  }
+  return { seen, words, lanes: engine.lanes };
 }
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const best = (link, size, from, to) => Math.max(...Array.from({ length: 12 }, (_, i) => mean(run({ link, size, secs: to, fixed: i + 1 }).seen.slice(from, to))));
@@ -78,16 +87,20 @@ assert.ok(mean(trip.seen.slice(150, 200)) >= best(() => wifi, 40 * MB, 20, 70) *
 const told = run({ size: 40 * MB, secs: 50, link: () => wifi, limitedAt: 40 });
 assert.ok(told.lanes <= 6, "fewer lanes after Drive said too many");
 
+const burst = new Speed(LIMITS);
+for (let s = 1; s < 5; s++) burst.tick({ t: s * 1000, bytes: MB, running: 4, waiting: 9, limited: true });
+assert.equal(burst.lanes, 2, "files refused together count once");
+
 // Pieces.
-const engine = createSpeed(LIMITS);
+const engine = new Speed(LIMITS);
 assert.equal(engine.piece(), 8 * MB);
 for (let s = 1; s < 60; s++) {
   engine.tick({ t: s * 1000, bytes: (s * 1234567) % (90 * MB), running: engine.lanes, waiting: 9 });
   assert.equal(engine.piece() % (256 * 1024), 0, "Drive takes multiples of 256 KB only");
-  assert.ok(engine.piece() * engine.lanes <= LIMITS.memory && engine.piece() <= LIMITS.piece);
+  assert.ok(engine.piece() * engine.lanes <= LIMITS.memory && engine.piece() <= LIMITS.largest);
 }
 // A computer that slept, and the last files of a batch, say nothing about the link.
-const calm = createSpeed(LIMITS);
+const calm = new Speed(LIMITS);
 for (let s = 1; s < 30; s++) calm.tick({ t: s * 1000, bytes: 20 * MB, running: calm.lanes, waiting: 9 });
 const { lanes } = calm;
 calm.tick({ t: 9_000_000, bytes: 5, running: lanes, waiting: 9 });

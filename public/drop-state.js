@@ -2,7 +2,7 @@
 // (mutated in place); scalars that get reassigned live on `st` so every
 // module sees the same value.
 
-import { createSpeed } from "./drop-speed.js";
+import { Speed } from "./drop-speed.js";
 
 export const $ = (id) => document.getElementById(id);
 export const slug = location.pathname.split("/").filter(Boolean).pop();
@@ -68,7 +68,7 @@ export let resumeRecords = new Map(); // matchKey -> record
 export const st = {
   link: null,
   pin: sessionStorage.getItem(`lhdb_pin_${slug}`) || "",
-  speed: createSpeed({ max: MAX_ACTIVE, memory: MEM_WINDOW, piece: MAX_PIECE, slow: /2g/.test(navigator.connection?.effectiveType || "") }), // how many files at once
+  speed: new Speed({ max: MAX_ACTIVE, memory: MEM_WINDOW, largest: MAX_PIECE, slow: /2g/.test(navigator.connection?.effectiveType || "") }), // how many files at once
   moved: 0, // bytes that really went, without what a resumed file had already
   limited: false, // Drive said "too many" since the last tick
   active: 0,

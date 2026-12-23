@@ -53,7 +53,9 @@ export function putChunk(item, offset) {
         try {
           item.fileId = JSON.parse(xhr.responseText).id;
           saveResumeRecord(item);
-        } catch {}
+        } catch {
+          // The file is in Drive; without its ID only the record fails, and the row says so.
+        }
         setSent(item, item.file.size);
         resolve(item.file.size);
       } else {
@@ -91,10 +93,14 @@ export function probeOffset(item) {
       } else if (xhr.status === 200 || xhr.status === 201) {
         try {
           item.fileId = item.fileId || JSON.parse(xhr.responseText).id;
-        } catch {}
+        } catch {
+          // As above.
+        }
         resolve(item.file.size);
       } else reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
     };
+    xhr.timeout = STALL_MS;
+    xhr.ontimeout = () => reject(new Error("probe timeout"));
     xhr.onerror = () => reject(new Error("probe network"));
     xhr.send();
   });
