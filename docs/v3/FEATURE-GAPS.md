@@ -201,10 +201,10 @@ The library did not ask for those copies. It gets the same list now.
 | W-346 | Pipelines: Video previews and Image archive summary cards | partly | Summary rows and open links kept; video "queued request yes/no" flag gone. | P2 |
 | W-348 | Pipelines: 'Clear orphaned media' (R2 sweep) | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
 | W-351 | Admin: confirm or undo for every destructive action | missing | Was a wish. Run cancel, preview stop, unlink, rule run still unconfirmed. | wish |
-| W-352 | Logs: nav alerts badge | missing | No unread-error count on nav. | P1 |
-| W-353 | Logs: alerts strip (unread errors, area chips, mark all read) | missing | Searched log page: no unread strip, area counts, mark all read. | P1 |
-| W-356 | Logs: log rows with detail | partly | Absolute time not relative; read dimming gone. | P2 |
-| W-357 | Logs: selection toolbar (select all, copy, mark read, clear) | missing | No row selection, copy or mark read; whole-list CSV export instead. | P1 |
+| W-352 | Logs: nav alerts badge | done | Unread errors of the last day on System and on the Log tab. | P1 |
+| W-353 | Logs: alerts strip (unread errors, area chips, mark all read) | done | `#log-alerts` in `public/admin-log-v3.js`. | P1 |
+| W-356 | Logs: log rows with detail | done | Read errors are dimmed. Times stay exact on purpose: they are grouped by day and compared with what a guest reports. | P2 |
+| W-357 | Logs: selection toolbar (select all, copy, mark read, clear) | done | Select, with Shift for a range. The CSV export stays. | P1 |
 | W-422 | People: delete a guest's data | missing | Was a wish. Searched people files for erase/delete guest data; none. | wish |
 | AX-1 | Previews: orphaned-previews count | missing | Old coverage header showed "N orphaned"; no orphan count in admin-previews*-v3.js. | P2 |
 | AX-2 | Previews: streaming saved per playthrough | missing | Old "Saved X of streaming per full playthrough" line; searched previews v3 for saved/playthrough. | P2 |

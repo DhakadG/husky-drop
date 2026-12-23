@@ -45,8 +45,8 @@ div.a3-table .d3-bone { height: 55px; border-radius: 0; }
 .a3-bulk button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .a3-bulk .is-err { color: var(--color-err); }
 .a3-bulk .ico3 { width: 18px; height: 18px; }
-.a3-bulk #bulk-stop { padding: 0 9px; }
-body:has(#drops-bulk:not([hidden])) .c-toast-region { bottom: 92px; }
+.a3-bulk :is(#bulk-stop, .a3-bulk-x) { padding: 0 9px; }
+body:has(:is(#drops-bulk, #log-bulk):not([hidden])) .c-toast-region { bottom: 92px; }
 .a3-row-menu:popover-open { position: fixed; inset: auto; margin: 0; }
 .a3-row-menu a { text-decoration: none; }
 .a3-qr #qr-code svg { display: block; width: 240px; max-width: 100%; margin: var(--space-16) auto; border-radius: var(--radius-sm); }
@@ -149,9 +149,10 @@ a.a3-file-name:hover { text-decoration: underline; }
   .a3-table tfoot td { display: block; height: auto; padding: var(--space-12) 0 0; }
   .a3-bulk { bottom: calc(72px + env(safe-area-inset-bottom)); left: 50%; gap: 0; padding-left: var(--space-12); }
   .a3-bulk button { min-height: 44px; padding: 0 var(--space-12); }
-  .a3-bulk [data-bulk] .ico3 { display: none; }
+  .a3-bulk :is([data-bulk], [data-log]:not(.a3-bulk-x)) .ico3 { display: none; }
+  .a3-bulk button { white-space: nowrap; }
   body.admin3 .c-toast-region { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  body:has(#drops-bulk:not([hidden]), .a3-form:not([hidden] *)) .c-toast-region { bottom: calc(144px + env(safe-area-inset-bottom)); }
+  body:has(#drops-bulk:not([hidden]), #log-bulk:not([hidden]), .a3-form:not([hidden] *)) .c-toast-region { bottom: calc(144px + env(safe-area-inset-bottom)); }
   .a3-drop { gap: var(--space-16); }
   .a3-drop-head { flex-wrap: nowrap; }
   .a3-drop-head h1 { font: 600 15px/20px var(--font-sans); text-align: center; }

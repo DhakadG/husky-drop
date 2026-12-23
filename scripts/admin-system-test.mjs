@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { albums, failedRows, liveView, runs, started, totals as videoTotals } from "../public/admin-previews-data-v3.js";
 import { readFileSync } from "node:fs";
-import { albumRows, failedJobs, isBusy, jobName, jobRows, joinLog, outcome, pageRows, pretty, runRows } from "../public/admin-jobs-data-v3.js";
+import { albumRows, between, byArea, failedJobs, isBusy, jobName, jobRows, joinLog, logText, outcome, pageRows, pretty, runRows, unreadOf } from "../public/admin-jobs-data-v3.js";
 
 const now = Date.now();
 const base = (over = {}) => ({ now, github: { configured: true, runs: [] }, shareIndex: { shares: [] }, sharePreviews: {}, shareThumbs: { runs: [], files: 5 }, videoPreviews: {}, images: {}, ...over });
@@ -51,6 +51,15 @@ assert.deepEqual(ids(joinLog(lines(3, 2), lines(9, 8))), [9, 8], "lines are miss
 assert.deepEqual(joinLog(lines(3), []), []);
 assert.equal(pretty('{"a":1}'), '{\n  "a": 1\n}');
 assert.equal(pretty("plain"), "plain");
+
+// Unread errors: a day back, not marked, most from one place first.
+const err = (id, area, over) => ({ id, area, level: "error", at: now - 1000, message: "m", detail: "", ...over });
+const fresh = unreadOf([err(5, "drive"), err(4, "email"), err(3, "drive"), err(2, "drive", { at: now - 90_000_000 }), err(1, "drive", { level: "warn" }), err(9, "drive")], new Set([9]), now);
+assert.deepEqual(ids(fresh), [5, 4, 3]);
+assert.deepEqual(byArea(fresh), [["drive", 2], ["email", 1]]);
+assert.deepEqual(between([9, 8, 7, 6], 7, 9), [9, 8, 7]);
+assert.deepEqual(between([9, 8], 0, 8), [8], "Shift without a row before it picks one");
+assert.equal(logText(err(1, "drive", { at: 0, detail: '{"a":1}' })), '1970-01-01T00:00:00.000Z  ERROR  drive  m\n    {\n      "a": 1\n    }');
 // A job that has not moved is shown as stopped, with a button that carries on where it was.
 const stuck = base({ shareIndex: { shares: [{ slug: "a", label: "A", state: "active", active: { id: "si-1", startedAt: now - 17 * 3_600_000 } }, { slug: "b", label: "B", state: "expired" }, { slug: "c", label: "C", state: "active", files: 4, indexedAt: now }] } });
 assert.deepEqual([albumRows(stuck).ended, ...albumRows(stuck).rows.map((x) => `${x.of} ${x.state}`)], [1, "A failed", "C idle"]);

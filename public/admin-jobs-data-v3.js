@@ -190,6 +190,19 @@ export function joinLog(had, fresh) {
   return had.some((r) => r.id >= last) ? [...fresh, ...old] : fresh;
 }
 
+// Errors of the last day that nobody marked as read, and where they came from, most first.
+const ALERT_MS = 86_400_000;
+export const unreadOf = (errors, read, now) => errors.filter((r) => r.level === "error" && now - r.at < ALERT_MS && !read.has(r.id));
+export const byArea = (list) => [...Map.groupBy(list, (r) => r.area)].map(([area, all]) => [area, all.length]).sort((a, b) => b[1] - a[1]);
+
+// Picks everything between two rows, for a click with Shift held.
+export function between(ids, from, to) {
+  const [a, b] = [ids.indexOf(from), ids.indexOf(to)].sort((x, y) => x - y);
+  return a < 0 ? [to] : ids.slice(a, b + 1);
+}
+
+export const logText = (r) => [`${new Date(r.at).toISOString()}  ${r.level.toUpperCase()}  ${r.area}  ${r.message}`, ...(r.detail ? [pretty(r.detail).replace(/^/gm, "    ")] : [])].join("\n");
+
 export function pretty(detail) {
   try {
     return JSON.stringify(JSON.parse(detail), null, 2);

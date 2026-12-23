@@ -61,7 +61,7 @@
       <li><a class="c-rail-link" href="/admin/links?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg><span>Drops</span></a></li>
       <li><a class="c-rail-link" href="/admin/shares?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg><span>Shares</span></a></li>
       <li><a class="c-rail-link" href="/admin/people?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
-      <li><a class="c-rail-link" href="/admin/pipelines?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></a></li>
+      <li><a class="c-rail-link" href="/admin/pipelines?ui=3"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>System</span><span class="c-nav-dot is-err" data-dot="system" hidden><b></b><span class="a3-sr"> Something needs attention</span></span></a></li>
     </ul>
     <div class="c-rail-spacer"></div>
     <div class="c-rail-footer">
@@ -292,7 +292,7 @@
         <button type="button" class="c-icon-button" id="jobs-refresh" aria-label="Check again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3" aria-current="page">Jobs</a><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3">Settings</a></nav>
         <div class="a3-table a3-wait" id="jobs-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="jobs-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg></span><h2 class="t-heading">Couldn’t check the jobs</h2><p class="t-body-small">They keep running. Only this page couldn’t load.</p><button type="button" class="c-button is-secondary" id="jobs-retry">Try again</button></div>
         <div class="a3-stats j3-totals" id="jobs-totals" hidden></div>
@@ -301,7 +301,7 @@
           <section aria-labelledby="jobs-lists"><h2 class="t-heading" id="jobs-lists">Album lists</h2><p class="t-caption">Arukura keeps a list of the files in each album, so guests see it at once.</p><ul class="j3-list" id="jobs-albums"></ul><p class="t-caption" id="jobs-ended"></p></section>
           <section aria-labelledby="jobs-past"><h2 class="t-heading" id="jobs-past">Last runs</h2><p class="t-caption">Previews are made by runs on GitHub.</p><ul class="j3-list" id="jobs-runs"></ul></section>
         </div>
-        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
+        <nav class="s3-links" aria-label="More system pages"><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span> ›</a><a href="/admin/settings?ui=3">Settings ›</a></nav>
       </div>
     </div>
 
@@ -406,14 +406,16 @@
         <button type="button" class="c-button is-secondary is-s a3-wide" id="log-csv" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Export</button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log</a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3" aria-current="page">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3">Settings</a></nav>
+        <div class="l3-alerts" id="log-alerts" role="group" aria-label="Unread errors" hidden></div>
         <div class="l3-tools"><div class="p3-chips" id="log-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-level="" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-level="warn" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Warnings</button><button type="button" class="c-filter-chip" data-level="error" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg>Errors</button></div>
-          <span class="l3-pick"><select class="a3-select c-pick l3-area-pick" id="log-area" aria-label="Show entries from"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Everything</option><option value="client"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg>Guest devices</option><option value="drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg>Drive</option><option value="email"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg>Email</option><option value="library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Library</option><option value="images"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg>Image archive</option><option value="people"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People</option><option value="previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Video previews</option><option value="rules"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>Image rules</option><option value="share-index"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share index</option><option value="share-previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Thumbnails</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></span></div>
+          <span class="l3-pick"><select class="a3-select c-pick l3-area-pick" id="log-area" aria-label="Show entries from"><option value=""><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Everything</option><option value="client"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg>Guest devices</option><option value="drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg>Drive</option><option value="email"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#mail"/></svg>Email</option><option value="library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg>Library</option><option value="images"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#archive"/></svg>Image archive</option><option value="people"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg>People</option><option value="previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg>Video previews</option><option value="rules"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg>Image rules</option><option value="share-index"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg>Share index</option><option value="share-previews"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#image"/></svg>Thumbnails</option></select><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></span><button type="button" class="c-button is-secondary is-s" id="log-pick" aria-pressed="false" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Select</button></div>
         <div class="a3-table a3-wait" id="log-loading" role="status"><span class="a3-sr">Loading…</span><i class="d3-bone"></i><i class="d3-bone"></i><i class="d3-bone"></i></div>
         <div class="a3-first" id="log-none" hidden><span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#file-text"/></svg></span><h2 class="t-heading">Nothing here</h2><p class="t-body-small">No entries match. The log keeps the newest 3,000.</p></div>
         <ul class="l3-list" id="log-list" hidden></ul>
         <div class="l3-trouble t-body-small" id="log-trouble" role="status" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg><span id="log-trouble-text"></span><button type="button" class="c-button is-ghost is-s" id="log-again"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Retry</button></div>
         <button type="button" class="c-button is-secondary" id="log-older" hidden>Load older</button>
+        <div class="a3-bulk" id="log-bulk" role="toolbar" aria-label="Selected entries" hidden><span id="log-count" role="status"></span><button type="button" data-log="all"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>All</button><button type="button" data-log="copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy</button><button type="button" data-log="read"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Mark read</button><button type="button" data-log="stop" class="a3-bulk-x" aria-label="Stop selecting"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></div>
       </div>
     </div>
 
@@ -424,7 +426,7 @@
         <button type="submit" form="settings-form" class="c-button is-primary" id="settings-save" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Save</button>
       </header>
       <div class="s3-page">
-        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log</a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
+        <nav class="s3-tabs" aria-label="System"><a href="/admin/pipelines?ui=3">Jobs</a><a href="/admin/logs?ui=3">Log<span class="c-nav-dot is-count is-err" data-dot="log" hidden><b></b><span class="a3-sr"> unread errors</span></span></a><a href="/admin/settings?ui=3" aria-current="page">Settings</a></nav>
         <section class="a3-panel x3-drive" id="settings-drive" hidden>
           <span class="a3-first-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span>
           <div><h2 class="t-heading">Google Drive is disconnected</h2><p class="t-body-small">Guests see “Uploads are paused” and galleries don’t load until you reconnect. Nothing has been lost.</p>
@@ -453,7 +455,7 @@
     <a href="/admin/links?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#inbox"/></svg></span><span>Drops</span></a>
     <a href="/admin/shares?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span>Shares</span></a>
     <a href="/admin/people?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span>People</span></a>
-    <a href="/admin/pipelines?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><span class="a3-sr">Something needs attention</span></span></span><span>System</span></a>
+    <a href="/admin/pipelines?ui=3"><span class="c-tab-icon-wrap"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span class="c-nav-dot is-err" data-dot="system" hidden><b></b><span class="a3-sr"> Something needs attention</span></span></span><span>System</span></a>
   </nav>
 </div>
 <div class="c-menu a3-row-menu" id="row-menu" popover></div>

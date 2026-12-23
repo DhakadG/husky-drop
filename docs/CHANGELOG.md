@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — The log says what is new
+
+Four rows of `docs/v3/FEATURE-GAPS.md` (W-352, W-353, W-356, W-357).
+
+- **Unread errors** of the last day are counted in the nav and on the Log tab, and listed by area above the log. They are asked for apart from the rows, because the rows follow the page's filter.
+- **What is read is kept in the browser** (`hd_log_read`, the name the old pages use), so marks made there still count. Another device has its own.
+- **Select** picks entries, with Shift for a range, to copy them or mark errors as read.
+
 ## 2026-12-23 — Activity and guest profiles tell the whole story again
 
 Twenty rows of `docs/v3/FEATURE-GAPS.md` (W-258 to W-295).

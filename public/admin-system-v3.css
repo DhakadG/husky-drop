@@ -58,6 +58,15 @@
 .l3-line { display: grid; grid-template-columns: 68px 44px minmax(0, 1fr) 20px; align-items: baseline; gap: var(--space-12); padding: 10px var(--space-8); font: 400 14px/20px var(--font-sans); list-style: none; }
 summary.l3-line { cursor: pointer; }
 summary.l3-line::-webkit-details-marker { display: none; }
+.l3-row.is-picking { display: grid; grid-template-columns: 32px minmax(0, 1fr); }
+.l3-row.is-picked { background: var(--color-surface-2); }
+.l3-row.is-read .l3-line { opacity: 0.6; }
+.l3-check { display: grid; width: 32px; height: 40px; place-items: center; cursor: pointer; }
+.l3-alerts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--color-err-bg); }
+.l3-alerts-icon { width: 20px; height: 20px; color: var(--color-err); }
+.l3-alerts b { margin-left: var(--space-4); font-variant-numeric: tabular-nums; }
+.l3-alerts > .c-button { margin-left: auto; }
+.s3-tabs .c-nav-dot, .s3-links .c-nav-dot { display: inline-block; margin-left: 6px; vertical-align: 1px; }
 .l3-line .ico3 { align-self: center; width: 16px; height: 16px; color: var(--color-text-2); }
 details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .l3-time { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
