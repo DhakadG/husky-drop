@@ -312,6 +312,7 @@
       "public/share-v3.js",
       "public/share-tools-v3.js",
       "public/motion-v3.js",
+      "public/sound-v3.js",
       "public/landing-v3.js",
       "public/report-v3.js",
       "public/report-v3-page.js",

@@ -29,6 +29,9 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
   border-radius: var(--radius-thumb);
   transition: color var(--dur-fast);
 }
+.d3-foot .d3-sound { display: inline-flex; align-items: center; gap: var(--space-4); }
+.d3-sound .ico3 { width: 16px; height: 16px; }
+.d3-sound:not([aria-pressed="true"]) .ico3 { opacity: .6; }
 .d3-foot a:hover, .d3-foot button:hover { color: var(--color-text-2); }
 .d3-foot a:focus-visible, .d3-foot button:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 

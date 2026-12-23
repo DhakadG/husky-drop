@@ -3,6 +3,7 @@ import { letter } from "./v3-profile.js";
 import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
 import { enter } from "./motion-v3.js";
+import { sound } from "./sound-v3.js";
 import { paintReceipt, receiptKind } from "./drop-receipt-v3.js";
 
 // The Arukura v3 uploading view (drop-v3.html): a progress card with a train line,
@@ -43,6 +44,7 @@ export function renderUploadV3() {
   if (!totals.count) return;
   const who = $("who").value.trim();
   const kind = receiptKind();
+  if (kind && document.body.dataset.receipt !== kind) sound(kind === "all" ? "done" : "error", true);
   document.body.dataset.receipt = kind;
   if (who) {
     $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
