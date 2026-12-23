@@ -27,7 +27,7 @@ async function fetchWhole(address, signal) {
   return URL.createObjectURL(await answer.blob());
 }
 export const wholeFile = (address) => ({
-  async load() {
+  async bring() {
     const one = wholes.get(address) || { abort: new AbortController() };
     one.url ||= fetchWhole(address, one.abort.signal).then((url) => (one.done = url));
     wholes.delete(address);
@@ -70,7 +70,7 @@ const nearby = globalThis.IntersectionObserver && new IntersectionObserver((entr
     clearTimeout(early.get(target));
     early.delete(target);
     if (!isIntersecting || early.size >= 4) continue;
-    early.set(target, setTimeout(() => players.get(target).whole.load().catch(() => {}), REST_MS));
+    early.set(target, setTimeout(() => players.get(target).whole.bring().catch(() => {}), REST_MS));
   }
 });
 

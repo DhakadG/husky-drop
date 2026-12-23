@@ -57,16 +57,16 @@ globalThis.fetch = async (address, { signal }) => {
   return { ok: address !== "/broken", blob: async () => ({}) };
 };
 const clip = wholeFile("/a");
-assert.deepEqual([await clip.load(), await wholeFile("/a").load(), asks], ["blob:1", "blob:1", 1], "the second hover asked again");
+assert.deepEqual([await clip.bring(), await wholeFile("/a").bring(), asks], ["blob:1", "blob:1", 1], "the second hover asked again");
 clip.stop();
-assert.equal(await clip.load(), "blob:1", "leaving a loaded clip threw it away");
+assert.equal(await clip.bring(), "blob:1", "leaving a loaded clip threw it away");
 const left = wholeFile("/b");
-const wait = assert.rejects(left.load(), { name: "AbortError" });
+const wait = assert.rejects(left.bring(), { name: "AbortError" });
 left.stop();
 await wait;
-assert.equal(await left.load(), "blob:3", "a clip that was left once never loads again");
-assert.equal(await wholeFile("/broken").load(), "", "a failure must fall back to the original");
-await Promise.all(Array.from({ length: 8 }, (_, i) => wholeFile(`/more${i}`).load()));
+assert.equal(await left.bring(), "blob:3", "a clip that was left once never loads again");
+assert.equal(await wholeFile("/broken").bring(), "", "a failure must fall back to the original");
+await Promise.all(Array.from({ length: 8 }, (_, i) => wholeFile(`/more${i}`).bring()));
 await new Promise((done) => setTimeout(done, 5));
 assert.deepEqual(revoked, ["blob:1", "blob:3"], "the oldest clips must leave the memory, and only they");
 
