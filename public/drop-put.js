@@ -13,11 +13,11 @@ export function nudge() {
   for (const item of uploadingList) item.xhr?.nudge?.();
 }
 
-// How many bytes Drive has, by its answer, or -1 when it refused. With the last byte comes the ID of the file.
-function kept(item, xhr) {
+// How many bytes Drive has, by its answer, or -1 when it refused. `unsaid`: what counts when it names no number. With the last byte comes the ID of the file.
+function kept(item, xhr, unsaid) {
   if (xhr.status === 308) {
     const range = xhr.getResponseHeader("Range");
-    return range ? parseInt(range.split("-").pop(), 10) + 1 : 0;
+    return range ? parseInt(range.split("-").pop(), 10) + 1 : unsaid;
   }
   if (xhr.status !== 200 && xhr.status !== 201) return -1;
   try {
@@ -63,7 +63,7 @@ export function putChunk(item, offset) {
     };
     xhr.onload = () => {
       clear();
-      const next = kept(item, xhr);
+      const next = kept(item, xhr, end);
       if (next < 0) return reject(refused(xhr));
       item.kept = next;
       setSent(item, next);
@@ -72,10 +72,6 @@ export function putChunk(item, offset) {
     xhr.onerror = () => {
       clear();
       reject(new Error("network drop"));
-    };
-    xhr.ontimeout = () => {
-      clear();
-      reject(new Error("timeout"));
     };
     xhr.onabort = () => {
       clear();
@@ -91,7 +87,7 @@ export function probeOffset(item) {
     xhr.open("PUT", item.uri);
     xhr.setRequestHeader("Content-Range", `bytes */${item.file.size}`);
     xhr.onload = () => {
-      const has = kept(item, xhr);
+      const has = kept(item, xhr, 0);
       if (has >= 0) return resolve(has);
       reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
     };
