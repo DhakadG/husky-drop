@@ -2,7 +2,7 @@
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, cardLine, clock, copyNote, crumbs, explain, extension, fileIcon, fileLine, idForTrash, isMedia, isVideo, kindOf, pairUp, thumb, tileState } from "./library-data-v3.js";
 import { follow } from "./library-index-v3.js";
-import { playOnHover } from "./library-player-v3.js";
+import { drawFrame, playOnHover } from "./library-player-v3.js";
 import { makeCopies } from "./library-copies-v3.js";
 import { glide, onScreen, play } from "./motion-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -127,7 +127,10 @@ function tile(f) {
         img.src = thumb(f);
         return el.prepend(img);
       }
-      if (tried) return blind(el, f, "none");
+      if (tried || (isVideo(f) && f.copy && !f.thumb)) {
+        blind(el, f, "none");
+        return drawFrame(el);
+      }
       // Deleted in Drive just now, or Drive was busy. Ask what changed, then for the picture once more.
       tried = true;
       follow();

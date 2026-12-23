@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Clips of one or two seconds show again in the library
+
+Three things hid short videos, all of them for the same reason: a short clip is over before the slow way is done.
+
+- Drive makes no picture for a copy shorter than about a second, so the tile said "no preview" although the video plays. The page now takes a frame of the video itself, when Drive has none.
+- A browser asks for an original in three parts and Drive takes about a second for each. A clip on the real library started after 3.6 to 9 seconds. An original up to 12 MB now comes whole in one request, in about 2.4 seconds, and stops when the mouse leaves. Clips under 3 seconds load once the page rests on them, at most four on a screen.
+- A clip of 0.4 seconds was labelled 0:00. It is 0:01 now.
+
 ## 2026-12-23 — A page to fill in missing dates and cameras
 
 "Without a date inside" and "Photos that name no camera" on the review page now list each photo with its picture. The owner takes the suggested date, fills in an own one, sends the photo as it is, or leaves it out.
