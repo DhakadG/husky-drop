@@ -3,7 +3,7 @@
 //
 //   R2  library/state.json       { live, next, old, gone, askedAt }
 //         live  the finished read that search uses   { run, pages, files, at, base, since }
-//         next  the read in progress                 { run, pages, files, startedAt, movedAt, since, phase, token, queue, asking, seen, batch }
+//         next  the read in progress                 { run, pages, files, startedAt, movedAt, since, phase, token, queue, seen }
 //         old   the read before `live`; a page may still be loading it
 //         gone  files, folders and shortcuts that left since the last read began { id: time }
 //   R2  library/<run>/<n>.json   { folders, files, links: [[file, folder, shortcut]] }: one answer of Drive
@@ -27,7 +27,7 @@ import { cleanText, json } from "./util.js";
 const STATE = "library/state.json";
 export const pageKey = (run, n) => `library/${run}/${n}.json`;
 export const FIELDS = FILE_FIELDS.replace("rotation,time)", "rotation,time,cameraMake,cameraModel,location)");
-const FOLDERS_AT_ONCE = 20; // shared folders in one question to Drive
+const FOLDERS_AT_ONCE = 20; // shared folders in one step, each with its own question
 const CHUNK_PAGES = 10; // four requests each, below the 50 of the free plan
 const CHUNK_MS = 20_000;
 const NIGHT_PAGES = 1000; // about five requests each, below the 10,000 of the paid plan
@@ -69,7 +69,7 @@ const PHASES = {
   folders: { q: () => `mimeType='${FOLDER}'`, then: "files" },
   // With the shortcuts: a photo is also in the albums that point to it.
   files: { q: () => `(${MEDIA} or mimeType='${SHORTCUT}')`, then: "shared" },
-  shared: { q: (next) => `(${next.asking.map((id) => `'${id}' in parents`).join(" or ")}) and (mimeType='${FOLDER}' or ${MEDIA})`, then: "" },
+  shared: { q: (id) => `'${id}' in parents and (mimeType='${FOLDER}' or ${MEDIA})`, then: "" },
 };
 
 // Folders of other people, once each. They are walked in the last phase.
@@ -87,11 +87,32 @@ function advance(next, token) {
   if (next.phase === "shared" && !next.queue.length) next.phase = "";
 }
 
+const askDrive = (env, q, token) => driveList(env, { pageSize: "1000", q: `${q} and trashed=false`, fields: `nextPageToken,files(${FIELDS})`, ...(token && { pageToken: token }) });
+
+// `item` is the id of a folder, with the place in its list when that has more pages.
+async function askShared(env, item) {
+  const [id, token] = item.split(" ");
+  try {
+    const { files, nextPageToken } = await askDrive(env, PHASES.shared.q(id), token);
+    return { files, more: nextPageToken ? [`${id} ${nextPageToken}`] : [] };
+  } catch (error) {
+    if (!error.slow && [403, 404].includes(error.drive)) return {}; // not shared any more
+    if (error.drive === 400 && token) return { more: [id] }; // Drive forgot the place
+    throw error;
+  }
+}
+
+// One question for several folders would be cheaper, but Drive then leaves out
+// folders that are shared by link, and does not say so.
+async function readShared(env, next) {
+  const answers = await Promise.all(next.queue.splice(0, chunkBudget(env) > 50 ? FOLDERS_AT_ONCE : 1).map((item) => askShared(env, item)));
+  next.queue.push(...answers.flatMap((a) => a.more || []));
+  return { files: answers.flatMap((a) => a.files || []) };
+}
+
 async function readPage(env, next) {
   const { phase, token } = next;
-  // The question must stay the same while its list has more pages.
-  if (phase === "shared" && !token) next.asking = next.queue.splice(0, next.batch);
-  const answer = await driveList(env, { pageSize: "1000", q: `${PHASES[phase].q(next)} and trashed=false`, fields: `nextPageToken,files(${FIELDS})`, ...(token && { pageToken: token }) });
+  const answer = await (phase === "shared" ? readShared(env, next) : askDrive(env, PHASES[phase].q(), token));
   const rows = answer.files || [];
   const folders = rows.filter((f) => f.mimeType === FOLDER).map(treeRow);
   const files = rows.filter((f) => f.mimeType !== FOLDER && f.mimeType !== SHORTCUT).map(mediaRow);
@@ -104,7 +125,7 @@ async function readPage(env, next) {
 }
 
 // The place in the list of changes comes first, so nothing that happens during the read is missed.
-const begin = async (env) => ({ since: (await driveChanges(env, "/startPageToken")).startPageToken, run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], asking: [], seen: [], batch: FOLDERS_AT_ONCE });
+const begin = async (env) => ({ since: (await driveChanges(env, "/startPageToken")).startPageToken, run: `${Date.now().toString(36)}${crypto.randomUUID().slice(0, 4)}`, pages: 0, files: 0, startedAt: Date.now(), phase: "folders", token: "", queue: [], seen: [] });
 
 function finish(state) {
   const { run, pages, files, startedAt, since } = state.next;
@@ -132,13 +153,6 @@ const dropPages = (env, read) => read && env.MEDIA_BUCKET.delete(Array.from({ le
 // What a refused page means for the read: true when it can go on.
 async function recover(env, state, error) {
   const { next } = state;
-  if (next.phase === "shared" && !error.slow && [403, 404].includes(error.drive)) {
-    // One folder of the batch is not shared any more. Ask one by one and leave it out.
-    if (next.batch > 1) next.queue.unshift(...next.asking);
-    next.batch = 1;
-    advance(next, "");
-    return true;
-  }
   if (error.drive !== 400 || !next.token) return false;
   // Drive forgets where a list stopped after some hours. Start over then.
   state.next = await begin(env);
