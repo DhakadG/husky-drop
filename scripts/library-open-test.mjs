@@ -109,8 +109,8 @@ const hold = () => {
 }
 
 // The first answer fails: what was kept stays, and "Try again" or the next look at Drive makes it sure.
-for (const how of ["retry", "follow"]) {
-  local.add("r2/0");
+local.add("r2/0");
+async function recovers(how) {
   const { index, openIndex, follow, whenIndexed } = await fresh(`fail-${how}`);
   answer = new Response("{}", { status: 503 });
   await openIndex();
@@ -126,6 +126,8 @@ for (const how of ["retry", "follow"]) {
   assert.ok(told > 0 && !index.error, "the page heard of it");
   await tick();
 }
+await recovers("retry");
+await recovers("follow");
 
 // Something goes to the trash while the answer is on its way: the answer does not know it yet.
 {
