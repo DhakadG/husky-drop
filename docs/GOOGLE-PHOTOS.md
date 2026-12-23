@@ -49,8 +49,8 @@ app, its button opens the page in Google Cloud where the Photos Library API is e
 | --- | --- |
 | the answer to step 3 is lost | the files are marked "creating"; the album is read before anything is made again |
 | the runner's time is up (4.5 hours) | another run goes on at the same place |
-| 9,000 requests in a day | the job waits, and the nightly run of the Worker starts it again |
-| a run falls silent for 6 hours | the same |
+| 9,000 requests in a day | the job waits until 08:10 UTC, just after midnight in California, when Google counts anew |
+| a run falls silent for 6 hours | the next wake, at 08:10 or 22:45 UTC, starts it again |
 | Google or Drive refuses a whole batch | the job stops and says why; *Continue* goes on |
 | the owner deleted a photo in Google Photos | it is not sent again |
 | the owner deleted the album | it is made anew |
@@ -60,7 +60,8 @@ R2 keys below `library/photos/`: `token.json`, `jobs.json`, `plan/<job>.json`,
 `sent/<checksum>-<bytes>` and `item/<item>` (the ledger, both ways).
 
 Not proven until the first real run: that Google takes the pieces without a token, as its
-examples show, and how a Live Photo and its video look.
+examples show, how a Live Photo and its video look, and a batch of very large videos: the time is
+looked at between batches only, so 20 of them have to fit into the last half hour.
 
 ## What Google allows
 

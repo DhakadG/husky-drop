@@ -47,7 +47,7 @@ through the Worker, because Drive's URLs are not shareable.
 | Durable Object | `LiveTracker`: live sessions over hibernatable WebSockets, plus SQLite for telemetry, activity, the app log | `LIVE_TRACKER` |
 | R2 | `husky-drop-media`: thumbnail tiers, watched video previews, share stats blobs. **Private bucket, no public domain.** | `MEDIA_BUCKET` |
 | Service binding | the Worker calling itself (a plain `fetch()` to its own host is Cloudflare error 1042) | `SELF` |
-| Cron | `45 22 * * *` — image rules, share-index, identity stitching | `triggers.crons` |
+| Cron | `45 22 * * *` — image rules, share-index, identity stitching; `10 8 * * *` — only wakes a waiting Google Photos job | `triggers.crons` |
 | GitHub Actions | the heavy transcoders; the Worker dispatches and they call back | `GITHUB_TOKEN` |
 
 Vars live in `wrangler.jsonc`; secrets are set with `wrangler secret put` and

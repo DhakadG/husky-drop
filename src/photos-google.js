@@ -5,7 +5,7 @@ import { photosToken } from "./photos-auth.js";
 import { readJson } from "./r2-json.js";
 
 const API = "https://photoslibrary.googleapis.com/v1/";
-const SENT = "library/photos/sent/"; // <checksum>-<bytes>: { state: "creating" | "made", item, name, album, at }
+const SENT = "library/photos/sent/"; // <checksum>-<bytes>: { state: "creating", name, album, at } or { state: "made", item, name, albums, at }
 const ITEM = "library/photos/item/"; // <item>: the other way round
 const WAIT_MS = 45_000;
 
@@ -42,8 +42,8 @@ const read = async (env, key) => (await readJson(env, key, null)).value;
 const write = (env, key, value) => env.MEDIA_BUCKET.put(key, JSON.stringify(value));
 export const noted = (env, key) => read(env, SENT + key);
 
-async function made(env, { key, name }, item) {
-  await write(env, SENT + key, { state: "made", item, name, at: Date.now() });
+async function made(env, { key, name }, item, albums) {
+  await write(env, SENT + key, { state: "made", item, name, albums, at: Date.now() });
   await write(env, ITEM + item, { key });
 }
 
@@ -60,7 +60,8 @@ export async function makeAlbum(env, { title, asked, known }, count) {
   const lost = asked && (await findAlbum(env, title, known, count));
   return lost || (await ask(env, "albums", { album: { title } }, count)).id;
 }
-export const albumGone = (env, id, count) => ask(env, `albums/${id}`, null, count).then(() => false, (error) => error.status === 404);
+const gone = (env, path, count) => ask(env, path, null, count).then(() => false, (error) => [400, 404].includes(error.status));
+export const albumGone = (env, id, count) => gone(env, `albums/${id}`, count);
 
 // ---- Items ----
 
@@ -76,7 +77,7 @@ async function findMade(env, album, files, count, page = "") {
     const at = free.findIndex((m) => m.filename === f.name);
     if (at >= 0) found.push([f, free.splice(at, 1)[0].id]);
   }
-  await Promise.all(found.map(([f, id]) => made(env, f, id)));
+  await Promise.all(found.map(([f, id]) => made(env, f, id, [album])));
   const rest = files.filter((f) => !found.some(([g]) => g === f));
   if (rest.length && r.nextPageToken) return [...found, ...(await findMade(env, album, rest, count, r.nextPageToken))];
   return found;
@@ -106,23 +107,34 @@ export async function makeItems(env, album, files, count) {
   });
   const items = new Map((answer.newMediaItemResults || []).map((r) => [r.uploadToken, r.mediaItem?.id]));
   const failed = rest.filter((f) => !items.get(f.token));
-  await Promise.all(rest.filter((f) => items.get(f.token)).map((f) => made(env, f, items.get(f.token))));
+  await Promise.all(rest.filter((f) => items.get(f.token)).map((f) => made(env, f, items.get(f.token), [album])));
   await forget(failed);
   return { done: found.length + rest.length - failed.length, had, failed };
 }
 
-// Items from an earlier run go into this album too. One that the owner deleted in
-// Google Photos fails the whole call, so then each is asked alone. Returns the lost ones.
-export async function addItems(env, album, ids, count) {
-  const add = (list) => ask(env, `albums/${album}:batchAddMediaItems`, { mediaItemIds: list }, count);
+// Adds to an album. One bad item fails the whole call, so then each is asked alone.
+// Returns the items that the owner deleted in Google Photos.
+async function add(env, album, ids, count) {
   if (!ids.length) return [];
   try {
-    await add(ids);
+    await ask(env, `albums/${album}:batchAddMediaItems`, { mediaItemIds: ids }, count);
     return [];
   } catch (error) {
     if (error.code !== "refused") throw error;
-    if (ids.length === 1) return ids;
+    // Alone and refused: deleted, or in the album already because an answer was lost.
+    if (ids.length === 1) return (await gone(env, `mediaItems/${ids[0]}`, count)) ? ids : [];
   }
-  const [half, rest] = [ids.slice(0, ids.length >> 1), ids.slice(ids.length >> 1)];
-  return [...(await addItems(env, album, half, count)), ...(await addItems(env, album, rest, count))];
+  const half = ids.length >> 1;
+  return [...(await add(env, album, ids.slice(0, half), count)), ...(await add(env, album, ids.slice(half), count))];
+}
+
+// Items from an earlier run go into this album too, once. `had`: [[file, item]].
+// Returns the files whose item is no longer in Google Photos.
+export async function addItems(env, album, had, count) {
+  const notes = await Promise.all(had.map(([f]) => noted(env, f.key)));
+  const fresh = had.map(([f, item], i) => ({ f, item, albums: notes[i]?.albums || [] })).filter((x) => !x.albums.includes(album));
+  const lost = new Set(await add(env, album, [...new Set(fresh.map((x) => x.item))], count));
+  if ((lost.size || had.length > fresh.length) && (await albumGone(env, album, count))) throw refused(404, "refused");
+  await Promise.all(fresh.filter((x) => !lost.has(x.item)).map((x) => made(env, x.f, x.item, [...x.albums, album])));
+  return fresh.filter((x) => lost.has(x.item)).map((x) => x.f);
 }

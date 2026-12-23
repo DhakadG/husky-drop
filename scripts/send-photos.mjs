@@ -25,6 +25,7 @@ async function call(action, body) {
   const r = await api(`/api/admin/photos/jobs/${job}/${action}`, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (r.ok || d.code === "place") return d; // stored already: the next question tells where to go on
+  if (action === "store") console.log(`the batch was not stored: ${r.status} ${Number(d.google) || ""}`);
   throw oops(d.code || (r.status < 500 ? "refused" : "away"));
 }
 const patient = (error) => !["refused", "permission", "off", "expired"].includes(error.code);
@@ -35,7 +36,7 @@ async function together(files, out = []) {
 }
 
 async function run(done = 0) {
-  const batch = await again(() => call("next"), 5, 10_000, patient);
+  const batch = await again(() => call("next"), { tries: 5, pause: 10_000, keepOn: patient });
   if (batch.status !== "running" || !batch.files.length) return console.log(`the job is ${batch.status}`);
   if (Date.now() > until) {
     await call("end", {});
@@ -46,7 +47,7 @@ async function run(done = 0) {
   if (tried.length > 2 && tried.every((f) => f.fail)) throw oops(tried[0].fail); // not the files, something else
   const asks = count.n;
   // A minute between tries: an answer that was lost has to be in the album before it is looked for.
-  await again(() => call("store", { place: batch.place, asks, files }), 5, 60_000, patient);
+  await again(() => call("store", { place: batch.place, asks, files }), { tries: 5, pause: 60_000, keepOn: patient });
   count.n -= asks;
   console.log(`${done + files.length} files, ${files.filter((f) => f.fail).length} of the last ${files.length} failed`);
   return run(done + files.length);

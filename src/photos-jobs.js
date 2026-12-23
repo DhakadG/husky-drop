@@ -96,10 +96,12 @@ export async function controlPhotoJob(env, id, action) {
   return listPhotoJobs(env);
 }
 
-// At night: what waited for a new day goes on, and a run that fell silent starts again.
+// Twice a day: what waited for a new day goes on, and a run that fell silent starts again.
 export async function wakePhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return;
-  const job = (await book(env)).jobs.find((j) => j.status === "waiting" || (j.status === "running" && Date.now() - j.movedAt > SILENT_MS));
+  const now = await book(env);
+  if (asksOf(now) >= ASKS_MAX) return; // still the same day for Google
+  const job = now.jobs.find((j) => j.status === "waiting" || (j.status === "running" && Date.now() - j.movedAt > SILENT_MS));
   if (!job) return;
   await change(env, job.id, (j) => void Object.assign(j, { status: "running" }));
   await dispatch(env, job.id);
@@ -140,6 +142,8 @@ export async function nextPhotos(env, id) {
   return json({ status: "running", place: placeOf(job), files: await Promise.all(ids.map((file) => fileRow(env, file))) });
 }
 
+const failure = (error) => json({ error: error.message, code: error.code || "away", google: error.status || 0 }, error.code === "busy" ? 429 : 502);
+
 export async function openPhoto(request, env, id) {
   const { size, mime } = await request.json().catch(() => ({}));
   if (!(await book(env)).jobs.some((j) => j.id === id && j.status === "running")) return json({ error: "this job does not run" }, 409);
@@ -147,7 +151,7 @@ export async function openPhoto(request, env, id) {
   try {
     return json(await openUpload(env, { size, mime }));
   } catch (error) {
-    return json({ error: error.message, code: error.code || "away" }, error.code === "busy" ? 429 : 502);
+    return failure(error);
   }
 }
 
@@ -169,10 +173,9 @@ async function store(env, album, rows, count) {
   try {
     const made = await makeItems(env, id, rows.filter((f) => f.token), count);
     const had = [...made.had, ...rows.filter((f) => f.item && !f.token).map((f) => [f, f.item])];
-    const lost = new Set(await addItems(env, id, [...new Set(had.map(([, item]) => item))], count));
-    if (lost.size && (await albumGone(env, id, count))) throw Object.assign(new Error("the album is gone"), { code: "refused" });
+    const lost = await addItems(env, id, had, count);
     // The owner deleted these in Google Photos. They do not come back by themselves.
-    const deleted = had.filter(([, item]) => lost.has(item)).map(([f]) => [f.id, "deleted"]);
+    const deleted = lost.map((f) => [f.id, "deleted"]);
     return { sent: made.done, had: had.length - deleted.length, fails: [...made.failed.map((f) => [f.id, "refused"]), ...deleted] };
   } catch (error) {
     // The owner deleted the album: the next try makes a new one.
@@ -195,30 +198,42 @@ export async function storePhotos(request, env, ctx, id) {
   if (body.place !== placeOf(job)) return json({ error: "this batch is stored already", code: "place" }, 409);
   const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
   const album = albums[job.album];
-  const wanted = new Set(album?.files.slice(job.at, job.at + AT_ONCE));
-  const rows = (Array.isArray(body.files) ? body.files : []).filter((f) => wanted.delete(f?.id));
-  if (!rows.length || wanted.size) return json({ error: "this is not the whole batch" }, 400);
+  const rows = wholeBatch(body.files, album.files.slice(job.at, job.at + AT_ONCE));
+  if (!rows) return json({ error: "this is not the whole batch" }, 400);
   const count = { n: Math.max(0, Math.min(5000, Number(body.asks) || 0)) };
-  let result;
+  const good = rows.filter(canGo);
+  let result = { sent: 0, had: 0, fails: [] };
   try {
-    const good = rows.filter((f) => !f.fail && (f.token || f.item));
-    result = good.length ? await store(env, album, good, count) : { sent: 0, had: 0, fails: [] };
+    if (good.length) result = await store(env, album, good, count);
   } catch (error) {
     await addAsks(env, count.n);
-    if (["permission", "refused", "off", "expired"].includes(error.code)) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: error.code }));
-    return json({ error: error.message, code: error.code || "away" }, error.code === "busy" ? 429 : 502);
+    if (FINAL.includes(error.code)) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: error.code }));
+    return failure(error);
   }
-  const fails = [...rows.filter((f) => f.fail || !(f.token || f.item)).map((f) => [f.id, FAIL.test(f.fail) ? f.fail : "upload"]), ...result.fails];
+  const fails = [...rows.filter((f) => !canGo(f)).map((f) => [f.id, FAIL.test(f.fail) ? f.fail : "upload"]), ...result.fails];
   const after = await change(env, id, (j, all) => {
     if (body.place !== placeOf(j)) return false;
     all.asks = { day: today(), n: asksOf(all) + count.n };
-    Object.assign(j, { sent: j.sent + result.sent, had: j.had + result.had, at: j.at + rows.length, fails: [...j.fails, ...fails].slice(-FAILS_KEPT) });
-    for (const [, why] of fails) j.failed[why] = (j.failed[why] || 0) + 1;
-    if (j.at >= album.files.length) Object.assign(j, { album: j.album + 1, at: 0 });
-    if (j.album >= albums.length) Object.assign(j, { status: "done", finishedAt: Date.now() });
+    moveOn(j, { ...result, fails, files: rows.length }, albums);
   });
   if (after?.status === "done") appLog(env, ctx, { area: "photos", message: `job ${id} is done: ${after.sent} sent, ${after.had} were there, ${after.total - after.sent - after.had} failed` });
   return json({ status: after?.status || "running" });
+}
+
+const FINAL = ["permission", "refused", "off", "expired"]; // trying again does not help
+const canGo = (f) => !f.fail && !!(f.token || f.item);
+
+function wholeBatch(files, ids) {
+  const wanted = new Set(ids);
+  const rows = (Array.isArray(files) ? files : []).filter((f) => wanted.delete(f?.id));
+  return rows.length && !wanted.size ? rows : null;
+}
+
+function moveOn(j, { sent, had, fails, files }, albums) {
+  Object.assign(j, { sent: j.sent + sent, had: j.had + had, at: j.at + files, fails: [...j.fails, ...fails].slice(-FAILS_KEPT) });
+  for (const [, why] of fails) j.failed[why] = (j.failed[why] || 0) + 1;
+  if (j.at >= albums[j.album].files.length) Object.assign(j, { album: j.album + 1, at: 0 });
+  if (j.album >= albums.length) Object.assign(j, { status: "done", finishedAt: Date.now() });
 }
 
 // The runner's time is up, or it cannot go on. A new run takes over at the same place.

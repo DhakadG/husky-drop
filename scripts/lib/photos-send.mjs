@@ -9,7 +9,7 @@ const PIXELS = 16e6;
 const WORTH = 0.8; // a smaller copy has to save at least a fifth
 const WHOLE = [...GAIN_MAP_MARKERS, "MotionPhoto", "MicroVideo"]; // more than one still picture
 
-const oops = (code) => Object.assign(new Error(code), { code });
+const oops = (code, status = 0) => Object.assign(new Error(code), { code, status });
 
 // A large JPEG at 16 megapixels with its date, place and colours. Null: send it as it is.
 export async function shrink(sharp, bytes) {
@@ -21,78 +21,87 @@ export async function shrink(sharp, bytes) {
   return info.width && data.length < bytes.length * WORTH ? data : null;
 }
 
+// ---- One upload. `x`: { api, sharp, wait, count, piece, say } ----
+
+async function again(x, run, { tries, pause, keepOn = () => true }) {
+  try {
+    return await run();
+  } catch (error) {
+    if (tries <= 1 || !keepOn(error)) throw error;
+    await x.wait(error.code === "busy" ? 35_000 : pause);
+    return again(x, run, { tries: tries - 1, pause: pause * 2, keepOn });
+  }
+}
+
+const source = (x, id, from, to) => again(x, async () => {
+  const r = await x.api(`/api/admin/images/source/${id}`, { headers: { range: `bytes=${from}-${to - 1}` } });
+  const bytes = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+  if (bytes?.length !== to - from) throw oops("source", r.status);
+  return bytes;
+}, { tries: 4, pause: 2000 });
+
+const open = (x, job, size, mime) => again(x, async () => {
+  x.count.n += 1;
+  const r = await x.api(`/api/admin/photos/jobs/${job}/open`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ size, mime }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw oops(d.code || "upload", d.google || r.status);
+  return d;
+}, { tries: 5, pause: 5000 });
+
+async function post(x, url, headers, body) {
+  x.count.n += 1;
+  const r = await fetch(url, { method: "POST", headers, body });
+  if (!r.ok) throw oops("upload", r.status);
+  return r;
+}
+
+// Where the upload stands: after a broken piece Google may have a part of it.
+async function reached(x, url) {
+  const r = await post(x, url, { "x-goog-upload-command": "query" });
+  if (r.headers.get("x-goog-upload-status") !== "active") throw oops("upload");
+  return Number(r.headers.get("x-goog-upload-size-received")) || 0;
+}
+
+// `up`: { url, step, size, read }
+async function put(x, up, from = 0, broken = 0) {
+  const to = Math.min(up.size, from + Math.max(up.step, Math.floor(x.piece / up.step) * up.step));
+  const last = to === up.size;
+  try {
+    const r = await post(x, up.url, { "x-goog-upload-command": last ? "upload, finalize" : "upload", "x-goog-upload-offset": String(from) }, await up.read(from, to));
+    if (last) return (await r.text()).trim();
+  } catch (error) {
+    if (error.code === "source" || broken >= 3) throw error;
+    await x.wait(3000 * (broken + 1));
+    return put(x, up, await reached(x, up.url), broken + 1);
+  }
+  return put(x, up, to);
+}
+
+// A large JPEG is held in memory and made smaller. Everything else is read piece by piece.
+async function content(x, f) {
+  if (f.mime !== "image/jpeg" || f.size < LARGE) return { size: f.size, read: (from, to) => source(x, f.id, from, to) };
+  const whole = await source(x, f.id, 0, f.size);
+  const bytes = (x.sharp && (await shrink(x.sharp, whole).catch(() => null))) || whole;
+  return { size: bytes.length, read: async (from, to) => bytes.subarray(from, to) };
+}
+
+// The file with its upload token, or with why there is none.
+async function send(x, job, f) {
+  if (f.fail || f.item) return f;
+  try {
+    const { size, read } = await content(x, f);
+    const token = await again(x, async () => put(x, { ...(await open(x, job, size, f.mime)), size, read }), { tries: 2, pause: 5000, keepOn: (error) => error.code === "upload" });
+    if (!token) throw oops("upload");
+    return { ...f, token };
+  } catch (error) {
+    const fail = /^[a-z]{1,20}$/.test(error.code || "") ? error.code : "upload";
+    x.say(`a file failed: ${fail} ${error.status || ""}`);
+    return { ...f, fail };
+  }
+}
+
 // `api(path, init)` asks the Worker. `count.n` adds up the requests to Google.
-export function sender({ api, sharp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), count = { n: 0 }, piece = PIECE }) {
-  async function again(run, tries, pause, keepOn = () => true) {
-    try {
-      return await run();
-    } catch (error) {
-      if (tries <= 1 || !keepOn(error)) throw error;
-      await wait(error.code === "busy" ? 35_000 : pause);
-      return again(run, tries - 1, pause * 2, keepOn);
-    }
-  }
-
-  const source = (id, from, to) => again(async () => {
-    const r = await api(`/api/admin/images/source/${id}`, { headers: { range: `bytes=${from}-${to - 1}` } });
-    const bytes = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
-    if (bytes?.length !== to - from) throw oops("source");
-    return bytes;
-  }, 4, 2000);
-
-  const open = (id, size, mime) => again(async () => {
-    count.n += 1;
-    const r = await api(`/api/admin/photos/jobs/${id}/open`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ size, mime }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw oops(d.code || "upload");
-    return d;
-  }, 5, 5000);
-
-  const post = async (url, headers, body) => {
-    count.n += 1;
-    const r = await fetch(url, { method: "POST", headers, body });
-    if (!r.ok) throw oops("upload");
-    return r;
-  };
-
-  // Where the upload stands: after a broken piece Google may have a part of it.
-  async function reached(url) {
-    const r = await post(url, { "x-goog-upload-command": "query" });
-    if (r.headers.get("x-goog-upload-status") !== "active") throw oops("upload");
-    return Number(r.headers.get("x-goog-upload-size-received")) || 0;
-  }
-
-  async function put(url, step, size, read, from = 0, broken = 0) {
-    const to = Math.min(size, from + Math.max(step, Math.floor(piece / step) * step));
-    const last = to === size;
-    try {
-      const r = await post(url, { "x-goog-upload-command": last ? "upload, finalize" : "upload", "x-goog-upload-offset": String(from) }, await read(from, to));
-      if (last) return (await r.text()).trim();
-    } catch (error) {
-      if (error.code === "source" || broken >= 3) throw error;
-      await wait(3000 * (broken + 1));
-      return put(url, step, size, read, await reached(url), broken + 1);
-    }
-    return put(url, step, size, read, to, 0);
-  }
-
-  // The upload token of one file, or why there is none.
-  async function send(job, f) {
-    if (f.fail || f.item) return f;
-    try {
-      const jpeg = f.mime === "image/jpeg" && f.size >= LARGE;
-      let bytes = jpeg ? await source(f.id, 0, f.size) : null;
-      if (bytes && sharp) bytes = (await shrink(sharp, bytes).catch(() => null)) || bytes;
-      const size = bytes ? bytes.length : f.size;
-      const read = bytes ? async (from, to) => bytes.subarray(from, to) : (from, to) => source(f.id, from, to);
-      const token = await again(async () => {
-        const { url, step } = await open(job, size, f.mime);
-        return put(url, step, size, read);
-      }, 2, 5000, (error) => error.code === "upload");
-      return token ? { ...f, token } : { ...f, fail: "upload" };
-    } catch (error) {
-      return { ...f, fail: /^[a-z]{1,20}$/.test(error.code || "") ? error.code : "upload" };
-    }
-  }
-  return { send, again, count };
+export function sender({ api, sharp, wait = (ms) => new Promise((r) => setTimeout(r, ms)), piece = PIECE, say = console.log }) {
+  const x = { api, sharp, wait, piece, say, count: { n: 0 } };
+  return { count: x.count, send: (job, f) => send(x, job, f), again: (run, how) => again(x, run, how) };
 }

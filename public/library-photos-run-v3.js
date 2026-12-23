@@ -61,7 +61,7 @@ export function sample(albums, most) {
 async function start(folder, name, albums) {
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   $("send-title").textContent = `Send ${count(n, "item")} to Google Photos?`;
-  $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is.`;
+  $("send-body").textContent = `They go into ${count(albums.length, "album")}. This app can’t delete anything in Google Photos, so what you don’t want later you delete there by hand. Drive stays as it is, and JPEGs of 10 MB and more arrive with 16 megapixels at most.`;
   if (!(await confirmDialog($("send-box")))) return;
   try {
     hold(await api("/api/admin/photos/jobs", "POST", { folder, name, albums: albums.map((a) => ({ key: a.key, name: a.name, files: a.files.map((f) => f.id) })) }));
@@ -73,20 +73,18 @@ async function start(folder, name, albums) {
   }
 }
 
+const connection = () => Object.assign(h("a", "c-button is-primary is-s", i3("images"), link.on ? "Look at the connection" : "Connect Google Photos"), { href: link.on ? "/admin/settings" : "/api/admin/photos/connect" });
 const more = (icon, text) => h("p", "t-body-small", i3(icon), " ", text);
 export function startButtons(folder, name, albums, tooLarge) {
   if (!known || !link) return [];
-  if (!link.on || link.problem) {
-    const a = Object.assign(h("a", "c-button is-primary is-s", i3("images"), link.on ? "Look at the connection" : "Connect Google Photos"), { href: link.on ? "/admin/settings" : "/api/admin/photos/connect" });
-    return [h("div", "b3-acts", a)];
-  }
+  if (!link.on || link.problem) return [h("div", "b3-acts", connection())];
   if (known.jobs.some((j) => LIVE.includes(j.status))) return [more("hourglass", "One folder is sent at a time. You can start this one when the other is done.")];
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
   const first = n > TRIAL && !known.jobs.some((j) => j.sent);
   const all = button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
   const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL)), i3("upload"), `Try ${TRIAL} first`)] : [];
-  return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again.")] : [])];
+  return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again, also when you delete it there.")] : [])];
 }
 
 // ---- The jobs ----
@@ -95,7 +93,7 @@ const doneOf = (j) => j.sent + j.had + Object.values(j.failed).reduce((n, v) => 
 function state(j) {
   const of = `${doneOf(j).toLocaleString("en")} of ${count(j.total, "item")}`;
   if (j.status === "running") return ["refresh", `Sending · ${of}`];
-  if (j.status === "waiting") return ["hourglass", `${of} · Google’s limit for today is reached. It goes on by itself at night`];
+  if (j.status === "waiting") return ["hourglass", `${of} · Google’s limit for today is reached. It goes on by itself tomorrow`];
   if (j.status === "stopped") return ["pause", `Stopped at ${of}${j.trouble ? `. ${TROUBLE[j.trouble] || "Something went wrong on the way."}` : ""}`];
   return ["check-circle", `Done ${ago(j.finishedAt)} · ${count(j.sent, "item")} sent`];
 }
