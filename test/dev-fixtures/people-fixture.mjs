@@ -4,12 +4,12 @@ const back = (min) => Date.now() - min * 60_000;
 const DAY = 60 * 24;
 const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
 
-const person = (key, over) => ({ key, emails: key.startsWith("email:") ? [key.slice(6)] : [], names: [], devices: [], places: [], first: back(DAY * 40), last: back(1), events: 4, dropOpens: 1, uploads: 0, bytes: 0, shareOpens: 0, views: 0, downloads: 0, errors: 0, links: [], shares: [], aliases: [], ...over });
+const person = (key, over) => ({ key, emails: key.startsWith("email:") ? [key.slice(6)] : [], names: [], devices: [], places: [], first: back(DAY * 40), last: back(1), events: 4, dropOpens: 1, uploads: 0, bytes: 0, shareOpens: 0, views: 0, looked: 0, downloads: 0, errors: 0, links: [], shares: [], aliases: [], ...over });
 const used = (slug, label, minutes, files = 0) => ({ slug, label, events: 3, last: back(minutes), files, bytes: files * 9e6 });
 
 const people = (fx) => [
   person("device:d-priya", { names: ["Priya Sharma"], places: ["Mumbai, IN"], uploads: 40, links: [used("himachal", "Himachal trip 2026", 2, 40)], last: back(2) }),
-  person("email:rahul@example.com", { names: ["Rahul Mehta"], places: ["Mumbai, IN", "Pune, IN"], uploads: 86, shareOpens: 214, downloads: 3, links: [used("himachal", "Himachal trip 2026", 300, 86)], shares: [used("wedding-album", "Wedding · Sana & Kabir", 18)], last: back(18) }),
+  person("email:rahul@example.com", { names: ["Rahul Mehta"], places: ["Mumbai, IN", "Pune, IN"], uploads: 86, shareOpens: 214, looked: 24, downloads: 3, links: [used("himachal", "Himachal trip 2026", 300, 86)], shares: [used("wedding-album", "Wedding · Sana & Kabir", 18)], last: back(18) }),
   person("email:sana@example.com", { names: ["Sana"], places: ["Pune, IN"], shareOpens: 12, shares: [used("wedding-album", "Wedding · Sana & Kabir", 240)], last: back(240) }),
   person("device:d-unknown", { places: ["Mumbai, IN"], problem: { t: "lock", s: "wedding-album", l: "", at: back(65) }, last: back(65) }),
   person("name:ananya", { names: ["Ananya"], uploads: 52, links: [used("himachal", "Himachal trip 2026", DAY, 52)], last: back(DAY) }),

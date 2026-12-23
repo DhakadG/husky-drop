@@ -52,7 +52,7 @@ export function paintReceipt(kind) {
     title = n === 1 ? `Your file is in ${owner}’s Drive` : `All ${n} files are in ${owner}’s Drive`;
     const sent = landed.filter((it) => it.state !== "skipped").reduce((b, it) => b + it.file.size, 0);
     const was = skipped.length ? ` ${plural(skipped.length, "was", "were")} already there.` : "";
-    const videos = landed.some((it) => fileFamily(it.file.name, it.file.type) === "video") ? " Videos get a streaming copy overnight, so they play at once when shared." : "";
+    const videos = landed.some((it) => fileFamily(it.file.name, it.file.type) === "video") ? " Videos in a shared album get a streaming copy overnight, so they play at once." : "";
     sub = `${sent ? `${fmtBytes(sent)} · sent in ${tookV3()}.` : ""}${was} You can close this page.${videos}`.trim();
   } else {
     const was = skipped.length ? `${plural(skipped.length, "was", "were")} already in Drive. ` : "";

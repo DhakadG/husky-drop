@@ -81,7 +81,7 @@ export function installView() {
   syncFilter();
   syncSize();
   filter.addEventListener("change", syncFilter);
-  range.addEventListener("input", syncSize);
+  range.addEventListener("sized", syncSize);
   $("v3-show").addEventListener("change", (e) => drive("filter", e.target.value));
   $("v3-size").addEventListener("change", (e) => {
     const land = glide(document.querySelectorAll(".g-card"));

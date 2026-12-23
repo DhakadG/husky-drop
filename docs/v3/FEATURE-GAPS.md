@@ -154,7 +154,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-255 | Live card: 'Drive folder' | works | On every live row. | done |
 | W-256 | Live: empty state and 'Last completed' | works | The empty text names the last finished upload. | done |
 | W-257 | Live: 'Finished this hour' list | works | Under the live rows, stopped ones included. | done |
-| W-258 | Activity: tab page at /admin/activity | works | File views, browsing, upload starts, autopause, upload errors and the owner's own changes are lines too. | done |
+| W-258 | Activity: tab page at /admin/activity | works | File views, browsing, upload starts, autopause, upload errors and the owner's own changes are lines too. /admin/activity opens People on that tab. | done |
 | W-259 | Activity: stats strip (people, opens, uploaded, views, downloads, errors) | works | People, opens, files sent and bytes, files viewed, downloads, problems, for what the filters leave. | done |
 | W-260 | Activity: type chips (All, Uploads, Opens, Views, Downloads, Errors) | works | Opens, Views and Downloads each have a chip. | done |
 | W-261 | Activity: search box | works | Also device, place, message, typed name and e-mail. | done |

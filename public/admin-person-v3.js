@@ -1,7 +1,7 @@
 import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
-import { device, feed, ownDevices, told, totals } from "./admin-activity-data-v3.js";
+import { device, feed, ownDevices, told } from "./admin-activity-data-v3.js";
 import { deviceItem, usedItem } from "./admin-activity-v3.js";
 import { ago, blockTargets, joined, nameOf, short } from "./admin-people-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
@@ -160,11 +160,11 @@ function same(p, accounts) {
   return [h("h2", "t-label", "Also this person"), h("ul", "p3-joined", ...joined(p).map((x) => joinedChip(p, x)))];
 }
 
-function numbers(p, seen) {
+function numbers(p) {
   const n = (v) => (v || 0).toLocaleString();
   const errors = tile("Errors", n(p.errors));
   errors.classList.toggle("is-alert", p.errors > 0);
-  return [tile("Files sent", n(p.uploads)), tile("Data sent", fmtBytes(p.bytes || 0)), tile("Opens", n(p.dropOpens + p.shareOpens)), tile("Files viewed", n(seen)), tile("Downloads", n(p.downloads)), errors];
+  return [tile("Files sent", n(p.uploads)), tile("Data sent", fmtBytes(p.bytes || 0)), tile("Opens", n(p.dropOpens + p.shareOpens)), tile("Files viewed", n(p.looked)), tile("Downloads", n(p.downloads)), errors];
 }
 
 const fillList = (id, list, empty) => draw($(id), [key, list, Math.floor(Date.now() / 60_000)], () => (list.length ? list.map((x) => (id === "person-devices" ? deviceItem(x) : usedItem(x, id === "person-shares" ? "share" : "drop"))) : [h("li", "a3-empty", empty)]));
@@ -195,8 +195,7 @@ function paint() {
   const bans = matching(target);
   draw($("person-acts"), [key, target.items, bans], () => acts(p, target, bans));
   draw($("person-sub"), [key, p.names, p.places, p.last, target.items.length, bans, Math.floor(Date.now() / 60_000)], () => sub(p, target, bans));
-  const seen = totals(told(data.events)).views; // the profile only counts how often they looked
-  draw($("person-tiles"), [key, p.uploads, p.bytes, p.dropOpens, p.shareOpens, p.views, p.downloads, p.errors, seen], () => numbers(p, seen));
+  draw($("person-tiles"), [key, p.uploads, p.bytes, p.dropOpens, p.shareOpens, p.looked, p.downloads, p.errors], () => numbers(p));
   const accounts = p.emails[0] ? [] : allGuests().people.flatMap((x) => x.emails.slice(0, 1)).sort();
   $("person-same").hidden = !accounts.length && !(p.emails[0] && p.aliases?.length);
   draw($("person-same"), [key, p.aliases, accounts], () => same(p, accounts));

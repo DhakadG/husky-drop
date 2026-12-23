@@ -3,7 +3,6 @@ import { nameOf, problemText } from "./admin-people-data-v3.js";
 // What happened on the links: which events count, how they read, and the
 // filters over them. No DOM here: scripts/admin-people-test.mjs runs it.
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
-const DAY = 86400_000;
 
 // The server counts the files of one batch of looking only in its message.
 const looked = (e) => (e.t === "share-browse" ? Number(/viewed (\d+) file/.exec(e.m || "")?.[1]) || 0 : 1);
@@ -61,7 +60,12 @@ const keyOf = (e) => (isMine(e) ? "you" : e.k || "");
 
 export const NO_FILTER = { chip: "all", person: "", link: "", days: 0, q: "" };
 // Midnight here, not at the server: "Today" is the reader's day.
-export const since = (days, now = Date.now()) => (days ? new Date(now).setHours(0, 0, 0, 0) - (days - 1) * DAY : 0);
+// Whole days of the calendar: one of them can have 23 or 25 hours.
+export function since(days, now = Date.now()) {
+  const d = new Date(now);
+  d.setDate(d.getDate() - days + 1);
+  return days ? d.setHours(0, 0, 0, 0) : 0;
+}
 
 const LINKS = { "": () => true, drops: (e) => say(e).of === "drop", shares: (e) => say(e).of === "share", you: isMine };
 // Wrong passwords do not say if the link was a drop or a share.
@@ -71,20 +75,27 @@ const onLink = (e, link) => (LINKS[link] ? LINKS[link](e) : linkOf(e) === link |
 export function told(events) {
   const seen = new Set();
   return events.filter((e) => {
-    const id = [e.at, e.t, e.s, e.k, e.f].join("\n");
+    const id = [e.at, e.t, e.s, e.k, e.f, e.si].join("\n");
     return SAY[e.t] && !seen.has(id) && seen.add(id);
   });
 }
+
+const isBatch = (e) => e.t === "file" && !!e.si;
+const batchOf = (e) => `${e.si}\n${e.s}\n${e.k}`;
 
 export function pick(events, filter, { people = new Map(), names = new Map() } = {}, now = Date.now()) {
   const { chip, person, link, days, q } = { ...NO_FILTER, ...filter };
   const from = since(days, now);
   const find = q.trim().toLowerCase();
+  const all = told(events);
+  // An upload is one line with all its files, so that number is the one to find.
+  const sent = new Map();
+  for (const e of all) if (isBatch(e)) sent.set(batchOf(e), (sent.get(batchOf(e)) || 0) + (e.n || 1));
   const holds = (e) => {
-    const { what, of } = say(e);
+    const { what, of } = say(isBatch(e) ? { ...e, n: sent.get(batchOf(e)) } : e);
     return [whoOf(e, people), what, whereOf(e, of, names), e.u, e.e, e.f, e.m, e.c?.o, e.c?.l].some((v) => String(v || "").toLowerCase().includes(find));
   };
-  return told(events).filter((e) => (chip === "all" || say(e).kind === chip) && (!person || keyOf(e) === person) && onLink(e, link) && e.at >= from && (!find || holds(e)));
+  return all.filter((e) => (chip === "all" || say(e).kind === chip) && (!person || keyOf(e) === person) && onLink(e, link) && e.at >= from && (!find || holds(e)));
 }
 
 export function choices(events, { people = new Map(), names = new Map() } = {}) {
@@ -120,15 +131,16 @@ function joinBatches(events) {
   const batches = new Map();
   const out = [];
   for (const e of events) {
-    const id = `${e.si}\n${e.s}\n${e.k}`;
-    const had = e.t === "file" && e.si && batches.get(id);
+    const id = batchOf(e);
+    const had = isBatch(e) && batches.get(id);
     if (had) {
+      had.events += 1;
       had.n += e.n || 1;
       had.b += e.b || 0;
       continue;
     }
-    const copy = { ...e, n: say(e).kind === "views" ? looked(e) : e.n || (e.t === "file" ? 1 : 0), b: e.b || 0 };
-    if (e.t === "file" && e.si) batches.set(id, copy);
+    const copy = { ...e, n: say(e).kind === "views" ? looked(e) : e.n || (e.t === "file" ? 1 : 0), b: e.b || 0, events: 1 };
+    if (isBatch(e)) batches.set(id, copy);
     out.push(copy);
   }
   return out;
@@ -140,13 +152,17 @@ export function feed(events, { people = new Map(), names = new Map() } = {}) {
   for (const e of joinBatches(events.filter((x) => SAY[x.t]))) {
     const { kind, icon, what, of } = say(e);
     const p = kind !== "you" && people.get(e.k);
-    const row = { key: keyOf(e), page: !!p, who: whoOf(e, people), kind, icon, what, where: whereOf(e, of, names), slug: e.s || "", of, at: e.at, times: 1, note: kind === "problems" ? e.m || "" : "", on: [e.c?.o, e.c?.l?.split(",")[0]].filter(Boolean).join(" · "), e };
+    const row = { key: keyOf(e), page: !!p, who: whoOf(e, people), kind, icon, what, where: whereOf(e, of, names), slug: e.s || "", of, at: e.at, times: 1, events: e.events, note: kind === "problems" ? e.m || "" : "", on: [e.c?.o, e.c?.l?.split(",")[0]].filter(Boolean).join(" · "), e };
     const last = rows.at(-1);
+    const seen = last?.events || 0;
     if (kind === "views" && alike(last, row)) {
+      last.events = seen + row.events;
       last.e.n += e.n;
       last.what = viewed(last.e)[2];
-    } else if (e.t !== "file" && alike(last, row) && last.what === what && last.note === row.note) last.times += 1;
-    else rows.push(row);
+    } else if (e.t !== "file" && alike(last, row) && last.what === what && last.note === row.note) {
+      last.times += 1;
+      last.events = seen + row.events;
+    } else rows.push(row);
   }
   return rows;
 }
@@ -181,8 +197,9 @@ export function sorted(rows, sort = "newest") {
   if (sort === "oldest") return [...rows].reverse();
   if (sort !== "most") return rows;
   const busy = new Map();
-  for (const r of rows) busy.set(r.who, (busy.get(r.who) || 0) + r.times);
-  return [...rows].sort((a, b) => busy.get(b.who) - busy.get(a.who) || a.who.localeCompare(b.who) || b.at - a.at);
+  const by = (r) => r.key || r.e.si || r.who; // two guests can have one name
+  for (const r of rows) busy.set(by(r), (busy.get(by(r)) || 0) + r.events);
+  return [...rows].sort((a, b) => busy.get(by(b)) - busy.get(by(a)) || a.who.localeCompare(b.who) || by(a).localeCompare(by(b)) || b.at - a.at);
 }
 
 // ---- One person's devices ----

@@ -7,6 +7,7 @@ import { button } from "./library-found-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 export const TRIAL = 50;
+const JOB_MAX = 50_000; // as src/photos-jobs.js has it
 const EVERY_MS = 10_000;
 const LIVE = ["running", "waiting"];
 const TROUBLE = {
@@ -25,10 +26,17 @@ let redraw = () => {};
 let timer = 0;
 
 const onPage = () => location.pathname === "/library/photos";
+function later() {
+  clearTimeout(timer);
+  if (!known?.jobs.some((j) => LIVE.includes(j.status))) return;
+  timer = setTimeout(() => onPage() && readRuns().catch((error) => {
+    console.warn("The jobs did not load.", error.message);
+    later();
+  }), EVERY_MS);
+}
 function hold(next) {
   known = next;
-  clearTimeout(timer);
-  if (known.jobs.some((j) => LIVE.includes(j.status))) timer = setTimeout(() => onPage() && readRuns().catch(console.warn), EVERY_MS);
+  later();
   if (onPage()) redraw();
 }
 const readRuns = async () => hold(await api("/api/admin/photos/jobs"));
@@ -82,7 +90,7 @@ export function startButtons(folder, name, albums, tooLarge) {
   const n = albums.reduce((sum, a) => sum + a.files.length, 0);
   if (!n || tooLarge) return [];
   const first = n > TRIAL && !known.jobs.some((j) => j.sent);
-  const all = button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
+  const all = n > JOB_MAX ? more("alert", `One job takes ${count(JOB_MAX, "item")} at most. Leave some out, or send the folders inside it one by one.`) : button(`c-button ${first ? "is-secondary" : "is-primary"} is-s`, () => void start(folder, name, albums), i3("upload"), `Send ${first ? "all " : ""}${count(n, "item")}`);
   const trial = first ? [button("c-button is-primary is-s", () => void start(folder, name, sample(albums, TRIAL)), i3("upload"), `Try ${TRIAL} first`)] : [];
   return [h("div", "b3-acts", ...trial, all), ...(first ? [h("p", "t-caption", "Look at the first ones in Google Photos before the rest goes. What went is not sent again, also when you delete it there.")] : [])];
 }

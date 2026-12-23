@@ -9,7 +9,7 @@ import { toast } from "./v3-feedback.js";
 // System, Jobs (/admin/pipelines?ui=3): what runs in the background, and the button for it.
 
 const STARTING_MS = 30_000; // GitHub shows a new run only after some seconds
-const DONE = { Cancel: "cancelled", Pause: "paused", Resume: "resumed" };
+const DONE = { Cancel: "cancelled", Pause: "paused", Stop: "stopped", Resume: "resumed" };
 const starting = new Map(); // row id -> when its button was pressed
 let state = null;
 let redraw = () => {};
@@ -56,7 +56,7 @@ async function run(row, [, label, path, body], button) {
   if (sweeping && !(await ask({ title: "Remove old previews?", body: "This removes small preview copies that no open album uses. Your files in Google Drive stay as they are, and a preview is made again when it is needed.", ok: "Remove previews" }))) return;
   button.disabled = true;
   try {
-    const { ok, text } = sweeping ? await sweep(path) : outcome(await api(path, "POST", body));
+    const { ok, text } = sweeping ? await sweep(path) : outcome(await api(path, "POST", body), path);
     if (ok && ["Run now", "Retry now", "Retry failed", "Read now", "Continue"].includes(label)) starting.set(row.id, Date.now());
     if (text || ok) toast(text || `${jobName(row)}: ${DONE[label] || "started"}`, ok ? {} : { kind: "error" });
   } catch (error) {

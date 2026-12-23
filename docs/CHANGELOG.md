@@ -4,6 +4,23 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — What the code review found
+
+**Google Photos**
+
+- **Each request to Google counts once.** A run reports how many it made since it began, and the server adds the difference, so a repeated call or a lost answer no longer shifts the day's number. A file that does not fit into the day any more waits for the next one instead of failing.
+- **Stop in the middle of a batch** no longer turns its files into failures; Continue takes them again. Every change of a job looks at its state in the same write, so the nightly wake cannot undo a Stop.
+- **Two photos with one name in a batch** get different names at Google, so a lost answer cannot swap them. A file or an album counts as gone only when Google says so, not when it is busy.
+
+**Pages**
+
+- **Activity:** ranges are whole calendar days, also when the clocks change; two uploads that end together both count; the search finds the number of files that the line shows; "Most events" counts events and keeps two guests with one name apart. `/admin/activity` opens this tab.
+- **A guest's "Files viewed"** covers 90 days, like the other numbers. It used to stop at the last few hundred events.
+- **Live uploads:** files that were in Drive already are not "left", and failed ones are not "on the way".
+- **A link with its own page colour** has text in all three strengths that can be read on it, also in browsers without `light-dark()`.
+- **An upload that ends in a hidden tab** is noticed there, so the receipt shows the right time.
+- **The To Google Photos page** keeps the keyboard on the same control when it is drawn again, keeps asking after a failed refresh, and says when a folder has more than 50,000 items.
+
 ## 2026-12-23 — The library's Info panel shows the camera details
 
 - **Shutter, aperture, ISO and everything else the camera wrote** are in the library's Info panel, as in an album. They were only in albums.

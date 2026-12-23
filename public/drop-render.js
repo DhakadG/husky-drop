@@ -23,7 +23,9 @@ const SEGMENTS = 48; // one chart segment per file up to this many, then a stack
 export function schedulePaint() {
   if (st.paintScheduled) return;
   st.paintScheduled = true;
-  requestAnimationFrame(flush);
+  // A hidden tab gets no frames, and the end of an upload must be noticed there too.
+  if (document.hidden) setTimeout(flush, 100);
+  else requestAnimationFrame(flush);
 }
 
 export function flush() {

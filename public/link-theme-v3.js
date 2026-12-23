@@ -7,7 +7,7 @@ const READABLE = 4.5;
 const CALM = 9; // the main text on the page, so that the paler text can be read too
 
 // The cards, fields and lines on a page colour, as shares of the ink.
-const LAYERS = { "--color-bg": 0, "--color-surface": 0.03, "--color-surface-2": 0.08, "--color-surface-raised": 0.06, "--color-border": 0.16, "--color-border-strong": 0.45 };
+const LAYERS = { "--color-bg": 0, "--color-surface": 0.03, "--color-surface-2": 0.08, "--color-surface-raised": 0.06, "--color-border": 0.16, "--color-border-strong": 0.45, "--color-text-3": 0.76, "--color-text-2": 0.86, "--color-text": 1 };
 
 const rgb = (hex) => {
   const s = hex.slice(1);
@@ -89,8 +89,13 @@ export function stationColours(theme) {
   };
 }
 
+// A browser without light-dark() gets the one colour that fits now.
+export const plainColour = (value, dark) => value.replace(/^light-dark\((.+), (.+)\)$/, dark ? "$2" : "$1");
+const isDark = () => /dark/.test(document.documentElement.style.colorScheme || document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : ""));
+
 function put(el, values) {
-  for (const [token, value] of Object.entries(values)) el.style.setProperty(token, value);
+  const knows = CSS.supports("color", "light-dark(#000, #fff)");
+  for (const [token, value] of Object.entries(values)) el.style.setProperty(token, knows ? value : plainColour(value, isDark()));
 }
 
 export function paintStation(theme) {

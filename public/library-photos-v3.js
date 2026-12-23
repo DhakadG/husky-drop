@@ -80,7 +80,6 @@ function ways(view) {
 function tile(view, f) {
   const off = view.pick.off.has(f.id);
   const b = button(`b3-send${off ? " is-off" : ""}`, () => {
-    view.focus = f.id;
     leave(view, [f], !off);
   }, picture(f), h("span", "b3-send-mark", i3(off ? "close" : "check")));
   b.dataset.file = f.id;
@@ -103,6 +102,7 @@ function album(view, a) {
     view.redraw();
   }, i3(open ? "chevron-down" : "eye"), open ? "Close" : "Look through");
   look.setAttribute("aria-expanded", String(!!open));
+  look.dataset.file = `album ${a.key}`;
   look.setAttribute("aria-label", `${open ? "Close" : "Look through"} ${a.name}`);
   const full = over(view, a) ? [h("p", "t-caption b3-send-warn", i3("alert"), `An album holds ${ALBUM_MAX.toLocaleString("en")} items. Split this one, or leave more out.`)] : [];
   const left = a.files.length - goes.length;
@@ -138,6 +138,15 @@ function warnings(goes) {
   return notes.map(([icon, text]) => h("p", "c-notice is-neutral t-body-small", i3(icon, "c-notice__icon"), h("span", "c-notice__text", text)));
 }
 
+// The page is drawn again after each choice and while a job runs. The keyboard
+// stays on the same control: by its file or album, else by its words.
+function focused(box) {
+  const at = box.contains(document.activeElement) && document.activeElement;
+  if (!at) return () => {};
+  const same = (el) => (at.dataset.file ? el.dataset.file === at.dataset.file : !el.dataset.file && el.ariaLabel === at.ariaLabel && el.textContent === at.textContent && el.value === at.value);
+  return () => [...box.querySelectorAll(at.localName)].find(same)?.focus({ preventScroll: true });
+}
+
 function drawFolder(view) {
   const data = index.sure;
   if (view.of !== data) Object.assign(view, { of: data, sorted: sortOut(data, view.group) });
@@ -158,9 +167,9 @@ function drawFolder(view) {
   parts.push(...list.map((a) => album(view, a)));
   const lines = outLines({ out, alone: view.sorted.alone });
   if (lines.length) parts.push(section("Stays out", "These are never sent.", ...lines));
+  const back = focused($("dupes"));
   $("dupes").replaceChildren(...parts);
-  if (view.focus) $("dupes").querySelector(`[data-file="${CSS.escape(view.focus)}"]`)?.focus({ preventScroll: true });
-  view.focus = "";
+  back();
   readRoom(view).catch(console.error);
 }
 

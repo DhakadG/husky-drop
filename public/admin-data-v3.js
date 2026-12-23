@@ -55,10 +55,12 @@ function liveState(x, now = Date.now(), driveDown = false) {
 
 // Files the guest will still send. Failed ones are over until they are retried.
 const waiting = (x) => Math.max(0, (x.count || 0) - (x.done || 0) - (x.error || 0));
+const OVER = ["error", "warning", "canceled", "skipped", "done"];
 export function liveRow(x, now, driveDown) {
   const files = x.files || [];
-  const queued = Math.max(0, waiting(x) - files.length);
-  const queue = [files.length && `${plural(files.length, "file")} on the way`, queued && `${queued.toLocaleString()} waiting`].filter(Boolean).join(" · ");
+  const going = files.filter((f) => !OVER.includes(f.state)).length;
+  const queued = Math.max(0, waiting(x) - going);
+  const queue = [going && `${plural(going, "file")} on the way`, queued && `${queued.toLocaleString()} waiting`].filter(Boolean).join(" · ");
   return { ...liveState(x, now, driveDown), files, queued, queue };
 }
 
