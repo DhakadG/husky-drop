@@ -12,11 +12,11 @@ import { gone, index, openIndex, readFavs, whenIndexed } from "./library-index-v
 import { onlyPicked, openCollect, paintSelection, select, startSelection } from "./library-select-v3.js";
 import { coverLine, drawOrder, guestSort, orderFor, ordering, placed, sortButton, startArrange } from "./library-arrange-v3.js";
 import { faces } from "./library-people-v3.js";
-import { startViewer, viewerPage, viewerStep } from "./library-viewer-v3.js";
+import { startViewer, viewerPage, viewerStep, viewing } from "./library-viewer-v3.js";
 import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { SIZES, startBar, startSizes } from "./library-bar-v3.js";
-import { bones, contents, folderCard, forgetTiles, layout, photos, resize, trail } from "./library-view-v3.js";
+import { bones, contents, folderCard, forgetTiles, layout, photos, resize, steady, trail } from "./library-view-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
 import { paintAvatar } from "./owner-photo-v3.js";
@@ -357,7 +357,7 @@ async function show({ focus = false } = {}) {
     mark(id);
   }
   if (focus) $(document.body.dataset.at === "search" ? "q" : "title").focus({ preventScroll: true });
-  linked = now.ask && !index.sure; // its photos come with the index, the newest ones with the server's
+  linked = !!now.ask && !index.sure && new URLSearchParams(location.search).has("item"); // the newest photos come with the server's answer
   if (!linked) viewerPage();
   watch();
 }
@@ -448,11 +448,11 @@ readFavs().catch(console.error);
 whenIndexed(() => {
   indexChanged();
   countDuplicates();
-  if (now?.ask && index.state !== "off") draw(now);
+  if (now?.ask && index.state !== "off") steady(() => draw(now));
   else if (now?.loaded) now.id === "root" ? drawRecent(now) : folderButton(now.list ? null : now.head);
   if (!linked || !(index.sure || (index.error && index.data))) return;
   linked = false;
-  viewerPage();
+  if (!viewing()) viewerPage();
 });
 
 whenSignedOut(() => {

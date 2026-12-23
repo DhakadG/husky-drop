@@ -37,7 +37,7 @@ globalThis.fetch = async (path, { cache: how } = {}) => {
   asked.push(path);
   const [, run, n] = path.match(/index\/(r\d)\w*\/(\d)$/) || [];
   if (run) return how === "only-if-cached" && !local.has(`${run}/${n}`) ? new Response("", { status: 504 }) : Response.json(PAGES[`${run}/${n}`]);
-  if (path === "/api/library/index") return answer;
+  if (/^\/api\/library\/index(\/changes)?$/.test(path)) return (await answer).clone();
   if (path === "/api/library/videos") return Response.json({ copies: {}, failed: [], asked: [] });
   return Response.json({ people: [], files: [] });
 };
@@ -105,6 +105,38 @@ const hold = () => {
   go();
   await opening;
   assert.equal(ids(index.sure), "a,c");
+  await tick();
+}
+
+// The first answer fails: what was kept stays, and "Try again" or the next look at Drive makes it sure.
+for (const how of ["retry", "follow"]) {
+  local.add("r2/0");
+  const { index, openIndex, follow, whenIndexed } = await fresh(`fail-${how}`);
+  answer = new Response("{}", { status: 503 });
+  await openIndex();
+  assert.equal(ids(index.data), "a,c", "still there to look at");
+  assert.ok(index.error && !index.sure, "and not sure");
+  let told = 0;
+  whenIndexed(() => (told += 1));
+  document.hidden = false;
+  hold()();
+  await (how === "retry" ? openIndex() : follow());
+  document.hidden = true;
+  assert.equal(ids(index.sure), "a,c", how);
+  assert.ok(told > 0 && !index.error, "the page heard of it");
+  await tick();
+}
+
+// Something goes to the trash while the answer is on its way: the answer does not know it yet.
+{
+  const { index, openIndex, hide } = await fresh("race");
+  const go = hold();
+  const opening = openIndex();
+  await tick();
+  hide(["c"], true);
+  go();
+  await opening;
+  assert.equal(ids(index.sure), "a");
   await tick();
 }
 

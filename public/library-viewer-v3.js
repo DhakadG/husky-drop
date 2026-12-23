@@ -15,6 +15,7 @@ let leave = null; // closes it without a step in the history
 let timer = 0;
 const WARM_MS = 3000; // after the page has its photos
 let under = null; // the address of the page it lies on
+export const viewing = () => !!open || opening;
 export let page = { title: () => "", more: async () => {}, rest: () => false };
 host.frame = () => import("./library-frame-v3.js");
 

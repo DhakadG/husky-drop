@@ -183,15 +183,29 @@ function sharpen(el, f, side) {
   if (img && !img.src.endsWith(large)) img.src = large;
 }
 
+const middle = (el) => {
+  const r = el.getBoundingClientRect();
+  return r.top + r.height / 2 - innerHeight / 2;
+};
+const nearest = (els) => [...els].sort((a, b) => Math.abs(middle(a)) - Math.abs(middle(b)))[0];
+const around = () => shown.filter(({ grid }) => onScreen(grid.getBoundingClientRect())).flatMap(({ grid }) => [...grid.children]);
+
+// Draws again when the files changed. The photo in the middle stays there, though new ones come in above it.
+export function steady(redraw) {
+  const still = scrollY > 0 && nearest(around().filter((el) => onScreen(el.getBoundingClientRect())));
+  if (!still) return redraw();
+  const { id } = fileOf.get(still);
+  const was = middle(still);
+  redraw();
+  const same = still.isConnected ? still : [...tiles.values()].find((el) => el.isConnected && fileOf.get(el).id === id);
+  if (same) scrollBy({ top: middle(same) - was, behavior: "instant" });
+}
+
 // A new size: the photo in the middle of the window stays there, and the ones around it glide to their places.
 export function resize(size) {
-  const near = shown.filter(({ grid }) => onScreen(grid.getBoundingClientRect())).flatMap(({ grid }) => [...grid.children]);
-  const middle = (el) => {
-    const r = el.getBoundingClientRect();
-    return r.top + r.height / 2 - innerHeight / 2;
-  };
+  const near = around();
   const before = new Set(near.filter((el) => onScreen(el.getBoundingClientRect())));
-  const still = [...before].sort((a, b) => Math.abs(middle(a)) - Math.abs(middle(b)))[0];
+  const still = nearest(before);
   const was = still && middle(still);
   const land = glide(before, 320);
   layout(size);
