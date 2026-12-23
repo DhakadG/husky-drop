@@ -130,12 +130,12 @@ function libraryItem(request, env, ctx, [kind, ...parts]) {
   return json({ error: "not found" }, 404);
 }
 
-function libraryPost(request, env, p) {
+function libraryPost(request, env, p, query) {
   if (p === "duplicates") return setApart(request, env);
   if (p === "duplicates/trash") return trashCopies(request, env);
   if (p === "duplicates/ask") return askWhich(request, env);
   if (p === "index") return readOn(env);
-  if (p === "index/changes") return followDrive(env);
+  if (p === "index/changes") return followDrive(env, query.has("now"));
   if (p === "trash" || p === "restore") return trashFiles(request, env, p === "trash");
   if (p === "zip") return libraryZip(request, env);
   if (p === "people") return tagPeople(request, env);
@@ -150,7 +150,7 @@ function libraryPost(request, env, p) {
 export function libraryApi(request, env, ctx, url) {
   if (!env.GOOGLE_CLIENT_ID) return json({ error: "Google Drive is not connected", code: "disconnected" }, 503);
   const p = url.pathname.slice("/api/library/".length);
-  if (request.method === "POST") return libraryPost(request, env, p);
+  if (request.method === "POST") return libraryPost(request, env, p, url.searchParams);
   if (request.method !== "GET") return json({ error: "not found" }, 404);
   if (p === "list") return libraryList(env, url);
   if (p === "card") return libraryCard(env, url);

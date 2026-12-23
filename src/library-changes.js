@@ -9,6 +9,7 @@ import { json } from "./util.js";
 
 const PAGES_AT_ONCE = 5; // of 1,000 changes each
 const ALONE_MS = 30_000; // one tab asks at a time
+const PRESSED_MS = 10_000; // the same for the Refresh button
 const STALLED_MS = 60_000;
 const READ_AGAIN_MS = 3600_000; // no whole read after whole read when Drive keeps refusing
 const PAGES_MAX = 200; // then a whole read tidies up
@@ -62,12 +63,12 @@ async function told(env, extra) {
   return json({ ...(await answer.json()), ...extra }, answer.status);
 }
 
-export async function followDrive(env) {
+export async function followDrive(env, pressed = false) {
   if (!env.MEDIA_BUCKET) return indexStatus(env);
   const { state, etag } = await loadState(env);
   const { live, next, askedAt = 0 } = state;
   const now = Date.now();
-  if (!live || now - askedAt < ALONE_MS || now - (next?.movedAt || 0) < STALLED_MS) return told(env, {});
+  if (!live || now - askedAt < (pressed ? PRESSED_MS : ALONE_MS) || now - (next?.movedAt || 0) < STALLED_MS) return told(env, {});
   const read = now - live.at > READ_AGAIN_MS;
   if (!live.since || (read && live.pages - live.base >= PAGES_MAX)) return told(env, { read: true });
   const mine = { ...state, askedAt: now };
