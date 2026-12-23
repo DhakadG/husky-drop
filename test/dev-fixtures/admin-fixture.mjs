@@ -110,9 +110,11 @@ const BROKEN = {
 
 export function serveAdminFixture(request, response, path, sendJson) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx") || "";
+  if (path === "/api/admin/login" && fx === "token") return sendJson(response, 200, { ok: true });
+  if (path === "/api/admin/login" && fx === "locked") return sendJson(response, 429, { error: "too many login attempts", retryAfter: 872 });
   if (path === "/api/admin/login") return sendJson(response, 403, { error: "invalid token" });
   if (path === "/api/admin/logout") return sendJson(response, 200, { ok: true });
-  if (fx === "signedout" || (fx === "expired" && path !== "/api/admin/me")) return sendJson(response, 401, { error: "unauthorized" });
+  if (fx === "signedout" || ((["token", "locked"].includes(fx)) && path === "/api/admin/me") || (fx === "expired" && path !== "/api/admin/me")) return sendJson(response, 401, { error: "unauthorized" });
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
