@@ -39,6 +39,8 @@
 :is(.previewing, .scrubbing) > .tile-mark.is-length, .share3 .g-card:is(:hover, .previewing) .g-dur { opacity: 0; }
 .share3 .g-card:hover .tile-mark, .share3.selecting .tile-mark { opacity: 0; }
 
+.b3-on .tile-mark { translate: 3px -3px; } /* clear of the border of a chosen photo */
+
 /* New since the last visit: a dot in the corner above. */
 .tile-mark.is-new { inset: 9px auto auto 9px; width: 8px; height: 8px; border-radius: 50%; background: #17b8a6; box-shadow: 0 0 0 1.5px #fff, 0 0 4px 1px rgb(0 0 0 / 0.45); }
 .tile-mark.is-new::before { content: none; }
