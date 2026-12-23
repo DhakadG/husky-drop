@@ -41,18 +41,27 @@
 
 .b3-on .tile-mark { translate: 3px -3px; } /* clear of the border of a chosen photo */
 
+/* In an album the file name, or "Not saved offline", stands at the bottom: the marks go above it. */
+.share3 .g-card > :is(.g-dur, .g-live) { transition: translate 160ms ease, opacity 160ms ease; }
+.share3.show-names .g-card:not(.plain) > :is(.g-dur, .g-live),
+.share3 .g-card:has(> .o3-missing) > :is(.g-dur, .g-live) { translate: 0 -26px; }
+@media (hover: hover) {
+  .share3 .g-card:not(.plain):hover > :is(.g-dur, .g-live) { translate: 0 -26px; }
+}
+
 /* New since the last visit: a dot in the corner above. */
 .tile-mark.is-new { inset: 9px auto auto 9px; width: 8px; height: 8px; border-radius: 50%; background: #17b8a6; box-shadow: 0 0 0 1.5px #fff, 0 0 4px 1px rgb(0 0 0 / 0.45); }
 .tile-mark.is-new::before { content: none; }
 
 /* No picture: the signs are dark, and the words of the message need room. */
-.c-photo-tile-message + .tile-mark { color: var(--color-text-2); text-shadow: none; }
-.c-photo-tile-message + .tile-mark::before { content: none; }
+:has(> .c-photo-tile-message) > .tile-mark { color: var(--color-text-2); text-shadow: none; }
+:has(> .c-photo-tile-message) > .tile-mark::before { content: none; }
 @container (max-width: 119px) {
   .c-photo-tile-message span { display: none; }
   .tile-mark, .share3 .g-dur { bottom: 5px; left: 6px; font-size: 10px; }
   .tile-mark::before, .share3 .g-dur::before { bottom: -5px; left: -6px; width: calc(100% + 24px); height: 24px; }
   .tile-mark.is-raw { font-size: 9px; }
+  .share3 .g-card figcaption span { display: none; }
   .tile-mark .ico3 { width: 12px; height: 12px; }
   .c-photo-tile .b3-tick { top: 4px; left: 4px; width: 18px; height: 18px; }
   .c-photo-tile .b3-tick .ico3 { width: 11px; height: 11px; }
@@ -64,5 +73,5 @@
   .tile-mark:is(.is-raw, .is-live) { display: none; }
   .tile-mark.is-length, .share3 .g-dur { inset: auto auto 4px 4px; width: calc((100% - 8px) * var(--len, 0.3)); height: 2px; overflow: hidden; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.75px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4); font-size: 0; }
   .tile-mark.is-length::before, .tile-mark.is-length .ico3, .share3 .g-dur::before { display: none; }
-  .c-photo-tile-message + .tile-mark.is-length { background: var(--color-text-3); box-shadow: none; }
+  :has(> .c-photo-tile-message) > .tile-mark.is-length { background: var(--color-text-3); box-shadow: none; }
 }
