@@ -5,6 +5,7 @@ import { toast } from "./v3-feedback.js";
 
 const box = $("settings-photos");
 let status = null; // the answer of the server, or { failed }
+let asked = 0; // only the newest question counts
 
 // What Google sent the owner back with. Only these words are ever shown.
 const CAME_BACK = {
@@ -35,12 +36,14 @@ const again = () => button("is-secondary", "refresh", "Check again", readPhotos)
 async function disconnect(b) {
   b.disabled = true;
   try {
+    asked += 1; // an older question must not bring the connection back
     status = await api("/api/admin/photos", "DELETE");
     toast("Google Photos is disconnected. What is in it stays.");
   } catch {
     toast("Couldn’t disconnect. Try again.", { kind: "error" });
   }
   await readPhotos();
+  b.disabled = false; // nothing is drawn again when the answer is the same
 }
 
 function buttons({ on, problem, setup }) {
@@ -65,7 +68,10 @@ function render() {
 }
 
 export async function readPhotos() {
-  status = await api("/api/admin/photos").catch(() => ({ failed: true }));
+  const mine = (asked += 1);
+  const next = await api("/api/admin/photos").catch(() => ({ failed: true }));
+  if (mine !== asked) return;
+  status = next;
   render();
 }
 
