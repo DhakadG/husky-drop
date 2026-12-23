@@ -113,11 +113,15 @@ export function titleOf({ byId }, roots) {
 
 // The folder that a file is counted under: the first one below the root, or the root.
 export const sourceOf = (f, roots) => f.under || roots[0];
-// The key of the album that these folders went into last, or "". One of the same name goes first. A
-// folder sent by camera is in several albums, so there only the name counts.
-export function lastAlbum(went, folders, name, by) {
-  const rows = went.filter((w) => !w.gone && folders.has(w.folder)).sort((a, b) => b.at - a.at);
-  return (rows.find((w) => w.name === name) || (by !== "camera" && rows[0]))?.album || "";
+// What a part of a send is called, so that it goes into the same album next time. A subfolder that
+// has an album of its own is the same as that folder sent alone.
+export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${roots.toSorted().join(",")}|${key}`).slice(0, 600);
+// The album that a part went into last, { album, at }, or null. For sends of before this was kept, the
+// album of the same name that one of its folders went into. Another album of these folders is no hint:
+// it held only a piece of them, or more than them.
+export function lastAlbum({ went, last }, part, folders, name) {
+  if (last[part]) return last[part];
+  return went.filter((w) => !w.gone && w.name === name && folders.has(w.folder)).sort((a, b) => b.at - a.at)[0] || null;
 }
 
 export function albums(data, roots, files, by) {

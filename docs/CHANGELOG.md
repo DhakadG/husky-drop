@@ -8,7 +8,7 @@ the way they are. Goal-by-goal status for the September round lives in
 
 - Each part of a send has a list of the albums that Arukura made, with "New album" on top. Before, there was a text field behind a small button, and a name decided between an old and a new album. Two albums of one name could not be told apart, and a new one of an old name was not possible.
 - The album is chosen by its key now. When it is not there any more, the server refuses, because photos in the wrong album cannot be taken back by the app.
-- The album that a folder went into last time is chosen already.
+- The album that a part went into last time is chosen already: a whole folder, a subfolder, or what one camera took. An album that held only a piece of it is not suggested.
 - "What went where" lists each album with its folders, the number of files and the day. The list of jobs keeps 30, so this record is kept apart from them, and it stays when an album is deleted. It was made once from the older jobs.
 
 ## 2026-12-23 — The fill-in dialog of Google Photos helps now

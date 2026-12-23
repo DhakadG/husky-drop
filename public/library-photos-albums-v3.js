@@ -3,9 +3,9 @@ import { h, i3 } from "./admin-dom-v3.js";
 import { count } from "./library-data-v3.js";
 import { button } from "./library-found-v3.js";
 import { index } from "./library-index-v3.js";
-import { ALBUM_MAX, lastAlbum, sourceOf } from "./library-photos-data-v3.js";
+import { ALBUM_MAX, lastAlbum, partOf, sourceOf } from "./library-photos-data-v3.js";
 import { save, section } from "./library-photos-parts-v3.js";
-import { theirAlbums, went } from "./library-photos-run-v3.js";
+import { lastOnes, theirAlbums, went } from "./library-photos-run-v3.js";
 
 const day = (at) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const items = (n) => count(n, "item");
@@ -13,20 +13,21 @@ const keyOf = (view, a) => `${view.pick.by} ${a.key}`;
 const ROWS = 4;
 let all = false; // the whole record is open
 
-// Adds to each part of the plan: `to`, the album of before or "" for a new one, `name`, `last` (it went there before) and what the server needs.
+// Adds to each part of the plan: `to`, the album of before or "" for a new one, `name`, `last` (when it went there before) and what the server needs.
 export function aimed(view, list) {
   const known = new Map(theirAlbums().map((a) => [a.key, a]));
   return list.map((a) => {
     const folders = [...new Set(a.files.map((f) => sourceOf(f, view.roots)))];
-    const last = lastAlbum(went(), new Set(folders), a.name, view.pick.by);
+    const part = partOf(view.pick.by, view.roots, a.key);
+    const last = lastAlbum({ went: went(), last: lastOnes() }, part, new Set(folders), a.name);
     const own = view.pick.to[keyOf(view, a)];
-    const to = own === "" || known.has(own) ? own : known.has(last) ? last : "";
+    const to = own === "" || known.has(own) ? own : known.has(last?.album) ? last.album : "";
     const name = known.get(to)?.name || (view.pick.names[keyOf(view, a)] || "").trim() || a.name;
-    return { ...a, was: a.name, to, name, there: known.get(to), last: last === to && !!to, folders };
+    return { ...a, was: a.name, to, name, there: known.get(to), last: to && last?.album === to ? last.at : 0, folders, part };
   });
 }
 // The server hears where each file comes from, so that it can keep the record.
-export const parcel = (view, { to, name, folders, files }) => ({ to, name, folders, from: files.map((f) => folders.indexOf(sourceOf(f, view.roots))), files: files.map((f) => f.id) });
+export const parcel = (view, { to, name, folders, part, files }) => ({ to, name, folders, part, from: files.map((f) => folders.indexOf(sourceOf(f, view.roots))), files: files.map((f) => f.id) });
 // After a start the record says where the next ones go.
 export function sent(view) {
   view.pick.to = {};
@@ -36,7 +37,7 @@ export function sent(view) {
 
 function hint(a, goes) {
   if (a.there && a.there.n + goes > ALBUM_MAX) return ["alert", `${items(a.there.n)} went into it already. An album holds ${ALBUM_MAX.toLocaleString("en")}, so this can be too much`];
-  if (a.last) return ["clock", `This went there before, last on ${day(a.there.at)}`];
+  if (a.last) return ["clock", `This went there before, last on ${day(a.last)}`];
   if (a.there) return ["check-circle", a.there.n ? `${items(a.there.n)} went into it already` : "Arukura made this album"];
   if (theirAlbums().some((t) => t.name.toLowerCase() === a.name.toLowerCase())) return ["info", "There is an album of this name. Choose it in the list to add to it"];
   return ["info", "A new album is made in Google Photos"];

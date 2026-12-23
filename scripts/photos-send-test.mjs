@@ -128,7 +128,7 @@ async function run(name, tries = 12) {
 await photosCallback(env, new URL(`https://x/api/admin/auth/callback?code=c&state=${await signPayload(env, { purpose: "photos", exp: Date.now() })}`));
 const ids = [...drive.keys()];
 const plan = (albums, folder = "trip") => ({ folder, name: "Trip", albums });
-const two = plan([{ to: "", name: "Trip A", files: ids.slice(0, 25), folders: ["day1", "day2"], from: ids.slice(0, 25).map((_, i) => Number(i > 9)) }, { to: "", name: "Trip B", files: ids.slice(25) }]);
+const two = plan([{ to: "", name: "Trip A", part: "one|a|", files: ids.slice(0, 25), folders: ["day1", "day2"], from: ids.slice(0, 25).map((_, i) => Number(i > 9)) }, { to: "", name: "Trip B", files: ids.slice(25) }]);
 const now = async () => (await route("/api/admin/photos/jobs")).json();
 const keyOf = async (name) => (await now()).albums.find((a) => a.name === name).key;
 const went = async (name) => (await now()).went.filter((w) => w.name === name).map((w) => [w.folder, w.n, ...(w.gone ? ["gone"] : [])]);
@@ -169,6 +169,7 @@ assert.deepEqual(wrong, [], "photos of one name were not mixed up when the answe
 
 // ---- Again, and another album: what is there is not uploaded twice ----
 assert.deepEqual([await went("Trip A"), await went("Trip B")], [[["day1", 9], ["day2", 15]], [["trip", 5]]], "which folder went where, also after a lost answer");
+assert.deepEqual(Object.entries((await now()).last).map(([part, l]) => [part, l.album]), [["one|a|", await keyOf("Trip A")]], "where this part goes next time");
 const { starts } = photos;
 assert.equal((await post("", plan([{ to: "away|", name: "Trip A", files: ["f1"] }]))).status, 409, "an album that is not there is not guessed");
 const again = plan([{ ...two.albums[0], to: await keyOf("Trip A"), name: "" }, { ...two.albums[1], to: await keyOf("Trip B") }]);

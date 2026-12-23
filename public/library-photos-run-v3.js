@@ -49,6 +49,7 @@ const readRuns = async () => hold(await api("/api/admin/photos/jobs"));
 
 export const theirAlbums = () => known?.albums || []; // the ones this app made
 export const went = () => known?.went || [];
+export const lastOnes = () => known?.last || {};
 
 export function openRuns(again) {
   redraw = again;

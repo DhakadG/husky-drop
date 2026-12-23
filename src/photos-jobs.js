@@ -1,8 +1,8 @@
 // Sending chosen files to Google Photos: the jobs, and what the runner asks for
 // (scripts/send-photos.mjs). The plan of a job never changes; the place in it moves
 // on after each batch. Only one job runs, because Google wants one caller at a time.
-//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked, name } }, went, asks: { day, n }, dates: [jobs of photos-dates.js] }
-//   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId], folders, from }] }   photos-plan.js has `went` and the rest
+//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked, name } }, went, last, asks: { day, n }, dates: [jobs of photos-dates.js] }
+//   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId], folders, from, parts }] }   photos-plan.js has `went` and the rest
 import { appLog } from "./applog.js";
 import { driveMeta } from "./library-drive.js";
 import { addItems, albumGone, makeAlbum, makeItems, noted, openUpload } from "./photos-google.js";
@@ -101,7 +101,7 @@ function albumsOf({ albums, went }) {
 export async function listPhotoJobs(env) {
   if (!env.MEDIA_BUCKET) return json({ jobs: [] });
   const now = await settled(env, await book(env));
-  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums: albumsOf(now), went: Object.values(now.went), asks: asksOf(now), of: ASKS_MAX });
+  return json({ jobs: now.jobs, dates: (now.dates || []).map((j) => (silent(j) ? { ...j, status: "stopped" } : j)), albums: albumsOf(now), went: Object.values(now.went), last: now.last || {}, asks: asksOf(now), of: ASKS_MAX });
 }
 
 export async function startPhotoJob(request, env, ctx) {

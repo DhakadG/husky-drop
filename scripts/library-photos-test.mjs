@@ -1,6 +1,6 @@
 // What of a folder would go to Google Photos, in which album, and why the rest stays out.
 import assert from "node:assert/strict";
-import { albums, bytes, dateless, elsewhere, lastAlbum, maybes, sortOut, sourceOf } from "../public/library-photos-data-v3.js";
+import { albums, bytes, dateless, elsewhere, lastAlbum, maybes, partOf, sortOut, sourceOf } from "../public/library-photos-data-v3.js";
 
 const T = Date.UTC(2026, 4, 2);
 const file = (id, folder, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", size: 1000 + id.length, rev: `c${id}`, in: folder, added: 5, at: T, taken: T, cam: "", w: 4000, h: 3000, dur: 0, mine: 1, hid: "", ...over });
@@ -51,8 +51,13 @@ assert.deepEqual(over("one", ["asha", "ben"]), [["Trip", 6, ""]], "folders of on
 
 // Where a folder goes next: where it went last.
 const went = [{ folder: "asha", album: "k1", name: "Goa", at: 1 }, { folder: "asha", album: "k2", name: "Trip", at: 2 }, { folder: "asha", album: "", name: "Old", at: 3, gone: true }];
-const next = (name, by, folders = ["asha"]) => lastAlbum(went, new Set(folders), name, by);
-assert.deepEqual([next("Asha", "folder"), next("Goa", "folder"), next("Asha", "folder", ["ben"]), next("Trip · Phone A", "camera"), next("Trip", "camera")], ["k2", "k1", "", "", "k2"]);
+const next = (part, name, folders = ["asha"], last = {}) => lastAlbum({ went, last }, part, new Set(folders), name)?.album || "";
+assert.equal(next("one|asha|", "Asha"), "", "an album that held only a piece, or more, is not guessed");
+assert.deepEqual([next("one|asha|", "Goa"), next("one|ben|", "Goa", ["ben"]), next("one|asha|", "Old")], ["k1", "", ""], "before the parts were kept the name tells");
+assert.equal(next("one|asha|", "Goa", ["asha"], { "one|asha|": { album: "k2", at: 5 } }), "k2", "what the owner chose last goes before the name");
+assert.equal(partOf("folder", ["trip"], "asha"), partOf("one", ["asha"], ""), "a folder alone, or as a part of the trip");
+assert.notEqual(partOf("folder", ["trip"], ""), partOf("one", ["trip"], ""), "the loose files are not the whole trip");
+assert.equal(partOf("one", ["b", "a"], ""), partOf("one", ["a", "b"], ""));
 assert.deepEqual(both.files.map((f) => sourceOf(f, two)).sort(), ["asha", "asha", "ben", "ben", "ben", "deep"]);
 assert.deepEqual(files.filter((f) => !f.under).map((f) => sourceOf(f, ["trip"])), ["trip"]);
 

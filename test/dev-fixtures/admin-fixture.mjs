@@ -219,6 +219,7 @@ const photoJob = (over) => ({ id: "gp-1", folder: "trip", name: "Himachal trip 2
 const PHOTO_JOBS = { photosrun: [{}], photoswait: [{ status: "waiting" }], photosdone: [{ status: "done", sent: 1190, failed: { gone: 2 } }, { id: "gp-0", name: "Office offsite", status: "stopped", trouble: "github" }] };
 const jobsOf = (fx) => (sending[fx] ||= (PHOTO_JOBS[fx] || []).map(photoJob));
 const PHOTO_ALBUMS = {
+  last: { "one|day3|": { album: "a1", at: back(60 * 24 * 3) }, "one|mixedin|": { album: "a1", at: back(60 * 24 * 4) } },
   albums: [{ key: "a1", name: "Himachal trip 2026", n: 1190, at: back(60 * 24 * 2) }, { key: "a2", name: "Product shoot", n: 24, at: back(60 * 24 * 9) }, { key: "a3", name: "Summer", n: 0, at: 0 }],
   went: [
     { folder: "trip", album: "a1", name: "Himachal trip 2026", n: 780, at: back(60 * 24 * 2) }, { folder: "day3", album: "a1", name: "Himachal trip 2026", n: 410, at: back(60 * 24 * 3) },
