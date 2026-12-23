@@ -171,7 +171,7 @@ async function folders({ request, fx, send }) {
 }
 
 async function changeLink(found, { request, send, path }) {
-  if (path.endsWith("/folder")) return send(200, { folderId: "folder-new", folderName: found.label });
+  if (path.endsWith("/folder")) return send(200, { folderId: "folder-new", folderName: found.label, label: found.label });
   if (request.method === "DELETE") return send(200, { ok: true });
   const change = await readBody(request);
   const saved = { ...found, ...change };

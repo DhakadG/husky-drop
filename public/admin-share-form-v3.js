@@ -1,6 +1,6 @@
 import { ask } from "./admin-actions-v3.js";
 import { h, i3 } from "./admin-dom-v3.js";
-import { pickFolder } from "./admin-folders-v3.js";
+import { pickFolders } from "./admin-folders-v3.js";
 import { blankShare, fromShare, shareBody, shareProblems } from "./admin-form-data-v3.js";
 import { guestCard, makeForm } from "./admin-forms-v3.js";
 
@@ -12,7 +12,7 @@ const chosen = (form) => JSON.parse(form.elements.folders.value || "[]");
 // A share can show several folders. The list is kept as JSON in a hidden field,
 // so reading, drafts and the changed check work as for any other field.
 function folders(ui, { form, changed }) {
-  const add = h("button", "c-button is-secondary is-s", i3("plus"), "Add a folder");
+  const add = h("button", "c-button is-secondary is-s", i3("plus"), "Add folders");
   add.type = "button";
   add.id = "s-folders";
   add.setAttribute("aria-describedby", "s-folders-err");
@@ -25,9 +25,9 @@ function folders(ui, { form, changed }) {
     changed();
   };
   add.addEventListener("click", async () => {
-    const picked = await pickFolder();
+    const picked = await pickFolders(MAX_FOLDERS - chosen(form()).length);
     const list = chosen(form());
-    if (picked && !list.some((f) => f.id === picked.id)) set([...list, picked]);
+    if (picked) set([...list, ...picked.filter((p) => !list.some((f) => f.id === p.id))]);
   });
   box.addEventListener("click", (event) => {
     const gone = event.target.closest("[data-id]");

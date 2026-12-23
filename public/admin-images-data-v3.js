@@ -145,4 +145,4 @@ export const ruleView = (r) => ({
 });
 
 // A pasted folder link, or the bare ID.
-export const folderIdOf = (text) => text.match(/folders\/([\w-]{10,})/)?.[1] || text.trim().match(/^[\w-]{10,}$/)?.[0] || "";
+export const folderIdOf = (text) => text.match(/(?:folders\/|(?:open|folderview)\?(?:.*&)?id=)([\w-]{10,})/)?.[1] || text.trim().match(/^[\w-]{10,}$/)?.[0] || "";

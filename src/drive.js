@@ -243,6 +243,15 @@ export async function driveListFolders(env, parentId) {
 }
 
 // A navigable folder listing with a bounded ancestor chain for the admin picker.
+// The folder that was asked for may come from a pasted link: it can be a file,
+// gone, not shared with the owner, or My Drive itself.
+async function mustBeFolder(env, meta) {
+  const no = (message) => Object.assign(new Error(message), { status: 400 });
+  if (!meta?.id || meta.trashed) throw no("This folder can’t be opened. It may be gone, or not shared with you.");
+  if (meta.mimeType !== "application/vnd.google-apps.folder") throw no("That is a file, not a folder.");
+  if (!meta.parents?.length && (await driveFileMeta(env, "root"))?.id === meta.id) throw no("My Drive itself can’t be chosen. Pick a folder in it.");
+}
+
 export async function driveBrowseFolders(env, parentId) {
   const currentId = String(parentId || "root").replace(/[^a-zA-Z0-9_-]/g, "") || "root";
   const folders = await driveListFolders(env, currentId);
@@ -251,10 +260,11 @@ export async function driveBrowseFolders(env, parentId) {
   let cursor = currentId;
   for (let depth = 0; cursor !== "root" && depth < 24 && !seen.has(cursor); depth++) {
     seen.add(cursor);
-    const meta = await driveFileMeta(env, cursor);
+    const meta = await driveFileMeta(env, cursor, { strict: !depth });
+    if (!depth) await mustBeFolder(env, meta);
     // The real "My Drive" folder has no parents; the synthetic root crumb
     // below already stands for it, so stop here instead of listing it twice.
-    if (!meta?.id || !meta.parents?.length) break;
+    if (!meta?.id || (depth && !meta.parents?.length)) break;
     ancestors.unshift({ id: meta.id, name: cleanText(meta.name || "Folder", 120) });
     cursor = meta.parents?.[0] || "root";
   }

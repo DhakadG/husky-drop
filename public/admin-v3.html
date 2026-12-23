@@ -502,8 +502,10 @@
 </dialog>
 <dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
   <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
-  <nav aria-label="Folder path"><ol id="folders-path"></ol></nav>
-  <ul id="folders-list" tabindex="-1" aria-live="polite"></ul>
+  <form id="folders-paste"><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><input id="folders-link" type="text" placeholder="Paste a Drive folder link or ID" aria-label="Drive folder link or ID" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit">Open</button></form>
+  <div class="p3-chips a3-recent" id="folders-recent" role="group" aria-label="Folders used lately" hidden></div>
+  <nav class="a3-folder-nav" aria-label="Folder path"><button type="button" class="c-icon-button is-s" id="folders-up" aria-label="Up one folder" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></button><ol id="folders-path"></ol></nav>
+  <ul id="folders-list" tabindex="-1" aria-live="polite" autofocus></ul>
   <form id="folders-new"><div class="d3-input"><input id="folders-name" type="text" maxlength="120" placeholder="New folder in here" aria-label="New folder in here" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Make</button></form>
   <p class="a3-err t-caption" id="folders-err" role="alert"></p>
   <form method="dialog" class="c-dialog__actions"><button type="submit" value="auto" class="c-button is-ghost is-s" id="folders-auto">Make one for me</button><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary" id="folders-ok" disabled>Choose</button></form>

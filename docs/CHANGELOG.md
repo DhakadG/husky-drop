@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Folders are quicker to pick
+
+Six rows of `docs/v3/FEATURE-GAPS.md` (W-221 to W-246).
+
+- **Paste a Drive folder link or ID** in the picker, take one used lately (kept in the browser as `lhdb_recent_folders`, like the old pages), choose a row without opening it, or add several to a share in one go.
+- **The server checks a pasted folder.** `GET /api/admin/drive/folders` answers 400 with a sentence for a file, a folder that is gone, and My Drive itself. A folder that somebody shared with the owner has no visible parents; it used to be left out of the path, so it could not be chosen.
+- **Share this folder** on a new drop and in a drop's menu opens New share with the title and folder filled in. A share that was started earlier is kept, and offered, until something is changed.
+- **The new link is copied by itself** where the browser allows it.
+
 ## 2026-12-23 — The lists say more, and lead to what happened
 
 Thirteen rows of `docs/v3/FEATURE-GAPS.md` (W-188 to W-238).

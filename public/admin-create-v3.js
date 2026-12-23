@@ -1,4 +1,5 @@
-import { SHARE, copyBox, linkUrl } from "./admin-actions-v3.js";
+import { SHARE, copyBox, linkUrl, shareOf } from "./admin-actions-v3.js";
+import { api } from "./admin-api-v3.js";
 import { showQr } from "./admin-qr-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { dropForm } from "./admin-form-v3.js";
@@ -23,11 +24,17 @@ function made(answer, v, of) {
   qr.addEventListener("click", () => showQr({ slug: answer.slug, label, hasPin: !!v.pin, pin: v.pin, requireAuth: v.access === "google", expiresAt: v.closes ? new Date(`${v.closes}T23:59:59`).getTime() : 0 }, kind));
   const open = h("a", "c-button is-primary", i3("external"), of.open);
   open.href = `${of.list}/${encodeURIComponent(answer.slug)}?ui=3`;
+  // Guests need the link next, so it is copied already. A browser may refuse that; the button is there.
+  navigator.clipboard?.writeText(linkUrl(answer.slug, kind)).then(() => toast("Link copied"), () => {});
+  const another = h("a", "c-button is-ghost", i3("plus"), "Create another");
+  another.href = `${kind === SHARE ? "/admin/create/share" : "/admin/create"}?ui=3`;
+  const share = kind !== SHARE && !answer.share && h("a", "c-button is-secondary", i3("images"), "Share this folder");
+  if (share) share.href = shareOf(answer.slug);
   const extra = [];
   if (answer.share) extra.push(h("div", "a3-made-share", h("p", "t-label", "Gallery link for the same folder"), copyBox(linkUrl(answer.share.slug, SHARE))));
   if (answer.shareError) extra.push(h("div", "c-notice is-warn", i3("alert", "c-notice__icon"), h("span", "c-notice__text", `The drop works, but the gallery link was not made: ${answer.shareError}`)));
   $("made").replaceChildren(h("span", "a3-first-icon is-ok", i3("check")), h("h2", "t-heading", `${label} is ready`),
-    h("p", "t-body-small", of.say(v)), copyBox(linkUrl(answer.slug, kind)), h("div", "a3-made-acts", qr, open), ...extra);
+    h("p", "t-body-small", of.say(v)), copyBox(linkUrl(answer.slug, kind)), h("div", "a3-made-acts", ...[qr, share, open, another].filter(Boolean)), ...extra);
 }
 
 function step(done) {
@@ -36,7 +43,20 @@ function step(done) {
   $("made").hidden = !done;
 }
 
-export function openCreate(of, owner, added) {
+// The folder of a drop, for a share of the same photos. It is made now if the drop has none yet.
+async function fromDrop(of) {
+  const slug = of === "share" && decodeURIComponent(location.hash).match(/^#drop:(.+)$/)?.[1];
+  if (!slug) return null;
+  try {
+    const { folderId, folderName, label } = await api(`/api/admin/links/${encodeURIComponent(slug)}/folder`, "POST");
+    return { label: label || folderName, folders: JSON.stringify([{ id: folderId, name: folderName }]) };
+  } catch (error) {
+    toast(`Couldn’t fill in the drop’s folder: ${error.message}`, { kind: "error" });
+    return null;
+  }
+}
+
+export async function openCreate(of, owner, added) {
   const kind = (now = KINDS[of]);
   const mine = ++opening;
   $("create-back").href = $("create-cancel").href = `${now.list}?ui=3`;
@@ -44,7 +64,10 @@ export function openCreate(of, owner, added) {
   $("create-send").setAttribute("form", now.form.id);
   $("create-send-text").textContent = `Create ${of}`;
   step(false);
-  now.form.mount($("create-slot"), { owner, saved: (answer, v) => {
+  $("create-slot").replaceChildren();
+  const prefill = await fromDrop(of);
+  if (mine !== opening) return; // another page was opened meanwhile
+  kind.form.mount($("create-slot"), { owner, prefill, saved: (answer, v) => {
     added();
     // The owner went on to something else while it was being saved.
     if (mine !== opening || $("made").closest("[data-view]").hidden) return toast(`${kind.done}: ${v.label.trim()}`);
@@ -54,7 +77,8 @@ export function openCreate(of, owner, added) {
     $("create-title").focus({ preventScroll: true });
   } });
 }
-export const repaintCreate = () => now.form.repaint();
+// While the folder of a drop is asked for there is no form yet.
+export const repaintCreate = () => $("create-slot").firstChild && now.form.repaint();
 
 export const createDone = () => !$("made").hidden;
 
