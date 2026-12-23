@@ -51,6 +51,7 @@
       <li><a class="c-rail-link" href="/library/people" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
       <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
       <li><a class="c-rail-link" href="/library/changes" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>Changes in Drive</span></a></li>
+      <li><a class="c-rail-link" href="/library/hidden" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><span>Timeline folders</span></a></li>
     </ul>
     <div class="c-rail-section" id="rail-recent">
       <h2 class="c-rail-section-label">MY DRIVE</h2>
@@ -89,6 +90,8 @@
       <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
         <select class="c-pick" id="sort"><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest</option></select></label>
       <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
+      <button class="c-filter-chip" id="keep-out" type="button" popovertarget="keep-out-menu" aria-haspopup="menu" hidden></button>
+      <div class="c-menu b3-menu" id="keep-out-menu" role="menu" popover></div>
       <a class="c-button is-ghost is-s" id="clear-all" href="/library/search" data-go hidden>Clear all</a>
       <button class="c-button is-primary" id="order-done" type="button" hidden>Done</button>
     </header>
@@ -120,6 +123,7 @@
       <button class="c-menu__item" id="pick-tag" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Tag people</button>
       <button class="c-menu__item" id="pick-untag" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#x-circle"/></svg><span id="pick-untag-text"></span></button>
       <button class="c-menu__item" id="pick-fav" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span id="pick-fav-text">Add to favourites</span></button>
+      <button class="c-menu__item" id="pick-hide" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><span id="pick-hide-text">Keep out of timeline</span></button>
       <button class="c-menu__item is-destructive" id="pick-trash" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#trash"/></svg>Move to Drive trash</button>
     </div>
   </div>
@@ -137,6 +141,7 @@
   <a class="b3-file" href="/library/people" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">People</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/changes" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg></span><span class="b3-file-text"><span class="t-label">Changes in Drive</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/hidden" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg></span><span class="b3-file-text"><span class="t-label">Timeline folders</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <div class="b3-file"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span><span class="b3-file-text"><span class="t-label">Storage</span><span class="t-caption" id="more-storage">Not known yet</span></span></div>
   <a class="b3-file" href="/admin?ui=3"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#settings"/></svg></span><span class="b3-file-text"><span class="t-label">Admin</span><span class="t-caption">Drops, shares, people, system</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>

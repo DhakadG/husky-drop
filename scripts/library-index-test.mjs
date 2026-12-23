@@ -66,7 +66,7 @@ assert.equal(await ask({ method: "POST", headers: { ...signed, origin: "https://
 // ---- A whole read ----
 await readNightly(env, {});
 assert.equal(calls.length, 0, "the nightly read waits until search was used once");
-assert.deepEqual(await call("index"), { status: 200, live: null, next: null, old: null, skip: ["prev1"], gone: [] });
+assert.deepEqual(await call("index"), { status: 200, live: null, next: null, old: null, skip: ["prev1"], gone: [], hidden: { folders: {}, files: {} } });
 fail = (kind, place) => (place === "f2" ? 429 : 0);
 assert.deepEqual([(await call("index", "POST")).code, (await call("index")).next.files], ["slow", 1], "what was read stays");
 fail = null;

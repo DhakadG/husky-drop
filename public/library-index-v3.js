@@ -11,7 +11,7 @@ let pages = [];
 let drawn = ""; // what `data` was made of
 let people = null; // null until the tags were read
 export const favs = new Set(); // file ids
-const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone), people || []), favs });
+const build = (skip) => (index.data = { ...withPeople(buildIndex(pages, skip, gone, index.status.hidden), people || []), favs });
 const SLOW_MS = 60_000;
 // Files moved to the trash from this page or since the last read, and when we heard of it.
 export const gone = new Map();
@@ -26,6 +26,13 @@ export function hide(ids, yes) {
 export function setPeople(list) {
   people = list;
   if (index.data) index.data = withPeople(index.data, people);
+  changed();
+}
+// What stays out of the timeline, as the server just saved it.
+export function setRules(hidden) {
+  index.status.hidden = hidden;
+  drawn = "";
+  if (index.data) build(index.status.skip);
   changed();
 }
 export function setFavs(ids) {
@@ -51,13 +58,13 @@ function set(now) {
   changed();
 }
 
-async function loadPages({ live, next, skip, gone: lately = [] }, asked) {
+async function loadPages({ live, next, skip, hidden, gone: lately = [] }, asked) {
   // The server knows what was in the trash when we asked. A file put back in Drive shows again.
   for (const [id, at] of gone) if (at < asked) gone.delete(id);
   for (const id of lately) if (!(back.get(id) >= asked)) gone.set(id, gone.get(id) || 0);
   const read = live || next;
   if (!read) return;
-  const state = [read.run, read.pages, ...gone.keys()].join();
+  const state = [read.run, read.pages, ...gone.keys(), JSON.stringify(hidden)].join();
   if (state === drawn) return; // tens of thousands of rows: sorted only when something changed
   const kept = read.run === run ? pages : [];
   const missing = Array.from({ length: read.pages - kept.length }, (_, i) => api(`/api/library/index/${read.run}/${kept.length + i}`));
