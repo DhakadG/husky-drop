@@ -23,7 +23,7 @@ tool("heif-enc", "-q", "80", "-o", at("plain.heic"), at("plain.png"));
 fs.copyFileSync(at("plain.jpg"), at("turned.jpg"));
 tool("exiftool", "-q", "-overwrite_original", "-n", "-Orientation=6", "-Make=Old Maker", "-GPSLatitude=32.2", "-GPSLatitudeRef=N", "-UserComment=stays", at("turned.jpg"));
 fs.copyFileSync(at("plain.jpg"), at("blank.jpg"));
-tool("exiftool", "-q", "-overwrite_original", "-DateTimeOriginal=0000:00:00 00:00:00", at("blank.jpg"));
+tool("exiftool", "-q", "-overwrite_original", "-DateTimeOriginal#=0000:00:00 00:00:00", at("blank.jpg"));
 
 async function pixels(file) {
   if (!file.endsWith(".heic")) return sharp(file).raw().toBuffer();

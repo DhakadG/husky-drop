@@ -124,7 +124,7 @@ async function write(env, id, f, bytes, md5) {
   await drivePatch(env, `${f.id}/revisions/${f.headRevisionId}`, { keepForever: true });
   await updateJson(env, writtenKey(id), { rows: [] }, ({ rows }) => ({ rows: [...rows, [f.id, f.headRevisionId, f.md5Checksum, md5]] }), 8);
   const url = `https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=multipart&supportsAllDrives=true&fields=id,md5Checksum`;
-  const now = await multipart(env, await accessToken(env), url, "PATCH", { modifiedTime: f.modifiedTime, mimeType: f.mimeType }, bytes, f.mimeType);
+  const now = await multipart(await accessToken(env), { url, method: "PATCH", meta: { modifiedTime: f.modifiedTime, mimeType: f.mimeType }, body: bytes, mime: f.mimeType });
   if (now.md5Checksum !== md5) throw oops("check");
 }
 

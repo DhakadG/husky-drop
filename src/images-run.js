@@ -145,7 +145,7 @@ async function trashPriorCopies(env, tok, originalId, jobId) {
   if (!r.ok) return;
   for (const f of (await r.json()).files || []) await driveTrashFile(env, f.id).catch(() => {});
 }
-export async function multipart(env, tok, url, method, meta, body, mime) {
+export async function multipart(tok, { url, method, meta, body, mime }) {
   const boundary = `hd-${crypto.randomUUID()}`;
   const head = `--${boundary}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\ncontent-type: ${mime}\r\n\r\n`;
   const r = await fetch(url, { method, headers: { authorization: `Bearer ${tok}`, "content-type": `multipart/related; boundary=${boundary}` }, body: new Blob([head, body, `\r\n--${boundary}--`]) });
@@ -190,13 +190,13 @@ async function putImageResultInner(request, env, jobId, fileId) {
   let created;
   let parent = file.folderId;
   if (job.options.mode === "replace") {
-    created = await multipart(env, tok, `https://www.googleapis.com/upload/drive/v3/files/${file.id}?uploadType=multipart&fields=id,size,imageMediaMetadata(width,height)&supportsAllDrives=true`, "PATCH", { name, mimeType: mime, ...props }, body, mime);
+    created = await multipart(tok, { url: `https://www.googleapis.com/upload/drive/v3/files/${file.id}?uploadType=multipart&fields=id,size,imageMediaMetadata(width,height)&supportsAllDrives=true`, method: "PATCH", meta: { name, mimeType: mime, ...props }, body, mime });
   } else {
     // Archive stores and verifies the new file in the original's folder
     // before the original moves: moving first left the folder (and any share
     // gallery) without the photo whenever the upload or the size check failed.
     if (job.options.mode !== "archive") parent = await mirrorPath(env, "_compressed", file.path);
-    created = await multipart(env, tok, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,size,imageMediaMetadata(width,height)&supportsAllDrives=true", "POST", { name, mimeType: mime, parents: [parent], ...props }, body, mime);
+    created = await multipart(tok, { url: "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,size,imageMediaMetadata(width,height)&supportsAllDrives=true", method: "POST", meta: { name, mimeType: mime, parents: [parent], ...props }, body, mime });
   }
   const size = Number(created.size) || 0;
   if (size !== body.byteLength) {

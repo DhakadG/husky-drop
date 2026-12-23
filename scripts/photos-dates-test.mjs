@@ -86,7 +86,8 @@ const clock = Date.UTC(2026, 8, 14, 18, 20, 11);
 const keyOf = (bytes) => `${md5(bytes)}-${bytes.length}`;
 const revOf = (bytes) => `${md5(bytes).slice(0, 16)}-${bytes.length}`;
 
-for (const wrong of [[], [{ ids: ["a"] }], [{ ids: ["a"], taken: "2026-02-31T10:00:00" }], [{ ids: ["a"], taken: "2999-01-01T00:00:00" }], [{ ids: ["a"], taken: "yesterday" }], [{ ids: ["../x"], taken }], [null]]) assert.equal((await start(wrong)).status, 400);
+const wrongs = [[], [{ ids: ["a"] }], [{ ids: ["a"], taken: "2026-02-31T10:00:00" }], [{ ids: ["a"], taken: "2999-01-01T00:00:00" }], [{ ids: ["a"], taken: "yesterday" }], [{ ids: ["../x"], taken }], [null]];
+assert.ok((await Promise.all(wrongs.map(start))).every((r) => r.status === 400));
 
 // ---- A photo and its exact copy, one of them sent already ----
 photo("a", "same");
