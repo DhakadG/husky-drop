@@ -75,9 +75,10 @@
         <p class="b3-sr" id="hits-count" role="status" hidden></p>
         <div class="b3-hits" id="hits" hidden></div>
       </form>
-      <span class="b3-gap"></span>
+      <span class="b3-gap t-label" id="bar-month" aria-hidden="true"></span>
       <a class="c-icon-button b3-to-find" href="/library/search" data-go aria-label="Search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg></a>
-      <button class="c-button is-ghost is-s" id="view" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
+      <button class="c-button is-ghost is-s" id="view" type="button" popovertarget="sizes" aria-haspopup="menu"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
+      <div class="c-menu b3-menu" id="sizes" role="menu" aria-label="Photo size" popover></div>
       <button class="c-button is-secondary is-s" id="filters" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sliders"/></svg><span id="filters-text">Filters</span></button>
       <button class="c-button is-secondary is-s" id="select" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check-circle"/></svg><span>Select</span></button>
       <button class="c-button is-ghost is-s" id="select-off" type="button" hidden>Cancel</button>

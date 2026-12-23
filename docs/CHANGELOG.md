@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — A bar that follows, five photo sizes, and a viewer that says how to leave
+
+- **Library bar:** search, size, Filters and Select stay at the top. The bar leaves while you scroll down and comes back as soon as you scroll up. It never leaves while you search, pick photos or use the keyboard in it. In the timeline it names the month on the screen.
+- **Photo sizes:** Tiny, Small, Medium, Large and Huge, in a menu that stays open so they can be compared. The tiles glide to their new places, and the photo in the middle of the window stays there. A tile that needs more than the 512 px picture gets the large one.
+- **RAW icons:** two cards, the sensor's squares behind and the finished picture in front: a mountain for JPG, a lens for HEIC. A RAW file alone has only the squares. The words come out when the photo is pointed at. A RAW and a HEIC with one name now share a tile too, as RAW and JPG did.
+- **Viewer:** a light, round close button at the top right, in the library and in shared albums. It takes the place of the back arrow at the left.
+- **Shortcuts:** each key says what it does, in a row below the filmstrip. Before, bare keys lay on the photo. Space plays and pauses a video.
+
 ## 2026-12-23 — Video copies without the blocks and smears
 
 MOV files showed artifacts. The originals are fine; the copy that the page plays was not.

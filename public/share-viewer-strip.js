@@ -48,8 +48,17 @@ export function mountStrip(instance, bar) {
   syncStripActive();
 }
 
+// The viewer opened with one photo, so it had no filmstrip, and now the page has loaded more.
+function lateStrip(instance) {
+  const bar = instance.element?.querySelector(".pswp-bottom-bar");
+  if (!bar) return;
+  mountStrip(instance, bar);
+  bar.append(...bar.querySelectorAll(".vw3-keys")); // the keys stay below it
+}
+
 // Draws the thumbnails again from this one on.
 export function fillStrip(from = 0) {
+  if (!vs.strip && vs.pswp) return lateStrip(vs.pswp);
   if (!vs.strip || vs.strip.destroyed) return;
   const row = vs.strip.wrapperEl;
   [...row.children].slice(from).forEach((el) => el.remove());
