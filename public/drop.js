@@ -1,9 +1,5 @@
 import {
   $,
-  IS_MOBILE,
-  MAX_ACTIVE,
-  MAX_CHUNK,
-  MIN_CHUNK,
   queue,
   resumeRecords,
   sessionId,
@@ -22,12 +18,13 @@ import {
   syncNameStep,
   setState,
 } from "./drop-queue.js";
+import { nudge } from "./drop-put.js";
 import { resumeKey, loadResumeRecords, maybeShowResumeBanner, hideResumeBanner } from "./drop-resume.js";
 import { crumb, installErrorReporting, reportDetail, reportProblem } from "./drop-report.js";
 import { openReport } from "./report-v3.js";
 import { schedulePaint, trayArrivals } from "./drop-render.js";
 import { connectLive, acquireWakeLock, startCountdown } from "./drop-live.js";
-import { toast, clamp, V3 } from "./drop-utils.js";
+import { toast, V3 } from "./drop-utils.js";
 import { installCourt } from "./drop-court.js";
 import { buildBench, benchOnState, seatItem } from "./drop-bench.js";
 import { installBatch, throwBatch } from "./drop-batch.js";
@@ -56,7 +53,6 @@ async function init() {
   document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
   if (V3) g3.paintOwner();
   applyTheme(st.link.theme || {});
-  applySettings(st.link.settings || {});
   logOpenOnce();
   loadResumeRecords().catch(() => {});
   identify({ slug, sessionId, kind: "drop", linkedId: st.link.viewer?.email || "" });
@@ -150,15 +146,6 @@ export function setConnection(state, text) {
   const labels = { checking: "checking link", secure: "secure drop", live: "live progress", offline: "offline", paused: "paused", closed: "link closed" };
   pill.dataset.state = state;
   pill.textContent = text || labels[state] || state;
-}
-
-export function applySettings(settings) {
-  st.concurrency = clamp(Number(settings.concurrency) || 4, 1, MAX_ACTIVE);
-  st.chunkSize = clamp((Number(settings.chunkMB) || 32) * 1024 * 1024, MIN_CHUNK, MAX_CHUNK);
-  st.adaptiveController = settings.adaptiveConcurrency && typeof createAdaptiveConcurrency === "function"
-    ? createAdaptiveConcurrency({ min: 2, max: MAX_ACTIVE, initial: Math.max(st.concurrency, IS_MOBILE ? 4 : 6) })
-    : null;
-  if (st.adaptiveController) st.concurrency = st.adaptiveController.seed(navigator.connection || {});
 }
 
 export function applyTheme(theme) {
@@ -355,6 +342,12 @@ function showMainRest() {
   $("alias")?.addEventListener("input", syncNameStep);
   window.addEventListener("offline", () => setNetworkPaused(true));
   window.addEventListener("online", () => setNetworkPaused(false));
+  let network = navigator.connection?.type;
+  navigator.connection?.addEventListener?.("change", () => {
+    if (navigator.connection.type !== network) nudge(); // Wi-Fi to mobile data, not a new estimate
+    network = navigator.connection.type;
+  });
+  document.addEventListener("visibilitychange", () => document.hidden || nudge());
   $("retry-all").addEventListener("click", retryAll);
   $("cancel-all").addEventListener("click", cancelAll);
   $("pause-all").addEventListener("click", toggleQueuePause);
@@ -451,7 +444,7 @@ export function addFiles(files) {
       uri: null,
       resumedUri: false,
       fileId: "",
-      chunk: st.chunkSize,
+      chunk: 0,
       stat: "",
       xhr: null,
       canceled: false,

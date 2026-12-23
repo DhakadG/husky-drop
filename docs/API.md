@@ -432,11 +432,14 @@ Body:
   "expiresDays": 14,
   "folderId": "",
   "folderName": "",
-  "settings": { "concurrency": 2, "chunkMB": 8, "perUploaderFolders": true },
+  "settings": { "perUploaderFolders": true },
   "notify": { "enabled": true, "start": true, "complete": false },
   "theme": { "logoUrl": "", "backgroundUrl": "", "accentColor": "#f2a33c" }
 }
 ```
+
+`settings` still takes `concurrency`, `chunkMB` and `adaptiveConcurrency`, but the drop page does not
+use them: it measures the connection (`public/drop-speed.js`).
 
 Blank folder means auto-create under `DRIVE_PARENT_ID` if configured.
 `expiresAt` (ms) can replace `expiresDays`: see `PATCH`. Shares accept it too.

@@ -124,7 +124,7 @@ it defines the globals `esc`, `escAttr`, `reconcile`, `fmtBytes`, `uiIcon`.
 | Group | Files | Notes |
 | --- | --- | --- |
 | Shared | `public.js`, `identity.js`, `skeleton.js` | `skeleton.js` is the one loading-state vocabulary (see §6) |
-| Drop page | `drop.js` + `drop-{queue,render,state,resume,live,report,trekker,utils}.js`, `adaptive-concurrency.js` | the upload engine: parallel chunked PUTs, resume from IndexedDB, stall watchdog |
+| Drop page | `drop.js` + `drop-{queue,render,state,resume,live,report,trekker,utils,put,speed}.js` | the upload engine: parallel chunked PUTs (`drop-put.js`), how many at once and in what pieces (`drop-speed.js`, pure), resume from IndexedDB, stall watchdog |
 | Drop court | `drop-court.js`, `drop-court-shots.js`, `drop-court-ball.js`, `drop-court-physics.js`, `drop-bench.js`, `drop-batch.js`, `drop-walk.js`, `drop-eta.js`, `drop.css`, `drop-side.css` | the drop page's UI (side column: header, scoreboard, log; stage: court and bench): glass board, canvas rim and net, the shot queue (bursts bundle), the floor pile and Drive box, bench of upload lanes, drag-in batch, scoreboard. `-ball` (18-shot book, rim/glass/net collisions) `-physics` (net cloth) and `drop-eta.js` (scoreboard clock) are DOM-free and tested; the engine only exposes `st.onState` |
 | Share page | `share.js` (1.3k lines, the big one) + `share-{state,utils,cache,access,download,select,selection-engine,gallery-layout,smart-header,preview,beacon,trekker,fx}.js` | |
 | Share viewer | `share-viewer.js` + `share-viewer-{engine,state,assets,info,panels,strip,video}.js` | PhotoSwipe-based lightbox; `-engine` is deliberately DOM-free so it can be unit-tested |

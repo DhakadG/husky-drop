@@ -140,7 +140,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-227 | Drop detail: header, chips and actions | done | Opens and upload visits have a tile, and every limit that is set has a bar. | P1 |
 | W-228 | Drop detail: upload history (who uploaded what) | done | Oldest first is back. "By uploader" is how the list is grouped now. | P2 |
 | W-229 | Drop detail: top uploaders and live now | done | Each guest's share of the size in percent; "Largest first" is the leaderboard. | P2 |
-| W-234 | Drop detail: settings editor and Save | partly | Proposed: leave out. Three presets are easier than three numbers. | P2 |
+| W-234 | Drop detail: settings editor and Save | done | The owner chose an engine that finds the speed by itself, so there is nothing to set. The presets are gone. | P2 |
 | W-236 | Shares: list of share link cards | done | Signed-in guests, files viewed, downloads with bytes, other folder names, closing date, what the index is doing, and filters (Archived is under Ended, as for drops). | P1 |
 | W-237 | Shares card: recent viewers and 'View activity →' | done | "View activity" in the menu of a drop or share opens Activity for that link only. | P2 |
 | W-238 | Shares card: Copy / QR / Share | done | "Send link" in the menu and the QR window, where the device has a share menu. | P2 |
@@ -335,7 +335,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-066 | Upload engine: chunk accepted without Range header (H1) | kept | public/drop-queue.js:489 | Shared engine, unchanged. |
 | W-067 | Upload engine: chunk size off 256 KiB multiples (H2) | kept | public/drop-state.js:33 | Shared engine, unchanged. |
 | W-068 | Upload engine: queue, sessions, chunked resumable PUTs, backoff, watchdog | kept | public/drop-v3.html:201 | Same engine. |
-| W-069 | Upload engine: adaptive parallelism | kept | public/drop.js:158 | Same. |
+| W-069 | Upload engine: adaptive parallelism | kept | public/drop-speed.js | Finds the number of files and the size of the pieces, and starts again when the network changes. |
 | W-070 | Uploader: live progress socket to admin | kept | public/drop-live.js:24 | Same socket and toast. |
 | W-071 | Uploader: keep screen awake and warn before leaving | kept | public/drop-live.js:74; public/drop.js:374 | Same. |
 | W-073 | Uploader: Report a problem | better | public/report-v3.js:30; public/drop-gate-v3.js:64 | Guest can describe problem; failure shown. |

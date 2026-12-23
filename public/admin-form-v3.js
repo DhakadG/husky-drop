@@ -20,8 +20,6 @@ function folder(ui, { form, link, changed }) {
   return box;
 }
 
-const SPEEDS = [["auto", "Automatic"], ["steady", "Steady, for weak connections"], ["balanced", "Balanced"], ["fast", "Fast"], ["maximum", "Maximum"], ["custom", "As set now"]];
-
 function sections(ui, tools) {
   const { text, toggle, url, colour } = ui;
   const number = (name, label, icon, unit, hint) => text(name, label, { type: "number", min: "0", step: "any", inputMode: "decimal", placeholder: "No limit" }, { icon, hint, after: unit ? [h("span", "a3-suffix t-body-small", unit)] : [] });
@@ -32,7 +30,7 @@ function sections(ui, tools) {
     ["look", "Appearance", "image", [text("welcome", "Message to guests", { maxLength: 180, placeholder: "Send the full-resolution photos and videos here." }),
       h("details", "a3-more-fields", h("summary", "t-label", "Logo, colours and promotion", i3("chevron-down")), h("div", "a3-grid", url("logoUrl", "Logo address", "image"), url("backgroundUrl", "Background image address", "wallpaper"), colour("accentColor", "Accent colour"), colour("backgroundColor", "Background colour"), text("promoTitle", "Promotion title", { maxLength: 80 }), text("promoText", "Promotion text", { maxLength: 180 }), text("ctaLabel", "Button label", { maxLength: 40 }), url("ctaUrl", "Button address", "external"), url("videoUrl", "YouTube or Vimeo address", "video")))]],
     ["notify", "Notifications", "mail", [toggle("finish", "E-mail me when someone finishes sending", { icon: "check-circle" }), toggle("start", "E-mail me when someone starts sending", { icon: "upload" })]],
-    ["advanced", "Advanced", "sliders", [ui.slug(), ui.select("speed", "Upload speed", SPEEDS, { icon: "gauge", hint: "How many files a guest sends at once." }), toggle("perUploaderFolders", "Make a folder for each guest", { icon: "folder-plus" }), toggle("createShare", "Also make a gallery link for this folder", { icon: "images" })]],
+    ["advanced", "Advanced", "sliders", [ui.slug(), toggle("perUploaderFolders", "Make a folder for each guest", { icon: "folder-plus" }), toggle("createShare", "Also make a gallery link for this folder", { icon: "images" })]],
   ];
 }
 
@@ -43,7 +41,6 @@ export const dropForm = makeForm({
   sections, blank, from: fromLink, problems, toBody,
   paint(v, { form, link }) {
     form.elements.folder.firstChild.textContent = v.folderName || (v.folderId ? "Drive folder" : link ? "Being made" : "New folder named after the drop");
-    form.elements.speed.querySelector("[value=custom]").hidden = !link || fromLink(link).speed !== "custom";
   },
   guest(v, name) {
     const [title, action] = GUEST[v.access];

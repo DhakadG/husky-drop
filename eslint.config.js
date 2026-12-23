@@ -9,7 +9,7 @@ const PAGE_GLOBALS = {
   uiIcon: "readonly", chip: "readonly", reconcile: "readonly", fmtBytes: "readonly", fmtTime: "readonly",
   fmtDateDMY: "readonly", esc: "readonly", escAttr: "readonly", $: "readonly",
   // other classic scripts / vendor libs loaded via <script src>
-  createAdaptiveConcurrency: "readonly", qrcode: "readonly", gsap: "readonly",
+  qrcode: "readonly", gsap: "readonly",
   PhotoSwipeLightbox: "readonly", PhotoSwipe: "readonly", Swiper: "readonly",
 };
 const RULES = {

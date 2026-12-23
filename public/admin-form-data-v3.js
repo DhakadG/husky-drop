@@ -5,8 +5,6 @@ const NO_LIMIT = 5 * 1024 ** 4; // the server's cap; a drop set to it has no lim
 const DAY = 86400_000;
 export const MAX_DAYS = 29; // the server stops 30 days from now to the minute, so day 30 would close early
 
-// parallel files, chunk size in MB, adapts to the connection
-const SPEEDS = { auto: [4, 32, true], steady: [2, 16, false], balanced: [4, 32, false], fast: [6, 32, false], maximum: [8, 64, false] };
 const THEME = ["welcome", "logoUrl", "backgroundUrl", "accentColor", "backgroundColor", "promoTitle", "promoText", "ctaLabel", "ctaUrl", "videoUrl"];
 export const URLS = ["logoUrl", "backgroundUrl", "ctaUrl", "videoUrl"];
 
@@ -20,7 +18,7 @@ const toBytes = (gb) => Math.round((Number(gb) || 0) * GB);
 
 export const blank = (now = Date.now()) => ({
   label: "", folderId: "", folderName: "", closes: dayValue(now + 14 * DAY), access: "pin", both: false, pin: "",
-  total: "", file: "", maxFiles: "", maxSessions: "", speed: "auto", perUploaderFolders: false,
+  total: "", file: "", maxFiles: "", maxSessions: "", perUploaderFolders: false,
   finish: true, start: false, slug: "", createShare: false,
   ...Object.fromEntries(THEME.map((k) => [k, ""])), accentColor: "#2f6bff", backgroundColor: "#eaf0f9",
 });
@@ -28,14 +26,13 @@ export const blank = (now = Date.now()) => ({
 export function fromLink(l) {
   const s = l.settings;
   const empty = blank();
-  const speed = Object.keys(SPEEDS).find((k) => SPEEDS[k].join() === [s.concurrency, s.chunkMB, s.adaptiveConcurrency].join());
   return {
     ...empty, ...Object.fromEntries(THEME.map((k) => [k, l.theme[k] || empty[k]])),
     label: l.label, folderId: l.folderId || "", folderName: l.folderName || "", closes: l.expiresAt ? dayValue(l.expiresAt) : "",
     access: l.requireAuth ? "google" : l.hasPin ? "pin" : "anyone", both: l.requireAuth && l.hasPin,
     total: inGb(s.maxTotalBytes), file: s.maxTransferBytes >= NO_LIMIT ? "" : inGb(s.maxTransferBytes),
     maxFiles: s.maxTotalFiles ? String(s.maxTotalFiles) : "", maxSessions: s.maxSessions ? String(s.maxSessions) : "",
-    speed: speed || "custom", perUploaderFolders: s.perUploaderFolders,
+    perUploaderFolders: s.perUploaderFolders,
     finish: l.notify.enabled && l.notify.complete, start: l.notify.enabled && l.notify.start, slug: l.slug,
   };
 }
@@ -93,7 +90,7 @@ export function toBody(v, link = null, old = link && fromLink(link)) {
   const body = basics(v, link, changed);
   if (changed("folderId") && v.folderId) Object.assign(body, { folderId: v.folderId, folderName: v.folderName });
   const settings = Object.fromEntries(SETTINGS.filter(([k]) => changed(k)).map(([k, name, value]) => [name, value(v[k])]));
-  if (changed("speed") && SPEEDS[v.speed]) [settings.concurrency, settings.chunkMB, settings.adaptiveConcurrency] = SPEEDS[v.speed];
+  if (!link) settings.adaptiveConcurrency = true; // public/drop-speed.js finds the speed; only the API still shows this
   if (Object.keys(settings).length) body.settings = settings;
   if (changed("finish", "start")) body.notify = { enabled: v.finish || v.start, complete: v.finish, start: v.start };
   if (!link) body.createShare = v.createShare;

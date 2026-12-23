@@ -78,7 +78,7 @@ assert.deepEqual(named(same, got).map((x) => x.viewer), ["Rahul", "Ana", ""]);
 const { blank, dayValue, fromLink, problems, toBody } = await import("../public/admin-form-data-v3.js");
 const saved = { slug: "trip", label: "Trip", folderId: "f1", folderName: "Trip", hasPin: true, requireAuth: true, expiresAt: Date.now() + 3 * 86400_000, theme: { welcome: "Hi", accentColor: "#2f6bff", backgroundColor: "#eaf0f9" }, notify: { enabled: false, start: true, complete: false }, settings: { concurrency: 3, chunkMB: 8, adaptiveConcurrency: false, perUploaderFolders: true, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 1234567890, maxTotalFiles: 0, maxSessions: 0 } };
 const same0 = fromLink(saved);
-assert.deepEqual([same0.access, same0.both, same0.speed, same0.start, same0.file, same0.total], ["google", true, "custom", false, "", "1.15"]);
+assert.deepEqual([same0.access, same0.both, same0.start, same0.file, same0.total], ["google", true, false, "", "1.15"]);
 assert.deepEqual(toBody(same0, saved), {}, "nothing edited, nothing sent");
 assert.deepEqual(problems(same0, saved), {});
 const edit = (change) => toBody({ ...same0, ...change }, saved);
@@ -88,7 +88,6 @@ assert.deepEqual(edit({ access: "pin" }), { requireAuth: false }, "password only
 assert.deepEqual(edit({ access: "anyone" }), { requireAuth: false, pin: "" });
 assert.deepEqual(edit({ closes: "" }), { expiresAt: null });
 assert.deepEqual(edit({ finish: true }), { notify: { enabled: true, complete: true, start: false } });
-assert.deepEqual(edit({ speed: "steady" }).settings, { concurrency: 2, chunkMB: 16, adaptiveConcurrency: false });
 const fresh = blank();
 assert.deepEqual(Object.keys(problems(fresh)), ["label", "pin"]);
 const make = toBody({ ...fresh, label: "Trip", pin: "4821", total: "50" });
