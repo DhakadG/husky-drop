@@ -1,0 +1,133 @@
+/* The owner's sign-in (signin-v3.js): board, ticket, signal and train. The colours are in station-v3.css. */
+
+.a3-auth.st3 {
+  --field: light-dark(var(--st-yellow), #101b3f);
+  --on-field: light-dark(var(--st-ink), #f4f6fc);
+  --night: #14120c;
+  --tyre: light-dark(#14120c, #56618a);
+  position: relative; display: flex; flex-direction: column; min-height: 100dvh; overflow: clip;
+  background: var(--field); color: var(--on-field); font-family: var(--font-sans);
+}
+.a3-auth .d3-top { width: 100%; max-width: 1240px; margin: 0 auto; }
+.a3-auth .d3-brand, .a3-auth .d3-mark { color: var(--on-field); }
+.a3-auth .d3-brand { --lit: light-dark(var(--st-red), var(--st-yellow)); }
+
+.si-main { flex: 1; display: grid; grid-template: "hello ticket" auto "board ticket" auto "board guest" 1fr / minmax(0, 1fr) 384px; gap: 24px 48px; align-content: center; width: 100%; max-width: 1240px; margin: 0 auto; padding: 16px 32px 32px; }
+.si-hello { grid-area: hello; font-size: clamp(38px, 5.4vw, 76px); }
+.si-hello > span { display: block; }
+
+/* The board */
+.si-board { grid-area: board; align-self: start; min-width: 0; margin: 0; padding: 0 0 8px; border: 0; border-radius: 14px; background: var(--night); color: #f7f1dc; }
+.si-board-top { display: flex; align-items: center; gap: 16px; padding: 14px 20px 10px; color: #cfc6a6; font-size: 15px; font-weight: 500; }
+.si-board-top > :first-child { color: #f7f1dc; font-weight: 700; }
+.si-board-top > :last-child { margin-left: auto; }
+.si-row { position: relative; display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 52px; padding: 0 20px; border-top: 1px solid #35311f; cursor: pointer; transition: background-color var(--dur-fast); }
+.si-row input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.si-track { display: grid; width: 28px; height: 28px; place-items: center; border: 1.5px solid #6d6648; border-radius: 50%; color: #cfc6a6; font-weight: 700; font-size: 15px; }
+.si-about { overflow: hidden; color: #cfc6a6; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.si-state { color: #cfc6a6; font-size: 15px; font-weight: 600; }
+.si-row:hover { background: #26231a; }
+.si-row:has(:checked) { background: #2b2714; }
+.si-row:has(:checked) :is(.si-track, .si-state) { border-color: var(--st-yellow); color: var(--st-yellow); }
+.si-row:has(:checked) .si-track { background: var(--st-yellow); color: var(--night); }
+.si-row:has(:checked) .si-flaps i { color: var(--st-yellow); }
+.si-row:has(:focus-visible) { outline: 3px solid var(--st-yellow); outline-offset: -3px; border-radius: 8px; }
+.si-flaps { display: inline-flex; gap: 2px; }
+.si-flaps i { display: grid; width: 22px; height: 32px; place-items: center; border-radius: 3px; background: linear-gradient(#37332a 0 calc(50% - .5px), #0b0a07 0 calc(50% + .5px), #2d2a21 0); color: #fff8df; font: 700 20px/1 var(--font-sans); }
+#board-time .si-flaps i { width: 18px; height: 26px; font-size: 16px; }
+
+/* The ticket: two notches where the stub tears off */
+.si-ticket { grid-area: ticket; --paper: light-dark(#fffaf0, #1b2c61); align-self: end; min-width: 0; color: var(--color-text); filter: drop-shadow(0 14px 24px rgb(20 18 12 / .16)); }
+.si-ticket-main, .si-stub { background: radial-gradient(circle at 0 var(--notch), transparent 10px, var(--paper) 10.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--notch), transparent 10px, var(--paper) 10.5px) right / 51% 100% no-repeat; }
+.si-ticket-main { --notch: 100%; display: grid; gap: 16px; padding: 28px 28px 24px; border-radius: 16px 16px 0 0; }
+.si-ticket h2 { font-size: 32px; }
+.si-ticket #auth-notice:empty { display: none; }
+#token-notice > * { margin-top: 10px; font-variant-numeric: tabular-nums; }
+.si-ticket .c-notice.is-err { border: 1px solid light-dark(transparent, #ff8f84); background: light-dark(var(--color-err-bg), #4d1d2b); }
+.si-ticket .d3-input:has(:disabled) { background: color-mix(in srgb, var(--color-text) 8%, transparent); opacity: .6; }
+.si-ticket .c-notice { align-items: flex-start; }
+.si-google { position: relative; width: 100%; min-height: 56px !important; gap: 12px; }
+.si-g { flex: none; width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: #fff; }
+.si-google.is-busy .si-g { animation: d3-spin 1s linear infinite; }
+.si-last { padding: 3px 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 18%, transparent); font-size: 13px; font-weight: 600; }
+.si-last[hidden] { display: none; }
+.si-caps { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-warn); }
+.si-caps[hidden] { display: none; }
+.si-caps .ico3 { width: 14px; height: 14px; }
+.si-stay { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.si-stay legend { float: left; margin-right: auto; padding: 0; color: var(--color-text-2); font-size: 15px; }
+.si-stay label { position: relative; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--color-border-strong); border-radius: 99px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.si-stay input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.si-stay .ico3 { width: 16px; height: 16px; }
+.si-stay label:has(:checked) { border-color: currentColor; background: color-mix(in srgb, var(--color-text) 10%, transparent); box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.si-stay label:has(:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.si-stub { --notch: 0%; position: relative; display: grid; grid-template-columns: auto 1fr; gap: 28px; margin: 0; padding: 18px 28px 20px; border-radius: 0 0 16px 16px; transform-origin: 0 0; }
+.si-stub::before { content: ""; position: absolute; inset: -1px 18px auto; border-top: 2px dashed color-mix(in srgb, var(--color-text) 34%, transparent); }
+.si-stub dt { color: var(--color-text-2); font-size: 14px; }
+.si-stub dd { margin: 0; font-size: 19px; font-weight: 700; }
+
+.si-guest { grid-area: guest; align-self: start; min-width: 0; }
+.si-guest summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+.si-guest summary::-webkit-details-marker { display: none; }
+.si-guest summary .ico3:last-child { transition: rotate var(--dur-fast); }
+.si-guest[open] summary .ico3:last-child { rotate: 180deg; }
+.si-guest :is(summary, input):focus-visible { outline: 2px solid var(--on-field); outline-offset: 2px; }
+.si-guest p { margin: 0 4px 8px; font-size: 16px; }
+.si-guest form { display: flex; gap: 8px; margin: 0 4px 6px; }
+.si-guest input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--on-field) 60%, transparent); border-radius: 10px; background: light-dark(#fff7d6, #1b2c61); color: var(--on-field); font: 400 16px/20px var(--font-sans); }
+.si-guest .c-button { border-color: currentColor; background: transparent; color: var(--on-field); }
+
+/* The train waits at the platform. It leaves when you are in. */
+.si-line { --h: 104px; position: relative; height: calc(var(--h) * 1.13); margin-top: auto; }
+.si-train { position: absolute; bottom: 0; left: max(32px, calc(50vw - 588px)); display: flex; gap: 8px; height: 100%; }
+.si-coach, .si-engine { position: relative; height: var(--h); }
+.si-coach { display: flex; gap: 8px; width: calc(var(--h) * 4.6); padding: calc(var(--h) * .18) 14px 0; border-radius: 10px 10px 4px 4px; background: linear-gradient(var(--st-blue-deep) 0 8%, var(--st-blue) 8% 14%, var(--st-sky) 14% 72%, var(--st-blue) 72%); }
+.si-coach > span { flex: 1; height: calc(var(--h) * .5); overflow: hidden; border: 2px solid var(--night); border-radius: 6px; }
+.si-coach::before { content: ""; position: absolute; right: -10px; bottom: 9%; width: 12px; height: 5px; background: var(--night); }
+.si-engine { width: calc(var(--h) * 1.7); border-radius: 8px calc(var(--h) * .52) 18px 4px; background: linear-gradient(#8f1a11 0 8%, var(--st-red) 8% 62%, var(--st-cream) 62% 71%, var(--st-red) 71%); }
+.si-engine::before { content: ""; position: absolute; top: 20%; right: 20%; width: 34%; height: 30%; border-radius: 4px 60% 4px 4px; background: var(--night); }
+:is(.si-coach, .si-engine)::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: calc(var(--h) * -.13); height: calc(var(--h) * .26); background: radial-gradient(closest-side, #9aa0ae 0 40%, var(--tyre) 42% 97%, transparent) left / calc(var(--h) * .26) 100% no-repeat, radial-gradient(closest-side, #9aa0ae 0 40%, var(--tyre) 42% 97%, transparent) right / calc(var(--h) * .26) 100% no-repeat; z-index: -1; }
+.si-train { z-index: 0; padding-bottom: calc(var(--h) * .13); }
+
+.si-platform { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px max(32px, calc(50vw - 588px)); background: var(--night); color: #f7f1dc; font-size: 15px; }
+.si-signal { display: flex; gap: 5px; padding: 5px 7px; border-radius: 99px; background: #37332a; }
+.si-signal i { width: 11px; height: 11px; border-radius: 50%; background: #5b553f; transition: background-color var(--dur-fast), box-shadow var(--dur-fast); }
+.si-signal[data-state="stop"] i:nth-child(1) { background: #ff5a4c; box-shadow: 0 0 10px #ff5a4c; }
+.si-signal[data-state="wait"] i:nth-child(2) { background: #ffcb05; box-shadow: 0 0 10px #ffcb05; }
+.si-signal[data-state="go"] i:nth-child(3) { background: #46d17f; box-shadow: 0 0 10px #46d17f; }
+.si-links { display: flex; gap: 20px; margin-left: auto; }
+.si-links :is(a, button) { padding: 8px 0; border: 0; background: none; color: #cfc6a6; font: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.si-links :is(a, button):hover { color: #fff; text-decoration: underline; }
+.si-links :is(a, button):focus-visible { outline: 2px solid var(--st-yellow); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .a3-auth[class] .si-train { animation: si-arrive 1.6s cubic-bezier(.12, .8, .2, 1) backwards; }
+  .is-leaving .si-train { animation: si-depart .95s cubic-bezier(.6, 0, .9, .5) forwards !important; }
+  .is-leaving .si-stub { animation: si-tear .6s var(--ease-press) forwards; }
+}
+@keyframes si-arrive { from { translate: -110vw; } }
+@keyframes si-depart { to { translate: 110vw; } }
+@keyframes si-tear { to { translate: 0 14px; rotate: 5deg; } }
+
+@media (max-height: 820px) and (min-width: 901px) { .si-line { --h: 72px; } .si-main { gap: 16px 48px; } .si-row { min-height: 46px; } .si-hello { font-size: clamp(38px, 4.4vw, 60px); } }
+@media (max-height: 660px) and (min-width: 901px) { .si-line { display: none; } }
+@media (max-width: 1040px) { .si-main { column-gap: 28px; } .si-about { visibility: hidden; } }
+@media (max-width: 900px) {
+  .si-main { grid-template: "hello" "ticket" "guest" "board" / minmax(0, 560px); justify-content: center; gap: 20px; padding: 8px 16px 28px; }
+  .a3-auth .d3-top { padding: 0 16px; }
+  .si-line { --h: 64px; }
+  .si-train { left: 16px; }
+  .si-platform { flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px 14px; }
+  .si-platform #signal-say { flex: 1; }
+  .si-links { width: 100%; margin: 0; }
+}
+@media (max-width: 480px) {
+  .si-ticket-main { padding: 22px 20px 20px; }
+  .si-stub { padding-inline: 20px; }
+  .si-board-top, .si-row { padding-inline: 14px; }
+  .si-row { grid-template-columns: 28px auto minmax(0, 1fr); gap: 12px; }
+  .si-row { padding-block: 8px; }
+  .si-about { grid-area: 2 / 2 / auto / -1; visibility: visible; margin-top: -8px; font-size: 14px; }
+  .si-state { justify-self: end; font-size: 14px; }
+  #board-date { display: none; }
+}

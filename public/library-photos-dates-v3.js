@@ -1,12 +1,13 @@
 // "To Google Photos": filling in the date or the camera that a photo misses. The owner takes the
 // suggestion, types an own one, sends it as it is, or leaves it out. src/photos-dates.js writes it.
+import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { count } from "./library-data-v3.js";
+import { count, thumb } from "./library-data-v3.js";
 import { picture } from "./library-dupe-parts-v3.js";
 import { button } from "./library-found-v3.js";
 import { leave, save } from "./library-photos-parts-v3.js";
 import { dateJobs, isBusy, writeDates } from "./library-photos-run-v3.js";
-import { editsFor, fixed, fromField, missesCamera, missesDate, stateOf, suggester, timeText, toField } from "./library-photos-suggest-v3.js";
+import { editsFor, fixed, fromField, lacks, missesCamera, missesDate, neighbours, stateOf, suggester, timeText, toField, whole } from "./library-photos-suggest-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 const WHY = {
@@ -21,7 +22,7 @@ const now = (view, f) => stateOf(f, editOf(view, f), dateJobs());
 const open = (view, files) => files.filter((f) => !view.pick.off.has(f.id) && !fixed(f) && now(view, f).state === "open");
 const guess = (view, f) => {
   if (view.guessOf !== view.of) Object.assign(view, { guessOf: view.of, guess: suggester(view.of), guessed: new Map() });
-  if (!view.guessed.has(f.id)) view.guessed.set(f.id, missesDate(f) && !fixed(f) ? view.guess(f) : {});
+  if (!view.guessed.has(f.id)) view.guessed.set(f.id, fixed(f) ? {} : view.guess(f));
   return view.guessed.get(f.id);
 };
 function put(view, f, edit) {
@@ -45,8 +46,9 @@ function lines(view, f) {
   if (state === "running") return ["refresh", told(edit), "Is being written"];
   if (state === "written") return ["check-circle", told(edit), "Written"];
   if (state === "open") return ["edit", told(edit), f.mine ? "Not written yet" : "Not your file, so only the copy that is sent gets it"];
-  const { at, why: reason, hint } = guess(view, f);
-  if (at) return ["wand", `Maybe ${timeText(at)}`, reason];
+  const { at, why: reason, hint, cam } = guess(view, f);
+  const maybe = [at && timeText(at), cam?.like.cam].filter(Boolean).join(" · ");
+  if (maybe) return ["wand", `Maybe ${maybe}`, [at ? reason : hint, cam?.why].filter(Boolean).join(". ")];
   return ["calendar", missesDate(f) ? "No date inside" : "Names no camera", hint];
 }
 
@@ -61,11 +63,11 @@ function acts(view, f) {
   const out = act("close", "Leave out", () => leave(view, [f], true));
   if (fixed(f)) return [out];
   const { state } = now(view, f);
-  if (state === "running" || state === "written") return [];
-  const own = act("edit", state === "none" ? "Fill in" : "Change", () => void ask(view, f), "is-secondary");
+  if (state === "running" || (state === "written" && !lacks(f, editOf(view, f)))) return [];
+  const own = act("edit", state === "none" || state === "written" ? "Fill in" : "Change", () => void ask(view, f), "is-secondary");
+  if (state === "written") return [own];
   if (state !== "none") return [own, act("retry", "Send as it is", () => (put(view, f), keep(view)))];
-  const { at } = guess(view, f);
-  return [...(at ? [act("check", "Use this date", () => (put(view, f, { taken: toField(at) }), keep(view)), "is-secondary")] : []), own, out];
+  return [...(whole(f, guess(view, f)) ? [act("check", "Use this", () => void take(view, [f]), "is-secondary")] : []), own, out];
 }
 
 export function detail(view, f) {
@@ -73,19 +75,64 @@ export function detail(view, f) {
   return h("li", `b3-send-detail${view.pick.off.has(f.id) ? " is-off" : ""}`, picture(f), h("div", "", h("span", "t-caption b3-send-name", f.name), h("span", "t-label", i3(icon), title), ...(text ? [h("span", "t-caption", text)] : []), h("div", "b3-acts", ...acts(view, f))));
 }
 
+// The list names a camera in one piece. Its own file tells the maker and the model apart.
+const cameras = new Map();
+function apart({ id, cam }) {
+  if (!cameras.has(cam)) cameras.set(cam, api(`/api/library/info/${encodeURIComponent(id)}`).then(({ exif }) => ({ make: exif?.cameraMake || "", model: exif?.cameraModel || cam }), () => cameras.delete(cam) && { make: "", model: cam }));
+  return cameras.get(cam);
+}
+async function take(view, files) {
+  const edits = await Promise.all(files.map(async (f) => {
+    const { at, cam } = guess(view, f);
+    return [f, { ...(at && { taken: toField(at) }), ...(cam && (await apart(cam.like))) }];
+  }));
+  for (const [f, edit] of edits) put(view, f, edit);
+  keep(view);
+}
+
+// The files beside it, with what they know: a press takes the day and the camera of one.
+function beside(view, f, fill) {
+  const rows = neighbours(view.of, f).map((o) => {
+    const b = button("b3-near", () => void fill(o), picture(o), h("span", "t-caption", o.taken ? timeText(o.taken) : "No date"), h("span", "t-caption", o.cam || "No camera"));
+    b.setAttribute("aria-label", `Take the details of ${o.name}`);
+    b.title = o.name;
+    return h("li", "", b);
+  });
+  $("date-near").replaceChildren(...rows);
+  $("date-beside").hidden = !rows.length;
+}
+function say(view, f) {
+  const { at, why, hint, cam } = guess(view, f);
+  const [first] = missesDate(f) && !at ? neighbours(view.of, f).filter((o) => o.taken) : [];
+  const day = at ? why : first ? `${hint ? `${hint}. ` : ""}The time below is only a guess, from ${first.name}` : missesDate(f) && "No file beside it has a date";
+  $("date-why").textContent = [day, cam?.why].filter(Boolean).map((line) => `${line}.`).join(" ");
+  return at || first?.taken;
+}
+
 // The photo stays in a dialog of its own: the page behind is drawn again while a job runs.
 async function ask(view, f) {
   const [date, make, model] = ["date-at", "date-make", "date-model"].map($);
   const edit = editOf(view, f) || {};
-  const { at } = guess(view, f);
+  const at = say(view, f);
+  const camera = async (like, gently) => { // what the owner typed in the meantime stays
+    const known = await apart(like);
+    if ($("date-name").textContent === f.name && !(gently && (make.value || model.value))) [make.value, model.value] = [known.make, known.model];
+  };
   $("date-name").textContent = f.name;
-  $("date-photo").replaceChildren(picture(f, 800));
+  $("date-photo").replaceChildren(picture(f, "max"));
+  $("date-photo").querySelector("img")?.addEventListener("error", (event) => (event.target.src = thumb(f)), { once: true });
+  beside(view, f, (o) => {
+    if (o.taken) date.value = toField(o.taken);
+    return o.cam && camera(o);
+  });
   $("date-when").hidden = !missesDate(f);
   $("date-camera").hidden = !missesCamera(f);
   date.value = edit.taken || (at ? toField(at) : "");
   date.max = toField(Date.now() + 86400_000);
   make.value = edit.make || "";
   model.value = edit.model || "";
+  const { cam } = guess(view, f);
+  if (cam && !editOf(view, f)) void camera(cam.like, true);
   if (!(await confirmDialog($("date-box")))) return;
   const next = { taken: missesDate(f) ? fromField(date.value) : "", make: missesCamera(f) ? make.value.trim() : "", model: missesCamera(f) ? model.value.trim() : "" };
   put(view, f, Object.values(next).some(Boolean) ? next : null);
@@ -95,11 +142,10 @@ async function ask(view, f) {
 // ---- A whole group, and writing ----
 
 export function useAll(view, files) {
-  const some = files.filter((f) => !view.pick.off.has(f.id) && !editOf(view, f) && guess(view, f).at);
+  const some = files.filter((f) => !view.pick.off.has(f.id) && !editOf(view, f) && whole(f, guess(view, f)));
   if (some.length < 2) return [];
-  return [button("c-button is-ghost is-s", () => {
-    for (const f of some) put(view, f, { taken: toField(guess(view, f).at) });
-    keep(view);
+  return [button("c-button is-ghost is-s", async () => {
+    await take(view, some);
     toast("Filled in. Look through them before you write them into Drive.");
   }, i3("wand"), `Use ${some.length.toLocaleString("en")} suggestions`)];
 }

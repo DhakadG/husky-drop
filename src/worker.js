@@ -19,7 +19,6 @@ import { photosCallback, photosConnect, photosDisconnect, photosStatus } from ".
 import { photoDates } from "./photos-dates.js";
 import { photoJobs, wakePhotoJobs } from "./photos-jobs.js";
 import {
-  ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
   cleanText,
   deviceIdFrom,
@@ -53,10 +52,10 @@ import { createShareZipTicket, shareZipCancel, shareZipDownload, shareZipStatus 
 import {
   adminAuthCallback,
   adminAuthLogin,
+  adminCookie,
   authCallback,
   authLogin,
   authLogout,
-  mintAdminSession,
   verifyAdminSession,
 } from "./auth.js";
 import {
@@ -475,10 +474,7 @@ async function adminLogin(request, env) {
     await logEvent(env, { type: "lock", message: "admin login failed" }, request);
     return json({ error: "wrong token" }, 403);
   }
-  const session = await mintAdminSession(env);
-  return json({ ok: true }, 200, {
-    "set-cookie": `hd_admin=${session}; Path=/; Max-Age=${ADMIN_SESSION_TTL}; HttpOnly; Secure; SameSite=Strict`,
-  });
+  return json({ ok: true }, 200, { "set-cookie": await adminCookie(env, body.shared === true) });
 }
 
 function adminLogout() {

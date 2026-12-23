@@ -4,9 +4,7 @@
 
 .library3 { min-height: 100dvh; }
 .library3 [hidden] { display: none !important; }
-.library3[data-screen="app"] .b3-out, .library3[data-screen="out"] .b3-app { display: none; }
-.b3-out { min-height: 100dvh; display: grid; place-content: center; padding: var(--space-16); }
-.b3-out h1:focus, .b3-head h1:focus { outline: none; }
+.b3-head h1:focus { outline: none; }
 .b3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .b3-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); position: relative; z-index: 1; }

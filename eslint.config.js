@@ -33,12 +33,12 @@ export default [
   },
   {
     files: ["public/**/*.js"],
-    ignores: ["public/share*.js", "public/admin*.js", "public/drop.js", "public/drop-*.js", "public/skeleton.js", "public/state-v3*.js", "public/owner-photo-v3.js", "public/library-*.js"],
+    ignores: ["public/share*.js", "public/admin*.js", "public/drop.js", "public/drop-*.js", "public/skeleton.js", "public/state-v3*.js", "public/owner-photo-v3.js", "public/signin-v3.js", "public/library-*.js"],
     languageOptions: { ecmaVersion: 2024, sourceType: "script", globals: PAGE_GLOBALS },
     rules: RULES,
   },
   {
-    files: ["public/share*.js", "public/admin*.js", "public/drop.js", "public/drop-*.js", "public/identity.js", "public/skeleton.js", "public/v3-*.js", "public/motion-v3.js", "public/sound-v3.js", "public/brand-v3.js", "public/kura-v3.js", "public/landing-v3.js", "public/report-v3*.js", "public/state-v3*.js", "public/owner-photo-v3.js", "public/library-*.js", "public/link-theme-v3.js"],
+    files: ["public/share*.js", "public/admin*.js", "public/signin-v3.js", "public/drop.js", "public/drop-*.js", "public/identity.js", "public/skeleton.js", "public/v3-*.js", "public/motion-v3.js", "public/sound-v3.js", "public/brand-v3.js", "public/kura-v3.js", "public/landing-v3.js", "public/report-v3*.js", "public/state-v3*.js", "public/owner-photo-v3.js", "public/library-*.js", "public/link-theme-v3.js"],
     // modules import their helpers explicitly; no classic-script globals here
     languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: { ...PAGE_GLOBALS, $: "off" } },
     rules: { ...RULES, "no-import-assign": "error", "no-unused-vars": ["error", { args: "none", caughtErrors: "none", vars: "all" }] },

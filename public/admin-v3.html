@@ -27,29 +27,55 @@
 <link rel="stylesheet" href="/admin-system-v3.css" />
 <link rel="stylesheet" href="/admin-media-v3.css" />
 <link rel="stylesheet" href="/admin-form-v3.css" />
+<link rel="stylesheet" href="/station-v3.css" />
+<link rel="stylesheet" href="/signin-v3.css" />
 </head>
 <!-- The v3 admin, served for /admin?ui=3 while it is built. drop-v3.css is here
      for the shared top bar and footer. data-screen picks what shows. -->
 <body class="v3-paper drop3 admin3" data-screen="loading">
 
-<div class="a3-auth">
+<div class="a3-auth st3">
   <header class="d3-top"><a class="d3-brand" href="/?ui=3"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></header>
-  <main class="a3-auth-main">
-    <section class="a3-card" aria-labelledby="auth-title">
-      <h1 class="t-title" id="auth-title">Owner sign-in</h1>
-      <div id="auth-notice" role="alert"></div>
-      <button class="c-button is-primary" id="google" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg>Continue with Google</button>
-      <details class="a3-token">
-        <summary><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><span>Use an admin token</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
-        <form id="token-form">
-          <span class="d3-input"><input id="token" type="password" autocomplete="current-password" aria-label="Admin token" required /><button type="button" class="d3-eye" id="token-eye" aria-pressed="false" aria-label="Show the token"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg></button></span>
-          <button class="c-button is-secondary" id="token-go" type="submit">Sign in</button>
-        </form>
-      </details>
-      <p class="a3-stay t-caption"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>Stays signed in for 7 days on this device</p>
+  <main class="si-main">
+    <h1 class="st-name si-hello"><span id="sign-hello">Hello.</span> Where to?</h1>
+    <fieldset class="si-board">
+      <legend class="a3-sr">Where to go after the sign-in</legend>
+      <div class="si-board-top"><span>Departures</span><span id="board-date"></span><span id="board-time"></span></div>
+      <div id="board-rows"></div>
+    </fieldset>
+    <section class="si-ticket" aria-labelledby="auth-title">
+      <div class="si-ticket-main">
+        <h2 class="st-name" id="auth-title">Owner sign-in</h2>
+        <div id="auth-notice" role="alert"></div>
+        <button class="c-button is-primary si-google" id="google" type="button"><img class="si-g" src="/google-g.svg" alt="" width="28" height="28" /><span>Continue with Google</span><span class="si-last" id="way-google" hidden>Last time</span></button>
+        <details class="a3-token" id="token-box">
+          <summary><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#key"/></svg><span>Use an admin token</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
+          <form id="token-form">
+            <span class="d3-input"><input id="token" type="password" autocomplete="current-password" aria-label="Admin token" aria-describedby="caps" required /><button type="button" class="d3-eye" id="token-eye" aria-pressed="false" aria-label="Show the token"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye"/></svg></button></span>
+            <button class="c-button is-secondary" id="token-go" type="submit">Sign in</button>
+          </form>
+          <div id="token-notice"></div>
+          <p class="t-caption si-caps" id="caps" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Caps Lock is on</p>
+        </details>
+        <fieldset class="si-stay">
+          <legend class="t-caption">This device is</legend>
+          <label><input type="radio" name="stay" id="stay-long" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#smartphone"/></svg><span>Mine</span></label>
+          <label><input type="radio" name="stay" id="stay-short" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>Shared</span></label>
+        </fieldset>
+      </div>
+      <dl class="si-stub"><div><dt>To</dt><dd id="ticket-to">Home</dd></div><div><dt>Valid</dt><dd id="ticket-until"></dd></div></dl>
     </section>
+    <details class="si-guest">
+      <summary><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#help"/></svg><span>Not the owner?</span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-down"/></svg></summary>
+      <p>You need no sign-in here. Open the link that you were sent, or paste it:</p>
+      <form id="guest-form"><input id="guest-link" type="text" inputmode="url" autocomplete="off" placeholder="Drop or album link" aria-label="Drop or album link" aria-describedby="guest-say" required /><button class="c-button is-secondary" type="submit">Open</button></form>
+      <p class="t-caption" id="guest-say" role="status"></p>
+    </details>
   </main>
-  <footer class="d3-foot t-caption"><a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button></footer>
+  <div class="si-line" aria-hidden="true">
+    <span class="si-train"><span class="si-coach"><span><svg class="st-photo"><use href="/scenes-v3.svg#beach"/></svg></span><span><svg class="st-photo"><use href="/scenes-v3.svg#palace"/></svg></span><span><svg class="st-photo"><use href="/scenes-v3.svg#kites"/></svg></span></span><span class="si-engine"></span></span>
+  </div>
+  <footer class="si-platform t-caption"><span class="si-signal" id="signal" data-state="stop"><i></i><i></i><i></i></span><span id="signal-say" role="status"></span><span class="si-links"><a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button></span></footer>
 </div>
 
 <div class="a3-app">

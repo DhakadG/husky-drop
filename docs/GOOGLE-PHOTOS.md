@@ -57,8 +57,8 @@ app, its button opens the page in Google Cloud where the Photos Library API is e
 | a run falls silent for 6 hours | the next wake, at 08:10 or 22:45 UTC, starts it again |
 | Google or Drive refuses a whole batch | the job stops and says why; *Continue* goes on |
 | the owner deleted a photo in Google Photos | it is not sent again |
-| the owner deleted the album | it is made anew |
-| the same folder is sent again | only new files go, into the same albums |
+| the owner deleted the album | it is made anew; the record keeps what went into the old one |
+| the same folder is sent again | the album of last time is chosen already; only new files go |
 
 R2 keys below `library/photos/`: `token.json`, `jobs.json`, `plan/<job>.json`, `set.json`, `written/<job>.json`,
 `sent/<checksum>-<bytes>` and `item/<item>` (the ledger, both ways).
@@ -74,7 +74,8 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 - **The page suggests, the owner decides.** `public/library-photos-suggest-v3.js` looks at the
   name of the file, then at the photos before and after it, then at the folder, and says why.
   When they do not agree it only says so. The day of the last change in Drive is never
-  suggested. Nothing is filled in without a click, and nothing written without a second one.
+  suggested. The camera is suggested when the photos with a name like it agree. The dialog also shows
+  the nearest files, and starts with a guess from them when there is no better date. Nothing is filled in without a click, and nothing written without a second one.
 - **Copies elsewhere:** the owner's exact copies in other folders are written too.
 - **The picture is not touched.** Only what is missing is added; a date that is there is
   never replaced. For each photo the runner compares the picture's data before and after,
@@ -104,7 +105,7 @@ looked at between batches only, so 20 of them have to fit into the last half hou
 | Requests | 10,000 a day for the project, uploads included |
 | New items | 50 in one call, one call at a time for each account |
 | Photo, video | up to 200 MB, up to 20 GB |
-| Album | up to 20,000 items; only albums the app made can be filled. What an album holds already is not counted before a send: Google would refuse and the job would stop |
+| Album | up to 20,000 items; only albums the app made can be filled. The page warns when an album could get too full |
 | Description | under 1,000 characters |
 | Date and place | cannot be set, they come from inside the file |
 | Deleting | not possible for an app. It can only take items out of its own albums |

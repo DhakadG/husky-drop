@@ -15,6 +15,29 @@ the way they are. Goal-by-goal status for the September round lives in
 - One file still uses one lane, because Drive takes the pieces of a file one after the other. So a single big video is as fast as one connection to Google is.
 - Tried in Chrome with 160 files of 24 MB and a slowed-down stand-in for Drive (40 MB/s, then 1.5 MB/s, offline, then 40 MB/s again). In the first ten seconds after the return: 16 MB/s, was 0.1. In the next 15: 36 MB/s, was 3. On a connection that does not change, it is about as fast as the old automatic mode. Not yet tried: a real phone that leaves Wi-Fi.
 
+## 2026-12-23 — Google Photos: choose the album, and see what went where
+
+- Each part of a send has a list of the albums that Arukura made, with "New album" on top. Before, there was a text field behind a small button, and a name decided between an old and a new album. Two albums of one name could not be told apart, and a new one of an old name was not possible.
+- The album is chosen by its key now. When it is not there any more, the server refuses, because photos in the wrong album cannot be taken back by the app.
+- The album that a part went into last time is chosen already: a whole folder, a subfolder, or what one camera took. An album that held only a piece of it is not suggested.
+- "What went where" lists each album with its folders, the number of files and the day. The list of jobs keeps 30, so this record is kept apart from them, and it stays when an album is deleted. It was made once from the older jobs.
+
+## 2026-12-23 — The fill-in dialog of Google Photos helps now
+
+- The picture in the dialog was broken: it asked for a size that the server does not have. The fixture server took any size, so nobody saw it. It is as strict as the real one now.
+- The dialog was empty when the photos around were of several days. It now starts with the time of the nearest dated file, and says that this is a guess. Such a guess is never part of "Use suggestions", because that goes on into Drive.
+- The camera is suggested too, when all photos with a name like it agree, or all in the folder. Pictures from messengers and screenshots get none. Maker and model come from the file of a neighbour.
+- Up to four files beside it are shown with their time and camera. A press takes the details of one.
+
+## 2026-12-23 — A sign-in page of its own
+
+The owner's sign-in was a small card on an empty page, and it always led to the admin.
+
+- It is a station now, like the front page: a departure board to choose where to go, the sign-in as a ticket, a signal that shows how far you are, and a train that leaves when you are in.
+- **It brings you back.** When a session ends in the library or on an admin page, the sign-in names it and returns there. The server accepts only addresses below `/admin` and `/library`. The lock page of the library is gone.
+- **Shared device:** the session ends with the browser, after 12 hours at the latest.
+- After too many wrong tokens the page counts down. It also says when the device is offline or Caps Lock is on, and helps a guest who came to the wrong door.
+
 ## 2026-12-23 — Small marks on the photos instead of badges
 
 On small tiles the length badge covered the whole width and was cut off, so 1:05:00 read as 05:00. RAW had a box of 28 px, and "no preview" was a dark column.

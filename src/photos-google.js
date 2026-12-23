@@ -155,7 +155,7 @@ async function add(env, album, ids, count, seen) {
 }
 
 // Items from an earlier run go into this album too, once. `had`: [[file, item]].
-// Returns the files whose item is no longer in Google Photos.
+// Returns { lost, fresh }: the files whose item is no longer in Google Photos, and those that are new in the album.
 export async function addItems(env, album, had, count) {
   const notes = await Promise.all(had.map(([f]) => noted(env, f.key)));
   const fresh = had.map(([f, item], i) => ({ f, item, albums: notes[i]?.albums || [] })).filter((x) => !x.albums.includes(album));
@@ -164,5 +164,6 @@ export async function addItems(env, album, had, count) {
   // No album also refuses everything.
   if ((seen.refused || had.length > fresh.length) && (await albumGone(env, album, count))) throw refused(404, "refused");
   await Promise.all(fresh.filter((x) => !lost.has(x.item)).map((x) => made(env, x.f, x.item, [...x.albums, album])));
-  return fresh.filter((x) => lost.has(x.item)).map((x) => x.f);
+  const [away, there] = [true, false].map((yes) => fresh.filter((x) => lost.has(x.item) === yes).map((x) => x.f));
+  return { lost: away, fresh: there };
 }

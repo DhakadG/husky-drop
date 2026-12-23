@@ -1,6 +1,6 @@
 // The date that is suggested for a photo without one, and what is sent to be written.
 import assert from "node:assert/strict";
-import { editsFor, fixed, fromField, stateOf, suggester, toField } from "../public/library-photos-suggest-v3.js";
+import { editsFor, fixed, fromField, lacks, neighbours, stateOf, suggester, toField, whole } from "../public/library-photos-suggest-v3.js";
 
 const at = (day, hour = 9, minute = 0) => Date.UTC(2026, 8, day, hour, minute);
 const file = (name, taken = 0, over = {}) => ({ id: name, name, mime: "image/jpeg", in: "trip", rev: `r${name}`, size: 1000, mine: 1, taken, when: at(28), at: at(28), added: at(28), cam: "A", ...over });
@@ -24,6 +24,23 @@ assert.equal(named("Screenshot 2026-09-14 at 18.20.11.png"), "2026-09-14T18:20:1
 assert.equal(named("IMG-20260502-WA0004.jpg"), "2026-05-02T12:00:00");
 assert.match(of("IMG-20260502-WA0004.jpg").why, /sent on WhatsApp/);
 assert.deepEqual(["IMG_20260231_101010.jpg", "2099-01-01.jpg", "120260914555.jpg", "DSC_2026.jpg"].map(named), ["", "", "", ""], "no such day, the future, a part of a number, a year");
+
+// The camera and the files beside it.
+const cams = [file("DSC_1.jpg", at(5), { cam: "X-T5" }), file("DSC_2.jpg", 0, { cam: "" }), file("DSC_3.jpg", at(6), { cam: "X-T5" }), file("IMG_1.jpg", at(7), { cam: "Pixel" }), file("scan.jpg", at(7), { cam: "" }), file("IMG-20260907-WA1.jpg", 0, { cam: "" })];
+const camOf = (list, name) => suggester({ all: list })(list.find((f) => f.name === name)).cam;
+assert.equal(camOf(cams, "DSC_2.jpg").like.cam, "X-T5", "photos of one series agree, whatever else is there");
+assert.match(camOf(cams, "DSC_2.jpg").why, /^Same camera as 2 photos with a name like this/);
+assert.equal(camOf(cams, "scan.jpg"), undefined, "two cameras in the folder say nothing");
+assert.equal(camOf(cams.filter((f) => f.cam !== "Pixel"), "scan.jpg").like.cam, "X-T5");
+assert.equal(camOf(cams.filter((f) => f.cam !== "Pixel"), "IMG-20260907-WA1.jpg"), undefined, "a picture from a messenger is of no camera here");
+assert.equal(camOf(cams, "DSC_1.jpg"), undefined, "nothing is missing");
+const bare = file("DSC_4.jpg", 0, { cam: "" }); // neighbours of two days, one camera
+const half = suggester({ all: [...cams, bare] })(bare);
+assert.deepEqual([half.at, half.cam.like.cam, whole(bare, half)], [undefined, "X-T5", false], "a camera alone is not taken in one go while the date is missing");
+assert.equal(whole({ ...bare, taken: at(5) }, half), true);
+assert.deepEqual([lacks(bare, { make: "F" }), lacks(bare, { make: "F", taken: "x" }), lacks({ ...bare, cam: "X" }, { make: "F" })], [true, false, true], "the date can still be filled in after the camera was written");
+assert.deepEqual(neighbours({ all: cams }, cams[1], 3).map((f) => f.name), ["DSC_1.jpg", "DSC_3.jpg", "IMG_1.jpg"], "its own series first");
+assert.deepEqual(neighbours({ all }, all.at(-1)), []);
 
 assert.deepEqual(["2026-09-14T18:20", "2026-09-14T18:20:11", "", "2099-01-01T00:00"].map(fromField), ["2026-09-14T18:20:00", "2026-09-14T18:20:11", "", ""]);
 assert.deepEqual([file("a.jpg"), file("a.heic"), file("a.webp"), file("v.mp4", 0, { mime: "video/mp4" }), file("a.jpg", 0, { size: 5e7 })].map((f) => !!fixed(f)), [false, false, true, true, true]);
