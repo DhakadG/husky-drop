@@ -149,7 +149,7 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 and the blocked page. `scripts/state-v3-test.mjs` covers it.
 `/s/:slug` serves `share-v3.html`: the same engine as `share.html`, plus
 `share-v3.js`, which `share.js` imports only when `data-ui="3"`, and
-`share-tools-v3.js` (View panel, album search, DOM helpers) and
+`share-tools-v3.js` (View panel, album search, DOM helpers), `link-theme-v3.js` (the owner's colours, always readable) and
 `share-zip-v3.js` (select mode, ZIP dock and job),
 `share-viewer-v3.js` + `share-viewer-tools-v3.js` + `share-viewer-parts-v3.js` (viewer chrome and `?item=`). `share-v3.css`
 pulls `style.css` into a lower cascade layer (`v2`) because the viewer and tile

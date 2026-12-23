@@ -169,7 +169,7 @@ assert.match(
 );
 assert.match(
   shareJs,
-  /function installSmartGalleryHeader\(\)\s*\{\s*if \(smartGalleryHeaderInstalled\) return;\s*const toolbar\s*=\s*document\.querySelector\("\.gallery-toolbar"\);\s*if \(!toolbar\) return;\s*smartGalleryHeaderInstalled\s*=\s*true;/,
+  /function installSmartGalleryHeader\(\)\s*\{\s*if \(smartGalleryHeaderInstalled\) return;\s*const toolbar\s*=\s*document\.querySelector\(BAR\);\s*if \(!toolbar\) return;\s*smartGalleryHeaderInstalled\s*=\s*true;/,
   "the smart gallery header becomes installed only after its toolbar exists",
 );
 assert.match(

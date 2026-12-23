@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Albums get back what the redesign dropped
+
+Eleven rows of `docs/v3/FEATURE-GAPS.md`. Most of the engine was still there and no longer connected.
+
+- **The owner's look:** accent, page colour and background picture count again (`public/link-theme-v3.js`). The page colour decides between light and dark, cards follow it, and a colour that nobody could read on it is moved until they can.
+- **Folders:** cards show photos, videos, folders, size and last change, with the hover card for the rest. Every folder above the open one is a button.
+- **View:** a slider for every tile size, five strengths of zoom on hover, sizes beside file names.
+- **Phones:** search, View and Select stay in reach and hide while scrolling down. Each photo has its download button.
+- **Header:** folder count, and days left once an album closes within two weeks.
+
 ## 2026-12-23 — Folders go to Google Photos as a job run
 
 *Send* on the review page starts a GitHub job like the ones for previews. It goes on with the page closed, shows its progress there and under Jobs, and can be stopped and continued.

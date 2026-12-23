@@ -310,7 +310,7 @@
       "public/share-gallery-layout.js",
       "public/share-select.js",
       "public/share-v3.js",
-      "public/share-tools-v3.js",
+      "public/link-theme-v3.js", "public/share-tools-v3.js",
       "public/motion-v3.js",
       "public/sound-v3.js",
       "public/brand-v3.js",
