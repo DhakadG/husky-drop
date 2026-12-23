@@ -30,6 +30,11 @@ const FOLDERS = {
   videos: () => ({ files: Array.from({ length: 10 }, (_, i) => video(i, i % 4 === 1 ? { thumb: false, dur: 0, added: Date.now() } : {})) }),
   // Drive made no picture of the first four: one has our copy, one waits for it, one failed, one has nothing.
   clips: () => ({ folder: head("clips", "Day 4 · Clips"), files: [401, 402, 403, 404].map((n) => video(n, { id: `v${n}`, thumb: false, dur: 0, w: 0, h: 0 })).concat(video(5), photos(6)) }),
+  // Every mark that a tile can have, on wide, upright and very bright pictures. v499 is a clip that Drive makes no picture of.
+  tiles: () => ({ folder: head("tiles", "Day 5 · Every tile"), files: [400, 1500, 7000, 65_000, 754_000, 3_900_000].flatMap((dur, i) => [video(410 + i, { id: `v${410 + i * 4}`, dur }), video(430 + i, { id: `v${434 + i * 4}`, dur, w: 1080, h: 1920, size: 6e6 }), file(440 + i)])
+    .concat(video(499, { id: "v499", name: "IMG_499.mov", thumb: false, dur: 0, w: 1080, h: 1920 }), video(498, { id: "v498", thumb: false, dur: 7000, added: 0, w: 1080, h: 1920 }), video(497, { id: "v497", thumb: false, dur: 0, added: Date.now() }))
+    .concat(video(990, { id: "v990", dur: 7000 }), video(991, { id: "v992", dur: 65_000, w: 1080, h: 1920 }), file(993, { name: "DSC_993.ARW" }))
+    .concat(file(7, { name: "DSC_7.ARW" }), file(4, { name: "DSC_4.ARW", mime: "image/x-sony-arw" }), file(8, { name: "DSC_8.jpg" }), file(9, { name: "DSC_8.ARW" }), file(10, { name: "DSC_10.HEIC" }), file(11, { name: "DSC_10.ARW" })) }),
   recent: () => ({ files: [file(0), video(1), ...photos(8, 2)] }),
   edits: () => ({ folder: head("edits", "Edits", [{ id: "wedding", name: "Wedding · Sana & Kabir" }]), files: photos(9).map((f, i) => (i % 4 === 1 ? { ...f, name: `cover-${i}.psd`, mime: "image/vnd.adobe.photoshop", thumb: false } : f)) }),
   wait: () => ({ ...FOLDERS.day3(), wait: 60_000 }),
@@ -124,7 +129,7 @@ const ANSWERS = {
   favourites: ({ body }) => favouritesFixture(body),
   videos: ({ body }) => {
     if (body) asked = [...asked, ...body.files.map((f) => f.id)];
-    return { copies: { v401: ["copy-401_a", 12_000, 1280, 720], v305: ["copy-305_b", 42_000, 1920, 1080] }, failed: ["v403"], asked };
+    return { copies: { v401: ["copy-401_a", 12_000, 1280, 720], v499: ["gone-499_c", 400, 1080, 1920], v305: ["copy-305_b", 42_000, 1920, 1080] }, failed: ["v403"], asked };
   },
   dates: () => ({ local: Object.fromEntries(PAGES.flatMap((p) => p.files).filter((f) => f.mime.startsWith("video/")).map((f, i) => [`${f.rev}-${f.size}`, i % 7 ? Date.UTC(2026, 9, 1 + (i % 28), 9 + (i % 9), i % 60) : 0])), utc: {} }),
   people: ({ body }) => peopleFixture(body),

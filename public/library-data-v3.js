@@ -105,7 +105,7 @@ export function cardLine(folder, card) {
 }
 
 export const clock = (ms) => {
-  const s = Math.round(ms / 1000);
+  const s = Math.max(1, Math.round(ms / 1000)); // a clip of 0.4 s is not 0:00
   const two = (n) => String(n).padStart(2, "0");
   return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 };

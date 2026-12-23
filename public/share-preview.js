@@ -117,9 +117,11 @@ async function startHoverPreview(fig, file, opts = {}) {
   if (!fig.isConnected || off()) return;
   const lease = videoWarmLease(file);
   lease.claim("preview");
+  fig.classList.add("buffering");
   try {
     const video = await getPreviewVideo(file);
     if (!fig.isConnected || off() || opts.isCurrent?.() === false) {
+      fig.classList.remove("buffering");
       lease.release("preview");
       return;
     }
@@ -147,13 +149,20 @@ async function startHoverPreview(fig, file, opts = {}) {
     fig.classList.add("previewing");
     await video.play().catch(() => {});
   } catch {
+    fig.classList.remove("buffering");
     lease.release("preview");
     // Some browser/codec combinations refuse hover preview; click playback still works.
   }
 }
 
+// The library loads a small original whole. Nobody waits for it now, unless its picture is being drawn.
+export function leaveWhole(file) {
+  if (!file._posterBusy) file.whole?.stop();
+}
+
 export function stopHoverPreview(fig, file, opts = {}) {
   videoWarmLease(file).release("preview");
+  leaveWhole(file);
   fig.classList.remove("previewing", "buffering");
   const video = previewVideos.get(file.id);
   if (!video) return;
@@ -234,7 +243,7 @@ function promoteVideoFrameAsThumb(file, fig, video) {
         attachBufferBar(mediaBox, video, fig);
       } else if (host?.classList.contains("g-media") && !host.querySelector("img")) {
         host.prepend(img);
-      } else if (host === fig && !fig.querySelector("img")) {
+      } else if ((host || fig) === fig && fig.matches(".c-photo-tile") && !fig.querySelector("img")) {
         fig.classList.remove("is-unsupported", "is-preparing-preview");
         fig.querySelector(".c-photo-tile-message")?.remove();
         fig.prepend(img);
@@ -344,10 +353,10 @@ const POSTER_PARALLEL = 3;
 
 export function ensureVideoPoster(file, fig) {
   if (!/^video\//.test(file.mime) || file.thumb || file._sessionThumbFailed || file._posterBusy) return;
-  // Only from the 720p preview: without one, a poster meant buffering the
-  // original video (three at a time) just to draw a frame. Those tiles keep
+  // Only from the 720p preview or a small original: a large one meant buffering
+  // it (three at a time) just to draw a frame. Those tiles keep
   // their chip and duration until hovered; Save-Data skips posters entirely.
-  if (!previewUrl(file) || navigator.connection?.saveData) return;
+  if ((!previewUrl(file) && !file.whole) || navigator.connection?.saveData) return;
   file._posterBusy = true;
   posterQueue.push([file, fig]);
   pumpPosters();
@@ -413,6 +422,7 @@ async function getPreviewVideo(file) {
   const low = previewUrl(file);
   let source = lease.sourceFor((candidate) => (low ? candidate === low : tokenFresh(file) && candidate === inlineUrl(file)));
   if (!source && low) source = lease.remember(low);
+  if (!source && file.whole) source = lease.remember(await file.whole.bring());
   if (!source) {
     await ensureFreshDownload(file);
     source = lease.remember(inlineUrl(file));

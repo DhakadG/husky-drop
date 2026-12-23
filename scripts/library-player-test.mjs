@@ -29,7 +29,7 @@ for (const page of ["library-v3.html", "share.html", "share-v3.css"]) assert.mat
 const store = { getItem: () => null, setItem() {} };
 Object.assign(globalThis, { location: { pathname: "/library" }, localStorage: store, sessionStorage: store, shareFx: { canHoverPreview: false, setScrubbing() {} }, matchMedia: () => ({ matches: false }) });
 globalThis.window = globalThis;
-const { playable } = await import("../public/library-player-v3.js");
+const { playable, wholeFile } = await import("../public/library-player-v3.js");
 const { inlineUrl, previewUrl, thumbUrl } = await import("../public/share-urls.js");
 const { ensureFreshDownload } = await import("../public/share-download.js");
 const { trackEvent } = await import("../public/share-beacon.js");
@@ -44,4 +44,35 @@ assert.equal(await ensureFreshDownload(file, true), "/api/library/file/v%201", "
 for (let i = 0; i < 25; i++) trackEvent("view", "x");
 const bare = playable({ ...row, pic: "", copy: "" });
 assert.deepEqual([previewUrl(bare), thumbUrl(bare)], ["", ""], "without a copy the original plays");
+
+// A small original without a copy is fetched whole; a large one, and one with a copy, never.
+assert.ok(bare.whole && !file.whole && !playable({ ...row, copy: "", size: 13e6 }).whole && !playable({ ...row, copy: "", size: 0 }).whole);
+let asks = 0;
+const revoked = [];
+Object.assign(URL, { createObjectURL: () => `blob:${asks}`, revokeObjectURL: (url) => revoked.push(url) });
+globalThis.fetch = async (address, { signal }) => {
+  asks += 1;
+  await new Promise((done) => setTimeout(done, 5));
+  signal.throwIfAborted();
+  return { ok: address !== "/broken", blob: async () => ({}) };
+};
+const clip = wholeFile("/a");
+assert.deepEqual([await clip.bring(), await wholeFile("/a").bring(), asks], ["blob:1", "blob:1", 1], "the second hover asked again");
+clip.stop();
+assert.equal(await clip.bring(), "blob:1", "leaving a loaded clip threw it away");
+const left = wholeFile("/b");
+const wait = assert.rejects(left.bring(), { name: "AbortError" });
+left.stop();
+await wait;
+assert.equal(await left.bring(), "blob:3", "a clip that was left once never loads again");
+assert.equal(await wholeFile("/broken").bring(), "", "a failure must fall back to the original");
+const slow = Promise.all(Array.from({ length: 12 }, (_, i) => wholeFile(`/slow${i}`).bring()));
+assert.deepEqual(revoked.filter((url) => url > "blob:4"), [], "a clip that still loads was thrown away");
+await slow;
+await Promise.all(Array.from({ length: 12 }, (_, i) => wholeFile(`/more${i}`).bring()));
+await new Promise((done) => setTimeout(done, 5));
+assert.deepEqual(revoked.slice(0, 2), ["blob:1", "blob:3"], "the oldest clips must leave the memory first");
+
+const { clock } = await import("../public/library-data-v3.js");
+assert.deepEqual([400, 1400, 65_000, 3_661_000].map(clock), ["0:01", "0:01", "1:05", "1:01:01"]);
 console.log("library-player-test: ok");
