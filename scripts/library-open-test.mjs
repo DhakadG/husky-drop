@@ -180,6 +180,7 @@ await recovers("follow");
   const next = { files: 1, phase: "files" };
   assert.equal(line({ status: { ...status, next } })[1], "Everything is up to date", "changes are followed while a whole read is open");
   assert.equal(line({ status: { ...status, next, reading: true } })[1], "Reading your whole Drive", "Drive was not asked for changes");
+  assert.equal(line({ status: { ...status, next: null, reading: true } })[1], "Everything is up to date", "the read ended while we asked");
   assert.equal(line({ status: { live: null, next } })[1], "Not finished yet");
   assert.equal(line({ state: "reading", status: { ...status, next: { files: 1, phase: "files" } } }, true)[1], "Reading your whole Drive");
 }
