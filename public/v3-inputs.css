@@ -23,7 +23,7 @@
   background-color: transparent;
   color: var(--color-text);
   cursor: pointer;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-search-field.is-collapsed:hover:not(:disabled),
@@ -295,7 +295,7 @@
   font: 500 15px/20px var(--font-sans);
   letter-spacing: -0.12px;
   cursor: pointer;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), scale var(--dur-release) var(--ease-press);
 }
 
 .c-copy-link__btn .ico3 {

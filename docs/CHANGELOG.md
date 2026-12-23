@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-23 — Everything that is pressed, opened or closed moves
+
+Only dialogs, menus and the album's tools moved. Now one layer, `v3-motion.css`, covers the whole site. All of it is off with reduced motion.
+
+- **Pressing:** every button, link button, card, tab and row gives way under the finger and comes back with a small bounce. Components name `scale` in their own `transition` list, because a shared rule would replace their colour transitions. Photo tiles are left out: the library measures their place. New tokens: `--dur-release` and `--ease-press`.
+- **States:** the thumb of a switch stretches towards where it goes, hearts spring back, the line under a tab grows, and what folds opens to its own height.
+- **Coming and going:** the viewer's Info and Tools panels, the slideshow, toasts, the bars for what is selected, and the library's sheets on a phone. What leaves goes through `leave()` in `motion-v3.js`: it is out of reach at once and gone after the fade.
+- **From view to view:** a view fades or steps in only when you go there. Drive's answer, Refresh and scrolling never start a movement.
+
 ## 2026-12-23 — The nightly read of Drive finishes in one night
 
 - The nightly read had a fifth of `INDEX_CHUNK` as its limit, which is 40 pages. A Drive of 76,000 files has about 180, and Drive forgets where a list stopped after some hours, so the read would have started over each night. On the paid plan it now reads until it is done, for at most 13 minutes; that Drive takes 9.5. Somebody else writing the state meanwhile does not end it any more.

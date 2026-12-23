@@ -7,7 +7,16 @@ const spring = (name) => {
   return curve && CSS.supports("transition-timing-function", curve) ? curve : EASE;
 };
 
-export const play = (el, frames, options) => (still() || !el?.animate ? null : el.animate(frames, { duration: 220, easing: EASE, ...options }));
+export const play = (el, frames, options) => (!el?.animate || still() ? null : el.animate(frames, { duration: 220, easing: EASE, ...options }));
+
+// Takes something off the page after it has faded. It is out of reach at once, and gone at once when there is no motion.
+export function leave(el, to = { opacity: 0, scale: 0.96 }) {
+  const out = play(el, [{}, to], { duration: 150, easing: "ease-in", fill: "forwards" });
+  if (!out) return el.remove();
+  el.inert = true;
+  out.finished.catch(() => {}).then(() => el.remove());
+}
+export const aside = () => (matchMedia("(max-width: 640px)").matches ? { translate: "0 60%", opacity: 0 } : { translate: "24px 0", opacity: 0 });
 
 // Rows that appear together come one after the other; from the eleventh on they are just there.
 let burst = 0;

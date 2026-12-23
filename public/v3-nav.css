@@ -46,7 +46,8 @@
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-shared),
     color var(--dur-fast) var(--ease-shared),
-    opacity var(--dur-fast) var(--ease-shared);
+    opacity var(--dur-fast) var(--ease-shared),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-breadcrumb button {
@@ -206,7 +207,8 @@
   text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-shared),
     color var(--dur-fast) var(--ease-shared),
-    opacity var(--dur-fast) var(--ease-shared);
+    opacity var(--dur-fast) var(--ease-shared),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-library-rail .c-rail-link .ico3,
@@ -316,7 +318,8 @@
   text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-shared),
     color var(--dur-fast) var(--ease-shared),
-    opacity var(--dur-fast) var(--ease-shared);
+    opacity var(--dur-fast) var(--ease-shared),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-library-rail .c-rail-sublink .ico3 {
@@ -479,7 +482,8 @@
   flex: none;
   transition: background-color var(--dur-fast) var(--ease-shared),
     color var(--dur-fast) var(--ease-shared),
-    opacity var(--dur-fast) var(--ease-shared);
+    opacity var(--dur-fast) var(--ease-shared),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-rail-logout .ico3 {
@@ -551,7 +555,8 @@
   text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-shared),
     color var(--dur-fast) var(--ease-shared),
-    opacity var(--dur-fast) var(--ease-shared);
+    opacity var(--dur-fast) var(--ease-shared),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-library-tab-bar a {

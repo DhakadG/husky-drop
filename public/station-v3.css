@@ -92,8 +92,7 @@
 .st3 ::selection { background: #14120c; color: #ffcb05; }
 .st3 .c-button { font-weight: 600; font-size: 16px; }
 .st3 .c-button:not(.is-s) { min-height: 48px; padding-inline: 20px; }
-.st3 .c-button:active:not(:disabled) { transform: scale(.98); }
-.st3 .c-button { transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform 140ms cubic-bezier(.23, 1, .32, 1); }
+.st3 .c-button { transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), scale var(--dur-release) var(--ease-press); }
 
 .st-name { margin: 0; font-family: var(--font-sans); font-weight: 700; font-stretch: 112%; letter-spacing: -.025em; line-height: .98; text-wrap: balance; }
 .st-photo { display: block; width: 100%; height: 100%; object-fit: cover; }

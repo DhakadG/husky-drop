@@ -244,7 +244,8 @@
     color var(--dur-fast),
     border-color var(--dur-fast),
     opacity var(--dur-fast),
-    box-shadow var(--dur-fast);
+    box-shadow var(--dur-fast),
+    scale var(--dur-release) var(--ease-press);
 }
 
 .c-folder-card:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading),
