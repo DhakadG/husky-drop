@@ -132,10 +132,10 @@ The library did not ask for those copies. It gets the same list now.
 | W-208 | Admin: QR modal | done | Copy, Open, Send (where the device has a share menu), PNG, SVG and the poster. | P1 |
 | W-212 | Drops: list of drop link cards | done | Closing date, password, sign-in, opens, upload visits and limits under the name. Files at once, part size and folder per guest are in the drop's Settings. No Refresh button on purpose: the list reloads by itself. | P1 |
 | W-220 | Drops: expire now | missing | Was a wish. No expire-now action; date input minimum is today. | wish |
-| W-221 | New drop link: basics step | partly | Folder picker only: typed/pasted folder ID lost; URL not auto-copied. | P1 |
-| W-223 | New drop link: success card | partly | Lost "Share this drop's folder" and "Create another"; copy, QR, open drop, gallery link kept. | P2 |
-| W-224 | New drop link: 'Share this drop's folder' | missing | Searched admin-create-v3.js, admin-drop-v3.js for prefilled new share from a drop; none. | P1 |
-| W-225 | Drive folder picker dialog | partly | Lost recent-folder chips, per-row Select/Add, Parent button, adding several folders per opening. | P1 |
+| W-221 | New drop link: basics step | done | Paste a link or ID in the picker. The new link is copied when the drop is made, where the browser allows it. | P1 |
+| W-223 | New drop link: success card | done | Share this folder, and Create another. | P2 |
+| W-224 | New drop link: 'Share this drop's folder' | done | On the page of a new drop and in every drop's menu. Opens New share with the title and folder filled in. | P1 |
+| W-225 | Drive folder picker dialog | done | Folders used lately, Choose or Add on every row, Up, and several folders in one opening for a share. | P1 |
 | W-226 | Drops: remove the empty Drive folder of a deleted drop | missing | Was a wish. Delete never offers to trash the folder. | wish |
 | W-227 | Drop detail: header, chips and actions | done | Opens and upload visits have a tile, and every limit that is set has a bar. | P1 |
 | W-228 | Drop detail: upload history (who uploaded what) | done | Oldest first is back. "By uploader" is how the list is grouped now. | P2 |
@@ -145,8 +145,8 @@ The library did not ask for those copies. It gets the same list now.
 | W-237 | Shares card: recent viewers and 'View activity →' | done | "View activity" in the menu of a drop or share opens Activity for that link only. | P2 |
 | W-238 | Shares card: Copy / QR / Share | done | "Send link" in the menu and the QR window, where the device has a share menu. | P2 |
 | W-244 | Shares header: 'Clear orphaned media' | partly | Jobs "Old previews" now confirms first; live checked count and "of m" total gone. | P2 |
-| W-245 | New share link: create form | partly | Paste-folder-IDs lost (see 246); closes defaults never (was 14 days); no auto-copy or auto-QR. | P2 |
-| W-246 | New share link: pasted folder IDs ignored | missing | Searched share form and admin-folders-v3.js: no paste-ID/URL field, picker only. | P1 |
+| W-245 | New share link: create form | done | Folders can be pasted and the link is copied. No closing date by default on purpose: a gallery is meant to stay. The QR code is one press away instead of opening by itself. | P2 |
+| W-246 | New share link: pasted folder IDs ignored | done | The picker takes a pasted link or ID, and says so when it is a file, gone, or My Drive itself. | P1 |
 | W-251 | Live: metrics strip | works | Speed of all uploads together and files left, above the rows. | done |
 | W-252 | Live: nav badge | works | The nav shows how many people are sending. | done |
 | W-253 | Live: session cards | works | Percentage (in place of the ring), speed of the last minute, a bar per file, how many wait, links to the drop and its folder. | done |

@@ -42,7 +42,7 @@ export async function browseAdminDriveFolders(env, url) {
   try {
     return json(await driveBrowseFolders(env, parent));
   } catch (err) {
-    return json({ error: err.message }, 502);
+    return json({ error: err.message }, err.status || 502);
   }
 }
 
@@ -479,7 +479,7 @@ export async function linkFolder(env, slug) {
       return json({ error: "Drive folder is not ready yet: " + err.message }, 503);
     }
   }
-  return json({ folderId: link.folderId, folderName: link.folderName || link.label });
+  return json({ folderId: link.folderId, folderName: link.folderName || link.label, label: link.label });
 }
 
 // Trash one delivered file: Drive trash (recoverable), drop it from the

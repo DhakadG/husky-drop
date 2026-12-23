@@ -19,6 +19,9 @@ export function copyBox(url) {
   return h("div", "c-copy-link", i3("link"), h("span", "c-copy-link__url t-body-small", url.replace(/^https?:\/\//, "")), button);
 }
 
+// New share, with the folder of this drop filled in.
+export const shareOf = (slug) => `/admin/create/share?ui=3#drop:${encodeURIComponent(slug)}`;
+
 // The small facts under a name in a list.
 export const noteLine = (notes) => h("span", "a3-notes t-caption", ...notes.map(([icon, text]) => h("span", `a3-note${icon === "alert" ? " is-bad" : ""}`, i3(icon), text)));
 
@@ -169,6 +172,7 @@ export const linkItems = (link, act, extra = {}) => [
   canShare() && ["share", "Send link", () => systemShare(link, act.kind)],
   ["qr", "Show QR code", () => showQr(link, act.kind)],
   link.folderId && ["drive", "Open in Drive", `https://drive.google.com/drive/folders/${encodeURIComponent(link.folderId)}`],
+  act.kind === DROP && ["images", "Share this folder", shareOf(link.slug)],
   ["activity", "View activity", `/admin/people?ui=3#${act.kind.word}:${encodeURIComponent(link.slug)}`],
   ...(extra.middle || []),
   !link.archived && link.state !== "expired" && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),
