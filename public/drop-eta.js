@@ -32,3 +32,8 @@ export function smoothEta(shown, est, dt) {
   const ticked = Math.max(0, shown - dt);
   return ticked + (est - ticked) * Math.min(1, dt / 8);
 }
+
+// Only what is still going to be sent: skipped, canceled and failed files
+// would make the clock promise too late a time.
+const GOING = new Set(["queued", "checking", "uploading"]);
+export const bytesLeft = (queue) => queue.reduce((n, it) => (GOING.has(it.state) ? n + Math.max(0, it.file.size - it.sent) : n), 0);

@@ -60,18 +60,18 @@ export function renderUploadV3() {
 
 // The upload stops or goes on. The time between a receipt and the next retry is
 // not sending time.
-let settledAt = 0;
+let spent = 0;
 function settle(kind) {
   const was = document.body.dataset.receipt;
   if (kind && was !== kind) sound(kind === "all" ? "done" : "error", true);
   if (kind && !was) {
-    settledAt = Date.now();
+    spent = Date.now() - st.startedAt;
     st.logFilter = "all";
   }
-  if (!kind && was && st.startedAt < settledAt) st.startedAt += Date.now() - settledAt;
+  if (!kind && was) st.startedAt = Date.now() - spent; // also after "Send more files": the receipt adds up every batch
   document.body.dataset.receipt = kind;
 }
-export const tookV3 = () => minutes((settledAt - st.startedAt) / 1000);
+export const tookV3 = () => minutes(spent / 1000);
 
 const sum = (items, of) => items.reduce((n, it) => n + of(it), 0);
 

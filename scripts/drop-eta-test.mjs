@@ -1,7 +1,7 @@
 // The scoreboard clock: many small files must be timed by completions, big
 // files by bytes, and the shown value must not jump around.
 import assert from "node:assert/strict";
-import { sampleEta, smoothEta } from "../public/drop-eta.js";
+import { bytesLeft, sampleEta, smoothEta } from "../public/drop-eta.js";
 
 // 2,000 screenshots of 180 KB at 4 files/s: bytes alone (with 12 lanes
 // streaming fast) say minutes too few; completions say ~8 min.
@@ -26,6 +26,7 @@ import { sampleEta, smoothEta } from "../public/drop-eta.js";
 
 // Too little history, or nothing moving: no guess.
 assert.equal(sampleEta([], { t: 0, sent: 0, files: 0 }, { bytes: 1, files: 1 }), null);
+assert.equal(bytesLeft([["queued", 0], ["uploading", 4], ["checking", 0], ["skipped", 0], ["canceled", 3], ["error", 0], ["done", 10]].map(([state, sent]) => ({ state, sent, file: { size: 10 } }))), 26, "only files that will still be sent count");
 {
   const win = [];
   for (let t = 0; t <= 5; t++) sampleEta(win, { t: t * 1000, sent: 0, files: 0 }, { bytes: 10, files: 1 });
