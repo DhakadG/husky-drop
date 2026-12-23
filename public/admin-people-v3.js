@@ -87,8 +87,8 @@ function who(name, key, sure, { warn, sub = "", blocked }) {
   const photo = face(sure ? name : "", key?.startsWith("email:") ? key.slice(6) : "", `is-32${warn ? " is-warn" : ""}`);
   const label = h(key ? "a" : "span", "a3-name t-label", name);
   if (key) Object.assign(label, { href: `${personPath(key)}?ui=3` });
-  const under = h("small", "p3-facts t-caption", ...(blocked ? [h("b", "", "Blocked"), sub && " · "] : []), sub);
-  return h("td", "p3-who", h("span", "a3-with-tile", photo, sub || blocked ? h("span", "a3-names", label, under) : label));
+  const named = blocked ? h("span", "p3-named", label, h("span", "p3-tag t-caption", i3("ban"), "Blocked")) : label;
+  return h("td", "p3-who", h("span", "a3-with-tile", photo, sub || blocked ? h("span", "a3-names", named, h("small", "p3-facts t-caption", sub)) : label));
 }
 
 function where(row, label) {

@@ -17,11 +17,11 @@
 .m3-live-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-16); font-variant-numeric: tabular-nums; }
 .m3-live-head > span { flex: 1; color: var(--color-text-2); text-align: right; }
 .m3-live > .j3-bar { width: 100%; height: 6px; border-radius: 3px; }
-.m3-now { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-12) var(--space-24); margin: 0; padding: 0; list-style: none; }
+.m3-now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-12) var(--space-24); margin: 0; padding: 0; list-style: none; }
 .m3-now:empty { display: none; }
 .m3-now li { display: flex; gap: var(--space-12); min-width: 0; }
 .m3-now .ico3 { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--color-text-2); }
-.m3-now div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.m3-now div { display: grid; flex: 1; grid-template-rows: auto 1fr auto; gap: 2px; min-width: 0; }
 .m3-now .t-caption { color: var(--color-text-2); }
 .m3-now .j3-bar { width: 100%; margin-top: 2px; }
 .m3-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -96,7 +96,10 @@ export function blockTargets(key, emails, { sessions = [], events = [] }) {
 // Under a guest's name: what they did in 90 days, on what and from where.
 const some = (n, word) => n > 0 && plural(n, word);
 export const facts = (p) => [some(p.dropOpens + p.shareOpens, "open"), p.uploads > 0 && `${plural(p.uploads, "file")} sent`, p.looked > 0 && `${plural(p.looked, "file")} viewed`, some(p.downloads, "download"), some(p.errors, "error"), some(p.devices?.length, "device"), p.places?.[0]].filter(Boolean).join(" · ");
-export const isBlocked = (p, bans) => (bans || []).some((b) => [...p.emails, ...(p.devices || []).map((d) => d.id)].includes(b.value));
+export const isBlocked = (p, bans) => {
+  const mine = [p.key.replace(/^\w+:/, ""), ...p.emails, ...(p.devices || []).map((d) => d.id)].map((id) => id.toLowerCase());
+  return (bans || []).some((b) => mine.includes(b.value.toLowerCase()));
+};
 
 export const covers = (emails, devices) => [devices && plural(devices, "device"), emails && (emails === 1 ? "email" : `${emails} emails`)].filter(Boolean).join(" · ");
 

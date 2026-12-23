@@ -45,10 +45,11 @@ const sessions = [
 
 let bans = [
   { kind: "email", value: "k.s@example.com", reason: "Asked by Sana", at: back(DAY * 24), who: null },
+  { kind: "device", value: "d-unknown", reason: "", at: back(50), who: "Unknown · Mumbai" },
   { kind: "device", value: "d-spam", reason: "Uploaded spam to Wedding album", at: back(DAY * 20), who: "Unknown · Delhi" },
   { kind: "fp", value: "FpSpam", reason: "Uploaded spam to Wedding album", at: back(DAY * 20), who: "Unknown · Delhi" },
 ];
-bans[2].at = bans[1].at;
+bans[3].at = bans[2].at;
 
 function ownBans(method, body) {
   if (method === "GET") return { bans };

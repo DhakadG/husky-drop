@@ -147,7 +147,7 @@ assert.equal(totals(pick(twice, {})).files, 9, "two uploads that end together bo
 assert.deepEqual([pick(twice, { q: "sent 5 files" }).length, pick(twice, { q: "sent 3 files" }).length], [2, 0], "the number on the line is found");
 const busyGuest = person({ dropOpens: 1, shareOpens: 2, uploads: 1, looked: 25, downloads: 0, errors: 0, devices: [{ id: "d1" }], emails: ["a@x.com"], places: ["Pune, IN"] });
 assert.equal(facts(busyGuest), "3 opens · 1 file sent · 25 files viewed · 1 device · Pune, IN");
-assert.deepEqual([isBlocked(busyGuest, [{ kind: "device", value: "d1" }]), isBlocked(busyGuest, [{ kind: "email", value: "b@x.com" }]), isBlocked(busyGuest, null)], [true, false, false]);
+assert.deepEqual([isBlocked(busyGuest, [{ kind: "device", value: "d1" }]), isBlocked(person({ key: "device:d9" }), [{ kind: "device", value: "d9" }]), isBlocked(busyGuest, [{ kind: "email", value: "b@x.com" }]), isBlocked(busyGuest, null)], [true, true, false, false]);
 const laptop = device({ os: "Windows", loc: "Pune, IN", visits: 3, slug: "t", meta: { osVersion: "11", browser: "Chrome", vpn: true, cores: 8, mem: 16 } }, new Map([["share:t", "Trip"]]));
 assert.deepEqual([laptop.title, laptop.browser, laptop.risks, laptop.facts.map((f) => f[2])], ["Windows 11", "Chrome", ["VPN"], ["Pune, IN", "8 cores · 16 GB", "Trip"]]);
 assert.deepEqual([device({}).title, device({}).facts], ["A device", []]);

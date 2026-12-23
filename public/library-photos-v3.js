@@ -147,6 +147,16 @@ function focused(box) {
   return () => [...box.querySelectorAll(at.localName)].find(same)?.focus({ preventScroll: true });
 }
 
+// The way back to the folder, above the title. Written once: the page is drawn again during a job.
+function up(id, name) {
+  const nav = $("crumbs");
+  nav.hidden = !id;
+  if (!id || (nav.dataset.up === id && nav.textContent === name)) return;
+  nav.dataset.up = id;
+  nav.classList.add("is-mobile");
+  nav.replaceChildren(h("ol", "", h("li", "", go(address(id), "", i3("arrow-left"), h("span", "", name)))));
+}
+
 function drawFolder(view) {
   const data = index.sure;
   if (view.of !== data) Object.assign(view, { of: data, sorted: sortOut(data, view.group) });
@@ -159,9 +169,10 @@ function drawFolder(view) {
   const used = list.filter((a) => a.files.some((f) => !view.pick.off.has(f.id))).length;
   const name = data.byId.get(view.group)?.name || "This folder";
   $("sum").textContent = `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))} at most · ${count(used, "album")}`;
-  const parts = [go(address(view.group), "c-button is-ghost is-s", i3("arrow-left"), name)];
+  const parts = [];
+  up(view.group, name);
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
-  else parts.push(ways(view), ...warnings(goes), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: a.files.filter((f) => !view.pick.off.has(f.id)) })).filter((a) => a.files.length), list.some((a) => over(view, a))), ...runs(3));
+  else parts.push(h("div", "b3-send-top", ways(view), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: a.files.filter((f) => !view.pick.off.has(f.id)) })).filter((a) => a.files.length), list.some((a) => over(view, a)))), ...warnings(goes), ...runs(3));
   const unsure = maybes(files);
   if (unsure.length) parts.push(section("Maybe not these", "They go too, unless you leave them out.", ...unsure.map((m) => maybe(view, m))));
   parts.push(...list.map((a) => album(view, a)));
@@ -174,6 +185,7 @@ function drawFolder(view) {
 }
 
 function drawChoice() {
+  up("");
   const top = index.sure.folders.filter((f) => f.names.length === 1).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   $("sum").textContent = "Choose a folder. You see what would go, and leave out what you don’t want, before anything is sent.";
   $("dupes").replaceChildren(...runs(), section("Your folders", "For a subfolder, open it under Folders and press To Google Photos.", ...top.map((f) => row("folder", f.name, f.line, go(`${address("photos")}?group=${f.id}`, "c-button is-secondary is-s", "Look")))));
