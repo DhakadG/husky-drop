@@ -150,6 +150,7 @@ assert.equal((await start([{ ids: ["a"], model: "Y" }])).status, 409);
 const all = stored("library/photos/jobs.json");
 shelf.set("library/photos/jobs.json", { text: JSON.stringify({ ...all, dates: all.dates.map((j) => ({ ...j, movedAt: j.movedAt - 3600_000 })) }), etag: "old" });
 assert.equal((await last()).status, "stopped", "a runner that never came does not lock the page");
+assert.equal((await api(`/api/admin/photos/dates/${id}/next`)).status, 409, "and one that comes too late writes nothing");
 shelf.set("library/photos/jobs.json", { text: JSON.stringify(all), etag: "new" });
 await put(next.file.md5);
 assert.deepEqual([(await last()).failed, drive.get("moving").bytes.toString()], [{ changed: 1 }, "two"]);
