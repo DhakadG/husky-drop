@@ -37,7 +37,11 @@ async function one(x, { place, file, set, fail }) {
   } catch (error) {
     return call(x, "fail", post({ place, why: error.code || "write" }));
   }
-  return call(x, `file?${new URLSearchParams({ place, from: file.md5, to: md5(made) })}`, { method: "PUT", headers: { "content-type": file.mime }, body: made });
+  const put = call(x, `file?${new URLSearchParams({ place, from: file.md5, to: md5(made) })}`, { method: "PUT", headers: { "content-type": file.mime }, body: made });
+  return put.catch((error) => {
+    if (error.code !== "version") throw error;
+    return call(x, "fail", post({ place, why: error.code })); // Drive keeps no old version of this one, so it stays as it is
+  });
 }
 
 async function run(x, n = 0) {

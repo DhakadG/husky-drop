@@ -39,7 +39,7 @@ async function patch(url, init) {
   const f = drive.get(id);
   if (revision) {
     assert.deepEqual([revision, JSON.parse(init.body)], [f.revision, { keepForever: true }]);
-    if (once("no version")) return answer({}, 403);
+    if (once("no version") || trip === "never a version") return answer({}, 403);
     log.push(`keep ${id}`);
     return answer({});
   }
@@ -119,6 +119,12 @@ trip = "no version";
 log.length = 0;
 job = await done([{ ids: ["pinned"], taken }]);
 assert.deepEqual([job.done, log], [1, ["keep pinned", "write pinned"]], "without a kept version nothing is written");
+photo("bare", "bare");
+trip = "never a version";
+job = await done([{ ids: ["bare"], taken }, { ids: ["lost"], model: "X2" }]);
+trip = "";
+assert.deepEqual([job.status, job.failed.version, job.fails[0], drive.get("bare").bytes.toString()], ["done", 2, ["bare", "version"], "bare"], "one that cannot be kept does not stop the others");
+assert.equal(revOf(Buffer.from("bare")) in stored("library/video-dates.json").local, false, "after a failed write the library does not claim a date");
 photo("png", "png", { mimeType: "image/webp" });
 photo("only", "only", { capabilities: { canEdit: false } });
 photo("bin", "bin", { trashed: true });

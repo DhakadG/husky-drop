@@ -75,7 +75,7 @@ looked at between batches only, so 20 of them have to fit into the last half hou
   never replaced. For each photo the runner compares the picture's data before and after,
   and writes nothing when it differs. `photo-date-proof.yml` proves this for JPEG, PNG,
   TIFF and HEIC on every pull request that changes the writer.
-- **Not written:** other kinds of files, photos over 60 MB, and photos with parts after the
+- **Not written:** other kinds of files, photos over 40 MB, and photos with parts after the
   picture (HDR gain maps, motion photos). Videos too: their dates are only read.
 - **Only the owner's files,** asked of Drive live (`ownedByMe` and `canEdit`). For a file of
   somebody else the date goes into the copy that is sent to Google Photos

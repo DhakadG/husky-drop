@@ -20,7 +20,7 @@ import { cleanText, json } from "./util.js";
 const FIELDS = "id,size,mimeType,md5Checksum,headRevisionId,modifiedTime,trashed,ownedByMe,capabilities(canEdit)";
 const EDITS_MAX = 500;
 const COPIES_MAX = 50;
-const BYTES_MAX = 60 * 1024 * 1024;
+const BYTES_MAX = 40 * 1024 * 1024; // held twice while it goes to Drive, and a Worker has 128 MB
 const KEEP = 10;
 const FAILS_KEPT = 100;
 const MD5 = /^[a-f0-9]{32}$/;
@@ -101,11 +101,12 @@ async function nextDate(env, id) {
   return json({ status: "running", place: now.job.at, ...(why ? { fail: why } : { file: { id: f.id, md5: f.md5Checksum, mime: f.mimeType }, set }) });
 }
 
-const moveOn = (env, id, place, { why, kept } = {}) => change(env, id, (j) => {
+// `file` is in `fails` for the owner's page; the list is not public.
+const moveOn = (env, id, place, { why, file, kept } = {}) => change(env, id, (j) => {
   if (j.at !== place || j.status !== "running") return false;
   if (why) {
     j.failed[why] = (j.failed[why] || 0) + 1;
-    j.fails = [...j.fails, why].slice(-FAILS_KEPT);
+    j.fails = [...j.fails, [file, why]].slice(-FAILS_KEPT);
   } else j[kept ? "kept" : "done"] += 1;
   j.at += 1;
   if (j.at >= j.total) Object.assign(j, { status: "done", finishedAt: Date.now() });
@@ -132,13 +133,14 @@ async function write(env, id, f, bytes, md5) {
 // in between, the photo would otherwise go to Google Photos a second time.
 async function tellFirst(env, copies, { from, to, bytes, set }) {
   const old = copies.find((f) => f.md5Checksum === from);
-  if (!old) return; // an earlier try did all of it
+  if (!old) return null; // an earlier try did all of it
   const key = (md5, size) => `${md5}-${size}`;
   const rev = (md5, size) => `${mediaRev({ md5Checksum: md5 })}-${size}`;
   await sameItem(env, key(from, old.size), key(to, bytes));
   await moveApart(env, rev(from, old.size), rev(to, bytes));
-  if (set.taken) await setDate(env, [rev(from, old.size), rev(to, bytes)], takenAt(set.taken));
+  if (set.taken) await setDate(env, [rev(to, bytes)], takenAt(set.taken));
   if (!copies.every(canWrite)) await updateJson(env, SET, {}, (all) => ({ ...all, [key(from, old.size)]: set }), 8);
+  return rev(from, old.size);
 }
 
 // The photo with its date inside, from the runner: ?place=<n>&from=<checksum before>&to=<checksum now>
@@ -153,18 +155,22 @@ async function putDate(request, env, id) {
   if (!bytes.byteLength || bytes.byteLength > BYTES_MAX * 1.1) return json({ error: "empty or too large" }, 413);
   const { ids, ...set } = now.edit;
   const copies = (await copiesNow(env, ids)).filter((f) => [from, to].includes(f.md5Checksum));
-  if (!copies.length) return answer(env, id, place, { why: "changed" });
-  await tellFirst(env, copies, { from, to, bytes: bytes.byteLength, set });
+  if (!copies.length) return answer(env, id, place, { why: "changed", file: ids[0] });
+  const before = await tellFirst(env, copies, { from, to, bytes: bytes.byteLength, set });
   const mine = copies.filter(canWrite);
   // One after the other: each holds the whole photo in memory.
-  await mine.filter((f) => f.md5Checksum === from).reduce((before, f) => before.then(() => write(env, id, f, bytes, to)), Promise.resolve());
+  await mine.filter((f) => f.md5Checksum === from).reduce((last, f) => last.then(() => write(env, id, f, bytes, to)), Promise.resolve());
+  // The list of the library still has the photo as it was. Not earlier: after a failed write it has no date.
+  if (before && set.taken) await setDate(env, [before], takenAt(set.taken));
   return answer(env, id, place, { kept: !mine.length });
 }
 
 async function noDate(request, env, id) {
   const { place, why } = await request.json().catch(() => ({}));
   if (!Number.isInteger(place)) return json({ error: "which photo?" }, 400);
-  return answer(env, id, place, { why: CODE.test(why || "") ? why : "write" });
+  const now = await running(env, id);
+  if (!now?.edit) return stopped();
+  return answer(env, id, place, { why: CODE.test(why || "") ? why : "write", file: now.edit.ids[0] });
 }
 
 async function endDates(request, env, id) {
