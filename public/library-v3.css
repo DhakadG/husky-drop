@@ -184,8 +184,9 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-to-find { display: inline-flex; }
   #filters { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
   /* The search page: the box takes the bar, and the list lies on the page. */
-  [data-at="search"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #filters, #view), [data-at="found"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #view) { display: none; }
-  :is([data-at="search"], [data-at="found"]) .b3-find { display: flex; flex: 1; }
+  [data-at="search"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #filters, #view, #refresh), [data-at="found"] .b3-bar :is(.d3-brand, .b3-gap, .b3-to-find, #view, #refresh) { display: none; }
+  :is([data-at="search"], [data-at="found"]) .b3-find { display: flex; flex: 1; min-width: 0; }
+  .b3-bar > :is(button, a) { flex: none; }
   :is([data-at="search"], [data-at="found"]) .b3-cancel { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); text-decoration: none; }
   .b3-hits { position: fixed; inset: 60px 0 calc(64px + env(safe-area-inset-bottom)); max-height: none; padding: var(--space-8); border: 0; border-radius: 0; background: var(--color-bg); box-shadow: none; }
   [data-at="search"] .b3-main > :not(.b3-bar) { display: none; }
