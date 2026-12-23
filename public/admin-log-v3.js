@@ -22,20 +22,20 @@ let asked = 0;
 const READ_KEY = "hd_log_read";
 const MOST_READ = 800;
 let errors = []; // the newest ones, whatever the filter shows
-let readIds = new Set();
-try {
-  readIds = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-} catch {
-  // nothing was kept, or the browser keeps nothing
-}
+// A browser that blocks storage forgets the marks when the page closes.
+const stored = (fn) => {
+  try {
+    return fn(localStorage);
+  } catch (error) {
+    console.warn("read marks not kept", error.message);
+    return null;
+  }
+};
+let readIds = new Set(stored((box) => JSON.parse(box.getItem(READ_KEY))));
 
 function markRead(ids) {
   readIds = new Set([...readIds, ...ids].slice(-MOST_READ));
-  try {
-    localStorage.setItem(READ_KEY, JSON.stringify([...readIds]));
-  } catch {
-    // read until the page closes
-  }
+  stored((box) => box.setItem(READ_KEY, JSON.stringify([...readIds])));
 }
 export const unread = () => unreadOf(errors, readIds, Date.now());
 export async function loadAlerts() {
