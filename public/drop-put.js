@@ -29,7 +29,7 @@ function kept(item, xhr, unsaid) {
   return item.file.size;
 }
 function refused({ status }) {
-  return Object.assign(new Error(`upload HTTP ${status}`), { limited: status === 403 || status === 429, dead: [400, 404, 410].includes(status) });
+  return Object.assign(new Error(`upload HTTP ${status}`), { answered: true, limited: status === 403 || status === 429, dead: [400, 404, 410].includes(status) });
 }
 
 export function putChunk(item, offset) {
@@ -91,7 +91,7 @@ export function probeOffset(item) {
       if (has >= 0) return resolve(has);
       reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
     };
-    xhr.timeout = STALL_MS;
+    xhr.timeout = 8000; // a few bytes: on a link that works the answer is there at once
     xhr.ontimeout = () => reject(new Error("probe timeout"));
     xhr.onerror = () => reject(new Error("probe network"));
     xhr.send();

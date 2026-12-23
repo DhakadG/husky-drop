@@ -69,6 +69,7 @@ export class Speed {
 
   // A step has to bring a fifth of what it adds in lanes, else it is noise or a full link.
   judge(now) {
+    if (!now) return this.restart(""); // a dead link says nothing about lanes
     const { before } = this;
     if (before && now < before.score * (1 + 0.2 * (this.lanes / before.lanes - 1))) {
       Object.assign(this, before);

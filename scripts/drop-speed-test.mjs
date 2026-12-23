@@ -46,16 +46,17 @@ function part({ cap, lane, trip }, lanes, want, piece, size) {
 // `seen`: MB of each second. `fixed`: that many lanes, without the engine.
 function run({ link, size, secs, fixed = 0, limitedAt = -1 }) {
   const engine = new Speed(LIMITS);
-  const [lanes, seen, words] = [[], [], []];
+  const [lanes, seen, words, used] = [[], [], [], []];
   for (let s = 0; s < secs; s++) {
     const parts = Array.from({ length: STEPS }, () => part(link(s), lanes, fixed || engine.lanes, engine.piece(), size));
     const [bytes, files] = [0, 1].map((k) => parts.reduce((n, x) => n + x[k], 0));
     seen.push(bytes / MB);
     const word = engine.tick({ t: (s + 1) * 1000, bytes, files, running: lanes.length, waiting: 99, limited: s === limitedAt });
+    used.push(engine.lanes);
     if (word) words.push([s, word]);
     if (word === "slower" && !fixed) lanes.splice(engine.lanes); // the queue stops the lanes that are too many
   }
-  return { seen, words, lanes: engine.lanes };
+  return { seen, words, used, lanes: engine.lanes };
 }
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const best = (link, size, from, to) => Math.max(...Array.from({ length: 12 }, (_, i) => mean(run({ link, size, secs: to, fixed: i + 1 }).seen.slice(from, to))));
@@ -82,6 +83,12 @@ const trip = run({ size: 40 * MB, secs: 200, link: (s) => (s < 60 ? wifi : s < 1
 assert.ok(trip.words.some(([s, w]) => w === "slower" && s < 70), "the slower link is seen within ten seconds");
 assert.ok(mean(trip.seen.slice(80, 120)) >= 1.5 * 0.85, "it settles on the slower link");
 assert.ok(mean(trip.seen.slice(150, 200)) >= best(() => wifi, 40 * MB, 20, 70) * 0.9, "and is at full speed 20 seconds after the good one is back");
+
+// The good link fades out without a word, and a weak one takes over later.
+const faded = run({ size: 40 * MB, secs: 160, link: (s) => (s < 40 ? wifi : s < 80 ? none : cell) });
+assert.ok(Math.max(...faded.used.slice(55, 80)) <= 4, "a silent link gets no more lanes");
+const weak = run({ size: 40 * MB, secs: 80, link: () => cell });
+assert.ok(faded.lanes < LIMITS.max && mean(faded.seen.slice(100)) >= mean(weak.seen.slice(20)) * 0.9, "and then it is as fast as a start on the weak one");
 
 // Drive says "too many": half the lanes, and no new try for a while.
 const told = run({ size: 40 * MB, secs: 50, link: () => wifi, limitedAt: 40 });

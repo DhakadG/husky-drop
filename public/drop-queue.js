@@ -206,6 +206,15 @@ function isFree(item, err) {
   return true;
 }
 
+// Nothing moved for any file since this one failed last: the link is dead, not the file. For some
+// 15 minutes that costs no retry either, since a phone does not always say that it is offline.
+function isSilent(item, err) {
+  if (err.answered || err.status) return false;
+  item.quiet = st.moved === item.quietAt ? (item.quiet || 0) + 1 : 0;
+  item.quietAt = st.moved;
+  return item.quiet > 0 && item.quiet < 80;
+}
+
 // A file whose chunk or session failed waits out its backoff in the queue,
 // not in its lane: a file that keeps failing must never hold a lane the rest
 // of the queue could use (it once held both of the two lanes left after the
@@ -324,6 +333,12 @@ async function uploadFile(item) {
   } catch (err) {
     if (item.canceled) return;
     if (err.chunk && isFree(item, err)) return requeue(item, true);
+    if (err.chunk && isSilent(item, err)) {
+      requeue(item, true);
+      item.stat = "waiting for the network";
+      item.retryAt = Date.now() + 3000;
+      return;
+    }
     if (err.status !== 413 && isTransient(err) && ++item.retries <= MAX_RETRIES) return park(item, err);
     if (err.status === 413) {
       st.queuePaused = true;
