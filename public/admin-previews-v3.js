@@ -1,7 +1,7 @@
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { ago } from "./admin-people-data-v3.js";
-import { MOST, albums, failedRows, lead, liveView, runs, started, totals } from "./admin-previews-data-v3.js";
+import { MOST, albums, failedRows, howMany, lead, liveView, runs, started, totals } from "./admin-previews-data-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // System, Video previews (/admin/previews): which videos have a small copy for guests, and the button to make the rest.
@@ -82,8 +82,8 @@ function button(cls, icon, text, run, label = text) {
 async function startRun(body, forget) {
   try {
     if (forget) await api("/api/admin/previews/retry", "POST", forget);
-    // Without a number the server makes 40.
-    const { ok, text } = started(await api(RUN, "POST", { limit: Math.max(seen.data?.totals.videos || 0, 40), ...body }));
+    // Without a number the server makes 40. It fills a run up with whatever waits, so the number is what was asked for.
+    const { ok, text } = started(await api(RUN, "POST", { limit: howMany(body, seen), ...body }));
     toast(text, ok ? {} : { kind: "error" });
     return ok;
   } catch (error) {
@@ -235,7 +235,7 @@ $("previews-retry").addEventListener("click", () => loadPreviews());
 $("previews-fresh").addEventListener("click", () => readDrive(true));
 $("previews-all").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;
-  await startRun({ retryFailed: true });
+  await startRun({ retryFailed: true, fileIds: failedRows(seen.data.failed).map((f) => f.id) });
   $("previews-all").disabled = false;
 });
 $("previews-go").addEventListener("click", runPicked);

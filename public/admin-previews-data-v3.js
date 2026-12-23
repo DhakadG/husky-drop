@@ -20,6 +20,12 @@ export function totals(t = {}) {
   ];
 }
 
+// How many videos a run is for: those chosen, those that wait in the chosen folders, or all.
+export function howMany({ fileIds, folderIds }, { data, folders }) {
+  const n = fileIds?.length || (folderIds ? (folders || []).filter((f) => folderIds.includes(f.folderId)).reduce((sum, f) => sum + f.videos - f.ready, 0) : data?.totals.videos);
+  return n || 40;
+}
+
 // Under the title: when they are made, what waits, and what it is good for.
 export function lead(d, clock = (at) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })) {
   const { bytes = 0, previewBytes = 0, videos = 0, ready = 0 } = d.totals || {};

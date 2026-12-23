@@ -18,7 +18,7 @@ Sixteen screens were judged from pictures of sample data. What scored low is cha
 
 31 rows of `docs/v3/FEATURE-GAPS.md`. Three stay open: W-234, W-290 and W-336.
 
-- **"Make all now" on Video previews makes all.** It sent no number, and the server then takes 40.
+- **"Make all now" on Video previews makes all.** It sent no number, and the server then takes 40. A run for chosen folders or videos is now as big as the choice; it was filled up to 40 with others.
 - **Jobs say more:** past runs under Thumbnails and Album lists, how many runners are finished, an album list that is not complete or older than its folder, what is running now, and a count while old previews are cleaned up. It was all in the answer of `GET /api/admin/pipelines` already.
 - **Video previews** show what the previews weigh, what was asked for, previews without a video, the speed of a run and what it just finished. The failed videos of one run can be tried again together.
 - **Image archive:** photos per kind, the largest ones, what is done before in each folder, the settings of a job and a link to its log.
