@@ -1,5 +1,5 @@
 // "To Google Photos": what of a folder would go, in which albums, and what stays out.
-// The owner looks through it and leaves things out. Nothing is uploaded from here yet.
+// The owner looks through it, leaves things out and starts it.
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, count } from "./library-data-v3.js";
@@ -7,6 +7,7 @@ import { picture } from "./library-dupe-parts-v3.js";
 import { button, drawNotes, indexFailed } from "./library-found-v3.js";
 import { index } from "./library-index-v3.js";
 import { ALBUM_MAX, albums, bytes, dateless, maybes, sortOut } from "./library-photos-data-v3.js";
+import { openRuns, runs, startButtons } from "./library-photos-run-v3.js";
 import { bones } from "./library-view-v3.js";
 
 const TILES_AT_ONCE = 60;
@@ -89,6 +90,8 @@ function tile(view, f) {
   return h("li", "", b);
 }
 
+const over = (view, a) => a.files.length > ALBUM_MAX && a.files.filter((f) => !view.pick.off.has(f.id)).length > ALBUM_MAX;
+
 function album(view, a) {
   const goes = a.files.filter((f) => !view.pick.off.has(f.id));
   const open = view.open.get(a.key) || 0;
@@ -101,9 +104,9 @@ function album(view, a) {
   }, i3(open ? "chevron-down" : "eye"), open ? "Close" : "Look through");
   look.setAttribute("aria-expanded", String(!!open));
   look.setAttribute("aria-label", `${open ? "Close" : "Look through"} ${a.name}`);
-  const over = goes.length > ALBUM_MAX ? [h("p", "t-caption b3-send-warn", i3("alert"), `An album holds ${ALBUM_MAX.toLocaleString("en")} items. Split this one, or leave more out.`)] : [];
+  const full = over(view, a) ? [h("p", "t-caption b3-send-warn", i3("alert"), `An album holds ${ALBUM_MAX.toLocaleString("en")} items. Split this one, or leave more out.`)] : [];
   const left = a.files.length - goes.length;
-  const box = h("section", "b3-dupe", h("header", "", h("label", "b3-send-album", h("span", "c-checkbox", input), h("span", "b3-file-text", h("span", "t-label", a.name), h("span", "t-caption", `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))}${left ? ` · ${left.toLocaleString("en")} left out` : ""}`))), look), ...over);
+  const box = h("section", "b3-dupe", h("header", "", h("label", "b3-send-album", h("span", "c-checkbox", input), h("span", "b3-file-text", h("span", "t-label", a.name), h("span", "t-caption", `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))}${left ? ` · ${left.toLocaleString("en")} left out` : ""}`))), look), ...full);
   if (open) box.append(h("ul", "b3-send-tiles", ...a.files.slice(0, open).map((f) => tile(view, f))));
   if (open && open < a.files.length) box.append(button("c-button is-ghost is-s", () => {
     view.open.set(a.key, open + TILES_AT_ONCE * 2);
@@ -149,7 +152,7 @@ function drawFolder(view) {
   $("sum").textContent = `${count(goes.length, "item")} · ${fmtBytes(bytes(goes))} at most · ${count(used, "album")}`;
   const parts = [go(address(view.group), "c-button is-ghost is-s", i3("arrow-left"), name)];
   if (!files.length) parts.push(h("p", "t-body-small", "Nothing here can go to Google Photos."));
-  else parts.push(h("p", "t-body-small", "This is only a look. Nothing is uploaded yet, and Drive stays as it is."), ways(view), ...warnings(goes));
+  else parts.push(ways(view), ...warnings(goes), ...startButtons(view.group, name, list.map((a) => ({ ...a, files: a.files.filter((f) => !view.pick.off.has(f.id)) })).filter((a) => a.files.length), list.some((a) => over(view, a))), ...runs(3));
   const unsure = maybes(files);
   if (unsure.length) parts.push(section("Maybe not these", "They go too, unless you leave them out.", ...unsure.map((m) => maybe(view, m))));
   parts.push(...list.map((a) => album(view, a)));
@@ -164,7 +167,7 @@ function drawFolder(view) {
 function drawChoice() {
   const top = index.sure.folders.filter((f) => f.names.length === 1).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   $("sum").textContent = "Choose a folder. You see what would go, and leave out what you don’t want, before anything is sent.";
-  $("dupes").replaceChildren(section("Your folders", "For a subfolder, open it under Folders and press To Google Photos.", ...top.map((f) => row("folder", f.name, f.line, go(`${address("photos")}?group=${f.id}`, "c-button is-secondary is-s", "Look")))));
+  $("dupes").replaceChildren(...runs(), section("Your folders", "For a subfolder, open it under Folders and press To Google Photos.", ...top.map((f) => row("folder", f.name, f.line, go(`${address("photos")}?group=${f.id}`, "c-button is-secondary is-s", "Look")))));
 }
 
 export function drawPhotos(view, redraw) {
@@ -174,6 +177,7 @@ export function drawPhotos(view, redraw) {
   $("dupes").hidden = false;
   $("stage").replaceChildren();
   drawNotes();
+  openRuns(redraw);
   if (index.sure) return view.group ? drawFolder(view) : drawChoice();
   $("dupes").replaceChildren();
   if (index.error) return indexFailed();

@@ -12,7 +12,7 @@ const run = (over) => ({ id: 7, kind: "share-previews", status: "in_progress", u
 const report = (over) => ({ id: "7", made: 400, had: 10, failed: 2, startedAt: now - 412_000, updatedAt: now, shards: { 0: { total: 600 } }, ...over });
 
 assert.deepEqual(jobRows(null), []);
-assert.deepEqual(jobRows(base()).map((x) => x.id), ["thumbs", "videos", "index", "archive"]);
+assert.deepEqual(jobRows(base()).map((x) => x.id), ["thumbs", "videos", "index", "archive", "photos"]);
 assert.equal(failedJobs(base()).length, 0);
 
 const live = row(base({ github: { configured: true, runs: [run()] }, shareThumbs: { runs: [report()] } }), "thumbs");
@@ -55,7 +55,7 @@ assert.equal(pretty("plain"), "plain");
 const stuck = base({ shareIndex: { shares: [{ slug: "a", label: "A", state: "active", active: { id: "si-1", startedAt: now - 17 * 3_600_000 } }, { slug: "b", label: "B", state: "expired" }, { slug: "c", label: "C", state: "active", files: 4, indexedAt: now }] } });
 assert.deepEqual([albumRows(stuck).ended, ...albumRows(stuck).rows.map((x) => `${x.of} ${x.state}`)], [1, "A failed", "C idle"]);
 assert.deepEqual(albumRows(stuck).rows[0].actions[0].slice(1, 3), ["Continue", "/api/admin/share-index/jobs/si-1/continue"]);
-assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "changes", "cleanup"]);
+assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "photos", "changes", "cleanup"]);
 const off = row(base({ github: { configured: true, runs: [], off: ["video-previews"] } }), "videos");
 assert.deepEqual([off.state, off.actions[0][1]], ["failed", "Run now"], "a workflow GitHub switched off is not idle, and can be started");
 // The stretched link of a table row, in a list row without a box of its own, covered the whole page.

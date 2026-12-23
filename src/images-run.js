@@ -104,10 +104,11 @@ export async function nextImageBatch(request, env, jobId) {
 export async function imageSource(request, env, fileId) {
   const id = String(fileId || "").replace(/[^a-zA-Z0-9_-]/g, "");
   if (!id) return json({ error: "bad file id" }, 400);
+  const range = request.headers.get("range"); // the Google Photos runner reads long videos in pieces
   const tok = await accessToken(env);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`, { headers: { authorization: `Bearer ${tok}` }, signal: request.signal });
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`, { headers: { authorization: `Bearer ${tok}`, ...(range && { range }) }, signal: request.signal });
   if (!r.ok || !r.body) return json({ error: "Drive download failed" }, 502);
-  return new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": r.headers.get("content-length") || "" } });
+  return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/octet-stream", "content-length": r.headers.get("content-length") || "" } });
 }
 
 export const imageMirrorPath = (env, base, relativePath) => mirrorPath(env, base, relativePath);

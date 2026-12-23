@@ -71,7 +71,7 @@ const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/profiles": () => ({ people: { "priya@example.com": { name: "Priya Sharma", photo: still(1) }, "rahul@example.com": { name: "Rahul", photo: still(2) } } }),
   "/api/admin/settings": ownerSettings,
-  "/api/admin/photos": (fx) => { const problem = { photosapi: "api", photosexpired: "expired", photosaway: "away" }[fx] || ""; return { on: !!problem || fx === "photoson", at: Date.UTC(2026, 11, 20), problem, setup: "https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com" }; },
+  "/api/admin/photos": (fx) => { const problem = { photosapi: "api", photosexpired: "expired", photosaway: "away" }[fx] || ""; return { on: !!problem || ["photoson", "photosrun", "photoswait", "photosdone"].includes(fx), at: Date.UTC(2026, 11, 20), problem, setup: "https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com" }; },
   "/api/admin/shares": (fx) => ({ shares: shares(fx) }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
@@ -198,7 +198,19 @@ const KINDS = {
   links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
+let sending = [];
+const photoJob = (over) => ({ id: "gp-1", folder: "trip", name: "Himachal trip 2026", status: "running", startedAt: back(9), movedAt: back(1), finishedAt: back(1), albums: 2, total: 1204, album: 0, at: 0, sent: 380, had: 12, failed: {}, fails: [], ...over });
+const PHOTO_JOBS = { photosrun: [{}], photoswait: [{ status: "waiting" }], photosdone: [{ status: "done", sent: 1190, failed: { gone: 2 } }, { id: "gp-0", name: "Office offsite", status: "stopped", trouble: "github" }] };
 const WRITES = {
+  "/api/admin/photos/jobs": async ({ request, fx, send }) => {
+    if (request.method === "POST") {
+      const { name, albums } = await readBody(request);
+      sending = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
+    }
+    send(200, { jobs: sending.length ? sending : (PHOTO_JOBS[fx] || []).map(photoJob), asks: 0, of: 9000 });
+  },
+  "/api/admin/photos/jobs/gp-1/stop": ({ send }) => send(200, { jobs: (sending = [photoJob({ status: "stopped" })]) }),
+  "/api/admin/photos/jobs/gp-1/continue": ({ send }) => send(200, { jobs: (sending = [photoJob()]) }),
   "/api/admin/photos": ({ send }) => send(200, { on: false }),
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),

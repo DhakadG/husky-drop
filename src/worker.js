@@ -16,6 +16,7 @@ import { libraryApi } from "./library.js";
 import { readNightly } from "./library-index.js";
 import { adminSettings, ownerPhoto, saveSettings } from "./settings.js";
 import { photosCallback, photosConnect, photosDisconnect, photosStatus } from "./photos-auth.js";
+import { photoJobs, wakePhotoJobs } from "./photos-jobs.js";
 import {
   ADMIN_SESSION_TTL,
   SECURITY_HEADERS,
@@ -133,6 +134,7 @@ export default {
     ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
     ctx.waitUntil(readNightly(env, ctx));
+    ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
     ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));
     ctx.waitUntil(runIdentityStitch(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "people", message: `identity stitch crashed: ${e.message}` })));
   },
@@ -315,6 +317,7 @@ async function api(request, env, url, ctx) {
     if (m === "GET" && p === "/api/admin/photos") return photosStatus(env);
     if (m === "DELETE" && p === "/api/admin/photos") return photosDisconnect(env);
     if (m === "GET" && p === "/api/admin/photos/connect") return photosConnect(env, url);
+    if (["GET", "POST"].includes(m) && /^\/api\/admin\/photos\/jobs(\/|$)/.test(p)) return photoJobs(request, env, ctx, p.split("/").slice(5));
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);

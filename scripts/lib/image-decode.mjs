@@ -84,7 +84,7 @@ export async function copyMetadataUpright(original, output, extraArgs = []) {
 // SDR. Detect the markers in the first part of the file so callers can keep
 // the original instead. Cheap: a bounded read, no parsing.
 // (A bare MPF segment is not enough: ordinary cameras use MPF for previews.)
-const GAIN_MAP_MARKERS = ["hdrgm:Version", "GContainer", "HDRGainMap", "urn:com:apple:photo:2020:aux:hdrgainmap"];
+export const GAIN_MAP_MARKERS = ["hdrgm:Version", "GContainer", "HDRGainMap", "urn:com:apple:photo:2020:aux:hdrgainmap"];
 export async function hasGainMap(path, file = {}) {
   if (!/^image\/jpe?g$/i.test(file.mime || "") && !/\.jpe?g$/i.test(file.name || "")) return false;
   const fh = await open(path, "r");

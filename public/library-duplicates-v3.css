@@ -82,3 +82,4 @@
 .b3-send-mark { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-text); }
 .b3-send.is-off .b3-send-mark { background: var(--color-surface); color: var(--color-text-2); }
 .b3-send-mark .ico3 { width: 14px; height: 14px; }
+.b3-tree .t-caption a { color: var(--color-accent); }

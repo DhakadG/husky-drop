@@ -1,0 +1,243 @@
+// Sending chosen files to Google Photos: the jobs, and what the runner asks for
+// (scripts/send-photos.mjs). The plan of a job never changes; the place in it moves
+// on after each batch. Only one job runs, because Google wants one caller at a time.
+//   R2 library/photos/jobs.json      { jobs, albums: { key: { id | asked } }, asks: { day, n } }
+//   R2 library/photos/plan/<id>.json { albums: [{ key, name, files: [fileId] }] }
+import { appLog } from "./applog.js";
+import { driveMeta, validId } from "./library-drive.js";
+import { addItems, albumGone, makeAlbum, makeItems, noted, openUpload } from "./photos-google.js";
+import { readJson, updateJson } from "./r2-json.js";
+import { startWorkflow } from "./runners.js";
+import { cleanText, json } from "./util.js";
+
+const JOBS = "library/photos/jobs.json";
+const EMPTY = { jobs: [], albums: {}, asks: { day: "", n: 0 } };
+const planKey = (id) => `library/photos/plan/${id}.json`;
+const AT_ONCE = 20;
+const ALBUM_MAX = 20_000;
+const FILES_MAX = 50_000;
+const ASKS_MAX = 9000; // of the 10,000 that Google allows in a day
+const KEEP = 30;
+const FAILS_KEPT = 100;
+const SILENT_MS = 6 * 3600_000;
+const LIVE = ["running", "waiting"];
+
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); // Google's day
+const asksOf = (book) => (book.asks.day === today() ? book.asks.n : 0);
+const book = async (env) => (await readJson(env, JOBS, EMPTY)).value;
+const placeOf = (job) => `${job.album}:${job.at}`;
+
+// Changes one job; `edit` may return false to leave it.
+async function change(env, id, edit) {
+  let job;
+  const saved = await updateJson(env, JOBS, EMPTY, (old) => {
+    const next = structuredClone(old);
+    job = next.jobs.find((j) => j.id === id);
+    if (!job || edit(job, next) === false) return null;
+    job.movedAt = Date.now();
+    return next;
+  }, 8);
+  if (saved === false) throw new Error("the list of jobs is busy");
+  return saved && job;
+}
+
+async function dispatch(env, id) {
+  const r = env.GITHUB_TOKEN ? await startWorkflow(env, "send-photos.yml", { job: id }).catch(() => null) : null;
+  if (r?.status === 204) return true;
+  await change(env, id, (job) => void Object.assign(job, { status: "stopped", trouble: "github" }));
+  return false;
+}
+
+// ---- For the owner ----
+
+export const photoJobsNow = (env) => (env.MEDIA_BUCKET ? book(env) : { jobs: [] });
+
+export async function listPhotoJobs(env) {
+  if (!env.MEDIA_BUCKET) return json({ jobs: [] });
+  const now = await book(env);
+  return json({ jobs: now.jobs, asks: asksOf(now), of: ASKS_MAX });
+}
+
+function readPlan(body) {
+  const folder = validId(body.folder || "") ? body.folder : "";
+  const albums = (Array.isArray(body.albums) ? body.albums : []).map((a) => ({
+    key: `${folder}|${cleanText(a.key || "", 200)}`,
+    name: cleanText(a.name || "", 400),
+    files: [...new Set(Array.isArray(a.files) ? a.files : [])].filter((id) => typeof id === "string" && validId(id)),
+  })).filter((a) => a.files.length);
+  const total = albums.reduce((n, a) => n + a.files.length, 0);
+  if (!folder || !total || total > FILES_MAX || albums.some((a) => !a.name || a.files.length > ALBUM_MAX)) return null;
+  return { folder, name: cleanText(body.name || "", 200), albums, total };
+}
+
+export async function startPhotoJob(request, env, ctx) {
+  if (!env.MEDIA_BUCKET) return json({ error: "this needs the media bucket", code: "off" }, 503);
+  const plan = readPlan(await request.json().catch(() => ({})));
+  if (!plan) return json({ error: `name a folder and 1 to ${FILES_MAX} files in albums of up to ${ALBUM_MAX}` }, 400);
+  const id = `gp-${crypto.randomUUID().slice(0, 8)}`;
+  await env.MEDIA_BUCKET.put(planKey(id), JSON.stringify({ albums: plan.albums }));
+  const job = { id, folder: plan.folder, name: plan.name, status: "running", startedAt: Date.now(), movedAt: Date.now(), albums: plan.albums.length, total: plan.total, album: 0, at: 0, sent: 0, had: 0, failed: {}, fails: [] };
+  const saved = await updateJson(env, JOBS, EMPTY, (old) => (old.jobs.some((j) => LIVE.includes(j.status)) ? null : { ...old, jobs: [job, ...old.jobs].slice(0, KEEP) }));
+  if (!saved) return json({ error: "another folder is being sent. Wait for it, or stop it", code: "busy" }, 409);
+  const started = await dispatch(env, id);
+  appLog(env, ctx, { level: started ? "info" : "warn", area: "photos", message: `job ${id}: ${plan.total} files in ${plan.albums.length} albums${started ? "" : ", GitHub did not start it"}` });
+  return listPhotoJobs(env);
+}
+
+export async function controlPhotoJob(env, id, action) {
+  const now = await book(env);
+  if (action === "continue" && now.jobs.some((j) => j.id !== id && LIVE.includes(j.status))) return json({ error: "another folder is being sent", code: "busy" }, 409);
+  const done = await change(env, id, (job) => {
+    if (action === "stop" ? !LIVE.includes(job.status) : job.status !== "stopped") return false;
+    Object.assign(job, { status: action === "stop" ? "stopped" : "running", trouble: "" });
+  });
+  if (!done) return json({ error: "this job is not in that state any more" }, 409);
+  if (action === "continue") await dispatch(env, id);
+  return listPhotoJobs(env);
+}
+
+// At night: what waited for a new day goes on, and a run that fell silent starts again.
+export async function wakePhotoJobs(env) {
+  if (!env.MEDIA_BUCKET) return;
+  const job = (await book(env)).jobs.find((j) => j.status === "waiting" || (j.status === "running" && Date.now() - j.movedAt > SILENT_MS));
+  if (!job) return;
+  await change(env, job.id, (j) => void Object.assign(j, { status: "running" }));
+  await dispatch(env, job.id);
+}
+
+// ---- For the runner ----
+
+const FIELDS = "id,name,size,mimeType,md5Checksum,trashed,description,ownedByMe,owners(displayName)";
+
+// Drive tells who uploaded a file. An address is nobody's name.
+function wordsFor({ description = "", ownedByMe, owners }) {
+  const name = /^Uploaded by (.+?) via /.exec(description)?.[1] || (ownedByMe === false && owners?.[0]?.displayName) || "";
+  return name && !name.includes("@") && !/^(someone|anonymous|guest)$/i.test(name) ? `Photo taken by ${cleanText(name, 80)}` : "";
+}
+
+async function fileRow(env, id) {
+  const f = await driveMeta(env, id, FIELDS).catch((error) => {
+    if ([403, 404].includes(error.drive) && !error.slow) return null;
+    throw error;
+  });
+  if (!f || f.trashed) return { id, fail: "gone" };
+  if (!f.md5Checksum) return { id, fail: "checksum" };
+  const key = `${f.md5Checksum}-${f.size}`;
+  return { id, key, name: cleanText(f.name || "file", 200), size: Number(f.size), mime: f.mimeType, words: wordsFor(f), item: (await noted(env, key))?.item || "" };
+}
+
+export async function nextPhotos(env, id) {
+  const now = await book(env);
+  const job = now.jobs.find((j) => j.id === id);
+  if (!job) return json({ error: "job not found" }, 404);
+  if (job.status !== "running") return json({ status: job.status, files: [] });
+  if (asksOf(now) >= ASKS_MAX) {
+    await change(env, id, (j) => void Object.assign(j, { status: "waiting" }));
+    return json({ status: "waiting", files: [] });
+  }
+  const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
+  const ids = albums[job.album]?.files.slice(job.at, job.at + AT_ONCE) || [];
+  return json({ status: "running", place: placeOf(job), files: await Promise.all(ids.map((file) => fileRow(env, file))) });
+}
+
+export async function openPhoto(request, env, id) {
+  const { size, mime } = await request.json().catch(() => ({}));
+  if (!(await book(env)).jobs.some((j) => j.id === id && j.status === "running")) return json({ error: "this job does not run" }, 409);
+  if (!(size > 0) || !/^(image|video)\/[\w.+-]+$/.test(mime || "")) return json({ error: "size and type?" }, 400);
+  try {
+    return json(await openUpload(env, { size, mime }));
+  } catch (error) {
+    return json({ error: error.message, code: error.code || "away" }, error.code === "busy" ? 429 : 502);
+  }
+}
+
+// The Google album of this plan's album. An earlier job for the same folder made it already, perhaps.
+async function albumFor(env, album, count) {
+  const now = await book(env);
+  const own = now.albums[album.key];
+  if (own?.id) return own.id;
+  const set = (value) => updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: { ...old.albums, [album.key]: value } }), 8);
+  if (!own) await set({ asked: Date.now() });
+  const known = new Set(Object.values(now.albums).map((a) => a.id).filter(Boolean));
+  const id = await makeAlbum(env, { title: album.name, asked: !!own, known }, count);
+  if (!(await set({ id }))) throw new Error("the album was not noted");
+  return id;
+}
+
+async function store(env, album, rows, count) {
+  const id = await albumFor(env, album, count);
+  try {
+    const made = await makeItems(env, id, rows.filter((f) => f.token), count);
+    const had = [...made.had, ...rows.filter((f) => f.item && !f.token).map((f) => [f, f.item])];
+    const lost = new Set(await addItems(env, id, [...new Set(had.map(([, item]) => item))], count));
+    if (lost.size && (await albumGone(env, id, count))) throw Object.assign(new Error("the album is gone"), { code: "refused" });
+    // The owner deleted these in Google Photos. They do not come back by themselves.
+    const deleted = had.filter(([, item]) => lost.has(item)).map(([f]) => [f.id, "deleted"]);
+    return { sent: made.done, had: had.length - deleted.length, fails: [...made.failed.map((f) => [f.id, "refused"]), ...deleted] };
+  } catch (error) {
+    // The owner deleted the album: the next try makes a new one.
+    if (error.code === "refused" && (await albumGone(env, id, count))) {
+      await updateJson(env, JOBS, EMPTY, (old) => ({ ...old, albums: Object.fromEntries(Object.entries(old.albums).filter(([key]) => key !== album.key)) }), 8);
+      throw Object.assign(error, { code: "away" });
+    }
+    throw error;
+  }
+}
+
+const addAsks = (env, n) => updateJson(env, JOBS, EMPTY, (old) => ({ ...old, asks: { day: today(), n: asksOf(old) + n } }), 8);
+const FAIL = /^[a-z]{1,20}$/;
+
+// { place, asks, files: [the rows of nextPhotos with `token` or `fail`] }. The same batch may come twice.
+export async function storePhotos(request, env, ctx, id) {
+  const body = await request.json().catch(() => ({}));
+  const job = (await book(env)).jobs.find((j) => j.id === id);
+  if (!job) return json({ error: "job not found" }, 404);
+  if (body.place !== placeOf(job)) return json({ error: "this batch is stored already", code: "place" }, 409);
+  const { albums } = (await readJson(env, planKey(id), { albums: [] })).value;
+  const album = albums[job.album];
+  const wanted = new Set(album?.files.slice(job.at, job.at + AT_ONCE));
+  const rows = (Array.isArray(body.files) ? body.files : []).filter((f) => wanted.delete(f?.id));
+  if (!rows.length || wanted.size) return json({ error: "this is not the whole batch" }, 400);
+  const count = { n: Math.max(0, Math.min(5000, Number(body.asks) || 0)) };
+  let result;
+  try {
+    const good = rows.filter((f) => !f.fail && (f.token || f.item));
+    result = good.length ? await store(env, album, good, count) : { sent: 0, had: 0, fails: [] };
+  } catch (error) {
+    await addAsks(env, count.n);
+    if (["permission", "refused", "off", "expired"].includes(error.code)) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: error.code }));
+    return json({ error: error.message, code: error.code || "away" }, error.code === "busy" ? 429 : 502);
+  }
+  const fails = [...rows.filter((f) => f.fail || !(f.token || f.item)).map((f) => [f.id, FAIL.test(f.fail) ? f.fail : "upload"]), ...result.fails];
+  const after = await change(env, id, (j, all) => {
+    if (body.place !== placeOf(j)) return false;
+    all.asks = { day: today(), n: asksOf(all) + count.n };
+    Object.assign(j, { sent: j.sent + result.sent, had: j.had + result.had, at: j.at + rows.length, fails: [...j.fails, ...fails].slice(-FAILS_KEPT) });
+    for (const [, why] of fails) j.failed[why] = (j.failed[why] || 0) + 1;
+    if (j.at >= album.files.length) Object.assign(j, { album: j.album + 1, at: 0 });
+    if (j.album >= albums.length) Object.assign(j, { status: "done", finishedAt: Date.now() });
+  });
+  if (after?.status === "done") appLog(env, ctx, { area: "photos", message: `job ${id} is done: ${after.sent} sent, ${after.had} were there, ${after.total - after.sent - after.had} failed` });
+  return json({ status: after?.status || "running" });
+}
+
+// The runner's time is up, or it cannot go on. A new run takes over at the same place.
+export async function endPhotoRun(request, env, id) {
+  const { trouble = "" } = await request.json().catch(() => ({}));
+  const job = (await book(env)).jobs.find((j) => j.id === id);
+  if (job?.status !== "running") return json({ status: job?.status || "gone" });
+  if (trouble === "busy") await change(env, id, (j) => void Object.assign(j, { status: "waiting" })); // the day's limit: the night starts it again
+  else if (trouble) await change(env, id, (j) => void Object.assign(j, { status: "stopped", trouble: FAIL.test(trouble) ? trouble : "upload" }));
+  else await dispatch(env, id);
+  return json({ ok: true });
+}
+
+export function photoJobs(request, env, ctx, [id, action]) {
+  const get = request.method === "GET";
+  if (!id) return get ? listPhotoJobs(env) : startPhotoJob(request, env, ctx);
+  if (get) return action === "next" ? nextPhotos(env, id) : json({ error: "not found" }, 404);
+  if (action === "open") return openPhoto(request, env, id);
+  if (action === "store") return storePhotos(request, env, ctx, id);
+  if (action === "end") return endPhotoRun(request, env, id);
+  return ["stop", "continue"].includes(action) ? controlPhotoJob(env, id, action) : json({ error: "not found" }, 404);
+}
