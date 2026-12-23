@@ -2,7 +2,7 @@
 // live. Every route here sits behind isAdmin() in worker.js.
 import { driveQuota } from "./drive.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
-import { libraryFile, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
+import { libraryFile, libraryInfo, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
 import { askWhich } from "./library-helium.js";
@@ -117,13 +117,12 @@ export function libraryThumb(request, env, ctx, [id, rev, size = "base"]) {
   return serveMedia(request, ctx, env, { fileId: id, variant: TIER_VARIANT[size], rev, store: false });
 }
 
+const LISTS = { people: listPeople, favourites: listFavourites, duplicates: listApart, videos: listCopies };
 function libraryItem(request, env, ctx, [kind, ...parts]) {
+  if (Object.hasOwn(LISTS, kind)) return LISTS[kind](env);
+  if (kind === "info") return libraryInfo(env, parts[0]);
   if (kind === "index") return indexPage(env, parts);
-  if (kind === "people") return listPeople(env);
-  if (kind === "favourites") return listFavourites(env);
-  if (kind === "duplicates") return listApart(env);
   if (kind === "file") return libraryFile(request, env, ctx, parts[0]);
-  if (kind === "videos") return listCopies(env);
   if (kind === "video") return playCopy(request, env, ctx, parts);
   if (kind === "zip") return libraryZipFile(env, parts[0]);
   if (kind === "thumb") return libraryThumb(request, env, ctx, parts);

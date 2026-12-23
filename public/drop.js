@@ -162,6 +162,7 @@ export function applySettings(settings) {
 }
 
 export function applyTheme(theme) {
+  if (V3) g3.paintStation(theme);
   document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
   document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
   if (theme.backgroundUrl && !V3) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;

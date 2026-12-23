@@ -16,7 +16,27 @@ export function totals(t = {}) {
     ["Ready", t.videos ? `${n(t.ready)} · ${percent(t.ready, t.videos)}%` : n(t.ready)],
     ["Waiting", n(t.pending)],
     ["Failed", n(t.failed), !!t.failed],
+    ["Size of the previews", t.previewBytes ? fmtBytes(t.previewBytes) : "–"],
   ];
+}
+
+// How many videos a run is for: those chosen, those that wait in the chosen folders, or all.
+export function howMany({ fileIds, folderIds }, { data, folders }) {
+  const n = fileIds?.length || (folderIds ? (folders || []).filter((f) => folderIds.includes(f.folderId)).reduce((sum, f) => sum + f.videos - f.ready, 0) : data?.totals.videos);
+  return n || 40;
+}
+
+// Under the title: when they are made, what waits, and what it is good for.
+export function lead(d, clock = (at) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })) {
+  const { bytes = 0, previewBytes = 0, videos = 0, ready = 0 } = d.totals || {};
+  const asked = [d.queue?.folderIds?.length && plural(d.queue.folderIds.length, "folder"), d.queue?.fileIds?.length && plural(d.queue.fileIds.length, "video")].filter(Boolean).join(" and ");
+  return [
+    d.nextRunAt && `New videos are done every night. Next: ${clock(d.nextRunAt)}.`,
+    asked && `You asked for ${asked}; the next run does them first.`,
+    d.dispatchConfigured === false && "Starting one now needs a GitHub token.",
+    videos && ready === videos && previewBytes && bytes > previewBytes && `A guest who watches everything once loads ${fmtBytes(bytes - previewBytes)} less.`,
+    d.orphans && `${plural(d.orphans, "preview")} ${d.orphans === 1 ? "belongs" : "belong"} to videos that are in no open album any more.`,
+  ].filter(Boolean).join(" ");
 }
 
 const FITS = { all: () => true, waiting: (f) => f.pending > 0, failed: (f) => f.failed > 0, done: (f) => f.ready === f.videos };
@@ -47,6 +67,11 @@ function sum(list) {
   return { open: list.some((r) => r.open), status: words({ videos, ready, failed: list.reduce((t, r) => t + r.failed, 0) }).status };
 }
 
+function rate({ startedAt, done }, now) {
+  const min = (now - startedAt) / 60_000;
+  return startedAt && done > 2 && min > 1 ? `${(done / min).toFixed(1)} a minute` : "";
+}
+
 const STAGES = { downloading: "Reading from Drive", transcoding: "Making the preview", uploading: "Saving to Drive" };
 export function liveView(live, now = Date.now()) {
   if (!live?.active) return null;
@@ -54,10 +79,12 @@ export function liveView(live, now = Date.now()) {
   const seen = done + skipped;
   const min = startedAt && seen >= 3 && total > seen ? Math.ceil(((now - startedAt) / seen) * (total - seen) / 60_000) : 0;
   return {
+    url: live.runId && /^\d+$/.test(live.runId) ? `https://github.com/DhakadG/husky-drop/actions/runs/${live.runId}` : "",
+    ended: (live.recent || []).slice(0, 5).map((r) => ({ name: r.name, ok: r.ok, note: r.ok ? `${fmtBytes(r.size)} to ${fmtBytes(r.previewSize)}` : plain(r.error) })),
     title: total ? `${seen.toLocaleString()} of ${total.toLocaleString()}` : "Starting",
     done: total ? Math.min(1, seen / total) : 0,
-    facts: [min && (min < 90 ? `About ${min} min left` : `About ${Math.round(min / 60)} h left`), smaller(live.bytesIn, live.bytesOut), skipped && `${skipped} failed`].filter(Boolean).join(" · "),
-    now: Object.entries(live.workers || {}).sort().map(([id, w]) => ({ id, name: w.name, stage: STAGES[w.stage] || STAGES.transcoding, done: (w.percent || 0) / 100, size: fmtBytes(w.size || 0) })),
+    facts: [min && (min < 90 ? `About ${min} min left` : `About ${Math.round(min / 60)} h left`), rate(live, now), plural(Object.keys(live.runners || {}).length || 1, "runner"), smaller(live.bytesIn, live.bytesOut), skipped && `${skipped} failed`].filter(Boolean).join(" · "),
+    now: Object.entries(live.workers || {}).sort().map(([id, w]) => ({ id, name: w.name, stage: STAGES[w.stage] || STAGES.transcoding, done: (w.percent || 0) / 100, size: [fmtBytes(w.size || 0), w.speed, w.fps && `${w.fps}\u00a0fps`].filter(Boolean).join(" · ") })),
   };
 }
 
@@ -74,6 +101,7 @@ export function runs(list = []) {
       id: r.id, at: r.startedAt, how: r.trigger === "schedule" ? "Nightly" : "Started by you or an upload", facts,
       state: r.skipped && !r.done ? "failed" : "ok",
       status: r.done || r.skipped ? [r.done && `${plural(r.done, "preview")} made`, r.skipped && `${r.skipped} failed`].filter(Boolean).join(", ") : "Nothing to do",
+      again: (r.items || []).filter((i) => !i.ok && i.id).map((i) => i.id),
       items: (r.items || []).map((i) => ({ name: i.name || i.id, ok: i.ok, note: i.ok ? `${fmtBytes(i.size)} to ${fmtBytes(i.previewSize)}` : i.error || "failed" })),
     };
   });

@@ -39,6 +39,17 @@ function runnerRow(p, base, { kind, path, body = {}, progress, idle }) {
   return { ...base, state: "idle", status: `Idle${last ? ` · last run ${ago(last.updatedAt)}` : ""}`, detail: idle, actions: [["play", "Run now", path, body]] };
 }
 
+// The runs before, one line each, for "Past runs".
+const smaller = (r) => (r.bytesOut && r.bytesOut < r.bytesIn ? `${Math.floor((1 - r.bytesOut / r.bytesIn) * 100)}% smaller` : "");
+const line = (at, ...parts) => `${ago(at)}: ${parts.filter(Boolean).join(", ")}`;
+const some = (n, word) => n > 0 && `${n.toLocaleString()} ${word}`;
+function thumbsPast(p) {
+  const over = (r) => r.finishedAt || p.now - (r.updatedAt || r.startedAt) > QUIET_MS; // the one that goes is above
+  const made = (p.shareThumbs?.runs || []).filter(over).map((r) => [r.startedAt, some(r.made, "made"), some(r.had, "there already"), some(r.failed, "failed"), smaller(r)]);
+  const raw = (p.sharePreviews?.runs || []).map((r) => [r.startedAt, r.done ? `${plural(r.done, "RAW or HEIC file")} done` : "no RAW or HEIC files", some(r.kept, "kept as they are"), some(r.skipped, "failed")]);
+  return [...made, ...raw].sort((a, b) => b[0] - a[0]).slice(0, 10).map((x) => line(...(x.some((v, i) => i && v) ? x : [x[0], "nothing to do"])));
+}
+
 function thumbs(p) {
   const run = p.shareThumbs?.runs?.[0];
   const shards = Object.values(run?.shards || {});
@@ -48,8 +59,12 @@ function thumbs(p) {
   const going = run && !run.finishedAt && (live ? String(live.id) === String(run.id) : p.now - (run.updatedAt || 0) < QUIET_MS);
   const progress = going && { done: run.made + run.had + run.failed, total: shards.reduce((t, x) => t + (x.total || 0), 0), startedAt: run.startedAt };
   const pending = p.sharePreviews?.pending || 0;
-  const idle = pending ? `${plural(pending, "photo")} waiting for a preview` : `${plural(p.shareThumbs?.files || 0, "file")} in your shares`;
-  return runnerRow(p, { id: "thumbs", icon: "images", name: "Thumbnails" }, { kind: "share-previews", path: "/api/admin/share-index/previews/run", progress, idle });
+  const kept = p.sharePreviews?.keptOriginal || 0;
+  const idle = [pending ? `${plural(pending, "photo")} waiting for a preview` : `${plural(p.shareThumbs?.files || 0, "file")} in your shares`, kept && `${plural(kept, "RAW or HEIC file")} shown as they are`].filter(Boolean).join(" · ");
+  const ended = shards.filter((x) => x.finished).length;
+  const row = runnerRow(p, { id: "thumbs", icon: "images", name: "Thumbnails" }, { kind: "share-previews", path: "/api/admin/share-index/previews/run", progress, idle });
+  if (going && run.shardsTotal > 1) row.detail = [row.detail, `${ended} of ${run.shardsTotal} runners are finished`].filter(Boolean).join(" · ");
+  return { ...row, past: thumbsPast(p) };
 }
 
 function videos(p) {
@@ -81,7 +96,13 @@ function album(p, x) {
     return { ...row, state: "running", status: `Running · started ${ago(x.active.startedAt)}`, detail: PHASES[x.active.phase] || "" };
   }
   if (x.last?.status === "failed") return { ...row, state: "failed", status: `Failed ${ago(x.last.finishedAt)}`, detail: x.last.error || "It stopped without a reason.", log: "share-index", actions: [["refresh", "Retry now", RUN, { slug: x.slug }]] };
-  return { ...row, state: "idle", status: x.indexedAt ? `Read ${ago(x.indexedAt)}` : "Not read yet", actions: [["refresh", "Read now", RUN, { slug: x.slug }]] };
+  return { ...row, state: "idle", status: x.indexedAt ? `Read ${ago(x.indexedAt)}${x.complete === false ? " · not complete" : x.needsReindex ? " · changed since" : ""}` : "Not read yet", actions: [["refresh", "Read now", RUN, { slug: x.slug }]] };
+}
+
+const WHY = { schedule: "at night", manual: "started by you", changes: "after a change in Drive", create: "for a new share", edit: "after the share was edited", dedupe: "after files were removed" };
+function indexPast(p) {
+  const names = new Map((p.shareIndex?.shares || []).map((x) => [x.slug, x.label || x.slug]));
+  return (p.shareIndex?.jobs || []).map((j) => line(j.finishedAt || j.startedAt, names.get(j.slug) || j.slug, j.status === "failed" ? `failed. ${j.error || ""}`.trim() : j.status, WHY[j.trigger]));
 }
 
 const ORDER = { failed: 0, running: 1, idle: 2 };
@@ -101,12 +122,12 @@ function index(p) {
 }
 
 // The Jobs page lists the albums beside this, so here they are one row.
-function albumsAsOne(rows) {
+function albumsAsOne(p, rows) {
   const some = rows.filter((x) => x.of);
-  if (!some.length) return rows;
+  if (!some.length) return rows.map((x) => (x.id === "index" ? { ...x, past: indexPast(p) } : x));
   const failed = some.filter((x) => x.state === "failed").length;
-  const one = { id: "index", icon: "list", name: "Album lists", state: failed ? "failed" : "running", status: failed ? `${albums(failed)} stopped` : `Reading ${albums(some.length)}`, detail: "", actions: [] };
-  return [...rows.filter((x) => x.id === "thumbs" || x.id === "videos"), one, ...rows.filter((x) => x.id === "archive")];
+  const one = { id: "index", icon: "list", name: "Album lists", state: failed ? "failed" : "running", status: failed ? `${albums(failed)} stopped` : `Reading ${albums(some.length)}`, detail: "", actions: [], past: indexPast(p) };
+  return [...rows.filter((x) => x.id === "thumbs" || x.id === "videos"), one, ...rows.filter((x) => ["archive", "photos"].includes(x.id))];
 }
 
 function changes({ changes: c }) {
@@ -116,11 +137,11 @@ function changes({ changes: c }) {
 function cleanup({ orphans: o }) {
   return { id: "cleanup", icon: "trash", name: "Old previews", state: "idle", status: o?.at ? `Cleaned ${ago(o.at)}` : "Never cleaned", detail: o?.at ? `${plural(o.removed || 0, "old preview")} removed, ${Number(o.referenced || 0).toLocaleString()} kept` : "Previews that no album uses any more", actions: [["trash", "Clean up", "/api/admin/media/orphans", {}]] };
 }
-export const pageRows = (p) => (p ? [...albumsAsOne(jobRows(p)), changes(p), cleanup(p)] : []);
+export const pageRows = (p) => (p ? [...albumsAsOne(p, jobRows(p)), changes(p), cleanup(p)] : []);
 
 // ---- The runs on GitHub ----
 
-const RUNS = { "share-previews": "Thumbnails", "video-previews": "Video previews", "image-archive": "Image archive" };
+const RUNS = { "share-previews": "Thumbnails", "video-previews": "Video previews", "image-archive": "Image archive", "google-photos": "Google Photos" };
 const ENDS = { success: ["ok", "Done"], cancelled: ["idle", "Cancelled"] };
 function took(ms) {
   const min = Math.round(ms / 60_000);
@@ -156,13 +177,31 @@ function archive(p) {
   return { ...base, ...bar, state: "paused", status: `Paused · ${count}`, detail: active.status === "pausing" ? "Finishing the current file" : "", actions: [act("play", "Resume", "resume")] };
 }
 
-export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p)] : []);
+function toPhotos({ photos: j }) {
+  const base = { id: "photos", icon: "upload", name: "To Google Photos", url: "/library/photos" };
+  if (!j) return { ...base, state: "idle", status: "Idle", detail: "Start it from a folder in the library", actions: [] };
+  const done = j.sent + j.had + Object.values(j.failed).reduce((n, v) => n + v, 0);
+  const count = `${done.toLocaleString()} of ${j.total.toLocaleString()}`;
+  const act = (icon, label, word) => [[icon, label, `/api/admin/photos/jobs/${encodeURIComponent(j.id)}/${word}`, {}]];
+  if (j.status === "done") return { ...base, state: "idle", status: `Idle · last run ${ago(j.finishedAt)}`, detail: plural(j.sent, "file"), actions: [] };
+  if (j.status === "stopped") return { ...base, done: done / j.total, state: j.trouble ? "failed" : "paused", status: `Stopped · ${count}`, detail: "", actions: act("play", "Continue", "continue") };
+  const waits = j.status === "waiting";
+  return { ...base, done: done / j.total, state: waits ? "queued" : "running", status: `${waits ? "Waiting" : "Sending"} · ${count}`, detail: waits ? "Google’s limit for today is reached. Goes on tomorrow" : "", actions: act("pause", "Stop", "stop") };
+}
+
+export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p), toPhotos(p)] : []);
 export const failedJobs = (p) => jobRows(p).filter((x) => x.state === "failed");
 export const jobName = (x) => (x.of ? `${x.name}: ${x.of}` : x.name);
+// "2 jobs are running", next to "Worker online".
+export function busyLine(p) {
+  const n = jobRows(p).filter((x) => x.state === "running").length;
+  return n ? `${plural(n, "job")} running` : "Nothing is running";
+}
 export const isBusy = (rows) => rows.some((x) => ["running", "queued"].includes(x.state));
 
 // Several of these answers are a success that did nothing, with the reason next to it.
-export function outcome(d = {}) {
+export function outcome(d = {}, path = "") {
+  if (d.jobs?.some((j) => j.trouble && path.includes(j.id))) return { ok: false, text: "GitHub did not start it. Try again." };
   const no = d.dispatched === false || d.started === false || d.cancelled === false || d.skipped;
   if (no) return { ok: false, text: String(d.reason || d.skipped || "Nothing was started.") };
   if ("changes" in d) return { ok: true, text: d.changes ? `${plural(d.changes, "change")} in Drive, ${plural(d.shares, "share")} affected` : "Nothing changed in Drive" };
@@ -177,6 +216,19 @@ export function joinLog(had, fresh) {
   const old = had.filter((r) => r.id < last);
   return had.some((r) => r.id >= last) ? [...fresh, ...old] : fresh;
 }
+
+// Errors of the last day that nobody marked as read, and where they came from, most first.
+const ALERT_MS = 86_400_000;
+export const unreadOf = (errors, read, now) => errors.filter((r) => r.level === "error" && now - r.at < ALERT_MS && !read.has(r.id));
+export const byArea = (list) => [...Map.groupBy(list, (r) => r.area)].map(([area, all]) => [area, all.length]).sort((a, b) => b[1] - a[1]);
+
+// Picks everything between two rows, for a click with Shift held.
+export function between(ids, from, to) {
+  const [a, b] = [ids.indexOf(from), ids.indexOf(to)].sort((x, y) => x - y);
+  return a < 0 ? [to] : ids.slice(a, b + 1);
+}
+
+export const logText = (r) => [`${new Date(r.at).toISOString()}  ${r.level.toUpperCase()}  ${r.area}  ${r.message}`, ...(r.detail ? [pretty(r.detail).replace(/^/gm, "    ")] : [])].join("\n");
 
 export function pretty(detail) {
   try {

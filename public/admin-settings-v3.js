@@ -1,5 +1,6 @@
 import { api } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
+import { openPhotos } from "./admin-photos-v3.js";
 import { setShareDefaults } from "./admin-share-form-v3.js";
 import { paintAvatar, squareJpeg } from "./owner-photo-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -53,6 +54,7 @@ function fill(next) {
 
 export function openSettings(state, redraw) {
   shell = { state, redraw };
+  openPhotos();
   if (!saved || !recent()) void loadSettings();
 }
 

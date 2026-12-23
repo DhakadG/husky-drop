@@ -23,7 +23,8 @@ export function megapixels(file) {
 }
 
 export function formatLongDate(value) {
-  const date = new Date(value);
+  // A camera writes 2026:12:12 18:04:00.
+  const date = new Date(typeof value === "string" ? value.replace(/^(\d{4}):(\d\d):(\d\d) /, "$1-$2-$3T") : value);
   if (!Number.isFinite(date.getTime())) return "";
   const month = new Intl.DateTimeFormat(undefined, { month: "long" }).format(date);
   return `${String(date.getDate()).padStart(2, "0")} ${month} ${date.getFullYear()}`;

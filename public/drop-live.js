@@ -57,7 +57,7 @@ export function sendLive(force) {
       uploader: $("who").value.trim() || "anonymous",
       sent: totals.sent,
       total: totals.bytes,
-      count: totals.count,
+      count: totals.count - totals.skipped,
       done: totals.done + totals.warning,
       error: totals.error + totals.canceled,
       speed: Math.round(st.speedBps),

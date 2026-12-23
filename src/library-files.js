@@ -1,7 +1,7 @@
 // What the owner does with files in the library: trash, undo, download.
 import { driveMeta, driveTrash, FOLDER, refusal, validId } from "./library-drive.js";
 import { noteGone } from "./library-index.js";
-import { inlineAllowed, streamDriveFile } from "./share-media.js";
+import { fileInfo, inlineAllowed, streamDriveFile } from "./share-media.js";
 import { zipResponse } from "./share-zip.js";
 import { cleanText, json, sanitizeFilename } from "./util.js";
 
@@ -46,6 +46,17 @@ export async function libraryFile(request, env, ctx, id) {
     // Only the owner may see it, so no cache between us may keep it.
     if (inline) answer.headers.set("cache-control", "private, max-age=86400");
     return answer;
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+// The owner sees all of it, the place included.
+export async function libraryInfo(env, id) {
+  if (!validId(id || "")) return json({ error: "not found" }, 404);
+  try {
+    const info = await fileInfo(env, id);
+    return info ? json(info) : json({ error: "file not found" }, 404);
   } catch (error) {
     return refusal(error);
   }

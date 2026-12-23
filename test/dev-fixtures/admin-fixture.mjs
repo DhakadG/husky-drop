@@ -12,8 +12,16 @@ const GB = 1e9;
 const BARS = [4, 6, 2, 8, 12, 6, 4, 10, 14, 8, 6, 12, 16, 10, 8, 6, 12, 14, 18, 10, 8, 12, 10, 6, 8, 14, 12, 10, 16, 12];
 
 const live = () => [
-  { id: "a", state: "uploading", uploader: "Priya Sharma", slug: "himachal", label: "Himachal trip 2026", done: 28, count: 40, sent: 2.4 * GB, pct: 72, speed: 14.2e6, eta: 180, lastSeen: Date.now() },
-  { id: "b", state: "stale", uploader: "Rahul Mehta", slug: "wedding", label: "Wedding · Sana & Kabir", done: 61, count: 86, sent: 5.1 * GB, pct: 72, speed: 0, eta: 0, lastSeen: Date.now() - 2 * 60_000 },
+  { id: "a", state: "uploading", uploader: "Priya Sharma", slug: "himachal", label: "Himachal trip 2026", done: 28, count: 40, sent: 2.4 * GB, pct: 72, speed: 14.2e6, eta: 180, lastSeen: Date.now(), startedAt: back(6), total: 3.3 * GB, error: 1,
+    files: [["IMG_4431.HEIC", 0.4], ["VID_0092.MOV", 0.7], ["IMG_4432.HEIC", 0.1]].map(([name, part]) => ({ name, size: 9e7, sent: 9e7 * part, state: "uploading" })),
+    speedHist: Array.from({ length: 40 }, (_, i) => ({ t: back(1) + i * 1500, bps: 12e6 + 4e6 * Math.sin(i / 4) })) },
+  { id: "b", state: "stale", uploader: "Rahul Mehta", slug: "wedding", label: "Wedding · Sana & Kabir", done: 61, count: 86, sent: 5.1 * GB, pct: 72, speed: 0, eta: 0, lastSeen: Date.now() - 2 * 60_000, startedAt: back(30) },
+];
+// Newest first, as src/live.js keeps them. The last one is over an hour old.
+const finished = () => [
+  { id: "f1", slug: "himachal", label: "Himachal trip 2026", uploader: "Ananya", files: 52, bytes: 1.9 * GB, duration: 260, endedAt: back(8) },
+  { id: "f2", slug: "wedding", label: "Wedding · Sana & Kabir", uploader: "Dev", files: 12, count: 40, bytes: 0.4 * GB, duration: 90, endedAt: back(31), stopped: true },
+  { id: "f3", slug: "himachal", label: "Himachal trip 2026", uploader: "Rahul Mehta", files: 86, bytes: 5.1 * GB, duration: 900, endedAt: back(300) },
 ];
 const events = () => [
   { t: "sessionclose", at: Date.now() - 2 * 60_000, s: "himachal", l: "Himachal trip 2026", u: "Priya Sharma", n: 12 },
@@ -26,14 +34,14 @@ const back = (min) => Date.now() - min * 60_000;
 const link = (slug, label, files, gb, daysAgo, over = {}) => ({
   slug, label, archived: false, disabled: false, disabledReason: "", state: "active", folderId: `folder-${slug}`, folderName: label, folderPending: false,
   hasPin: false, requireAuth: false, createdAt: back(60 * 24 * 40), expiresAt: null, lastDay: daysAgo == null ? null : day(daysAgo),
-  settings: { concurrency: 4, chunkMB: 32, adaptiveConcurrency: true, perUploaderFolders: false, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 0, maxTotalFiles: 0, maxSessions: 0 },
   theme: { welcome: "Send the full-resolution photos and videos here." }, notify: { enabled: false, start: true, complete: false },
   stats: { opens: 31, sessions: 12, files, bytes: gb * GB }, ...over,
+  settings: { concurrency: 4, chunkMB: 32, adaptiveConcurrency: true, perUploaderFolders: false, maxTransferBytes: 5 * 1024 ** 4, maxTotalBytes: 0, maxTotalFiles: 0, maxSessions: 0, ...over.settings },
 });
 const links = (fx) => [
   link("himachal", "Himachal trip 2026", 214, 6.1, 0, { hasPin: true, expiresAt: back(-60 * 24 * 7), folderName: "Himachal" }),
   link("wedding", "Wedding · Sana & Kabir", 1402, 38.2, 0, { requireAuth: true }),
-  link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached" }),
+  link("office-offsite", "Office offsite", 86, 2.3, 1, { disabled: true, state: "paused", disabledReason: "2 GB limit reached", settings: { maxTotalBytes: 2 * GB, maxTotalFiles: 200 } }),
   link("diwali-2026", "Diwali 2026", 412, 9.8, 30, { state: "expired", expiresAt: back(60 * 24 * 20) }),
   link("client-studio-nine", "Client: Studio Nine", 31, 1.1, 19, { folderId: null, folderName: null, folderPending: true }),
   ...(fx === "many" ? Array.from({ length: 12 }, (_, i) => link(`extra-${i}`, i ? `Extra ${i}` : "A very long drop title that goes on and on <b>and</b> never seems to want to stop anywhere", i * 7, i, i ? 40 + i : null, i === 3 ? { archived: true, state: "archived" } : {})) : []),
@@ -71,16 +79,18 @@ const bodies = {
   "/api/admin/me": () => ({ ok: true }),
   "/api/admin/profiles": () => ({ people: { "priya@example.com": { name: "Priya Sharma", photo: still(1) }, "rahul@example.com": { name: "Rahul", photo: still(2) } } }),
   "/api/admin/settings": ownerSettings,
+  "/api/admin/photos": (fx) => { if (photosOff === fx) return { on: false }; const problem = { photosapi: "api", photosexpired: "expired", photosaway: "away" }[fx] || ""; return { on: !!problem || ["photoson", "photosrun", "photoswait", "photosdone"].includes(fx), at: Date.UTC(2026, 11, 20), problem, setup: "https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com" }; },
   "/api/admin/shares": (fx) => ({ shares: shares(fx) }),
   "/api/admin/overview": (fx) => ({
     ownerName: "Lena",
     settings: ownerSettings(fx),
     driveDown: fx === "drive",
     quota: quota(fx),
-    totals: {},
+    totals: { opens: 155, sessions: 60, files: 2145, bytes: 57.5 * GB },
     links: fx === "first" ? [] : links(fx),
     shares: fx === "first" ? [] : shares(fx),
     active: ["first", "quiet"].includes(fx) ? [] : live(),
+    recent: fx === "first" ? [] : finished().slice(fx === "quiet" ? 2 : 0),
     events: ["first", "quiet"].includes(fx) ? [] : events(),
   }),
   "/api/admin/timeseries": (fx) => ({ rows: ["first", "quiet"].includes(fx) ? [] : Array.from({ length: 62 }, (_, i) => ({ day: day(61 - i), bytes: fx === "cap" && i === 61 ? 712 * 1024 ** 3 : BARS[(i + 28) % 30] * 0.5 * GB, files: BARS[(i + 28) % 30] * 17, sessions: BARS[(i + 5) % 30], opens: BARS[(i + 9) % 30] * 3, shareOpens: BARS[i % 30] * 8, downloads: i % 7 })) }),
@@ -106,7 +116,7 @@ export function serveAdminFixture(request, response, path, sendJson) {
   if (path !== "/api/admin/me" && fx === "slow") return; // never answered
   if (BROKEN[fx]?.test(path)) return sendJson(response, 500, { error: "internal error" });
   const rest = path.match(/^\/api\/admin\/(shares|links|link|uploads|upload-sessions|thumb|live)\/([^/]+)/);
-  const handler = rest ? KINDS[rest[1]] : WRITES[path];
+  const handler = rest ? KINDS[rest[1]] : path.startsWith("/api/admin/photos/jobs/") ? controlPhotos : WRITES[path];
   const run = request.method === "GET" && bodies[path] ? null : handler;
   if (run && request.method !== "GET" && fx === "refuse") return sendJson(response, 500, { error: "KV write failed" });
   if (run) return run({ request, fx, slug: rest && decodeURIComponent(rest[2]), path, send: (status, body) => sendJson(response, status, body) });
@@ -161,7 +171,7 @@ async function folders({ request, fx, send }) {
 }
 
 async function changeLink(found, { request, send, path }) {
-  if (path.endsWith("/folder")) return send(200, { folderId: "folder-new", folderName: found.label });
+  if (path.endsWith("/folder")) return send(200, { folderId: "folder-new", folderName: found.label, label: found.label });
   if (request.method === "DELETE") return send(200, { ok: true });
   const change = await readBody(request);
   const saved = { ...found, ...change };
@@ -192,12 +202,32 @@ const shareRoute = (c) => {
   if (c.request.method !== "GET") return changeLink({ ...found, index: null }, c);
   return c.send(200, { share: found, folders: CARDS[c.slug] || null, viewers: c.slug === "himachal-trip" ? WATCHED : [] });
 };
+function controlPhotos({ fx, path, send }) {
+  const [, id, word] = path.match(/jobs\/([^/]+)\/(\w+)$/) || [];
+  const job = jobsOf(fx).find((j) => j.id === id);
+  if (!job) return send(404, { error: "job not found" });
+  Object.assign(job, { status: word === "stop" ? "stopped" : "running", trouble: "" });
+  return send(200, { jobs: jobsOf(fx) });
+}
 const KINDS = {
   shares: shareRoute,
   links: known(changeLink), link: known(detail), "upload-sessions": known(uploadSessions), uploads: ok, live: ok,
   thumb: ({ slug, send }) => send(200, { thumbnailLink: `/api/fixtures/media/${slug.length % 2 ? "landscape" : "portrait"}-image` }),
 };
+const sending = {}; // fixture -> its jobs, once something changed
+const photoJob = (over) => ({ id: "gp-1", folder: "trip", name: "Himachal trip 2026", status: "running", startedAt: back(9), movedAt: back(1), finishedAt: back(1), albums: 2, total: 1204, album: 0, at: 0, sent: 380, had: 12, failed: {}, fails: [], ...over });
+const PHOTO_JOBS = { photosrun: [{}], photoswait: [{ status: "waiting" }], photosdone: [{ status: "done", sent: 1190, failed: { gone: 2 } }, { id: "gp-0", name: "Office offsite", status: "stopped", trouble: "github" }] };
+const jobsOf = (fx) => (sending[fx] ||= (PHOTO_JOBS[fx] || []).map(photoJob));
+let photosOff = null; // the fixture whose Google Photos was disconnected
 const WRITES = {
+  "/api/admin/photos/jobs": async ({ request, fx, send }) => {
+    if (request.method === "POST") {
+      const { name, albums } = await readBody(request);
+      sending[fx] = [photoJob({ name, total: albums.reduce((n, a) => n + a.files.length, 0), sent: 0, had: 0 })];
+    }
+    send(200, { jobs: jobsOf(fx), asks: 0, of: 9000 });
+  },
+  "/api/admin/photos": ({ fx, send }) => { photosOff = fx; send(200, { on: false }); },
   "/api/admin/settings": async (c) => saveOwner(c, await readBody(c.request)),
   "/api/admin/links": async (c) => (c.request.method === "DELETE" ? c.send(200, { ok: true, deleted: (await readBody(c.request)).slugs }) : createLink(c)),
   "/api/admin/drive/folders": folders,

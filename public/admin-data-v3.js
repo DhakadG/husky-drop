@@ -1,4 +1,6 @@
 // Numbers and sentences for the v3 admin home. No DOM here: scripts/admin-v3-test.mjs runs it.
+import { dropNotes } from "./admin-lists-data-v3.js";
+
 const DAY = 86400_000;
 const dayKey = (at) => new Date(at).toISOString().slice(0, 10); // the server's day rows are UTC
 const sum = (rows, key) => rows.reduce((n, r) => n + (Number(r[key]) || 0), 0);
@@ -36,11 +38,11 @@ export function mergeLive(active, msg) {
   return [...byId.values()].sort((a, b) => b.lastSeen - a.lastSeen);
 }
 
-export function liveRow(x, now = Date.now(), driveDown = false) {
+function liveState(x, now = Date.now(), driveDown = false) {
   const files = `${x.done || 0} of ${x.count || 0}`;
   const live = x.state === "uploading" && !driveDown;
   if (live && !x.paused) {
-    const parts = [files, fmtBytes(x.sent || 0)];
+    const parts = [files, x.total ? `${fmtBytes(x.sent || 0)} of ${fmtBytes(x.total)}` : fmtBytes(x.sent || 0)];
     if (x.eta) parts.push(x.eta < 60 ? "under a minute left" : `${Math.round(x.eta / 60)} min left`);
     return { status: parts.join(" · "), pill: x.speed ? `${fmtBytes(x.speed)}/s` : "Live", stale: false };
   }
@@ -49,6 +51,34 @@ export function liveRow(x, now = Date.now(), driveDown = false) {
   if (x.state === "error") return { status: `Stopped with an error · ${files}`, pill: "Error", stale: true };
   const min = Math.floor((now - (x.lastSeen || now)) / 60_000);
   return { status: `No update for ${min < 1 ? "a moment" : `${min} min`} · ${files}`, pill: "Stale", stale: true };
+}
+
+// Files the guest will still send. Failed ones are over until they are retried.
+const waiting = (x) => Math.max(0, (x.count || 0) - (x.done || 0) - (x.error || 0));
+const OVER = ["error", "warning", "canceled", "skipped", "done"];
+export function liveRow(x, now, driveDown) {
+  const files = x.files || [];
+  const going = files.filter((f) => !OVER.includes(f.state)).length;
+  const queued = Math.max(0, waiting(x) - going);
+  const queue = [going && `${plural(going, "file")} on the way`, queued && `${queued.toLocaleString()} waiting`].filter(Boolean).join(" · ");
+  return { ...liveState(x, now, driveDown), files, queued, queue };
+}
+
+// Oldest first: the newest message must not make the rows change places.
+export const liveOrder = (live) => live.filter((x) => x.state !== "done").sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0) || a.id.localeCompare(b.id));
+export function liveSum(live, driveDown = false) {
+  const going = live.filter((x) => x.state === "uploading");
+  if (!going.length || driveDown) return "";
+  const speed = sum(going, "speed");
+  return [speed && `${fmtBytes(speed)}/s`, `${plural(going.reduce((n, x) => n + waiting(x), 0), "file")} left`].filter(Boolean).join(" · ");
+}
+export function finishedLine(x) {
+  const time = x.duration < 60 ? `${x.duration || 1} s` : `${Math.round(x.duration / 60)} min`;
+  return x.stopped ? `stopped after ${x.files || 0} of ${plural(x.count || 0, "file")}` : `${plural(x.files || 0, "file")}, ${fmtBytes(x.bytes || 0)} in ${time}`;
+}
+export function initials(name) {
+  const [a = "?", b = ""] = String(name || "").trim().split(/\s+/);
+  return ((a[0] || "?") + (b[0] || "")).toUpperCase();
 }
 
 export function ago(at, now = Date.now()) {
@@ -96,7 +126,7 @@ export function dropRows({ overview, live = [] }, { filter = "all", q = "", sort
   return (overview.links || [])
     .map((l) => ({
       slug: l.slug, label: l.label, folderId: l.folderId, archived: l.archived, disabled: l.disabled, createdAt: l.createdAt,
-      status: linkStatus(l), files: l.stats.files, bytes: l.stats.bytes,
+      status: linkStatus(l), notes: dropNotes(l, now), files: l.stats.files, bytes: l.stats.bytes,
       sending: live.filter((s) => s.slug === l.slug && s.state === "uploading").length,
       last: lastActive(l, { events: overview.events, live }, now),
     }))
@@ -131,7 +161,7 @@ export function failedFiles(sessions, uploads, live = []) {
 }
 
 // One row per person: who is sending now first, then who had trouble.
-const FILE_SORTS = { new: (a, b) => b.at - a.at, size: (a, b) => b.s - a.s, name: (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }) };
+const FILE_SORTS = { new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, size: (a, b) => b.s - a.s, name: (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true }) };
 export function people(uploads, live = [], failed = [], { q = "", sort = "new" } = {}) {
   const find = q.trim().toLowerCase();
   const rows = new Map();
@@ -152,7 +182,7 @@ export function people(uploads, live = [], failed = [], { q = "", sort = "new" }
     for (const f of failed) row(f.who).failed.push(f);
   }
   for (const r of rows.values()) r.files.sort(FILE_SORTS[sort]);
-  const within = { new: (a, b) => b.at - a.at, size: (a, b) => b.bytes - a.bytes, name: (a, b) => a.name.localeCompare(b.name) }[sort];
+  const within = { new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, size: (a, b) => b.bytes - a.bytes, name: (a, b) => a.name.localeCompare(b.name) }[sort];
   return [...rows.values()].sort((a, b) => !!b.live - !!a.live || !!b.failed.length - !!a.failed.length || within(a, b));
 }
 

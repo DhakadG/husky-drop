@@ -132,6 +132,7 @@ const GALLERY_META = {
   appName: "LostHusky's DropBox",
 };
 const ASHA = { name: "Asha Rao", email: "asha@example.com", picture: "" };
+const OWNER_LOOK = { accentColor: "#ffb000", backgroundColor: "#10243a" };
 const GALLERY_STATES = {
   "fx-album": {},
   "fx-favs": {}, // starts with 3 favourites, one of them inside a folder
@@ -158,6 +159,7 @@ const GALLERY_STATES = {
   "fx-error": {},
   "fx-missing": {},
   "fx-expired": { state: "expired", expiresAt: Date.UTC(2026, 0, 3, 12), ownerContact: "https://example.com/lena" },
+  "fx-theme": { theme: OWNER_LOOK, get expiresAt() { return Date.now() + 40 * 3600e3; } }, // the owner's colours, one day and a bit left
   "fx-paused": { state: "paused" },
   "fx-archived": { state: "archived" },
   "fx-redirect": { mode: "redirect" },
@@ -985,6 +987,8 @@ async function serveMediaRequest(request, response, mediaRoot, requestPath, logg
 // /state-v3.html itself is the site 404.
 const DROP_FIXTURE = { label: "Himachal trip 2026", ownerName: "Lena", expiresAt: Date.UTC(2026, 11, 19, 12), settings: {}, theme: {} };
 const DROP_STATES = {
+  "fx-theme": { theme: OWNER_LOOK },
+  "fx-pale": { theme: { accentColor: "#c2410c", backgroundColor: "#f6e7d8" } },
   "fx-pw": { requiresPin: true, pinDigits: false },
   "fx-code": { requiresPin: true },
   "fx-signin": { requiresAuth: true },

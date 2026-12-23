@@ -32,7 +32,7 @@ const skipped = (it) => it.state === "skipped" || tooBig(it);
 export const failedV3 = () => queue.filter(failed).length;
 const VIEWS = [
   { key: "all", label: "All", count: () => totals.count },
-  { key: "sending", label: "Sending", count: () => totals.uploading, has: (it) => it.state === "uploading" },
+  { key: "sending", label: "Sending", count: () => totals.uploading, has: (it) => it.state === "uploading", optional: true },
   { key: "waiting", label: "Waiting", count: () => totals.queued, has: (it) => it.state === "queued", optional: true },
   { key: "failed", label: "Failed", count: failedV3, has: failed },
   { key: "skipped", label: "Skipped", count: () => queue.filter(skipped).length, has: skipped, optional: true },
@@ -44,37 +44,65 @@ export function renderUploadV3() {
   if (!totals.count) return;
   const who = $("who").value.trim();
   const kind = receiptKind();
-  if (kind && document.body.dataset.receipt !== kind) sound(kind === "all" ? "done" : "error", true);
-  document.body.dataset.receipt = kind;
+  settle(kind);
   if (who) {
     $("collector-name").textContent = `${kind ? "Sent by" : "Sending as"} ${who}`;
     paintAvatar($("ready-avatar"), letter(who), $("who-face").querySelector("img")?.src);
   }
-  if (kind) return paintReceipt(kind);
-  paintCard();
-  paintNotice();
+  if (kind) paintReceipt(kind);
+  else {
+    paintCard();
+    paintNotice();
+  }
   paintTabs();
   paintList();
 }
 
+// The upload stops or goes on. The time between a receipt and the next retry is
+// not sending time.
+let spent = 0;
+function settle(kind) {
+  const was = document.body.dataset.receipt;
+  if (kind && was !== kind) sound(kind === "all" ? "done" : "error", true);
+  if (kind && !was) {
+    spent = Date.now() - st.startedAt;
+    st.logFilter = "all";
+  }
+  if (!kind && was) st.startedAt = Date.now() - spent; // also after "Send more files": the receipt adds up every batch
+  document.body.dataset.receipt = kind;
+}
+export const tookV3 = () => minutes(spent / 1000);
+
+const sum = (items, of) => items.reduce((n, it) => n + of(it), 0);
+
 function paintCard() {
   const landed = totals.done + totals.warning + totals.skipped;
-  const bytes = totals.bytes - queue.filter(tooBig).reduce((n, it) => n + it.file.size, 0);
-  const frac = bytes ? Math.min(1, totals.sent / bytes) : 0;
+  const going = queue.filter((it) => !skipped(it) && it.state !== "canceled");
+  const bytes = sum(going, (it) => it.file.size);
+  const sent = sum(going, (it) => it.sent);
+  const frac = bytes ? Math.min(1, sent / bytes) : 0;
   $("up-train").style.setProperty("--at", frac);
   $("up-count").textContent = `${landed} of ${totals.count}`;
-  const left = bytes - totals.sent;
   let sub;
   if (st.queuePaused) sub = "Paused";
   else if (st.networkPaused) sub = "Waiting for the connection";
-  else if (!totals.sent) sub = `Starting · ${fmtBytes(bytes)} to send`;
-  else sub = `${fmtBytes(totals.sent)} of ${fmtBytes(bytes)}${st.eta != null && left > 0 ? ` · about ${minutes(st.eta)} left` : ""}`;
+  else if (!sent) sub = `Starting · ${fmtBytes(bytes)} to send`;
+  else sub = `${Math.floor(frac * 100)}% · ${fmtBytes(sent)} of ${fmtBytes(bytes)}`;
   $("up-sub").textContent = sub;
+  $("up-clock").classList.toggle("hidden", st.queuePaused || st.networkPaused);
+  $("up-clock").lastChild.textContent = timeLeft(bytes - sent);
   const stop = queue.find((it) => it.state === "error" && /^E_(CLOSED|EXPIRED|QUOTA)$/.test(it.errorCode));
   $("up-speed").lastChild.textContent = stop ? (stop.errorCode === "E_QUOTA" ? "Waiting for Drive" : "Stopped")
     : st.active && st.speedBps
     ? `${fmtBytes(st.speedBps)}/s · ${Math.min(st.concurrency, MAX_ACTIVE)} at a time`
     : "Nothing is sending";
+}
+
+function timeLeft(bytes) {
+  if (bytes <= 0) return "Finishing";
+  if (st.eta == null) return "Working out the time left";
+  const sec = Math.max(0, st.eta - (Date.now() - st.etaAt) / 1000);
+  return `About ${minutes(sec)} left · done by ${new Date(Date.now() + sec * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
 }
 
 const minutes = (sec) => (sec < 90 ? "1 min" : sec < 5400 ? `${Math.round(sec / 60)} min` : `${Math.round(sec / 3600)} h`);
@@ -133,8 +161,8 @@ function paintTabs() {
 // in queue order, then the last few finished; the rest fold into "N more
 // finished", which opens the Done tab.
 function paintList() {
-  const v = phone.matches ? VIEWS[0] : view();
-  const open = phone.matches && phoneOpen;
+  const v = view();
+  const open = phone.matches && phoneOpen && v.key === "all";
   let items;
   let hiddenDone = 0;
   let waiting = 0;
@@ -153,6 +181,8 @@ function paintList() {
     if (v.newestFirst) items.reverse();
     items = items.slice(0, ROWS);
   }
+  const cut = v.count() - items.length - hiddenDone - waiting;
+  $("log-count").textContent = cut > 0 ? `${items.length} of ${v.count()} shown` : "";
   reconcile($("list"), items, (item) => item, makeRow, updateRow);
   const more = $("log-more");
   more.classList.toggle("hidden", !hiddenDone && !open);
@@ -183,22 +213,25 @@ function makeRow(item) {
   return row;
 }
 
+const STEPS = { starting: "Starting", verifying: "Checking", "checking previous upload": "Finding where it stopped" };
+const WORDS = { checking: "Checking", done: "Done", warning: "Saved, log delayed", canceled: "Canceled" };
+function stateText(item, pct) {
+  if (tooBig(item)) return "Too large for this link";
+  if (item.state === "uploading") return STEPS[item.stat] || `${pct}%`;
+  if (item.state === "queued") return item.stat ? "Trying again" : "Waiting";
+  if (item.state === "error") return item.stat || "Didn’t send";
+  return WORDS[item.state] || "";
+}
+
 function updateRow(el, item) {
   const s = item.state;
   el.className = `file-row is-${s}`;
-  const since = s === "skipped" && item.stat ? ` · ${item.stat}` : "";
-  el._meta.textContent = `${fmtBytes(item.file.size)}${since}`;
+  const size = fmtBytes(item.file.size);
+  const why = (s === "skipped" || s === "queued") && item.stat ? ` · ${item.stat}` : "";
+  el._meta.textContent = s === "uploading" ? `${fmtBytes(item.sent)} of ${size}` : `${size}${why}`;
   const pct = item.file.size ? Math.floor((item.sent / item.file.size) * 100) : 0;
   el._bar.style.width = `${pct}%`;
-  el._state.textContent = s === "uploading" ? (item.stat === "verifying" ? "Checking" : `${pct}%`)
-    : s === "queued" ? "Waiting"
-    : s === "checking" ? "Checking"
-    : s === "done" ? "Done"
-    : s === "warning" ? "Saved, log delayed"
-    : s === "canceled" ? "Canceled"
-    : tooBig(item) ? "Too large for this link"
-    : s === "error" ? item.stat || "Didn’t send"
-    : "";
+  el._state.textContent = stateText(item, pct);
   el._state.title = s === "error" && item.errorDetail ? `${item.errorCode || "E_UNKNOWN"} · ${item.errorDetail}` : "";
   const act = s === "skipped" ? "Upload anyway" : tooBig(item) ? "" : s === "error" || s === "canceled" || s === "warning" ? "Retry" : "";
   el._act.textContent = act;

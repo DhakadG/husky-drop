@@ -286,6 +286,19 @@
   background-color: var(--color-err);
 }
 
+.c-nav-dot.is-count {
+  box-sizing: border-box;
+  min-width: 18px;
+  width: auto;
+  height: 18px;
+  padding: 0 5px;
+  color: var(--color-accent-text);
+  font: 600 11px/18px var(--font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.c-nav-dot.is-count b { font-weight: inherit; }
+
 .c-rail-link .c-nav-dot {
   margin-left: auto;
 }
@@ -614,6 +627,7 @@
   top: -1px;
   right: -3px;
 }
+.c-tab-icon-wrap .c-nav-dot.is-count { top: -8px; right: -14px; }
 
 .c-library-tab-bar a:hover:not([aria-current="page"]):not([aria-disabled="true"]),
 .c-library-tab-bar a[data-state="hover"]:not([aria-current="page"]):not([aria-disabled="true"]),

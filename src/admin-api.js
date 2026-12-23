@@ -42,7 +42,7 @@ export async function browseAdminDriveFolders(env, url) {
   try {
     return json(await driveBrowseFolders(env, parent));
   } catch (err) {
-    return json({ error: err.message }, 502);
+    return json({ error: err.message }, err.status || 502);
   }
 }
 
@@ -271,7 +271,7 @@ export async function linkDetail(env, slug, url) {
   const fresh = url?.searchParams.get("fresh") === "1";
   const drive = fresh ? await syncUploads(env, slug) : null;
   const uploads = drive?.length ? drive : await getUploads(env, slug);
-  const active = (await liveSnapshot(env)).filter((s) => s.slug === slug);
+  const active = (await liveSnapshot(env)).active.filter((s) => s.slug === slug);
   const totalBytes = uploads.reduce((t, u) => t + (u.s || 0), 0);
   return json({
     link: adminLink(link, await env.KV.get(`stats:${slug}`, "json")),
@@ -320,7 +320,7 @@ export async function adminOverview(env) {
     links: rows,
     shares: shareRows,
     quota: quota ? { limit: quota.limit, usage: quota.usage, free: quotaFree(quota), full: quotaFull(quota) } : null,
-    active: await liveSnapshot(env),
+    ...(await liveSnapshot(env)), // active, recent
     events: await recentEvents(env).catch(() => []),
   });
 }
@@ -479,7 +479,7 @@ export async function linkFolder(env, slug) {
       return json({ error: "Drive folder is not ready yet: " + err.message }, 503);
     }
   }
-  return json({ folderId: link.folderId, folderName: link.folderName || link.label });
+  return json({ folderId: link.folderId, folderName: link.folderName || link.label, label: link.label });
 }
 
 // Trash one delivered file: Drive trash (recoverable), drop it from the

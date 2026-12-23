@@ -19,6 +19,7 @@
 .j3-line .a3-name { max-width: 100%; }
 .j3-line .a3-name::after { content: none; } /* only the name is the link: these rows have buttons, and an unpositioned row let it cover the whole page */
 .j3-line p { margin: 0; color: var(--color-text-2); }
+@media (min-width: 768px) { :is(.j3-totals, .m3-totals) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
 .j3-num { flex: none; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .j3-row { display: grid; grid-template-columns: 40px minmax(0, 260px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-16); min-height: 73px; padding: var(--space-12) 0; }
 .j3-row + .j3-row { border-top: 1px solid var(--color-border); }
@@ -43,6 +44,8 @@
 .j3-link { position: relative; padding: 0; border: 0; background: none; color: var(--color-accent); font-family: inherit; text-decoration: none; cursor: pointer; }
 .j3-link::after { content: ""; position: absolute; inset: -13px -6px; } /* 44px target */
 .j3-link:hover { text-decoration: underline; }
+.j3-past ul { display: grid; gap: var(--space-4); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+.j3-past li { color: var(--color-text-2); overflow-wrap: anywhere; }
 .j3-acts { display: flex; gap: var(--space-8); }
 
 .l3-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
@@ -58,6 +61,15 @@
 .l3-line { display: grid; grid-template-columns: 68px 44px minmax(0, 1fr) 20px; align-items: baseline; gap: var(--space-12); padding: 10px var(--space-8); font: 400 14px/20px var(--font-sans); list-style: none; }
 summary.l3-line { cursor: pointer; }
 summary.l3-line::-webkit-details-marker { display: none; }
+.l3-row.is-picking { display: grid; grid-template-columns: 32px minmax(0, 1fr); }
+.l3-row.is-picked { background: var(--color-surface-2); }
+.l3-row.is-read .l3-line { opacity: 0.6; }
+.l3-check { display: grid; width: 32px; height: 40px; place-items: center; cursor: pointer; }
+.l3-alerts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--color-err-bg); }
+.l3-alerts-icon { width: 20px; height: 20px; color: var(--color-err); }
+.l3-alerts b { margin-left: var(--space-4); font-variant-numeric: tabular-nums; }
+.l3-alerts > .c-button { margin-left: auto; }
+.s3-tabs .c-nav-dot, .s3-links .c-nav-dot { display: inline-block; margin-left: 6px; vertical-align: 1px; }
 .l3-line .ico3 { align-self: center; width: 16px; height: 16px; color: var(--color-text-2); }
 details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .l3-time { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
@@ -78,6 +90,9 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 .x3-part .a3-switch { margin-block: -6px; }
 .x3-part { display: grid; gap: var(--space-16); }
 .x3-part h2, .x3-drive h2, .x3-drive p { margin: 0; }
+.x3-photos { margin: 0; color: var(--color-text-2); }
+.x3-photos.is-warn { color: var(--color-warn); }
+.x3-acts { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .x3-photo { display: flex; align-items: center; gap: var(--space-12); }
 .x3-photo .c-avatar { width: 64px; height: 64px; font-size: 24px; }
 .x3-drive { display: flex; align-items: center; gap: var(--space-16); }
@@ -88,6 +103,7 @@ details[open] .l3-line .ico3 { transform: rotate(180deg); }
 @media (max-width: 767px) {
   .j3-totals { grid-template-columns: 1fr 1fr; }
   .j3-line { gap: var(--space-12); }
+  #jobs-runs .j3-num { flex: 1 1 0; text-align: right; }
   #jobs-albums, #jobs-runs { gap: 0; padding: 0 var(--space-12); border: 1px solid var(--color-border); background: var(--color-surface); }
   .s3-page { gap: var(--space-12); }
   .s3-tabs { display: none; }

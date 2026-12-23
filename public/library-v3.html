@@ -49,6 +49,9 @@
 <link rel="modulepreload" href="/library-arrange-v3.js" />
 <link rel="modulepreload" href="/library-favourites-v3.js" />
 <link rel="modulepreload" href="/library-hidden-v3.js" />
+<link rel="modulepreload" href="/library-photos-v3.js" />
+<link rel="modulepreload" href="/library-photos-run-v3.js" />
+<link rel="modulepreload" href="/library-photos-data-v3.js" />
 <link rel="modulepreload" href="/library-people-v3.js" />
 <link rel="modulepreload" href="/library-versions-data-v3.js" />
 <link rel="modulepreload" href="/library-versions-v3.js" />
@@ -61,6 +64,7 @@
 <link rel="modulepreload" href="/library-empty-v3.js" />
 <link rel="modulepreload" href="/library-folder-data-v3.js" />
 <link rel="modulepreload" href="/admin-data-v3.js" />
+<link rel="modulepreload" href="/admin-lists-data-v3.js" />
 <link rel="modulepreload" href="/owner-photo-v3.js" />
 <link rel="stylesheet" href="/tokens-v3.css" />
 <link rel="stylesheet" href="/v3-controls.css" />
@@ -102,6 +106,7 @@
       <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
       <li><a class="c-rail-link" href="/library/changes" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>Changes in Drive</span></a></li>
       <li><a class="c-rail-link" href="/library/hidden" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><span>Timeline folders</span></a></li>
+      <li><a class="c-rail-link" href="/library/photos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><span>To Google Photos</span></a></li>
     </ul>
     <div class="c-rail-section" id="rail-recent">
       <h2 class="c-rail-section-label">MY DRIVE</h2>
@@ -127,7 +132,6 @@
         <div class="b3-hits" id="hits" hidden></div>
       </form>
       <span class="b3-gap t-label" id="bar-month" aria-hidden="true"></span>
-      <a class="c-icon-button b3-to-find" href="/library/search" data-go aria-label="Search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg></a>
       <button class="c-icon-button" id="refresh" type="button" popovertarget="refresh-menu" aria-label="Refresh from Google Drive"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg></button>
       <div class="c-menu b3-menu" id="refresh-menu" popover><p id="refresh-say" role="status"></p><div id="refresh-acts"></div></div>
       <button class="c-button is-ghost is-s" id="view" type="button" popovertarget="sizes" aria-haspopup="menu"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grid"/></svg><span></span></button>
@@ -144,6 +148,7 @@
       <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
         <select class="c-pick" id="sort"><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest</option></select></label>
       <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
+      <a class="c-filter-chip" id="to-photos" data-go hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>To Google Photos</a>
       <button class="c-filter-chip" id="keep-out" type="button" popovertarget="keep-out-menu" aria-haspopup="menu" hidden></button>
       <div class="c-menu b3-menu" id="keep-out-menu" role="menu" popover></div>
       <a class="c-button is-ghost is-s" id="clear-all" href="/library/search" data-go hidden>Clear all</a>
@@ -196,6 +201,7 @@
   <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/changes" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg></span><span class="b3-file-text"><span class="t-label">Changes in Drive</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/hidden" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg></span><span class="b3-file-text"><span class="t-label">Timeline folders</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/photos" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg></span><span class="b3-file-text"><span class="t-label">To Google Photos</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/shared" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#share"/></svg></span><span class="b3-file-text"><span class="t-label">Shared with me</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <button class="b3-file" type="button" data-sound="on"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume-off"/></svg></span><span class="b3-file-text"><span class="t-label">Sounds</span><span class="t-caption"></span></span></button>
   <div class="b3-file"><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg></span><span class="b3-file-text"><span class="t-label">Storage</span><span class="t-caption" id="more-storage">Not known yet</span></span></div>
@@ -222,6 +228,11 @@
     <label><input type="radio" name="arrange-by" value="custom" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#grip-vertical"/></svg>Custom order (drag folders)</label>
     <p class="t-caption">Guests see this order.</p>
   </form>
+</dialog>
+<dialog class="c-dialog" id="send-box" aria-labelledby="send-title" aria-describedby="send-body">
+  <h2 class="c-dialog__title t-heading" id="send-title"></h2>
+  <p class="c-dialog__body t-body-small" id="send-body"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Send</button></form>
 </dialog>
 <dialog class="c-dialog is-destructive" id="trash-box" aria-labelledby="trash-title" aria-describedby="trash-body">
   <h2 class="c-dialog__title t-heading" id="trash-title"></h2>

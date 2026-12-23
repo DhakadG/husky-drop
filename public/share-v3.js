@@ -13,6 +13,7 @@ import * as fresh from "./share-new-v3.js";
 import * as offline from "./share-offline-v3.js";
 import * as comments from "./share-comments-v3.js";
 
+export { paintTheme } from "./link-theme-v3.js";
 export { comments, favs, fresh, live, offline, tools, zip };
 export { pairLive } from "./share-viewer-parts-v3.js";
 
@@ -23,7 +24,12 @@ export { pairLive } from "./share-viewer-parts-v3.js";
 const $ = (id) => document.getElementById(id);
 $("play-all").addEventListener("click", () => startSlideshow());
 const plural = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? "" : "s"}`;
-export const until = (meta) => (meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "");
+const daysLeft = (meta) => (meta.expiresAt ? Math.max(0, Math.ceil((meta.expiresAt - Date.now()) / 86400e3)) : Infinity);
+export function until(meta) {
+  const days = daysLeft(meta);
+  if (days <= 14) return `${plural(days, "day")} left`;
+  return meta.expiresAt ? `until ${new Date(meta.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "";
+}
 const secret = (meta) => (meta.pinDigits === false ? "password" : "PIN");
 
 const report = installReport();
@@ -123,18 +129,24 @@ export function lockGate(seconds) {
 export function paintHead(meta, crumbs, goTo) {
   const deep = crumbs.length > 1;
   $("label").textContent = crumbs.at(-1)?.name || meta.label;
-  $("owner-line").textContent = [meta.ownerName, crumbs.length > 2 && meta.label, until(meta)].filter(Boolean).join(" · ");
+  const line = $("owner-line");
+  line.textContent = [meta.ownerName, until(meta)].filter(Boolean).join(" · ");
+  line.classList.toggle("is-soon", daysLeft(meta) <= 2);
   const back = $("crumbs");
   back.classList.toggle("hidden", !deep);
   back.replaceChildren();
   if (!deep) return;
-  const button = h("button", "g3-back t-label", i3("arrow-left"), h("span", "", crumbs.at(-2).name));
-  button.type = "button";
-  button.addEventListener("click", () => goTo(crumbs.length - 2));
-  back.append(button);
+  const steps = crumbs.slice(0, -1).map((c, i) => {
+    const button = h("button", "g3-back t-label", ...(i === crumbs.length - 2 ? [i3("arrow-left")] : []), h("span", "", c.name || meta.label));
+    button.type = "button";
+    button.addEventListener("click", () => goTo(i));
+    return button;
+  });
+  back.append(...steps.flatMap((b, i) => (i ? [i3("chevron-right"), b] : [b])));
+  back.scrollLeft = back.scrollWidth; // the nearest folder is the one people go back to
 }
 
-export function paintMeta(el, summary, loaded, bytes, newest) {
+export function paintMeta(el, summary, { loaded, folders, bytes, newest }) {
   const other = summary ? summary.files - (summary.images || 0) - (summary.videos || 0) : 0;
   const parts = summary
     ? [
@@ -143,6 +155,7 @@ export function paintMeta(el, summary, loaded, bytes, newest) {
         other > 0 && ["file", other, plural(other, "other file")],
       ].filter(Boolean)
     : loaded ? [["image", `${loaded} shown`, `${loaded} shown, counting the rest`]] : [];
+  if (folders) parts.push(["folder", folders, plural(folders, "folder")]);
   el.replaceChildren(...parts.map(([icon, n, label]) => {
     const count = h("span", "", n.toLocaleString());
     count.setAttribute("aria-hidden", "true");
@@ -164,10 +177,15 @@ export function paintFolder(el, stats) {
     i3("chevron-right", "c-folder-card-chevron"),
   );
   if (!stats) return line.remove();
-  const files = stats.files || 0;
-  line.textContent = !files && stats.folders ? plural(stats.folders, "folder")
-    : files && files === stats.videos ? plural(files, "video")
-    : files ? plural(files, "item") : "Empty";
+  const { files = 0, photos = 0, videos = 0, folders = 0, bytes = 0, newest = 0 } = stats;
+  const counts = [["image", photos, "photo"], ["video", videos, "video"], ["file", files - photos - videos, "other file"], ["folder", folders, "folder"]].filter(([, n]) => n > 0);
+  for (const [icon, n, one] of counts) {
+    const number = h("span", "", n.toLocaleString());
+    number.setAttribute("aria-hidden", "true");
+    line.append(h("span", "", i3(icon), number, h("span", "d3-pill", plural(n, one))));
+  }
+  line.append(files ? fmtBytes(bytes) : counts.length ? "" : "Empty");
+  if (newest) line.after(h("span", "c-folder-card-meta g3-when t-caption", tools.updatedText(newest)));
   if (!stats.cover) return;
   const img = new Image();
   img.alt = "";

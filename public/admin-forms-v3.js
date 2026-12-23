@@ -2,6 +2,7 @@ import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { MAX_DAYS, dayValue } from "./admin-form-data-v3.js";
 import { toast } from "./v3-feedback.js";
+import { showHide } from "./v3-inputs.js";
 
 // The form behind New drop, New share and both Settings tabs. A `kind` says what
 // is different: its fields, its values and its address (admin-form-v3.js for
@@ -53,13 +54,7 @@ export function fields(prefix) {
     eye.setAttribute("aria-label", "Show the password");
     eye.setAttribute("aria-pressed", "false");
     const box = text("pin", "Password", { type: "password", autocomplete: "new-password", maxLength: 80 }, { icon: "key", hint: "Guests type this once per device.", after: [eye] });
-    eye.addEventListener("click", () => {
-      const input = $(`${prefix}-pin`);
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      eye.setAttribute("aria-pressed", show);
-      eye.replaceChildren(i3(show ? "eye-off" : "eye"));
-    });
+    showHide(eye, () => $(`${prefix}-pin`));
     return box;
   }
 
@@ -216,12 +211,16 @@ export function makeForm(kind) {
     start = link ? kind.from(link) : kind.blank();
     Object.assign(form.elements.closes, { min: dayValue(Date.now()), max: dayValue(Date.now() + MAX_DAYS * 86400_000) });
     const old = draft();
-    const mine = old?.slug === (link?.slug || "");
+    const mine = old?.slug === (link?.slug || "") && !options.prefill;
     showProblems({});
     alertBox.replaceChildren();
     fill(start);
     start = read();
     if (mine) fill(old.values);
+    if (options.prefill) {
+      fill({ ...start, ...options.prefill });
+      if (old?.slug === "") note("neutral", "info", `A ${kind.word} you started earlier is kept until you change something here.`, "Open that one", () => mount(slot, { ...options, prefill: null }));
+    }
     if (mine) note("neutral", "info", "What you typed earlier is still here. A password has to be typed again.", "Start over", () => { dropDraft(); mount(slot, options); });
     current(sections[0][0]);
     paint(read());

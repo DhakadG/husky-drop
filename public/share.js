@@ -179,7 +179,8 @@ async function init() {
 }
 
 function applyTheme(theme) {
-  if (!V3) {
+  if (V3) v3.paintTheme(theme);
+  else {
     document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
     document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
   }
@@ -253,12 +254,17 @@ export function showGate(needsAuth, needsPin) {
   handleSigninError();
 }
 
+function shakeGate() {
+  if (!V3) return fx.shake($("gate"));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("gate").querySelector(".d3-card").animate({ translate: ["0", "-6px", "6px", "-6px", "6px", "0"] }, 360);
+}
+
 function handleSigninError() {
   const q = new URLSearchParams(location.search);
   const err = q.get("signinError");
   if (!err) return;
   $("gate-err").textContent = err;
-  if (!V3) fx.shake($("gate"));
+  shakeGate();
   q.delete("signinError");
   const clean = location.pathname + (q.toString() ? `?${q}` : "") + location.hash;
   history.replaceState(null, "", clean);
@@ -299,7 +305,7 @@ async function verifyPinValue(candidate, silent = false) {
     $("gate-err").textContent = V3 && /^wrong/i.test(d.error || "") ? v3.wrongPin(meta) : d.error || "Wrong password.";
   }
   if (V3) $("pin").select(); // the next try replaces this one
-  else fx.shake($("gate"));
+  shakeGate();
   return false;
 }
 
@@ -1080,7 +1086,7 @@ export function renderMeta() {
     const newest = crumbs.length > 1
       ? folderStats?.[crumbs.at(-1).fid]?.newest
       : Math.max(0, ...folders.flatMap((f) => f.subfolders || []).map((s) => folderStats?.[s.fid]?.newest || 0));
-    v3.paintMeta(el, summary, loadedCount, bytes, newest);
+    v3.paintMeta(el, summary, { loaded: loadedCount, folders: folderCount, bytes, newest });
     v3.favs.paint();
     return updateSelInfo(); // the summary sizes the "All" button
   }
@@ -1099,6 +1105,7 @@ export function renderMeta() {
 // at the largest it already fills the row and growing it just shoves the grid
 // about. So the chosen strength is scaled down as tiles get bigger, and even
 // "large" on the biggest tiles settles near 1.
+const BAR = V3 ? ".d3-top" : ".gallery-toolbar"; // sticks to the top; on a phone it hides while scrolling down
 const ZOOM_STRENGTH = { off: 0, s: 0.14, m: 0.3, l: 0.52, auto: 0.34 };
 let hoverZoomPref = localStorage.getItem("lhdb_hover_zoom") || "auto";
 
@@ -1113,7 +1120,7 @@ function clampHoverZoom(fig) {
   // Obstacles: the sticky toolbar (when stuck it covers the top of the
   // grid) and the phone selection bar at the bottom.
   const bounds = {};
-  const toolbar = document.querySelector(".gallery-toolbar");
+  const toolbar = document.querySelector(BAR);
   if (toolbar) {
     const t = toolbar.getBoundingClientRect();
     if (t.bottom > 0 && t.top <= (parseFloat(getComputedStyle(toolbar).top) || 0) + 1) bounds.top = t.bottom + 8;
@@ -1188,6 +1195,7 @@ function installTileSizeControl() {
     localStorage.setItem("lhdb_gallery_scale", String(tileScale));
     applyHoverZoom();
     scheduleLayout();
+    range.dispatchEvent(new Event("sized")); // also after the wheel and the double click
     if (report) trackEvent("layout", label, { control: "tile-size", step: tileScale });
   };
   range.addEventListener("input", () => apply(range.value, true));
@@ -1216,12 +1224,12 @@ export function setGalleryToolsOpen(open) {
   document.body.classList.toggle("gallery-tools-open", open);
   if (open) refreshSmartGalleryHeader();
   if (open) sheet.querySelector(V3 ? "input:checked" : "button, input, select")?.focus();
-  else if (wasOpen && (V3 || galleryToolsMedia.matches)) toggle.focus({ preventScroll: true });
+  else if (wasOpen && (V3 || galleryToolsMedia.matches)) (toggle.offsetParent ? toggle : $("view-top"))?.focus({ preventScroll: true });
 }
 
 function installSmartGalleryHeader() {
   if (smartGalleryHeaderInstalled) return;
-  const toolbar = document.querySelector(".gallery-toolbar");
+  const toolbar = document.querySelector(BAR);
   if (!toolbar) return;
   smartGalleryHeaderInstalled = true;
   const media = matchMedia("(max-width: 640px)");
@@ -1469,9 +1477,9 @@ function folderCard(sub) {
   el.dataset.cursor = "folder";
   el.dataset.fid = sub.fid;
   el.dataset.name = sub.name;
+  installFolderHover(el, sub);
   if (V3) v3.paintFolder(el);
   else {
-    installFolderHover(el, sub);
     el.innerHTML = `${uiIcon("folder")}<span></span>${folderStats ? "" : `<i class="skel-bone folder-pending"></i>`}`;
     el.querySelector("span").textContent = sub.name;
   }

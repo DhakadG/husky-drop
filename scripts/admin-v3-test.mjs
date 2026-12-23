@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 globalThis.fmtBytes = (b) => `${b} B`; // public.js provides it in the page
-const { activity, daily, dropRows, failedFiles, lastActive, liveRow, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
+const { activity, daily, dropRows, failedFiles, finishedLine, lastActive, liveOrder, liveRow, liveSum, mergeLive, monthToDate, named, noRows, people, posterText, storage } = await import("../public/admin-data-v3.js");
 const at = (s) => Date.parse(`${s}T12:00:00Z`);
 
 // Month to date compares the same number of days, and January looks at December.
@@ -20,7 +20,13 @@ assert.deepEqual(live.map((x) => x.id), ["a", "c"], "patch updates, adds and rem
 assert.equal(mergeLive(live, { type: "previews:live" }), live, "other messages leave the list alone");
 
 const row = { state: "uploading", done: 28, count: 40, sent: 7, speed: 3, eta: 180, lastSeen: 1 };
-assert.deepEqual(liveRow(row), { status: "28 of 40 · 7 B · 3 min left", pill: "3 B/s", stale: false });
+assert.deepEqual(liveRow(row), { status: "28 of 40 · 7 B · 3 min left", pill: "3 B/s", stale: false, files: [], queued: 12, queue: "12 waiting" });
+assert.equal(liveRow({ ...row, error: 2, files: [{}, {}, {}] }).queue, "3 files on the way · 7 waiting", "failed files do not wait");
+assert.equal(liveSum([{ ...row, error: 2 }, { ...row, speed: 4 }, { ...row, state: "stale" }]), "7 B/s · 22 files left", "only uploads that run count");
+assert.equal(liveSum([]), "");
+assert.deepEqual(liveOrder([{ id: "b", startedAt: 5 }, { id: "c", startedAt: 1, state: "done" }, { id: "a", startedAt: 2 }]).map((x) => x.id), ["a", "b"], "rows keep their place");
+assert.equal(finishedLine({ files: 40, bytes: 9, duration: 240 }), "40 files, 9 B in 4 min");
+assert.equal(finishedLine({ files: 12, count: 40, stopped: true }), "stopped after 12 of 40 files");
 assert.equal(liveRow({ ...row, state: "stale" }, 121_000).status, "No update for 2 min · 28 of 40");
 assert.equal(liveRow(row, 0, true).status, "Paused until Drive reconnects · 28 of 40");
 assert.equal(liveRow({ ...row, paused: true }).pill, "Paused");
@@ -145,6 +151,25 @@ await Promise.all(["admin-v3.js", "admin-home-v3.js", "admin-drops-v3.js", "admi
   assert.match(days.kids[1].kids[0], /^Most: 2.* on \d+ \w+$/);
   const [, , note] = chart([{ day: new Date().toISOString().slice(0, 10), bytes: 2048, files: 7 }], "files");
   assert.equal(note.kids[0], "7 today · 7 in 30 days", "a count is not shown as bytes");
+}
+
+// The facts in the lists: only what is set or happened.
+{
+  const { allTime, dropNotes, limits, shareNotes } = await import("../public/admin-lists-data-v3.js");
+  const at = Date.UTC(2026, 11, 20, 12);
+  const none = { opens: 0, sessions: 0, files: 0, bytes: 0 };
+  const text = (list) => list.map(([, t]) => t);
+  assert.deepEqual(dropNotes({ stats: none }, at), []);
+  const full = { hasPin: true, expiresAt: at - 86400_000, settings: { maxTotalBytes: 10, maxTotalFiles: 4, maxSessions: 0 }, stats: { opens: 1, sessions: 2, files: 5, bytes: 5 } };
+  assert.deepEqual(text(dropNotes(full, at)), ["Closed 19 Dec", "Password", "1 open", "2 upload visits", "5 B of 10 B", "5 of 4 files"]);
+  assert.deepEqual(limits(full).map((x) => x.part), [0.5, 1], "a bar never runs over its end");
+  const share = (over) => text(shareNotes({ label: "Trip", folderNames: ["Trip"], mode: "gallery", index: { files: 3 }, stats: {}, ...over }, at));
+  assert.deepEqual(share(), []);
+  assert.deepEqual(share({ index: null }), ["Not read yet"]);
+  assert.deepEqual(share({ index: null, mode: "redirect" }), []);
+  assert.deepEqual(share({ index: { files: 3, active: { id: 1 }, last: { status: "failed" } } }), ["Reading the folder"]);
+  assert.deepEqual(share({ folderNames: ["Trip", "More"], viewerCount: 1, stats: { views: 2, downloads: 1, bytes: 7 } }), ["Trip +1", "1 guest signed in", "2 files viewed", "1 download, 7 B"]);
+  assert.equal(text(allTime({ links: [{}], shares: [{ stats: { opens: 2 } }, { stats: { opens: 3, downloads: 1, bytes: 4 } }] })).join(" | "), "1 drop | 0 opens of drops | 0 upload visits | 0 files received, 0 B | 2 shares | 5 opens of shares | 1 download, 4 B");
 }
 
 console.log("admin-v3-test: ok");
