@@ -2,6 +2,7 @@
 import { STALL_MS, st, uploadingList } from "./drop-state.js";
 import { setSent } from "./drop-queue.js";
 import { schedulePaint } from "./drop-render.js";
+import { crumb } from "./drop-report.js";
 import { saveResumeRecord } from "./drop-resume.js";
 
 const QUICK_STALL_MS = 6000; // for a lane that was fast, or right after the network changed
@@ -10,6 +11,25 @@ const FAST_LANE = 512 * 1024; // bytes a second; below it silence can be a full 
 // After another network or a sleeping computer: a request that says nothing for some seconds is dead.
 export function nudge() {
   for (const item of uploadingList) item.xhr?.nudge?.();
+}
+
+// How many bytes Drive has, by its answer, or -1 when it refused. With the last byte comes the ID of the file.
+function kept(item, xhr) {
+  if (xhr.status === 308) {
+    const range = xhr.getResponseHeader("Range");
+    return range ? parseInt(range.split("-").pop(), 10) + 1 : 0;
+  }
+  if (xhr.status !== 200 && xhr.status !== 201) return -1;
+  try {
+    item.fileId ||= JSON.parse(xhr.responseText).id;
+    saveResumeRecord(item);
+  } catch {
+    crumb(`Drive has ${item.file.name}, but gave no ID`); // then only the record fails, and the row says so
+  }
+  return item.file.size;
+}
+function refused({ status }) {
+  return Object.assign(new Error(`upload HTTP ${status}`), { limited: status === 403 || status === 429, dead: [400, 404, 410].includes(status) });
 }
 
 export function putChunk(item, offset) {
@@ -43,27 +63,11 @@ export function putChunk(item, offset) {
     };
     xhr.onload = () => {
       clear();
-      if (xhr.status === 308) {
-        const range = xhr.getResponseHeader("Range");
-        const next = range ? parseInt(range.split("-").pop(), 10) + 1 : end;
-        item.kept = next;
-        setSent(item, next);
-        resolve(next);
-      } else if (xhr.status === 200 || xhr.status === 201) {
-        try {
-          item.fileId = JSON.parse(xhr.responseText).id;
-          saveResumeRecord(item);
-        } catch {
-          // The file is in Drive; without its ID only the record fails, and the row says so.
-        }
-        setSent(item, item.file.size);
-        resolve(item.file.size);
-      } else {
-        const err = new Error(`upload HTTP ${xhr.status}`);
-        err.limited = xhr.status === 403 || xhr.status === 429;
-        if (xhr.status === 400 || xhr.status === 404 || xhr.status === 410) err.dead = true;
-        reject(err);
-      }
+      const next = kept(item, xhr);
+      if (next < 0) return reject(refused(xhr));
+      item.kept = next;
+      setSent(item, next);
+      resolve(next);
     };
     xhr.onerror = () => {
       clear();
@@ -87,17 +91,9 @@ export function probeOffset(item) {
     xhr.open("PUT", item.uri);
     xhr.setRequestHeader("Content-Range", `bytes */${item.file.size}`);
     xhr.onload = () => {
-      if (xhr.status === 308) {
-        const range = xhr.getResponseHeader("Range");
-        resolve(range ? parseInt(range.split("-").pop(), 10) + 1 : 0);
-      } else if (xhr.status === 200 || xhr.status === 201) {
-        try {
-          item.fileId = item.fileId || JSON.parse(xhr.responseText).id;
-        } catch {
-          // As above.
-        }
-        resolve(item.file.size);
-      } else reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
+      const has = kept(item, xhr);
+      if (has >= 0) return resolve(has);
+      reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
     };
     xhr.timeout = STALL_MS;
     xhr.ontimeout = () => reject(new Error("probe timeout"));
