@@ -19,20 +19,30 @@ const BATCH = 60;
 const run = promisify(execFile);
 const auth = `Bearer ${token}`;
 
+// The Worker hands the file out, so what ffprobe does not understand is the file itself: it has no date.
+// Otherwise something else is wrong, and going on would only call files dateless.
+async function broken(id) {
+  const r = await fetch(`${origin}/api/admin/images/source/${id}`, { headers: { authorization: auth, range: "bytes=0-0" } });
+  await r.body?.cancel();
+  if (!r.ok) throw new Error(`a file was not handed out: ${r.status}`);
+  return ["local", 0];
+}
+
 async function api(path, body) {
   const r = await fetch(`${origin}/api/library/${path}`, { headers: { authorization: auth, "content-type": "application/json" }, ...(body && { method: "POST", body: JSON.stringify(body) }) });
   if (!r.ok) throw new Error(`${path.split("/")[0]} answered ${r.status}`);
   return r.json();
 }
 
-// null: the file could not be read. That is not the same as no date, so the next run tries again.
+// null: it took too long. That is not the same as no date, so the next run tries again.
 async function probe(id) {
   try {
     const { stdout } = await run("ffprobe", ["-v", "quiet", "-headers", `authorization: ${auth}\r\n`, "-show_entries", "format_tags:stream_tags", "-of", "json", `${origin}/api/admin/images/source/${id}`], { timeout: 60_000, maxBuffer: 4e6 });
     const said = JSON.parse(stdout);
-    return said.format || said.streams ? dateOf(said) : null;
-  } catch {
-    return null;
+    return said.format || said.streams ? dateOf(said) : broken(id);
+  } catch (error) {
+    if (error.code === "ENOENT") throw new Error("ffprobe is missing", { cause: error });
+    return error.killed ? null : broken(id);
   }
 }
 
@@ -47,13 +57,12 @@ async function work(files) {
   if (!files.length || Date.now() > until) return;
   const found = await together(files.slice(0, BATCH));
   const read = found.filter(([, date]) => date);
-  if (!read.length && found.length >= TOGETHER) throw new Error("no file of a whole batch could be read");
   const of = (kind) => Object.fromEntries(read.filter(([, date]) => date[0] === kind).map(([key, date]) => [key, date[1]]));
   if (read.length) await api("dates", { local: of("local"), utc: of("utc") });
   sum.read += read.length;
   sum.dated += read.filter(([, date]) => date[1]).length;
   sum.failed += found.length - read.length;
-  console.log(`${sum.read} read, ${sum.dated} with a date, ${sum.failed} could not be read`);
+  console.log(`${sum.read} read, ${sum.dated} with a date, ${sum.failed} took too long`);
   await work(files.slice(BATCH));
 }
 
