@@ -394,7 +394,7 @@ export async function ensureSession(item) {
     error.status = r.status;
     throw error;
   }
-  item.uri = d.sessionUri;
+  item.uri ||= d.sessionUri; // canceled and gone again: the first answer may be the late one
   window.dropTrekker?.track("upload_session_created", item.file.name, { size: item.file.size, mime: item.file.type || "", uploadSessionId: sessionId });
   saveResumeRecord(item);
 }
@@ -421,7 +421,7 @@ export function prefetchNextSessions() {
       .then((r) => r.json())
       .then((d) => {
         if (d.sessionUri) {
-          next.uri = d.sessionUri;
+          next.uri ||= d.sessionUri; // the file may have started with one of its own by now
           saveResumeRecord(next);
         }
       })

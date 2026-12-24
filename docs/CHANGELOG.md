@@ -9,7 +9,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - These did their work at once and now ask first: cancel a run, stop the video previews, run a rule now, and disconnect Google Photos.
 - These have Undo now: "Cancel all" for a guest, and taking a name or a device off an account.
 - What already asked or had Undo stays as it is: deleting links and comments, the trash, blocking, the archive jobs, favourites, people and the timeline. Pausing and archiving have Undo, and their opposites are one press away.
-- An older fault came out in the test: after a cancel, "Retry" went on from what the browser had sent, and Drive keeps less than that. It asks Drive now. A file canceled before its session existed could also go twice at the same time when it was tried again at once.
+- An older fault came out in the test: after a cancel, "Retry" went on from what the browser had sent, and Drive keeps less than that. It asks Drive now. A file canceled before its session existed could also go twice at the same time when it was tried again at once. And a late answer for a session could replace the one in use; the first address stays now.
 
 ## 2026-12-24 — A mail when a background job fails
 

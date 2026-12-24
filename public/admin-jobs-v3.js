@@ -56,7 +56,7 @@ async function sweep(path, tell, sum = { cursor: null, scannedSoFar: 0, removedS
 async function run(row, [, label, path, body], button) {
   const sweeping = row.id === "cleanup";
   if (sweeping && !(await ask({ title: "Remove old previews?", body: "This removes small preview copies that no open album uses. Your files in Google Drive stay as they are, and a preview is made again when it is needed.", ok: "Remove previews" }))) return;
-  if (label === "Cancel" && !(await ask({ title: `Cancel “${jobName(row)}”?`, body: "What is finished stays. The rest waits for the next run.", ok: "Cancel the run" }))) return;
+  if (label === "Cancel" && !(await ask({ title: `Cancel “${jobName(row)}”?`, body: row.id === "archive" ? "It has not started, so no photo was changed." : "What is finished stays. The rest waits for the next run.", ok: "Cancel the run" }))) return;
   button.disabled = true;
   try {
     const { ok, text } = sweeping ? await sweep(path, (text) => (button.lastChild.textContent = text)) : outcome(await api(path, "POST", body), path);
