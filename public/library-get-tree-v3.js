@@ -35,15 +35,16 @@ function moreFiles(folder, page) {
   const from = folder.shown;
   folder.shown = Math.min(folder.files.length, from + AT_ONCE);
   folder.more.before(...folder.files.slice(from, folder.shown).map((f) => fileRow(f, page)));
-  folder.more.hidden = folder.shown >= folder.files.length;
-  folder.more.firstChild.textContent = `Show ${files(Math.min(AT_ONCE, folder.files.length - folder.shown))} more`;
 }
 
 // Adds the rows that are not there yet: folders above files, as Drive has them.
 function fill(folder, page) {
   if (!folder.more) {
     const more = Object.assign(h("button", "c-button is-ghost is-s"), { type: "button" });
-    more.addEventListener("click", () => moreFiles(folder, page));
+    more.addEventListener("click", () => {
+      moreFiles(folder, page);
+      fill(folder, page);
+    });
     folder.shown = 0;
     folder.more = h("li", "g3-more", more);
     folder.list.append(folder.more);
@@ -51,6 +52,8 @@ function fill(folder, page) {
   const first = folder.list.querySelector(":scope > .g3-file") || folder.more;
   for (const child of folder.folders) if (!child.row) first.before(folderRow(child, page));
   if (folder.shown < AT_ONCE) moreFiles(folder, page);
+  folder.more.hidden = folder.shown >= folder.files.length;
+  folder.more.firstChild.textContent = `Show ${files(Math.min(AT_ONCE, folder.files.length - folder.shown))} more`;
 }
 
 function folderRow(folder, page) {
@@ -68,7 +71,7 @@ function folderRow(folder, page) {
   open.addEventListener("click", () => {
     folder.list.hidden = !folder.list.hidden;
     open.setAttribute("aria-expanded", String(!folder.list.hidden));
-    if (!folder.list.hidden) fill(folder, page);
+    if (!folder.list.hidden) paintFolder(folder, page); // choices may have changed while it was closed
   });
   folder.retry = Object.assign(h("button", "c-button is-ghost is-s", i3("retry"), "Try again"), { type: "button", hidden: true });
   folder.retry.addEventListener("click", () => page.readAgain(folder));

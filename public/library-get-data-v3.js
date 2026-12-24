@@ -124,17 +124,23 @@ export function diskNames(items) {
 // ---- rclone ----
 
 const quote = (text) => `"${String(text).replace(/["`$\r\n]/g, "")}"`; // the same in PowerShell, cmd and bash
+const target = (path) => quote(path.replaceAll("\\", "/")); // "D:\\" would eat the closing quote
+
+// The name of the list and of the folder: as they are on the disk, less what a shell would read as its own.
+export const listName = (name) => diskName(name).replace(/[`$%!]/g, "_");
+// How rclone writes a name from Drive: a slash or a line break in it becomes a sign that looks like it.
+const rcloneName = (name) => name.replace(/[／␀-␟␡]/g, "‛$&").replace(/\//g, "／").replace(/[\u0000-\u001f]/g, (c) => String.fromCharCode(0x2400 + c.charCodeAt(0))).replace(/\u007f/g, "␡");
 
 // rclone finds files by their path in Drive, so of two with one path it can take only one.
 export function rcloneList(files) {
-  const paths = files.map((f) => [...f.path, f.name].join("/"));
-  const good = [...new Set(paths)].filter((p) => !/[\r\n]/.test(p));
+  const paths = files.map((f) => [...f.path, f.name].map(rcloneName).join("/"));
+  const good = [...new Set(paths)];
   return { text: `${good.join("\n")}\n`, lost: paths.length - good.length };
 }
 export function rcloneCommand({ link, name, remote, to, list }) {
   const drive = `${remote},root_folder_id=${link.id}${link.key ? `,resource_key=${link.key}` : ""}:`;
-  return `rclone copy ${quote(drive)} ${quote(to || diskName(name))} --files-from-raw ${quote(list)} --transfers 4 --retries 10 --progress`;
+  return `rclone copy ${quote(drive)} ${target(to || listName(name))} --files-from-raw ${quote(list)} --transfers 4 --retries 10 --progress`;
 }
 // A link to one file has no folder to start from.
-export const rcloneFile = ({ link, name, remote, to }) => `rclone backend copyid ${quote(`${remote}:`)} ${link.id} ${quote(`${to || diskName(name)}/`)} --progress`;
+export const rcloneFile = ({ link, name, remote, to }) => `rclone backend copyid ${quote(`${remote}:`)} ${link.id} ${target(`${(to || listName(name)).replace(/[\\/]+$/, "")}/`)} --progress`;
 export const goodRemote = (name) => /^[\w][\w .+@-]*$/.test(name);

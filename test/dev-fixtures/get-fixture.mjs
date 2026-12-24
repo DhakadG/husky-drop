@@ -27,8 +27,10 @@ export function getFixture(what, params) {
   const id = params.get("id");
   if (what === "open") {
     if (id === "fixture-one-file") return { item: file(id, "Final cut.mp4", 5_000_000) };
+    if (id === "fixture-unreadable") return { item: { id, name: "Not today", ...FOLDER } };
     return id === SHOOT ? { item: { id, name: "Wedding, day 2", ...FOLDER } } : { status: 404, error: "Google Drive does not show this folder", code: "access" };
   }
+  if (id === "fixture-unreadable") return { status: 502, error: "Google Drive did not answer", code: "drive" };
   if (id === "fx-broken") return broken++ % 5 < 4 ? { status: 502, error: "Google Drive did not answer", code: "drive" } : { items: [file("fxk-1", "making of.mov", 400_000)], next: "" };
   const at = Number(params.get("cursor")) || 0;
   const all = TREE[id] || [];

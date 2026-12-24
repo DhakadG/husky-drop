@@ -97,6 +97,7 @@ function walkWords(sum) {
   const total = sum.types.reduce((n, t) => n + t.n, 0);
   const seen = `${plural(total, "file")} in ${plural(folders, "folder")}`;
   if (busy || queue.length) return `Reading the folders… ${seen} so far`;
+  if (shoot.root.state === "failed") return total ? `${seen}, and the rest couldn’t be read. Read it again.` : "Couldn’t read this folder. Read it again.";
   return total ? seen : "This folder is empty.";
 }
 
@@ -138,19 +139,22 @@ function begin(link, item) {
   paint();
 }
 
+let opens = 0;
 async function openShoot(link) {
+  const mine = ++opens; // a slow answer must not replace a later link
   const say = $("link-say");
   const button = $("link-form").querySelector("button");
   say.textContent = "";
   button.disabled = true;
   try {
     const { item } = await askDrive(`/api/library/get/open?${query(link)}`);
+    if (mine !== opens) return;
     history.replaceState(null, "", `#${[link.id, link.key].filter(Boolean).join("/")}`); // a reload opens it again
     begin({ ...link, id: item.id, key: item.key || link.key }, item);
   } catch (error) {
-    say.textContent = WORDS[error.code] || "Google Drive didn’t answer. Try again.";
+    if (mine === opens) say.textContent = WORDS[error.code] || "Google Drive didn’t answer. Try again.";
   } finally {
-    button.disabled = false;
+    if (mine === opens) button.disabled = false;
   }
 }
 

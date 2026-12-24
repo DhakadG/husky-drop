@@ -1,14 +1,14 @@
 // The rclone way out: a list of the chosen files and the command that takes them.
 import { $ } from "./admin-dom-v3.js";
-import { diskName, goodRemote, rcloneCommand, rcloneFile, rcloneList } from "./library-get-data-v3.js";
+import { goodRemote, listName, rcloneCommand, rcloneFile, rcloneList } from "./library-get-data-v3.js";
 import { toast } from "./v3-feedback.js";
 
 const REMOTE = "arukura-rclone";
 let shoot = null; // { link, name, files, single }
 
-const listName = () => `${diskName(shoot.name)}.txt`;
+const listFile = () => `${listName(shoot.name)}.txt`;
 function command() {
-  const say = { link: shoot.link, name: shoot.name, remote: $("remote").value.trim(), to: $("save-to").value.trim(), list: listName() };
+  const say = { link: shoot.link, name: shoot.name, remote: $("remote").value.trim(), to: $("save-to").value.trim(), list: listFile() };
   return shoot.single ? rcloneFile(say) : rcloneCommand(say);
 }
 
@@ -23,17 +23,18 @@ export function openRclone(next) {
   shoot = next;
   const { lost } = rcloneList(shoot.files);
   $("remote").value ||= localStorage.getItem(REMOTE) || "gdrive";
-  $("save-to").value = shoot.single ? "." : diskName(shoot.name);
+  $("save-to").value = shoot.single ? "." : listName(shoot.name);
   $("save-list").closest("li").hidden = shoot.single;
-  $("save-list").lastElementChild.textContent = listName();
-  $("rclone-say").textContent = lost ? `${lost} ${lost === 1 ? "file has" : "files have"} the same name and folder as another one. rclone can’t tell them apart, so it gets one of each.` : "";
+  $("save-list").lastElementChild.textContent = listFile();
+  const keyed = shoot.single && shoot.link.key; // rclone cannot send the key of a single file
+  $("rclone-say").textContent = keyed ? "This is an older link. Open it once in Google Drive with the account that rclone uses, or rclone may not find the file." : lost ? `${lost} ${lost === 1 ? "file has" : "files have"} the same name and folder as another one. rclone can’t tell them apart, so it gets one of each.` : "";
   paint();
   $("rclone-box").showModal();
 }
 
 function save() {
   const url = URL.createObjectURL(new Blob([rcloneList(shoot.files).text], { type: "text/plain" }));
-  Object.assign(document.createElement("a"), { href: url, download: listName() }).click();
+  Object.assign(document.createElement("a"), { href: url, download: listFile() }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
