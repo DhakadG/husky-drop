@@ -181,6 +181,9 @@ npx wrangler kv bulk put ../restore/kv.json --binding KV --remote
 npx wrangler r2 object put husky-drop-media/library/people.json --file ../restore/r2/library/people.json --remote
 ```
 
+"Sign out everywhere" is not in the backup. If KV was lost, press it again, or a
+browser signed out in the last seven days gets in again.
+
 A link that had a PIN comes back paused: set the PIN again, then turn it on.
 Bans and the visitors' sessions are in the Durable Object, which Cloudflare can
 turn back by up to 30 days itself.

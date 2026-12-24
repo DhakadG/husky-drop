@@ -75,7 +75,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `util.js` | constants, normalizers, `escapeHtml`, slug/PIN validation. No network, no KV |
 | `store.js` | KV state: counters, events, upload history, PIN lockouts, notification emails |
 | `drive.js` | every Google Drive call; token caching, folder walks, metadata, trash |
-| `auth.js` | Google OAuth for *viewers* (attribution on share links), separate from admin auth |
+| `auth.js` | Google OAuth for *viewers* (attribution on share links) and for the owner; the owner's cookie, and "Sign out everywhere" (KV `signout:admin`) |
 | `photos-auth.js` | The owner's Google Photos permission: connect, encrypted token, status. Plan in [GOOGLE-PHOTOS.md](GOOGLE-PHOTOS.md) |
 | `photos-jobs.js`, `photos-google.js` | Sending to Google Photos: the jobs and runner API; the calls to Google and the ledger that keeps anything from going twice |
 | `photos-plan.js` | Which album each file of a job goes into, and the record of which folder went where |

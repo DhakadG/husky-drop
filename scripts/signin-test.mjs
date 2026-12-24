@@ -19,7 +19,12 @@ for (const link of ["https://b.example/s/trip", "/admin", "trip", "http://"]) as
 assert.equal(countdown(872), "14:32");
 assert.deepEqual([2, 9, 13, 20, 23].map(greeting), ["Late train?", "Good morning.", "Good afternoon.", "Good evening.", "Late train?"]);
 
-const env = { ADMIN_TOKEN: "test" };
+const kept = new Map();
+let reads = 0;
+let live = null;
+const KV = { get: async (key) => (reads++, kept.get(key) ?? null), put: async (key, text) => kept.set(key, text) };
+const LIVE = { idFromName: () => "id", get: () => ({ fetch: (url, init) => live.fetch(new Request(url, init)) }) };
+const env = { ADMIN_TOKEN: "test", KV, LIVE_TRACKER: LIVE };
 const long = await adminCookie(env, false);
 const short = await adminCookie(env, true);
 assert.match(long, /Max-Age=604800/);
@@ -53,6 +58,53 @@ email = "someone@example.com";
 const other = await signIn({ next: "/library", shared: 1 });
 assert.ok(other[0].includes("shared=1"), "a shared device stays one after a wrong account");
 assert.ok(/unauthorized/.test(other[0]) && other[0].includes("next=%2Flibrary") && !other[1]);
+
+// Sign out everywhere.
+const { LiveTracker } = await import("../src/live.js");
+const store = new Map();
+const closed = [];
+live = Object.assign(Object.create(LiveTracker.prototype), { state: {
+  storage: { get: async (key) => store.get(key), put: async (key, v) => store.set(key, v) },
+  getWebSockets: (role) => [{ close: (code) => closed.push([role, code]) }],
+} });
+const tick = () => new Promise((r) => setTimeout(r, 5));
+const mac = async (text) => {
+  const seed = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("test:hd-admin-session-v1"));
+  const key = await crypto.subtle.importKey("raw", seed, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return Buffer.from(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text))).toString("base64url");
+};
+const end = String(Math.floor(Date.now() / 1000) + 9999);
+const old = `${end}.${await mac(end)}`; // the form from before there was a sign-in time
+const before = value(await adminCookie(env));
+assert.ok((await verifyAdminSession(env, old)) && (await verifyAdminSession(env, before)), "a deploy signs nobody out");
+assert.equal(reads, 1, "one read of KV for half a minute");
+await tick();
+const { default: worker } = await import("../src/worker.js");
+const ask = (path, headers, method = "GET") => worker.fetch(new Request(`https://a.example/api/admin/${path}`, { method, headers }), env, { waitUntil() {} });
+assert.equal((await ask("sign-out-everywhere", {}, "POST")).status, 401);
+assert.equal((await ask("sign-out-everywhere", { cookie: `hd_admin=${before}`, origin: "https://evil.example" }, "POST")).status, 403);
+const answer = await ask("sign-out-everywhere", { cookie: `hd_admin=${before}` }, "POST");
+assert.equal(answer.status, 200);
+assert.match(answer.headers.get("set-cookie"), /^hd_admin=; .*Max-Age=0/);
+assert.deepEqual(closed, [["admin", 1008]], "open admin pages lose the live connection, runners keep it");
+await tick();
+const after = value(await adminCookie(env));
+assert.deepEqual(await Promise.all([old, before, after].map((c) => verifyAdminSession(env, c))), [false, false, true]);
+const [ends, , sign] = before.split(".");
+assert.equal(await verifyAdminSession(env, `${ends}.${Date.now() + 9e6}.${sign}`), false, "the time is signed too");
+const upgrade = (at) => live.fetch(new Request(`https://live.internal/ws?role=admin&at=${at}`, { headers: { upgrade: "websocket" } }));
+globalThis.WebSocketPair = class { 0 = {}; 1 = {}; };
+live.state.acceptWebSocket = () => { throw new Error("accepted"); };
+assert.equal((await upgrade(before.split(".")[1])).status, 401, "a server that has not heard of it lets nobody back in");
+await assert.rejects(upgrade(after.split(".")[1]), /accepted/);
+assert.equal((await ask("previews/ws", { cookie: `hd_admin=${after}`, upgrade: "websocket" })).status, 401, "the runners' connection takes the token only");
+const clock = Date.now;
+Date.now = () => clock() + 31_000;
+KV.get = async () => { throw new Error("KV is down"); };
+await assert.rejects(verifyAdminSession(env, after), /KV is down/, "no answer is neither a yes nor a sign-out");
+assert.equal((await ask("me", { authorization: "Bearer test" })).status, 200, "runners do not depend on it");
+assert.equal((await ask("me", { cookie: `hd_admin=${after}` })).status, 500);
+Date.now = clock;
 
 const html = fs.readFileSync("public/admin-v3.html", "utf8");
 const js = fs.readFileSync("public/signin-v3.js", "utf8");

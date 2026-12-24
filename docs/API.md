@@ -100,6 +100,8 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > Admin (cookie session `hd_admin` OR `Authorization: Bearer ADMIN_TOKEN`):
 > - `POST /api/admin/login` `{token, shared?}` - sets HttpOnly cookie (7d; with `shared` until the browser closes, 12 h at most); login is
 >   rate limited 5 / 15 min / IP. `POST /api/admin/logout` clears it.
+> - `POST /api/admin/sign-out-everywhere` - every owner cookie made before now counts no more, this one too, within about two
+>   minutes, and the live connection of open admin pages closes. The admin token and guests stay as they are.
 > - `GET /api/admin/timeseries?days=30&slug=` - per-day rollups
 >   `{rows:[{day,opens,sessions,files,bytes,shareOpens,downloads,servedBytes}]}`
 >   from DO SQLite. `opens/sessions/files/bytes` are drop links only;

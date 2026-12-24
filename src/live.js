@@ -222,6 +222,13 @@ export class LiveTracker {
       return reply({ ok: true, viewerPreviouslySeen });
     }
 
+    // Sign out everywhere: an open admin page was let in once and would stay.
+    if (isPost && path === "/admin-out") {
+      await this.state.storage.put("admin-out", body.since);
+      for (const ws of this.adminSockets()) ws.close(1008, "signed out");
+      return reply({ ok: true });
+    }
+
     if (isPost && path === "/close") {
       const id = cleanText(body.id || "", 100);
       const slug = cleanText(body.slug || "", 60);
@@ -305,6 +312,8 @@ export class LiveTracker {
     const reqRole = url.searchParams.get("role");
     const role = reqRole === "admin" ? "admin" : reqRole === "transcoder" ? "transcoder" : "upload";
     const slug = url.searchParams.get("slug") || "";
+    // Some server may not know of a sign-out for a minute; this object does.
+    if (role === "admin" && Number(url.searchParams.get("at")) < ((await this.state.storage.get("admin-out")) || 0)) return reply({ error: "unauthorized" }, 401);
 
     this.state.acceptWebSocket(server, [role]);
     server.serializeAttachment({ role, slug, sessionId: "" });

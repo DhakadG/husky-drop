@@ -124,7 +124,7 @@ The library did not ask for those copies. It gets the same list now.
 | ID | Feature | v3 | What is lost or different | Priority |
 | --- | --- | --- | --- | --- |
 | W-188 | Admin: sign-in page (Google or admin token) | done | The token has its show/hide eye again. | P2 |
-| W-193 | Admin: sign out everywhere / active sessions | missing | Was a wish. Searched v3 for sessions / sign out everywhere; only single-browser logout. | wish |
+| W-193 | Admin: sign out everywhere / active sessions | done | System > Settings has "Sign out everywhere". No list of sessions: the cookie is not kept on the server. | wish |
 | W-198 | Admin shell: 'live updates on/off' status pill | done | Home says when live updates are off and it is trying again. Nothing is shown while they work. | P2 |
 | W-201 | Overview: stat cards | done | "All time" on Home: drops, opens, upload visits, files and bytes, shares, opens, downloads and data served. | P1 |
 | W-204 | Overview: 'Live now' mini panel | done | A live row links to its drop. Home is the live view, so there is nothing more to open. | P2 |
