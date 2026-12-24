@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — An index that ran out of steps says so
+
+An album index stops after 5,000 steps so that it cannot run for ever. Such a job was marked done, with files missing. It is now marked failed, with the reason, and the album still counts as not fully read.
+
 ## 2026-12-24 — A third of the old stylesheet
 
 `style.css` was written for all old pages and today only the album page loads it. Every rule for a class or id that the album page and its scripts never name is gone: 224 KB became 70 KB. Class names that scripts put together (`pswp__button--…`, `is-…`) were kept.

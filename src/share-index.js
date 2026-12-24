@@ -210,7 +210,7 @@ export async function runShareIndexChunk(env, ctx, jobId, request, known = null)
     cur.chunks += 1;
     cur.updatedAt = Date.now();
     cur.progress.files = state.files.length;
-    const complete = (cur.phase === "done" && !cur.changed.length && !cur.queue.length) || cur.chunks >= MAX_CHUNKS;
+    const complete = cur.phase === "done" && !cur.changed.length && !cur.queue.length;
     // Stats are whole once the walk is over; warming thumbnails afterwards
     // does not change a single number, so readers need not wait for it.
     const walked = cur.phase !== "walk" || !!pointer?.complete;
@@ -226,6 +226,11 @@ export async function runShareIndexChunk(env, ctx, jobId, request, known = null)
       // the Pipelines tab count pending previews without reading files.json.
       const wants = state.files.filter((f) => wantsPreview({ name: f.n, mime: f.m, size: f.s })).map((f) => [f.id, f.r]);
       await env.KV.put(statsPointerKey(job.slug), JSON.stringify({ ...(pointer || {}), r2Key: foldersKey(job.slug), generatedAt, complete: walked, files: state.files.length, wants, ...(walked && job.full && !pointer?.lastFullAt ? { lastFullAt: generatedAt } : {}), ...(complete && job.full ? { lastFullAt: generatedAt } : {}), ...(complete ? { needsReindex: false, changed: [] } : {}) }));
+    }
+    if (!complete && cur.chunks >= MAX_CHUNKS) {
+      job.progress = cur.progress;
+      job.chunks = cur.chunks;
+      return await finish("failed", `stopped after ${MAX_CHUNKS} steps before the whole album was read`);
     }
     if (!complete) {
       scheduleNextChunk(env, ctx, job, request);
