@@ -13,6 +13,7 @@ const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 // "Retry failed" leaves out what the guest canceled and what is in Drive already.
 const engine = await readFile(new URL("../public/drop-queue.js", import.meta.url), "utf8");
 assert.match(engine.match(/export function retryAll[\s\S]*?\n}\n/)[0], /if \(it\.state === "error" \|\| it\.state === "warning"\)/);
+assert.match(engine.match(/function stopRest[\s\S]*?\n}\n/)[0], /q\.state === "queued" && !q\.uri/, "a half-sent file may finish after the link closed");
 const RUNS = ["drop.js", "drop-render.js", "drop-queue.js", "drop-resume.js", "drop-live.js", "drop-report.js", "drop-utils.js", "drop-state.js", "drop-gate-v3.js", "link-theme-v3.js", "state-v3.js", "drop-up-v3.js", "drop-receipt-v3.js", "drop-eta.js", "drop-walk.js"];
 const html = await read("public/drop-v3.html");
 const pageIds = new Set([...html.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]));

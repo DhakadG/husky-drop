@@ -5,6 +5,7 @@
 // by the Durable Object; checked with a KV whose calls take time.
 import assert from "node:assert/strict";
 import { serialBatches } from "../src/previews.js";
+import { maybeCheckChanges } from "../src/share-changes.js";
 import { applyJobOps, loadJobs, planShareIndex, runShareIndexChunk } from "../src/share-index.js";
 
 const kv = new Map();
@@ -60,4 +61,16 @@ assert.ok(JSON.parse(r2.get(files[0])).files.some((f) => f.id === "p1"), "and th
 globalThis.fetch = realFetch;
 assert.equal(stopped.status, "failed", "a job that ran out of steps is not done");
 assert.match(stopped.error, /before the whole album was read/);
+
+// The next change must not wipe what a failed job left to do.
+const pointerKey = [...kv.keys()].find((k) => k.includes("big") && JSON.parse(kv.get(k)).r2Key);
+assert.ok(pointerKey, "the album has an index");
+kv.set(pointerKey, JSON.stringify({ ...JSON.parse(kv.get(pointerKey)), needsReindex: true, changed: ["left"] }));
+kv.set("shares:index", JSON.stringify(["big"]));
+capped.GOOGLE_CLIENT_ID = "x";
+kv.set("changes:cursor", JSON.stringify({ pageToken: "t" }));
+globalThis.fetch = async (url) => Response.json(String(url).includes("/changes") ? { changes: [{ fileId: "p1", file: { parents: ["f1"] } }], newStartPageToken: "u" } : { access_token: "x", expires_in: 3600 });
+await maybeCheckChanges(capped, null, null, { force: true });
+globalThis.fetch = realFetch;
+assert.deepEqual(JSON.parse(kv.get(pointerKey)).changed, ["left", "p1"], "old and new changes are both due");
 console.log("share-index-jobs-test: ok");
