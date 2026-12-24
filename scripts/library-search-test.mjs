@@ -1,7 +1,8 @@
 // Search, filters and months over a small index.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, onThisDay, readAsk, suggest, tally, thisMonth } from "../public/library-search-data-v3.js";
+import { answer, understand } from "../public/library-ask-v3.js";
+import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, onThisDay, readAsk, suggest, tally, thisMonth, writeAsk } from "../public/library-search-data-v3.js";
 
 const at = (text) => Date.parse(`${text}Z`);
 const photo = (id, parent, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", in: parent, ...over });
@@ -33,6 +34,29 @@ assert.deepEqual(find(index, readAsk("q=himachal")).folders.map((f) => f.id), ["
 assert.deepEqual(find(index, readAsk("q=himachal&type=raw")).folders, [], "a filter on photos leaves folders out");
 assert.deepEqual(index.cameras.sort(), ["Canon R5", "Sony ILCE-7M4"]);
 assert.deepEqual(months(index.files).map((m) => m.name), ["November 2026", "March 2026", "March 2024"], "no shift to the next month");
+
+// What is typed becomes filters. Thursday, 24 December 2026.
+const asked = { ...index, people: [{ id: "s", name: "Sana", ids: new Set(["late", "clip"]) }, { id: "sk", name: "Sana Khan", ids: new Set() }, { id: "z", name: "Zoë", ids: new Set() }, { id: "z2", name: "zoe", ids: new Set() }] };
+const NOW = new Date(2026, 11, 24, 12);
+const means = (q) => { const a = understand(q, asked, NOW); return a && writeAsk(a); };
+for (const [q, want] of Object.entries({
+  "himachal": null, "canon r5": null, "march": null, "marina": null, "zoe": null, "31 june 2024 x": "q=31+x&from=2024-06-01&to=2024-06-30",
+  "Videos of Sana last month": "from=2026-11-01&to=2026-11-30&type=video&who=s",
+  "sana khan": "who=sk", "Spiti, photos with Sana": "q=Spiti&type=photo&who=s",
+  "24 Dec 2024": "from=2024-12-24&to=2024-12-24", "december 24th, 2024": "from=2024-12-24&to=2024-12-24", "2024-02-29": "from=2024-02-29&to=2024-02-29",
+  "feb 2024": "from=2024-02-01&to=2024-02-29", "2019 to 2021": "from=2019-01-01&to=2021-12-31", "2019-2021": "from=2019-01-01&to=2021-12-31",
+  "before 2020": "to=2019-12-31", "since 2020 raw": "from=2020-01-01&type=raw", "today": "from=2026-12-24&to=2026-12-24", "yesterday": "from=2026-12-23&to=2026-12-23",
+  "this week": "from=2026-12-21&to=2026-12-27", "last week": "from=2026-12-14&to=2026-12-20", "last year": "from=2025-01-01&to=2025-12-31",
+  "past 7 days": "from=2026-12-18&to=2026-12-24", "my favourites in Goa": "q=Goa&fav=1",
+})) assert.equal(means(q), want, q);
+const enter = (q, base = "") => writeAsk(answer(q, asked, readAsk(base), NOW));
+assert.equal(enter("sana videos"), "type=video&who=s");
+assert.equal(enter("himachal trip 2026"), "q=himachal+trip+2026", "a folder of that name wins");
+assert.equal(enter("sana 1999"), "from=1999-01-01&to=1999-12-31&who=s", "nothing either way: chips to take away");
+assert.equal(enter("himalaya 2024 photos"), "q=himalaya&from=2024-01-01&to=2024-12-31&type=photo");
+assert.equal(writeAsk(answer("clip 2019", { ...asked, files: [{ id: "x", name: "clip 2019.mp4", words: "clip 2019.mp4", when: at("2026-01-01"), albums: [] }], folders: [] }, readAsk(""), NOW)), "q=clip+2019", "a file of that name is found");
+assert.equal(enter("sana march 2026", "cam=Canon+R5&from=2020-01-01"), "from=2026-03-01&to=2026-03-31&cam=Canon+R5&who=s");
+assert.equal(enter("sana november 2026", "cam=Canon+R5&from=2020-01-01"), "from=2026-11-01&to=2026-11-30&cam=Canon+R5&who=s", "filters that were on stay on");
 
 // On this day: the camera's date, never this year, a day without a date, or what is kept out.
 const old = (id, taken, over = {}) => ({ ...photo(id, "trip"), taken: taken && at(taken), thumb: true, ...over });

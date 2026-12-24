@@ -167,7 +167,7 @@ The server side is `src/library.js` (live folders), `src/library-index.js` (the 
 Sounds are `public/sound-v3.js` (six tones, a `data-sound` switch turns them off), the logo is `docs/BRAND.md` with `brand-v3.js`, movement is `v3-motion.css` with `motion-v3.js`.
 Search and the timeline run in the page over that index: `library-index-v3.js` (loads it, has it read),
 `library-search-data-v3.js` (search, filters, days and months; no DOM), `library-search-v3.js` (box, suggestions, filters)
-and `library-found-v3.js` (results). "On this day" above the timeline is `library-day-v3.js`. Shift and dragging over many things are `choose-many-v3.js`, for albums and the video previews too. Selecting, trash, ZIP and "collect here" are `library-select-v3.js`
+and `library-found-v3.js` (results). "On this day" above the timeline is `library-day-v3.js`. What a typed search means is `library-ask-v3.js`. Shift and dragging over many things are `choose-many-v3.js`, for albums and the video previews too. Selecting, trash, ZIP and "collect here" are `library-select-v3.js`
 with `src/library-files.js` (`scripts/library-files-test.mjs`). The Upload button is `library-upload-v3.js` (folder, files, card) and `library-send-v3.js` (the queue) with `src/library-upload.js`; `drop-kinds.js` says what a file is and what is left out. "Share as album" is `library-album-v3.js` with
 `src/share-album.js` (`scripts/share-album-test.mjs`): an album is a Drive folder of shortcuts that carries our
 mark. **Only such a folder has its shortcuts followed; list shared folders through `listShareFolder`.** People tags are

@@ -1,6 +1,7 @@
 // The search box with its suggestions, and the filters.
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { address, clock, isVideo } from "./library-data-v3.js";
+import { answer, join, understand } from "./library-ask-v3.js";
 import { index, openIndex } from "./library-index-v3.js";
 import { askAddress, askName, filterCount, find, readAsk, suggest, tally, thisMonth, TYPES, writeAsk } from "./library-search-data-v3.js";
 
@@ -64,19 +65,26 @@ function drawIdle() {
   $("hits-count").textContent = "";
 }
 
+// In a folder the search starts over; on a page of results its filters stay.
+const baseAsk = () => (current().folder ? NONE : current().ask);
+
 function drawHits(q) {
   if (!index.data) {
     $("hits").replaceChildren(h("p", "b3-hit-label t-caption", index.error ? "Press Enter to search." : "Reading the search details…"));
     return;
   }
   const { folders, files, total } = suggest(index.data, q);
+  const meant = understand(q, index.data);
+  const filtered = meant && join(baseAsk(), meant);
+  const fits = filtered ? find(index.data, filtered).files : [];
   const all = askAddress({ ...current().ask, q });
-  const n = folders.length + files.length;
-  const say = total ? `${n} ${n === 1 ? "suggestion" : "suggestions"}` : `No matches for “${q}”`;
+  const n = folders.length + files.length + (fits.length ? 1 : 0);
+  const say = n ? `${n} ${n === 1 ? "suggestion" : "suggestions"}` : `No matches for “${q}”`;
   $("hits").replaceChildren(
+    ...(fits.length ? [label("With filters"), row("sliders", askName(filtered, index.data), tally(fits), askAddress(filtered))] : []),
     ...(folders.length ? [label("Folders"), ...folders.map((f) => row("folder", f.names.slice(-2).join(" / "), f.line, address(f.id)))] : []),
     ...(files.length ? [label("Files"), ...files.map((f) => row(isVideo(f) ? "video" : "image", f.name, isVideo(f) && f.dur ? clock(f.dur) : fileDay(f), askAddress({ ...NONE, q: f.name })))] : []),
-    total ? row("search", `See all ${total.toLocaleString("en")} results for “${q}”`, "", all) : h("p", "b3-hit-label t-caption", `No matches for “${q}”`),
+    total ? row("search", `See all ${total.toLocaleString("en")} results for “${q}”`, "", all) : fits.length ? "" : h("p", "b3-hit-label t-caption", `No matches for “${q}”`),
   );
   $("hits-count").textContent = say;
 }
@@ -194,7 +202,7 @@ export function startSearch(options) {
     const q = $("q").value.trim();
     open(false);
     $("q").blur();
-    go(askAddress({ ...(current().folder ? NONE : current().ask), q }));
+    go(askAddress(answer(q, index.data, baseAsk())));
   });
   $("find").addEventListener("focusout", (event) => {
     if (event.relatedTarget && !$("find").contains(event.relatedTarget)) open(false);
