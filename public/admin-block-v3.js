@@ -1,6 +1,6 @@
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
-import { blockTargets, nameOf, onlyThese } from "./admin-people-data-v3.js";
+import { blockTargets, nameOf, onlyThese, stillOpen } from "./admin-people-data-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
 // "Block": the dialog lists the accounts and devices. All are chosen, and each can be left out.
@@ -35,14 +35,16 @@ $("block-cancel").addEventListener("click", () => $("block").close("cancel"));
 // `detail` is the answer of /api/admin/people/:key when the caller has it already.
 export async function blockPerson(p, done, detail) {
   const name = nameOf(p);
-  let found = detail;
+  let found, bans;
   try {
-    found ||= await api(`/api/admin/people/${encodeURIComponent(p.key)}`);
+    [found, { bans }] = await Promise.all([detail || api(`/api/admin/people/${encodeURIComponent(p.key)}`), api("/api/admin/bans")]);
   } catch {
     return toast("Couldn’t check which devices they use. Try again.", { kind: "error" });
   }
-  const target = blockTargets(p.key, p.emails, found);
-  if (!target.items.length) return toast("There is no account or device to block, only a typed name.", { kind: "error" });
+  const all = blockTargets(p.key, p.emails, found);
+  const target = stillOpen(all, bans);
+  if (all.items.length && !target.emails.length && !target.devices.length) return toast(`${name} is blocked already.`);
+  if (!all.items.length) return toast("There is no account or device to block, only a typed name.", { kind: "error" });
   $("block-title").textContent = `Block ${name}?`;
   $("block-body").textContent = "They can’t open any of your drops or galleries with what is chosen below. You can unblock it later.";
   $("block-note").textContent = "A device alone is easy to get around, with another browser or cleared cookies. The account is the stronger block, on links that ask for a sign-in.";

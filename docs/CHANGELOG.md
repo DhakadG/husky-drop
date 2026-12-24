@@ -9,7 +9,7 @@ the way they are. Goal-by-goal status for the September round lives in
 - A new share closes in 14 days, as a drop does. This holds for the form, for an album made in the library, and in the server for a request that says nothing about it. "Keep open" in the form, or the switch in the library, leaves it without a closing date. The owner asked for this; before, a gallery stayed open on purpose. Shares that exist are not changed.
 - The QR code of a new share is on the page as soon as the share is made. "Print or save" opens the poster and the files as before. The drawing is `qr-v3.js` now, and the library loads its script only when an album was made.
 - Video previews: the number of videos in a run and of runners at once can be typed. Empty means automatic. The server keeps to 5,000 and 20, and cuts a broken number to a whole one.
-- Blocking lists every account and device, all of them chosen, and each can be left out. A browser fingerprint that a device left out has too is not blocked, since that would block it as well. The dialog says that a device alone is easy to get around.
+- Blocking lists every account and device, all of them chosen, and each can be left out. A browser fingerprint that a device left out has too is not blocked, since that would block it as well. The dialog says that a device alone is easy to get around. Somebody with a part blocked shows as "Partly blocked", and "Block more" lists what is still open.
 
 ## 2026-12-24 — Choose many photos with Shift or a drag
 
