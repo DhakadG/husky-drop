@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — "Not the same person" is remembered
+
+Dismissing a suggested match on the People page did nothing: the server read the request's content only for POST. It is read for DELETE too, and a dismissed match stays away on the following nights unless it names another account.
+
 ## 2026-12-24 — A drop link that closes while someone sends
 
 - When a link closed or was paused midway, every waiting file asked the server, failed and showed its own message. Now the first refusal stops the rest, one notice says that the link closed, and the receipt says to ask the owner instead of "retry before you close this tab".

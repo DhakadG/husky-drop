@@ -11,12 +11,13 @@ import { appLog } from "./applog.js";
 export const SUGGESTION_SCHEMA = `CREATE TABLE IF NOT EXISTS suggestions (
   key TEXT PRIMARY KEY, email TEXT NOT NULL, confidence REAL NOT NULL, reason TEXT, at INTEGER NOT NULL
 )`;
-export const suggestionRows = (sql) => sql.exec("SELECT * FROM suggestions ORDER BY confidence DESC").toArray();
+export const suggestionRows = (sql) => sql.exec("SELECT * FROM suggestions WHERE confidence > 0 ORDER BY confidence DESC").toArray();
 export function replaceSuggestions(sql, rows) {
-  sql.exec("DELETE FROM suggestions");
-  for (const r of rows) sql.exec("INSERT INTO suggestions (key, email, confidence, reason, at) VALUES (?, ?, ?, ?, ?)", r.key, r.email, r.confidence, r.reason, Date.now());
+  sql.exec("DELETE FROM suggestions WHERE confidence > 0");
+  for (const r of rows) sql.exec("INSERT INTO suggestions (key, email, confidence, reason, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET email = excluded.email, confidence = excluded.confidence, reason = excluded.reason, at = excluded.at WHERE email <> excluded.email", r.key, r.email, r.confidence, r.reason, Date.now());
 }
-export const dropSuggestion = (sql, key) => sql.exec("DELETE FROM suggestions WHERE key = ?", key);
+// A dismissed guess stays as a row with confidence 0, or the next night would bring it back.
+export const dropSuggestion = (sql, key) => sql.exec("UPDATE suggestions SET confidence = 0 WHERE key = ?", key);
 
 // `parts` are texts and pictures; the answer is JSON text.
 export async function askHelium(env, parts) {

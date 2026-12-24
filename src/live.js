@@ -143,7 +143,7 @@ export class LiveTracker {
     const url = new URL(request.url);
     const path = url.pathname;
     const isPost = request.method === "POST";
-    const body = isPost ? await request.json().catch(() => ({})) : {};
+    const body = isPost || request.method === "DELETE" ? await request.json().catch(() => ({})) : {};
 
     if (path === "/snapshot") return reply({ active: this.snapshot(), recent: this.recentDone, previewsLive: this.transcoderView() });
     if (path === "/transcoder-status") return reply(this.transcoderView());
