@@ -2,9 +2,9 @@
 import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { mimeFor, sift } from "./drop-kinds.js";
-import { count } from "./library-data-v3.js";
+import { count, idForTrash } from "./library-data-v3.js";
 import { button } from "./library-found-v3.js";
-import { checkDrive, index } from "./library-index-v3.js";
+import { checkDrive, gone, index } from "./library-index-v3.js";
 import { goOn, items, send, sending, stop, whenSending } from "./library-send-v3.js";
 
 const card = $("uploads");
@@ -56,7 +56,7 @@ async function menu() {
 }
 
 // The files of the folder: what the page shows, and what the index knows of the rest.
-const here = (id) => [...(view?.id === id ? view.files : []), ...(index.data?.files || []).filter((f) => f.in === id)];
+const here = (id) => [...(view?.id === id ? view.files : []), ...(index.data?.files || []).filter((f) => f.in === id)].filter((f) => !gone.has(idForTrash(f)));
 
 async function picked() {
   const files = [...input.files];
@@ -70,8 +70,15 @@ async function picked() {
   if (!sending()) last = { t: 0, sent: 0 };
   send(found.go.map((file) => ({ file, mime: mimeFor(file.name, file.type) })), folder);
   say();
+  stayAwake();
+}
+async function stayAwake() {
   if (sending()) awake ||= await navigator.wakeLock?.request("screen").catch(() => null);
 }
+const more = () => {
+  goOn();
+  stayAwake();
+};
 
 // ---- The card ----
 
@@ -101,38 +108,53 @@ function words(by, sent, all) {
     const line = navigator.onLine ? [`${fmtBytes(sent)} of ${fmtBytes(all)}`, bps && minutes((all - sent) / bps)].filter(Boolean).join(" · ") : "You’re offline. It goes on by itself.";
     return ["upload", `Sending ${Math.min(done + 1, items.length)} of ${items.length} to ${names()}`, line, [["Stop", stop]]];
   }
-  if (by.stopped) return ["pause", "Stopped", `${done} of ${count(items.length, "file")} arrived. What Drive has already stays.`, [["Go on", goOn], close]];
-  if (failed) return ["alert", `${count(failed, "file")} didn’t arrive`, `${by.failed[0].file.name}: ${by.failed[0].why}.${done ? ` The other ${done} are in ${names()}.` : ""}`, [["Try again", goOn], close]];
+  if (by.stopped) return ["pause", "Stopped", `${done} of ${count(items.length, "file")} arrived. What Drive has already stays.`, [["Go on", more], close]];
+  if (failed) return ["alert", `${count(failed, "file")} didn’t arrive`, `${by.failed[0].file.name}: ${by.failed[0].why}.${done ? ` The other ${done} are in ${names()}.` : ""}`, [["Try again", more], close]];
   if (done) return ["check-circle", `${count(done, "file")} ${done === 1 ? "is" : "are"} in ${names()}`, "Google Drive may need a minute to make the pictures.", [close]];
   return ["info", "Nothing to send", "", [close]];
 }
 
-function leftOut() {
-  if (!left.length) return [];
-  const old = card.querySelector("details");
-  const box = h("details", "", h("summary", "t-caption", `${count(left.length, "file")} left out`), h("ul", "t-caption", ...left.slice(0, 200).map((f) => h("li", "", h("b", "", f.name), ` ${f.why}`))));
-  box.open = old ? old.open : !items.length;
-  return [box];
+// Made once and changed in place: a button that is replaced between press and release gets no click.
+const parts = { icon: h("span"), title: h("p", "t-label"), line: h("p", "t-caption"), acts: h("div", "b3-up-acts"), bar: h("progress", "c-rail-storage-bar"), out: h("details", "", h("summary", "t-caption"), h("ul", "t-caption")) };
+parts.bar.setAttribute("aria-label", "Sent");
+card.append(parts.icon, h("div", "", parts.title, parts.line), parts.acts, parts.bar, parts.out);
+let drawn = "";
+
+function paintActs(acts) {
+  const labels = acts.map(([text]) => text).join();
+  if (labels === drawn) return;
+  drawn = labels;
+  const focus = parts.acts.contains(document.activeElement);
+  parts.acts.replaceChildren(...acts.map(([text, run], i) => button(`c-button is-s ${i || text === "Close" || text === "Stop" ? "is-ghost" : "is-secondary"}`, run, text)));
+  if (focus) parts.acts.querySelector("button").focus();
+}
+
+function paintLeft() {
+  const [sum, list] = parts.out.children;
+  parts.out.hidden = !left.length;
+  if (list.childElementCount === Math.min(200, left.length)) return;
+  if (!list.childElementCount) parts.out.open = !items.length;
+  sum.textContent = `${count(left.length, "file")} left out`;
+  list.replaceChildren(...left.slice(0, 200).map((f) => h("li", "", h("b", "", f.name), ` ${f.why}`)));
 }
 
 function paint() {
   card.hidden = !items.length && !left.length;
+  paintLeft();
   if (card.hidden) return;
   const by = Object.groupBy(items, (i) => i.state);
   const sent = total(items, (i) => (i.state === "done" ? i.file.size : i.sent));
   const all = total(items, (i) => i.file.size);
   if (sending()) pace(sent);
   const [icon, title, line, acts] = words(by, sent, all);
-  const had = card.contains(document.activeElement) && document.activeElement.textContent;
-  const bar = Object.assign(h("progress", "c-rail-storage-bar"), { max: all || 1, value: sent });
-  bar.setAttribute("aria-label", "Sent");
   card.classList.toggle("is-warn", !sending() && !!by.failed);
-  card.replaceChildren(i3(icon), h("div", "", h("p", "t-label", title), ...(line ? [h("p", "t-caption", line)] : [])),
-    h("div", "b3-up-acts", ...acts.map(([text, run], i) => button(`c-button is-s ${i || text === "Close" || text === "Stop" ? "is-ghost" : "is-secondary"}`, run, text))),
-    ...(items.length && (sending() || by.stopped) ? [bar] : []), ...leftOut());
-  if (had) ([...card.querySelectorAll("button, summary")].find((b) => b.textContent === had) || card.querySelector("button")).focus();
+  parts.icon.replaceChildren(i3(icon));
+  parts.title.textContent = title;
+  parts.line.textContent = line;
+  Object.assign(parts.bar, { max: all || 1, value: sent, hidden: !sending() && !by.stopped });
+  paintActs(acts);
 }
-const say = () => ($("upload-say").textContent = card.querySelector(".t-label")?.textContent || ""); // for a screen reader: the start and the end, not each file
+const say = () => ($("upload-say").textContent = card.hidden ? "" : parts.title.textContent); // for a screen reader: the start and the end, not each file
 
 async function ended() {
   bps = 0;

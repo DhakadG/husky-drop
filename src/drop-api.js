@@ -25,6 +25,7 @@ import {
   sanitizeRelPath,
 } from "./util.js";
 import {
+  accessToken,
   driveFileMeta,
   driveDisconnected,
   driveQuota,
@@ -306,6 +307,7 @@ export async function createSession(request, env) {
   // appProperties key+value pairs are limited to 124 bytes; keep it short.
   if (relPath && relPath !== safeName) appProperties.relPath = relPath.slice(0, 100);
 
+  await accessToken(env); // when this fails the guest reads no words of Google
   let sessionUri;
   try {
     sessionUri = await openUpload(env, request, {

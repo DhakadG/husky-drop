@@ -27,7 +27,8 @@ async function session(item) {
   const late = new Promise((_, no) => setTimeout(no, ANSWER_MS, new Error("no answer")));
   const ask = api("/api/library/upload", "POST", { folder: to.id, name: file.name, size: file.size, mime, made: file.lastModified, pageOrigin: location.origin });
   try {
-    item.uri ||= (await Promise.race([ask, late])).sessionUri; // stopped and gone again: the first answer may be the late one
+    const { sessionUri } = await Promise.race([ask, late]);
+    item.uri ||= sessionUri; // stopped and gone again: the first answer may be the late one
   } catch (error) {
     error.final = error.status === 507 || (error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status));
     throw error;

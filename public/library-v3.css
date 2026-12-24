@@ -142,8 +142,9 @@ a.b3-file:hover { background: var(--color-surface-2); }
 #tag-list .b3-hit:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--color-surface-2); }
 /* The card of an upload. It stays while the owner looks around. */
 .b3-up { position: fixed; z-index: 6; right: var(--space-24); bottom: var(--space-24); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-8) var(--space-12); width: min(420px, calc(100vw - var(--space-32))); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
-.b3-up > .ico3 { color: var(--color-accent); }
-.b3-up.is-warn > .ico3 { color: var(--color-err); }
+.b3-up > span { display: grid; }
+.b3-up > span .ico3 { color: var(--color-accent); }
+.b3-up.is-warn > span .ico3 { color: var(--color-err); }
 .b3-up p { margin: 0; overflow-wrap: anywhere; }
 .b3-up p.t-caption, .b3-up details { color: var(--color-text-2); }
 .b3-up-acts { display: flex; gap: var(--space-4); }
