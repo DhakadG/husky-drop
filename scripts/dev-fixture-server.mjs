@@ -1051,6 +1051,12 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     response.end(body);
     return;
   }
+  if (decodedPath.startsWith("/fixture-upload/") && request.method === "PUT") {
+    // In the place of Drive: a piece in the middle gets 308 and how much is there, the last one an ID.
+    const [, end, size] = (/-(\d+)\/(\d+)$/.exec(request.headers["content-range"]) || []).map(Number);
+    request.resume().on("end", () => (end + 1 < size ? response.writeHead(308, { Range: `bytes=0-${end}` }).end() : sendJson(response, 200, { id: "fixture" })));
+    return;
+  }
   if (decodedPath.startsWith("/api/library/zip/")) {
     response.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="fixture.zip"' });
     return response.end(Buffer.concat([Buffer.from("PK\x05\x06"), Buffer.alloc(18)])); // an empty ZIP

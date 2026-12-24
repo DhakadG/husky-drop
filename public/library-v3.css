@@ -66,6 +66,7 @@
 #sizes { width: 200px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
 #refresh.is-busy > .ico3 { animation: d3-spin 1s linear infinite; }
 #refresh.is-warn::before { content: ""; position: absolute; inset: 7px 7px auto auto; width: 8px; height: 8px; border-radius: 50%; background: var(--color-warn); }
+#upload-menu { width: 240px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
 #refresh-menu { width: 300px; inset: auto; position-area: bottom span-left; margin: var(--space-8) 0; }
 #refresh-say { display: flex; gap: var(--space-12); margin: 0; padding: var(--space-12); }
 #refresh-menu .ico3 { flex: none; width: 18px; height: 18px; }
@@ -139,6 +140,19 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-tag .c-search-field { width: 100%; max-width: none; }
 #tag-list .b3-hit { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
 #tag-list .b3-hit:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--color-surface-2); }
+/* The card of an upload. It stays while the owner looks around. */
+.b3-up { position: fixed; z-index: 6; right: var(--space-24); bottom: var(--space-24); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-8) var(--space-12); width: min(420px, calc(100vw - var(--space-32))); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: var(--elevation-overlay); }
+.b3-up > .ico3 { color: var(--color-accent); }
+.b3-up.is-warn > .ico3 { color: var(--color-err); }
+.b3-up p { margin: 0; overflow-wrap: anywhere; }
+.b3-up p.t-caption, .b3-up details { color: var(--color-text-2); }
+.b3-up-acts { display: flex; gap: var(--space-4); }
+.b3-up > :is(progress, details) { grid-column: 1 / -1; width: 100%; }
+.b3-up summary { min-height: 24px; cursor: pointer; }
+.b3-up ul { max-height: 160px; margin: var(--space-8) 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.b3-up b { color: var(--color-text); }
+.library3:has(.b3-up:not([hidden])) .b3-main { padding-bottom: 160px; }
+.library3:has(.b3-pick:not([hidden])) .b3-up { bottom: 100px; }
 @media (min-width: 768px) {
   .library3 .b3-tag.b3-collect { width: 360px; margin: auto var(--space-32) var(--space-32) auto; }
   .library3 .b3-tag::backdrop { background: none; }
@@ -218,6 +232,8 @@ a.b3-file:hover { background: var(--color-surface-2); }
   .b3-pick #pick-off { display: none; } /* Cancel is in the bar above */
   .b3-pick .b3-menu { position-area: none; inset: auto var(--space-16) calc(144px + env(safe-area-inset-bottom)) auto; margin: 0; }
   .b3-main:has(~ .b3-pick:not([hidden])) { padding-bottom: 160px; }
+  .library3 .b3-up { right: var(--space-16); bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .library3:has(.b3-pick:not([hidden])) .b3-up { bottom: calc(144px + env(safe-area-inset-bottom)); }
   .library3 .c-toast-region { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .library3:has(.b3-pick:not([hidden])) .c-toast-region { bottom: calc(148px + env(safe-area-inset-bottom)); }
   .b3-bone-row { height: 88px; }

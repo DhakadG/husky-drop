@@ -25,7 +25,6 @@ import {
   sanitizeRelPath,
 } from "./util.js";
 import {
-  accessToken,
   driveFileMeta,
   driveDisconnected,
   driveQuota,
@@ -50,6 +49,7 @@ import {
   storeTelemetry,
 } from "./store.js";
 import { getViewer } from "./auth.js";
+import { openUpload } from "./drive-upload.js";
 
 // ---- Folder resolution ----
 
@@ -301,41 +301,27 @@ export async function createSession(request, env) {
   } catch (err) {
     return json({ error: "Drive folder create failed: " + err.message }, 502);
   }
-  const tok = await accessToken(env);
-  // The browser talks to Drive directly, so the resumable session must be
-  // CORS-bound to the page origin the browser actually has. Under
-  // `wrangler dev` both request.url and the Origin header carry the
-  // configured route host, so the client states its origin; it only affects
-  // which browser page may PUT to a session that page already owns.
-  const pageOrigin = cleanText(b.pageOrigin || "", 200);
-  const origin = /^https?:\/\/[\w.-]+(?::\d+)?$/.test(pageOrigin) ? pageOrigin : request.headers.get("origin") || new URL(request.url).origin;
-
   const appProperties = { uploader, dropLink: linkId };
   const relPath = cleanText(relativePath || "", 200);
   // appProperties key+value pairs are limited to 124 bytes; keep it short.
   if (relPath && relPath !== safeName) appProperties.relPath = relPath.slice(0, 100);
 
-  const r = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${tok}`,
-      "content-type": "application/json; charset=UTF-8",
-      "x-upload-content-type": mimeType || "application/octet-stream",
-      "x-upload-content-length": String(size),
-      origin,
-    },
-    body: JSON.stringify({
-      name: safeName,
-      parents: [folderId],
-      description: `Uploaded by ${uploader} via ${APP_NAME} (${linkId})${relPath ? ` from ${relPath}` : ""}`,
-      appProperties,
-    }),
-  });
-  if (!r.ok) {
-    return json({ error: "Drive session failed: " + (await r.text()).slice(0, 300) }, 502);
+  let sessionUri;
+  try {
+    sessionUri = await openUpload(env, request, {
+      origin: b.pageOrigin,
+      size,
+      mime: mimeType || "application/octet-stream",
+      file: {
+        name: safeName,
+        parents: [folderId],
+        description: `Uploaded by ${uploader} via ${APP_NAME} (${linkId})${relPath ? ` from ${relPath}` : ""}`,
+        appProperties,
+      },
+    });
+  } catch (error) {
+    return json({ error: error.message }, 502);
   }
-  const sessionUri = r.headers.get("location");
-  if (!sessionUri) return json({ error: "Drive returned no session URI" }, 502);
 
   await recordSessionStart(env, link, uploader, sessionId, request, { name: safeName, size, queueCount: Number(queueCount) || 0, queueBytes: Number(queueBytes) || 0 });
   return json({ sessionUri });

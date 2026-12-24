@@ -2,7 +2,7 @@
 // (mutated in place); scalars that get reassigned live on `st` so every
 // module sees the same value.
 
-import { Speed } from "./drop-speed.js";
+import { IS_MOBILE, MAX_ACTIVE, MEM_WINDOW, newSpeed } from "./drop-drive.js";
 
 export const $ = (id) => document.getElementById(id);
 export const slug = location.pathname.split("/").filter(Boolean).pop();
@@ -26,13 +26,7 @@ export const sessionId = (() => {
 
 export const queue = [];
 export const MAX_RETRIES = 8;
-export const IS_MOBILE = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-export const MAX_ACTIVE = IS_MOBILE ? 8 : 12; // hard cap on parallel files
-// Bytes allowed in flight at once - a memory cap, not a speed knob. Phones
-// cannot hold twelve 128 MB chunks; desktops on gigabit can.
-export const MEM_WINDOW = IS_MOBILE ? 256 * 1024 * 1024 : 2 * 1024 ** 3;
-const MAX_PIECE = (IS_MOBILE ? 64 : 256) * 1024 * 1024;
-export const STALL_MS = 20000; // abort a chunk when no progress for this long (upload spec §1.3: 15-20 s)
+export { IS_MOBILE, MAX_ACTIVE, MEM_WINDOW };
 export const ATTENTION_STATES = new Set(["error", "warning", "canceled", "skipped"]);
 
 export const totals = {
@@ -68,7 +62,7 @@ export let resumeRecords = new Map(); // matchKey -> record
 export const st = {
   link: null,
   pin: sessionStorage.getItem(`lhdb_pin_${slug}`) || "",
-  speed: new Speed({ max: MAX_ACTIVE, memory: MEM_WINDOW, largest: MAX_PIECE, slow: /2g/.test(navigator.connection?.effectiveType || "") }), // how many files at once
+  speed: newSpeed(), // how many files at once
   moved: 0, // bytes that really went, without what a resumed file had already
   limited: false, // Drive said "too many" since the last tick
   active: 0,

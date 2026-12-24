@@ -102,7 +102,7 @@ The library did not ask for those copies. It gets the same list now.
 | --- | --- | --- | --- | --- |
 | W-019 | Drop gate: top-bar status pill | missing | A lamp and a word beside the name. | done |
 | W-029 | Drop gate: wrong PIN message | works | The coach half shakes. | done |
-| W-036 | Uploader: check size and type before upload | missing | Was a wish; no pre-upload size/type check. | wish |
+| W-036 | Uploader: check size and type before upload | done | The size against the limit of the link. A drop link takes any type; the library's Upload checks the type too. | wish |
 | W-038 | Uploader: per-link logo and colours | works | Page colour paints the board, accent the coach, a background picture shows behind the board; always readable. | done |
 | W-041 | Uploader: drop zone board | works | “Let go to add all N” is back. The zone still hides while sending: a drop anywhere on the page works. | done |
 | W-046 | Uploader: already-in-Drive check (skipped / upload anyway) | works | The list stays on the receipt with “Upload anyway”. | done |

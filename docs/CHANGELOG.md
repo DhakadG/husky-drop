@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Upload in the library
+
+- The library has an Upload button. In a folder it sends there; on the timeline, Videos, Favourites and the first page it asks which of the folders used last. Folders of other people have none.
+- Checked before a byte leaves: photo or video, not empty, not in the folder already (name and size), and room in Drive. The rest goes at once, and the card lists what was left out and why.
+- It runs on the engine of the drop page: how many files at once, pieces, resume after a network change. `drop-drive.js` holds what both share. The card stays while the owner looks around; Stop keeps what Drive has, and Go on continues there.
+- HEIC and RAW come without a type from many browsers. The type is made from the name, because the library lists only what Drive knows as a photo or a video. The file keeps its own date.
+- After a reload the page forgets what was on its way. Picking the same files again sends only those that are not there.
+- Drop page: a file above the limit of the link is left out at once. Before, the server's refusal paused the whole queue until the guest pressed Resume.
+
 ## 2026-12-24 — Undo or a question before everything that destroys
 
 - These did their work at once and now ask first: cancel a run, stop the video previews, run a rule now, and disconnect Google Photos.

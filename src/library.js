@@ -1,6 +1,7 @@
 // The owner's library (/library): any folder of the connected Drive, read
 // live. Every route here sits behind isAdmin() in worker.js.
 import { driveQuota } from "./drive.js";
+import { startUpload } from "./library-upload.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryInfo, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
@@ -139,6 +140,7 @@ const POST = {
   trash: (request, env) => trashFiles(request, env, true),
   restore: (request, env) => trashFiles(request, env, false),
   zip: libraryZip,
+  upload: startUpload,
   people: tagPeople,
   favourites: setFavourites,
   hidden: setHidden,
