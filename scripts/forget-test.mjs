@@ -74,7 +74,7 @@ async function fill(p) {
   await KV.put("recent:trip", JSON.stringify([...recent, row(`f1-${p.si}`, { si: p.si }), row(`f2-${p.si}`, { u: p.mail })]));
   const sstats = (await KV.get("sstats:trip", "json")) || { opens: 7, viewers: {} };
   await KV.put("sstats:trip", JSON.stringify({ ...sstats, viewers: { ...sstats.viewers, [p.mail]: { n: p.name, at: 1 } } }));
-  for (const key of ["events:recent", `events:day:${DAY}`]) await KV.put(key, JSON.stringify([...((await KV.get(key, "json")) || []), ...events]));
+  await Promise.all(["events:recent", `events:day:${DAY}`].map(async (key) => KV.put(key, JSON.stringify([...((await KV.get(key, "json")) || []), ...events]))));
   await KV.put(`ev:${p.si}`, JSON.stringify(events[0]));
   const id = await signedId(env, `profile:${p.mail}`);
   const profile = { email: p.mail, name: p.name, at: 1 };
