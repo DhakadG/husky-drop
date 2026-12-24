@@ -278,10 +278,8 @@ export async function revokeSharePermissions(env, share) {
   const granted = grantsOf(share);
   if (!granted.length) return;
   const held = await heldFolders(env, share.slug);
-  const failed = {};
-  for (const [folderId, permId] of granted) {
-    if (!held.has(folderId) && !(await driveRevokePermission(env, folderId, permId))) failed[folderId] = permId;
-  }
+  const closed = await Promise.all(granted.map(([folderId, permId]) => held.has(folderId) || driveRevokePermission(env, folderId, permId)));
+  const failed = Object.fromEntries(granted.filter((_, i) => !closed[i]));
   share.permissionIds = {};
   if (!Object.keys(failed).length) return;
   const pending = (await env.KV.get(REVOKE_PENDING, "json")) || {};
