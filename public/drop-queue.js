@@ -3,13 +3,9 @@ import {
   ATTENTION_CAP,
   ATTENTION_STATES,
   DONE_TAIL,
-  FAST_CHUNK_MS,
   MAX_ACTIVE,
-  MAX_CHUNK,
   MAX_RETRIES,
   MEM_WINDOW,
-  MIN_CHUNK,
-  STALL_MS,
   attention,
   doneRecent,
   leaving,
@@ -23,6 +19,7 @@ import {
 import { setConnection } from "./drop.js";
 import { saveResumeRecord, deleteResumeRecord } from "./drop-resume.js";
 import { crumb, reportError } from "./drop-report.js";
+import { probeOffset, putChunk } from "./drop-put.js";
 import { schedulePaint, humanError, errorCode } from "./drop-render.js";
 import { sendLive, acquireWakeLock, releaseWakeLock } from "./drop-live.js";
 import { toast, sleep } from "./drop-utils.js";
@@ -64,7 +61,9 @@ export function setNetworkPaused(offline) {
     setConnection(st.liveSocket && st.liveSocket.readyState === 1 ? "live" : "secure");
     toast("Back online", "Resuming where you left off.", "ok");
     for (const q of queue) if (q.state === "queued") q.retryAt = 0;
-    retryAll();
+    for (const item of [...uploadingList]) stepBack(item); // requests from before are dead, whatever they say
+    // Only what failed: what the guest canceled or what is there already stays out.
+    for (const q of [...attention]) if (q.state === "error" || (q.state === "warning" && q.fileId)) retryItem(q);
     pump();
   }
   sendLive(true);
@@ -117,7 +116,7 @@ export function setSent(item, value) {
 }
 
 function itemWeight(item) {
-  return Math.min(item.file.size - item.sent, item.chunk || st.chunkSize);
+  return Math.min(item.file.size - item.sent, item.chunk || st.speed.piece());
 }
 
 function activeWeight() {
@@ -132,14 +131,14 @@ export function pump() {
     schedulePaint();
     return;
   }
-  // Parallelism is a file count (the adaptive controller tunes it). The old
+  // Parallelism is a file count (drop-speed.js finds it). The old
   // byte window was concurrency x chunk, so once chunks grew to 128 MB only
   // two files could run at once and a gigabit link sat half idle.
   const now = Date.now();
-  while (st.active < Math.min(st.concurrency, MAX_ACTIVE)) {
+  while (st.active < st.speed.lanes) {
     const next = queue.find((q) => q.state === "queued" && !(q.retryAt > now));
     if (!next) break;
-    const w = Math.min(next.file.size, next.chunk || st.chunkSize);
+    const w = Math.min(next.file.size, st.speed.piece());
     if (st.active > 0 && activeWeight() + w > MEM_WINDOW) break;
     st.active++;
     uploadFile(next).finally(() => {
@@ -149,8 +148,71 @@ export function pump() {
       schedulePaint();
     });
   }
+  startTicking();
   if (st.active > 0) acquireWakeLock();
   armRetry(now);
+}
+
+// Once a second the engine hears what moved. A timer of its own: a dead link paints nothing.
+let ticker = 0;
+let heard = { moved: 0, files: 0 };
+let crowded = 0; // seconds with more files on the way than there are lanes
+function startTicking() {
+  if (!ticker && st.active) ticker = setInterval(tick, 1000);
+}
+function tick() {
+  if (!st.active) {
+    clearInterval(ticker);
+    ticker = 0;
+    return;
+  }
+  const files = totals.done + totals.warning;
+  const now = Date.now();
+  const word = st.speed.tick({
+    t: now, bytes: st.moved - heard.moved, files: Math.max(0, files - heard.files), limited: st.limited,
+    running: st.active, waiting: queue.filter((q) => q.state === "queued" && !(q.retryAt > now)).length,
+  });
+  heard = { moved: st.moved, files };
+  st.limited = false;
+  if (word) crumb(`the link is ${word}`);
+  // A big piece could take minutes on the new link: the lanes that are too many stop now and go on later.
+  crowded = st.active > st.speed.lanes ? crowded + 1 : 0;
+  if (word === "slower" || crowded > 15) {
+    crowded = 0;
+    for (const item of uploadingList.slice(st.speed.lanes)) stepBack(item);
+  }
+  if (st.active < st.speed.lanes) pump(); // more lanes, or smaller pieces left room for one
+  schedulePaint();
+}
+function stepBack(item) {
+  if (!item.xhr) return;
+  item.yields = true;
+  item.xhr.abort();
+}
+
+// Back to the queue without a failure, to go on where Drive is.
+function requeue(item, reprobe) {
+  item.yields = false;
+  item.retryAt = 0;
+  item.reprobe = reprobe;
+  item.stat = "";
+  setState(item, "queued");
+}
+// The network went away, not the file: that costs no retry, as long as Drive got more since the last time.
+function isFree(item, err) {
+  if (item.yields || st.networkPaused) return true;
+  if (!err.stalled || (item.kept || 0) <= (item.freeAt ?? -1)) return false;
+  item.freeAt = item.kept || 0;
+  return true;
+}
+
+// Nothing moved for any file since this one failed last: the link is dead, not the file. For some
+// 15 minutes that costs no retry either, since a phone does not always say that it is offline.
+function isSilent(item, err) {
+  if (err.answered || err.status) return false;
+  item.quiet = st.moved === item.quietAt ? (item.quiet || 0) + 1 : 0;
+  item.quietAt = st.moved;
+  return item.quiet > 0 && item.quiet < 80;
 }
 
 // A file whose chunk or session failed waits out its backoff in the queue,
@@ -203,7 +265,7 @@ async function uploadFile(item) {
       item.stat = "checking previous upload";
       schedulePaint();
       try {
-        offset = await probeOffset(item);
+        offset = item.kept = await probeOffset(item);
         setSent(item, offset);
         if (offset > 0) {
           toast("Resuming upload", `${item.file.name} continues from ${fmtBytes(offset)}.`, "ok");
@@ -221,7 +283,7 @@ async function uploadFile(item) {
       // over; anything else (still offline) goes back to waiting.
       item.reprobe = false;
       try {
-        offset = await probeOffset(item);
+        offset = item.kept = await probeOffset(item);
         setSent(item, offset);
       } catch (err) {
         if (!err.dead) throw Object.assign(err, { chunk: true });
@@ -234,7 +296,6 @@ async function uploadFile(item) {
 
     while (offset < item.file.size) {
       if (item.canceled) return;
-      const chunkStarted = Date.now();
       try {
         offset = await putChunk(item, offset);
         const milestone = Math.min(100, Math.floor((offset / Math.max(1, item.file.size)) * 4) * 25);
@@ -243,15 +304,11 @@ async function uploadFile(item) {
           window.dropTrekker?.track("upload_progress", item.file.name, { percent: milestone, sent: offset, size: item.file.size, chunk: item.chunk, uploadSessionId: sessionId });
         }
         item.retries = 0;
-        st.adaptiveOk++;
-        const took = Date.now() - chunkStarted;
-        if (took < FAST_CHUNK_MS && item.chunk < MAX_CHUNK) {
-          // Grow, but never let all active chunks together outrun the memory window.
-          item.chunk = Math.min(MAX_CHUNK, item.chunk * 2, Math.max(MIN_CHUNK, Math.floor(MEM_WINDOW / Math.max(1, st.active))));
-        }
+        // Fewer lanes than files on the way: this one waits, and goes on from here.
+        if (offset < item.file.size && st.active > st.speed.lanes) return requeue(item, false);
       } catch (err) {
         if (item.canceled) return;
-        st.adaptiveErrors++;
+        st.limited ||= err.limited;
         // A session Drive no longer knows starts over, a few times at most:
         // a link that keeps answering 404 must not spin without a pause.
         if (err.dead && (item.restarts = (item.restarts || 0) + 1) <= 3) {
@@ -261,7 +318,6 @@ async function uploadFile(item) {
           await ensureSession(item);
           continue;
         }
-        if (item.chunk > MIN_CHUNK) item.chunk = Math.max(MIN_CHUNK, item.chunk / 2);
         err.chunk = true;
         throw err;
       }
@@ -276,6 +332,13 @@ async function uploadFile(item) {
     await finalizeComplete(item);
   } catch (err) {
     if (item.canceled) return;
+    if (err.chunk && isFree(item, err)) return requeue(item, true);
+    if (err.chunk && isSilent(item, err)) {
+      requeue(item, true);
+      item.stat = "waiting for the network";
+      item.retryAt = Date.now() + 3000;
+      return;
+    }
     if (err.status !== 413 && isTransient(err) && ++item.retries <= MAX_RETRIES) return park(item, err);
     if (err.status === 413) {
       st.queuePaused = true;
@@ -319,6 +382,7 @@ export async function ensureSession(item) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: sessionBody(item),
+    signal: AbortSignal.timeout?.(30000), // a dead link must not keep the lane
   });
   const d = await r.json().catch(() => ({}));
   if (r.status === 429) throw Object.assign(new Error(`locked for ${d.retryAfter || 60}s`), { status: 429 });
@@ -371,6 +435,7 @@ export function prefetchNextSessions() {
 async function finalizeComplete(item, attempt = 0) {
   const r = await fetch("/api/complete", {
     method: "POST",
+    signal: AbortSignal.timeout?.(30000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       linkId: slug,
@@ -461,81 +526,4 @@ export function cancelAll() {
     }
   }
   if (n) toast("Canceled", `${n} file${n === 1 ? "" : "s"} stopped.`, "warn");
-}
-
-export function putChunk(item, offset) {
-  return new Promise((resolve, reject) => {
-    const size = item.chunk || st.chunkSize;
-    const end = Math.min(offset + size, item.file.size);
-    const xhr = new XMLHttpRequest();
-    item.xhr = xhr;
-    xhr.open("PUT", item.uri);
-    xhr.setRequestHeader("Content-Range", `bytes ${offset}-${end - 1}/${item.file.size}`);
-    const clear = () => {
-      if (item.xhr === xhr) item.xhr = null;
-      clearTimeout(stallTimer);
-    };
-    let stallTimer = setTimeout(() => xhr.abort(), STALL_MS);
-    xhr.upload.onprogress = (e) => {
-      clearTimeout(stallTimer);
-      stallTimer = setTimeout(() => xhr.abort(), STALL_MS);
-      item.stat = "";
-      setSent(item, offset + e.loaded);
-      schedulePaint();
-    };
-    xhr.onload = () => {
-      clear();
-      if (xhr.status === 308) {
-        const range = xhr.getResponseHeader("Range");
-        const next = range ? parseInt(range.split("-").pop(), 10) + 1 : end;
-        setSent(item, next);
-        resolve(next);
-      } else if (xhr.status === 200 || xhr.status === 201) {
-        try {
-          item.fileId = JSON.parse(xhr.responseText).id;
-          saveResumeRecord(item);
-        } catch {}
-        setSent(item, item.file.size);
-        resolve(item.file.size);
-      } else {
-        const err = new Error(`upload HTTP ${xhr.status}`);
-        if (xhr.status === 400 || xhr.status === 404 || xhr.status === 410) err.dead = true;
-        reject(err);
-      }
-    };
-    xhr.onerror = () => {
-      clear();
-      reject(new Error("network drop"));
-    };
-    xhr.ontimeout = () => {
-      clear();
-      reject(new Error("timeout"));
-    };
-    xhr.onabort = () => {
-      clear();
-      reject(item.canceled ? new Error("canceled") : new Error("stalled"));
-    };
-    xhr.send(item.file.slice(offset, end));
-  });
-}
-
-export function probeOffset(item) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", item.uri);
-    xhr.setRequestHeader("Content-Range", `bytes */${item.file.size}`);
-    xhr.onload = () => {
-      if (xhr.status === 308) {
-        const range = xhr.getResponseHeader("Range");
-        resolve(range ? parseInt(range.split("-").pop(), 10) + 1 : 0);
-      } else if (xhr.status === 200 || xhr.status === 201) {
-        try {
-          item.fileId = item.fileId || JSON.parse(xhr.responseText).id;
-        } catch {}
-        resolve(item.file.size);
-      } else reject(Object.assign(new Error(`probe HTTP ${xhr.status}`), { status: xhr.status, dead: xhr.status === 404 || xhr.status === 410 }));
-    };
-    xhr.onerror = () => reject(new Error("probe network"));
-    xhr.send();
-  });
 }

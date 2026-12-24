@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { signPayload } from "../src/auth.js";
 import { photosCallback } from "../src/photos-auth.js";
 import { photoJobs, wakePhotoJobs } from "../src/photos-jobs.js";
+import { recordOf } from "../src/photos-plan.js";
 import { sender } from "./lib/photos-send.mjs";
 
 const answer = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers });
@@ -127,9 +128,12 @@ async function run(name, tries = 12) {
 await photosCallback(env, new URL(`https://x/api/admin/auth/callback?code=c&state=${await signPayload(env, { purpose: "photos", exp: Date.now() })}`));
 const ids = [...drive.keys()];
 const plan = (albums, folder = "trip") => ({ folder, name: "Trip", albums });
-const two = plan([{ key: "a", name: "Trip A", files: ids.slice(0, 25) }, { key: "b", name: "Trip B", files: ids.slice(25) }]);
+const two = plan([{ to: "", name: "Trip A", part: "one|a|", files: ids.slice(0, 25), folders: ["day1", "day2"], from: ids.slice(0, 25).map((_, i) => Number(i > 9)) }, { to: "", name: "Trip B", files: ids.slice(25) }]);
+const now = async () => (await route("/api/admin/photos/jobs")).json();
+const keyOf = async (name) => (await now()).albums.find((a) => a.name === name).key;
+const went = async (name) => (await now()).went.filter((w) => w.name === name).map((w) => [w.folder, w.n, ...(w.gone ? ["gone"] : [])]);
 
-const refusals = await Promise.all([{}, plan([]), { ...two, folder: "a/b" }, plan([{ key: "", name: "", files: ["f1"] }])].map((bad) => post("", bad)));
+const refusals = await Promise.all([{}, plan([]), { ...two, folder: "a/b" }, plan([{ to: "", name: "", files: ["f1"] }]), plan([{ key: "", name: "Before", files: ["f1"] }])].map((bad) => post("", bad)));
 assert.ok(refusals.every((r) => r.status === 400));
 assert.equal((await post("", two)).status, 200);
 assert.equal((await post("", two)).status, 409, "one job at a time");
@@ -164,16 +168,21 @@ const wrong = ids.filter((f) => f !== "f7").filter((f) => {
 assert.deepEqual(wrong, [], "photos of one name were not mixed up when the answer was lost");
 
 // ---- Again, and another album: what is there is not uploaded twice ----
+assert.deepEqual([await went("Trip A"), await went("Trip B")], [[["day1", 9], ["day2", 15]], [["trip", 5]]], "which folder went where, also after a lost answer");
+assert.deepEqual(Object.entries((await now()).last).map(([part, l]) => [part, l.album]), [["one|a|", await keyOf("Trip A")]], "where this part goes next time");
 const { starts } = photos;
-await post("", two);
+assert.equal((await post("", plan([{ to: "away|", name: "Trip A", files: ["f1"] }]))).status, 409, "an album that is not there is not guessed");
+const again = plan([{ ...two.albums[0], to: await keyOf("Trip A"), name: "" }, { ...two.albums[1], to: await keyOf("Trip B") }]);
+await post("", again);
 assert.equal(await run((await job()).id), "done");
 assert.deepEqual([(await job()).had, photos.starts, photos.albums.size, photos.items.size], [29, starts, 2, 29]);
+assert.deepEqual([await went("Trip A"), (await now()).albums.map((a) => a.n).sort()], [[["day1", 9], ["day2", 15]], [24, 5]], "sent again counts once");
 
 const [deleted] = photos.items.keys(); // by the owner, in Google Photos
 photos.items.delete(deleted);
 drive.set("new", { ...drive.get("f0"), id: "new", name: "New.jpg", md5Checksum: "sumnew", size: String(bytesOf("new").length) });
 drive.set("bad", { ...drive.get("f0"), id: "bad", name: "Bad.jpg", md5Checksum: "sumbad", size: String(bytesOf("bad").length) });
-await post("", plan([{ key: "", name: "Best", files: ["f0", "f1", "f2", "bad", "new"] }], "best"));
+await post("", plan([{ to: "", name: "Best", files: ["f0", "f1", "f2", "bad", "new"] }], "best"));
 trip = "add lost";
 assert.equal((await post(`/${(await job()).id}/store`, await batch((await job()).id))).status, 502);
 assert.equal(await run((await job()).id), "done");
@@ -182,51 +191,58 @@ assert.deepEqual([best.had, best.failed], [4, { deleted: 1 }], "what the owner d
 assert.equal([...photos.albums.values()].at(-1).items.size, 4);
 
 drive.set("odd", { ...drive.get("f0"), id: "odd", name: "Odd.jpg", md5Checksum: "sumodd", size: String(bytesOf("odd").length) });
-await post("", plan([{ key: "", name: "Best", files: ["f1", "odd"] }], "best"));
+await post("", plan([{ to: await keyOf("Best"), files: ["f1", "odd"] }], "best"));
 trip = "one refused";
 assert.equal(await run((await job()).id), "done");
 assert.deepEqual([(await job()).sent, (await job()).had, (await job()).failed], [0, 1, { refused: 1 }]);
 
 // ---- An answer lost in one album, then the same photo for another one ----
 drive.set("late", { ...drive.get("new"), id: "late", name: "Late.jpg", md5Checksum: "sumlate", size: String(bytesOf("late").length) });
-await post("", plan([{ key: "", name: "One", files: ["late"] }], "one"));
+await post("", plan([{ to: "", name: "One", files: ["late"] }], "one"));
 const one = (await job()).id;
 trip = "answer lost";
 await post(`/${one}/store`, await batch(one));
 await post(`/${one}/stop`);
 assert.equal((await job()).status, "stopped");
 const before = photos.items.size;
-await post("", plan([{ key: "", name: "Two", files: ["late"] }], "two"));
+await post("", plan([{ to: "", name: "Two", files: ["late"] }], "two"));
 assert.equal(await run((await job()).id), "done");
 assert.deepEqual([photos.items.size, (await job()).had, [...photos.albums.values()].at(-1).items.size], [before, 1, 1]);
 
 // ---- An album that the owner deleted is made anew ----
 photos.albums.delete([...photos.albums].find(([, a]) => a.title === "Two")[0]);
-await post("", plan([{ key: "", name: "Two", files: ["late"] }], "two"));
+await post("", plan([{ to: await keyOf("Two"), files: ["late"] }], "two"));
 assert.equal(await run((await job()).id), "done");
+assert.deepEqual(await went("Two"), [["two", 1, "gone"], ["two", 1]], "what went into the old one is still known");
 assert.equal([...photos.albums.values()].filter((a) => a.title === "Two").length, 1);
 
 // ---- An album that the owner names: a new one, or one that is there ----
 const books = () => JSON.parse(shelf.get("library/photos/jobs.json").text);
 const older = books();
 for (const a of Object.values(older.albums)) delete a.name; // as it was stored before
+delete older.went;
 shelf.set("library/photos/jobs.json", { text: JSON.stringify(older), etag: "old" });
-const names = async () => (await (await route("/api/admin/photos/jobs")).json()).albums;
-assert.deepEqual(await names(), ["Best", "One", "Trip A", "Trip B", "Two"], "names of older albums come from their plans");
-await post("", plan([{ key: "a", name: "best", own: true, files: ["f3"] }, { key: "b", name: "Summer", own: true, files: ["f4"] }, { key: "c", name: "Summer", own: true, files: ["f4", "f5"] }], "elsewhere"));
-assert.deepEqual([(await job()).albums, (await job()).total], [2, 3], "two albums of one name are one");
+assert.deepEqual((await now()).albums.map((a) => a.name).sort(), ["Best", "One", "Trip A", "Trip B", "Two"], "names of older albums come from their plans");
+assert.deepEqual([await went("Trip A"), await went("Best")], [[["day1", 9], ["day2", 15]], [["best", 4]]], "and so does the record of what went where");
+await post("", plan([{ to: await keyOf("Best"), files: ["f3"] }, { to: "", name: "Summer", files: ["f4"] }, { to: "", name: "summer", files: ["f4", "f5"] }], "elsewhere"));
+assert.deepEqual([(await job()).albums, (await job()).total], [2, 3], "two new albums of one name are one");
 assert.equal(await run((await job()).id), "done");
 const holds = (title) => [...photos.albums.values()].filter((a) => a.title === title).map((a) => a.items.size);
-assert.deepEqual([holds("Best"), holds("best"), holds("Summer")], [[5], [], [2]]);
-await post("", plan([{ key: "", name: "Summer", own: true, files: ["f6"] }], "third"));
+assert.deepEqual([holds("Best"), holds("Summer")], [[5], [2]]);
+await post("", plan([{ to: await keyOf("Summer"), files: ["f6"] }], "third"));
 assert.equal(await run((await job()).id), "done");
-assert.deepEqual(holds("Summer"), [3], "another folder adds to the same album");
+assert.deepEqual([holds("Summer"), await went("Summer"), (await now()).albums[0].name], [[3], [["elsewhere", 2], ["third", 1]], "Summer"], "another folder adds to the same album, and it is offered first");
+await post("", plan([{ to: "", name: "Summer", files: ["f6"] }], "third"));
+assert.equal(await run((await job()).id), "done");
+assert.deepEqual(holds("Summer"), [3, 1], "a new album is a new one, also with a name that is there");
 
 // ---- The day's limit, and the night ----
 const list = JSON.parse(shelf.get("library/photos/jobs.json").text);
 list.asks.n = 9000;
+list.jobs = list.jobs.slice(0, 1); // older jobs go, the record stays
 shelf.set("library/photos/jobs.json", { text: JSON.stringify(list), etag: "x" });
-await post("", two);
+assert.equal((await went("Trip A")).length, 2);
+await post("", again);
 assert.equal(await run((await job()).id), "waiting");
 const { dispatched } = photos;
 await wakePhotoJobs(env);
@@ -266,4 +282,10 @@ await post(`/${inside.id}/continue`);
 await post(`/${(await job()).id}/end`, { trouble: "upload" });
 assert.deepEqual([(await job()).status, (await job()).trouble], ["stopped", "upload"]);
 assert.ok(!shelf.get("library/photos/jobs.json").text.includes("upload.example"));
+// ---- The record of before: the key of an album said which folder it came from ----
+const sub = "1".repeat(28);
+const oldPlans = new Map([["new", [{ key: `trip|${sub}`, name: "Day", files: ["a", "b", "c"] }, { key: "trip|X-T5", name: "Cam", files: ["d"] }, { key: "=Best", name: "Best", files: ["e"] }]], ["old", [{ key: `trip|${sub}`, name: "Day", files: ["a", "z"] }]]]);
+const oldJobs = [{ id: "new", folder: "trip", album: 1, at: 1, fails: [["b", "gone"]], movedAt: 9 }, { id: "old", folder: "trip", album: 1, at: 0, fails: [], movedAt: 5 }];
+const all = recordOf({ jobs: oldJobs, albums: { [`trip|${sub}`]: { id: "1" }, "trip|X-T5": { id: "2" }, "=Best": { id: "3" } } }, oldPlans);
+assert.deepEqual(Object.values(all).map((w) => [w.folder, w.name, w.n, w.at]), [[sub, "Day", 3, 9], ["trip", "Cam", 1, 9]], "each file once, only what really went");
 console.log("photos-send-test: ok");

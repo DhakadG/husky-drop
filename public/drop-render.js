@@ -7,7 +7,6 @@ import {
   st,
   totals,
 } from "./drop-state.js";
-import { pump } from "./drop-queue.js";
 import { sendLive } from "./drop-live.js";
 import { h, icon, toast, V3 } from "./drop-utils.js";
 import { renderBench } from "./drop-bench.js";
@@ -40,36 +39,22 @@ export function updateSpeed() {
   const now = Date.now();
   if (!st.speedAt) {
     st.speedAt = now;
-    st.speedSent = totals.sent;
+    st.speedSent = st.moved;
     return;
   }
   const dt = (now - st.speedAt) / 1000;
   if (dt < 1) return;
-  const inst = Math.max(0, (totals.sent - st.speedSent) / dt);
+  const inst = Math.max(0, (st.moved - st.speedSent) / dt);
   st.speedBps = st.speedBps ? st.speedBps * 0.6 + inst * 0.4 : inst;
   if (st.active > 0) {
     st.speedHist.push(st.speedBps);
     if (st.speedHist.length > 24) st.speedHist.shift();
   }
-  if (st.adaptiveController) {
-    const nextLimit = st.adaptiveController.observe({
-      bps: st.speedBps,
-      errors: st.adaptiveErrors,
-      ok: st.adaptiveOk,
-      saturated: st.active > 0 && queue.some((item) => item.state === "queued"),
-    });
-    st.adaptiveErrors = 0;
-    st.adaptiveOk = 0;
-    if (nextLimit !== st.concurrency) {
-      st.concurrency = nextLimit;
-      pump();
-    }
-  }
-  const est = sampleEta(st.etaWin, { t: now, sent: totals.sent, files: totals.done + totals.warning }, { bytes: bytesLeft(queue), files: totals.queued + totals.checking + totals.uploading });
+  const est = sampleEta(st.etaWin, { t: now, sent: st.moved, files: totals.done + totals.warning }, { bytes: bytesLeft(queue), files: totals.queued + totals.checking + totals.uploading });
   st.eta = smoothEta(st.eta, est, dt);
   st.etaAt = now;
   st.speedAt = now;
-  st.speedSent = totals.sent;
+  st.speedSent = st.moved;
 }
 
 // The log: one chip per status with its count (a chip only shows once it has
@@ -103,7 +88,7 @@ export function visibleItems(view = logView()) {
 
 export function renderVisible() {
   if (V3) return renderUploadV3();
-  renderBench(Math.min(st.concurrency, MAX_ACTIVE));
+  renderBench(st.speed.lanes);
   const view = logView();
   $("log").classList.toggle("hidden", !view);
   if (!view) return;
@@ -246,7 +231,7 @@ function renderScoreboard(phase, landed) {
   const max = Math.max(1, ...hist);
   $("sb-spark").setAttribute("points", hist.map((v, i) => `${(i * 72) / 23},${(19 - (v / max) * 17).toFixed(1)}`).join(" "));
   $("sb-speed").textContent = st.active && st.speedBps ? `${fmtBytes(st.speedBps)}/s` : "";
-  $("sb-lanes").textContent = phase === "done" ? `${totals.done} delivered` : `${Math.min(st.concurrency, MAX_ACTIVE)}/${MAX_ACTIVE} lanes`;
+  $("sb-lanes").textContent = phase === "done" ? `${totals.done} delivered` : `${st.speed.lanes}/${MAX_ACTIVE} lanes`;
 }
 
 // MADE counts toward its target instead of jumping: one at a time for a few

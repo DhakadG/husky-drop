@@ -1,6 +1,6 @@
 import { paintAvatar } from "./owner-photo-v3.js";
 import { letter } from "./v3-profile.js";
-import { $, MAX_ACTIVE, queue, st, totals } from "./drop-state.js";
+import { $, queue, st, totals } from "./drop-state.js";
 import { h, icon, fileFamily } from "./drop-utils.js";
 import { enter } from "./motion-v3.js";
 import { sound } from "./sound-v3.js";
@@ -94,7 +94,7 @@ function paintCard() {
   const stop = queue.find((it) => it.state === "error" && /^E_(CLOSED|EXPIRED|QUOTA)$/.test(it.errorCode));
   $("up-speed").lastChild.textContent = stop ? (stop.errorCode === "E_QUOTA" ? "Waiting for Drive" : "Stopped")
     : st.active && st.speedBps
-    ? `${fmtBytes(st.speedBps)}/s · ${Math.min(st.concurrency, MAX_ACTIVE)} at a time`
+    ? `${fmtBytes(st.speedBps)}/s · ${st.speed.lanes} at a time`
     : "Nothing is sending";
 }
 

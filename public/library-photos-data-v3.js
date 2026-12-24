@@ -111,12 +111,27 @@ export function titleOf({ byId }, roots) {
   return `${names[0]} and ${roots.length - 1} more`;
 }
 
-// `at` is how the server knows an album again: { folder, key }. An album over several folders
-// belongs to none of them, so there it goes by its name (`own`).
+// The folder that a file is counted under: the first one below the root, or the root.
+export const sourceOf = (f, roots) => f.under || roots[0];
+function allOf(roots) {
+  const all = roots.toSorted().join(",");
+  const sum = [...all].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 0);
+  return all.length > 400 ? `${all.slice(0, 300)}~${roots.length}~${sum}` : all; // many folders: short, and still their own
+}
+// What a part of a send is called, so that it goes into the same album next time. A subfolder that
+// has an album of its own is the same as that folder sent alone.
+export const partOf = (by, roots, key) => (by === "folder" && key ? `one|${key}|` : `${by}|${allOf(roots)}|${key}`);
+// The album that a part went into last, { album, at }, or null. For sends of before this was kept, the
+// album of the same name that one of its folders went into. Another album of these folders is no hint:
+// it held only a piece of them, or more than them.
+export function lastAlbum({ went, last }, part, folders, name) {
+  if (last[part]) return last[part];
+  return went.filter((w) => !w.gone && w.name === name && folders.has(w.folder)).sort((a, b) => b.at - a.at)[0] || null;
+}
+
 export function albums(data, roots, files, by) {
   const { byId } = data;
   const list = [roots].flat();
-  const many = list.length > 1;
   const own = titleOf(data, list);
   const of = {
     one: () => ({ key: "", name: own }),
@@ -130,8 +145,7 @@ export function albums(data, roots, files, by) {
     groups.get(key).files.push(f);
   }
   const time = whenTaken;
-  const place = (g) => (many ? { at: { folder: g.key || list[0], key: "" }, own: by !== "folder" } : { at: { folder: list[0], key: g.key }, own: false });
-  for (const g of groups.values()) Object.assign(g, place(g)).files.sort((a, b) => time(a) - time(b));
+  for (const g of groups.values()) g.files.sort((a, b) => time(a) - time(b));
   return [...groups.values()].sort((a, b) => !a.key - !b.key || b.files.length - a.files.length);
 }
 

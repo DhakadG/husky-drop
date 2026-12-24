@@ -132,6 +132,7 @@ export function makeForm(kind) {
 
   function fill(values) {
     for (const [k, v] of Object.entries(values)) {
+      if (!form.elements[k]) continue; // a draft from before a field went away
       if (typeof v === "boolean") form.elements[k].checked = v;
       else form.elements[k].value = v;
     }

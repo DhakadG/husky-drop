@@ -1,6 +1,6 @@
 // Which date a photo without one may have, and why. Only offered: the owner confirms each. No DOM.
 // All times are the clock where the photo was taken, held as if it were UTC, like `taken`.
-import { isVideo } from "./library-data-v3.js";
+import { count, isVideo } from "./library-data-v3.js";
 import { sameBytes } from "./library-photos-data-v3.js";
 
 const WRITE_MAX = 40 * 1024 ** 2; // as src/photos-dates.js has it
@@ -61,20 +61,46 @@ function ofFolder(dated) {
   return { hint: `The photos in this folder are from ${dayText(Math.min(...all))} to ${dayText(Math.max(...all))}` };
 }
 
-// suggest(f) -> { at, why }, or { hint } when the photos around it do not agree, or {}.
+function dateFor(f, files) {
+  const named = fromName(f);
+  if (named) return named;
+  const dated = files.filter((o) => o.taken);
+  const [near, folder] = [between(f, dated), ofFolder(dated)];
+  return [near, folder].find((s) => s?.at) || near || folder || {};
+}
+
+// The camera, when all photos with a name like this one agree, or else all in the folder.
+// `like` is one of them: Drive tells its maker and model apart.
+const NO_PHOTO = /-wa\d+|whatsapp|telegram|screen[ _-]?(shot|rec)/i;
+function cameraFor(f, files) {
+  const known = files.filter((o) => o.cam);
+  const alike = known.filter((o) => series(o) === series(f));
+  const from = alike.length ? alike : known;
+  if (!from.length || NO_PHOTO.test(f.name) || from.some((o) => o.cam !== from[0].cam)) return null;
+  return { like: from[0], why: `Same camera as ${count(from.length, "photo")} ${alike.length ? "with a name like this" : "in this folder"}` };
+}
+
+// suggest(f) -> { at, why }, or { hint } when the photos around it do not agree, or {}. With `cam` when that is missing too.
 export function suggester({ all }) {
-  const folders = new Map();
-  const datedIn = (id) => {
-    if (!folders.has(id)) folders.set(id, all.filter((f) => f.in === id && f.taken).sort(byName));
-    return folders.get(id);
+  const folders = Map.groupBy(all, (f) => f.in);
+  const sorted = new Map();
+  const beside = (id) => {
+    if (!sorted.has(id)) sorted.set(id, (folders.get(id) || []).filter((f) => f.taken || f.cam).sort(byName));
+    return sorted.get(id);
   };
   return (f) => {
-    const named = fromName(f);
-    if (named) return named;
-    const dated = datedIn(f.in);
-    const [near, folder] = [between(f, dated), ofFolder(dated)];
-    return [near, folder].find((s) => s?.at) || near || folder || {};
+    const cam = missesCamera(f) && cameraFor(f, beside(f.in));
+    return { ...(missesDate(f) && dateFor(f, beside(f.in))), ...(cam && { cam }) };
   };
+}
+
+// The files in the folder that know what this one misses, the nearest by name first.
+export function neighbours({ all }, f, most = 4) {
+  const knows = (o) => (missesDate(f) && o.taken) || (missesCamera(f) && o.cam);
+  const row = all.filter((o) => o.in === f.in && (o.id === f.id || knows(o))).sort(byName);
+  const at = row.findIndex((o) => o.id === f.id);
+  const far = new Map(row.map((o, i) => [o, Math.abs(i - at) + (series(o) === series(f) ? 0 : row.length)]));
+  return row.filter((o) => o.id !== f.id).sort((a, b) => far.get(a) - far.get(b)).slice(0, most);
 }
 
 // ---- What the owner filled in: { <file id>: { taken, make, model, job } } ----
@@ -90,6 +116,11 @@ export function stateOf(f, edit, jobs = []) {
   const misses = (edit.taken && missesDate(f)) || ((edit.make || edit.model) && missesCamera(f));
   return { state: !misses || job?.status === "done" ? "written" : "open" };
 }
+
+// What this one still misses, also after `edit` was written.
+export const lacks = (f, edit = {}) => (missesDate(f) && !edit.taken) || (missesCamera(f) && !edit.make && !edit.model);
+// Whether a suggestion can be taken without looking: a camera alone would leave the date out.
+export const whole = (f, { at, cam }) => !!at || (!!cam && !missesDate(f));
 
 // For the server. Exact copies get the same, so that they stay copies.
 export function editsFor({ all }, files, set) {

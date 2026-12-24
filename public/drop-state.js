@@ -2,6 +2,8 @@
 // (mutated in place); scalars that get reassigned live on `st` so every
 // module sees the same value.
 
+import { Speed } from "./drop-speed.js";
+
 export const $ = (id) => document.getElementById(id);
 export const slug = location.pathname.split("/").filter(Boolean).pop();
 // Kept in sessionStorage so the Google sign-in round trip (a full reload)
@@ -29,10 +31,8 @@ export const MAX_ACTIVE = IS_MOBILE ? 8 : 12; // hard cap on parallel files
 // Bytes allowed in flight at once - a memory cap, not a speed knob. Phones
 // cannot hold twelve 128 MB chunks; desktops on gigabit can.
 export const MEM_WINDOW = IS_MOBILE ? 256 * 1024 * 1024 : 2 * 1024 ** 3;
-export const MAX_CHUNK = (IS_MOBILE ? 64 : 256) * 1024 * 1024; // adaptive chunk ceiling
-export const MIN_CHUNK = 8 * 1024 * 1024;
+const MAX_PIECE = (IS_MOBILE ? 64 : 256) * 1024 * 1024;
 export const STALL_MS = 20000; // abort a chunk when no progress for this long (upload spec §1.3: 15-20 s)
-export const FAST_CHUNK_MS = 8000; // chunk finished quicker than this -> grow chunk (32 MB in 8 s = 4 MB/s, anything faster deserves bigger PUTs)
 export const ATTENTION_STATES = new Set(["error", "warning", "canceled", "skipped"]);
 
 export const totals = {
@@ -68,11 +68,9 @@ export let resumeRecords = new Map(); // matchKey -> record
 export const st = {
   link: null,
   pin: sessionStorage.getItem(`lhdb_pin_${slug}`) || "",
-  concurrency: 4,
-  chunkSize: 32 * 1024 * 1024,
-  adaptiveController: null,
-  adaptiveErrors: 0,
-  adaptiveOk: 0, // chunks that landed since the last controller sample
+  speed: new Speed({ max: MAX_ACTIVE, memory: MEM_WINDOW, largest: MAX_PIECE, slow: /2g/.test(navigator.connection?.effectiveType || "") }), // how many files at once
+  moved: 0, // bytes that really went, without what a resumed file had already
+  limited: false, // Drive said "too many" since the last tick
   active: 0,
   wakeLock: null,
   liveSocket: null,

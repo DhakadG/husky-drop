@@ -509,9 +509,6 @@ whenIndexed(() => {
   if (!viewing()) viewerPage();
 });
 
-whenSignedOut(() => {
-  document.body.dataset.screen = "out";
-  $("out-title").focus();
-});
+whenSignedOut(() => location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.search + location.hash })}`));
 show();
 api("/api/library/home").then(rail, (error) => console.warn("The side bar stays short.", error.message));

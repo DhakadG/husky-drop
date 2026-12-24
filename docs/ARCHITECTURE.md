@@ -191,8 +191,7 @@ reconnects only while it still has queued or in-flight work. This removes the
 
 Per-link settings:
 
-- `concurrency`: 1-4 parallel files.
-- `chunkMB`: 8, 16, or 32 MB.
+- `concurrency`, `chunkMB`: stored for older clients only; the drop page finds both by itself.
 - `perUploaderFolders`: creates/uses a Drive subfolder per uploader.
 - `maxTransferBytes`: defaults to 5 TB.
 

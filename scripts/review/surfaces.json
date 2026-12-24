@@ -22,6 +22,8 @@
     "what": "/admin?ui=3: owner sign-in, the rail and tab bar, KPI tiles, live transfers, the 30-day chart and recent activity.",
     "files": [
       "public/admin-v3.js",
+      "public/signin-v3.js",
+      "public/signin-v3.css",
       "public/admin-home-v3.js",
       "public/admin-live-v3.js",
       "public/admin-data-v3.js",
@@ -79,7 +81,7 @@
       "public/admin-system-v3.css",
       "src/pipelines.js", "src/runners.js",
       "src/applog.js", "src/backup.js",
-      "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-dates.js", "src/photos-google.js"
+      "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-plan.js", "src/photos-dates.js", "src/photos-google.js"
     ],
     "html": [
       "public/admin-v3.html"
@@ -101,7 +103,7 @@
       "public/library-search-data-v3.js",
       "public/library-found-v3.js",
       "public/library-index-v3.js",
-      "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/tile-marks-v3.css", "public/library-duplicates-v3.js", "public/library-photos-v3.js", "public/library-photos-dates-v3.js", "public/library-photos-suggest-v3.js", "public/library-photos-run-v3.js", "public/library-photos-parts-v3.js", "public/library-photos-out-v3.js", "public/library-photos-pick-v3.js", "public/library-photos-data-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-versions-v3.js", "public/library-versions-data-v3.js", "public/library-dupe-parts-v3.js", "public/library-hidden-v3.js", "public/library-bar-v3.js", "public/library-refresh-v3.js", "public/library-empty-v3.js", "public/library-folder-data-v3.js", "public/library-saved-v3.js", "public/library-hidden-data-v3.js", "public/library-copies-v3.js", "public/library-changes-v3.js", "public/library-changes-data-v3.js",
+      "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/tile-marks-v3.css", "public/library-duplicates-v3.js", "public/library-photos-v3.js", "public/library-photos-albums-v3.js", "public/library-photos-dates-v3.js", "public/library-photos-suggest-v3.js", "public/library-photos-run-v3.js", "public/library-photos-parts-v3.js", "public/library-photos-out-v3.js", "public/library-photos-pick-v3.js", "public/library-photos-data-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-versions-v3.js", "public/library-versions-data-v3.js", "public/library-dupe-parts-v3.js", "public/library-hidden-v3.js", "public/library-bar-v3.js", "public/library-refresh-v3.js", "public/library-empty-v3.js", "public/library-folder-data-v3.js", "public/library-saved-v3.js", "public/library-hidden-data-v3.js", "public/library-copies-v3.js", "public/library-changes-v3.js", "public/library-changes-data-v3.js",
       "public/library-select-v3.js", "public/library-album-v3.js", "public/library-people-v3.js", "public/library-favourites-v3.js", "public/library-duplicates-v3.js", "public/library-arrange-v3.js", "public/share-order-v3.js", "public/library-duplicates-data-v3.js", "public/library-player-v3.js",
       "public/library-viewer-v3.js", "public/library-frame-v3.js",
       "public/library-v3.css",
@@ -440,7 +442,8 @@
       "public/drop-live.js",
       "public/drop-report.js",
       "public/drop-trekker.js",
-      "public/adaptive-concurrency.js",
+      "public/drop-speed.js",
+      "public/drop-put.js",
       "public/drop-utils.js",
       "public/drop-gate-v3.js",
       "public/drop-icons-v3.js",
