@@ -23,8 +23,8 @@ export function faces({ who }, start) {
   const people = (index.data?.people || []).map((p) => {
     const picture = h("span", "b3-face", p.cover ? Object.assign(h("img"), { src: `/api/library/thumb/${p.cover.id}/${p.cover.rev}`, alt: "", loading: "lazy" }) : i3("user"));
     const on = who.includes(p.id);
-    const a = Object.assign(h("a", "b3-person", picture, h("span", "t-label", p.name), h("span", "t-caption", p.count.toLocaleString("en"))), { href: on ? "/library/people" : `/library/people?who=${p.id}` });
-    a.setAttribute("aria-label", `${p.name}, ${count(p.count, "photo")}`);
+    const a = Object.assign(h("a", "b3-person", picture, h("span", "t-label", p.name), " ", h("span", "t-caption", p.count.toLocaleString("en"))), { href: on ? "/library/people" : `/library/people?who=${p.id}` });
+    a.setAttribute("aria-label", `${p.name} ${count(p.count, "photo")}`);
     if (on) a.setAttribute("aria-current", "true");
     a.dataset.go = "";
     return a;

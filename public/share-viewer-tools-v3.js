@@ -242,6 +242,7 @@ export const qualityWords = ({ key }, { failedTier, assetWidth, assetHeight }) =
 // The engine finds the parts by these class names and fills them.
 export function qualityMark(file) {
   const rail = h("span", "pswp-asset-progress", h("i"));
+  rail.ariaHidden = "true"; // the words beside it say the same
   const el = h("span", "vw3-quality t-caption", h("span", "pswp-asset-lamp"), h("span", "pswp-asset-label"), rail);
   vs.assetLadderElement = el;
   updateAssetLadder();

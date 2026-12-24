@@ -190,7 +190,6 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
   transition: background-color var(--dur-fast), border-color var(--dur-fast);
 }
 .d3-tray.is-over { border-color: var(--color-accent); background-color: var(--color-selection); }
-.d3-tray:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-gap); }
 .d3-tray-art { width: 80px; height: 80px; flex: none; }
 .d3-tray-title { color: var(--color-text); text-align: center; }
 .d3-tray-actions { display: flex; flex-direction: row; gap: var(--space-12); }

@@ -300,6 +300,7 @@ export async function openViewer(index, sourceEl) {
   });
 
   vs.pswp.init();
+  vs.pswp.element?.setAttribute("aria-label", "Photo viewer");
   openingLease?.release(openingOwner);
   if (vs.v3) vs.v3.mount(vs.pswp, file);
   else {

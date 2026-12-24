@@ -274,9 +274,6 @@ export function showMain() {
   });
   $("pick-files").addEventListener("click", () => pickerGate() && picker.click());
   $("add-more-files").addEventListener("click", () => pickerGate() && picker.click());
-  zone.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && pickerGate()) picker.click();
-  });
   // The court: rim and net under the glass, the bench of upload lanes, and
   // drops accepted anywhere on the page. The v3 page has none of these;
   // drop-gate-v3.js takes the drops.
