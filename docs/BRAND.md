@@ -66,4 +66,3 @@ dialog is open, or for people who asked their device for less motion.
 | `public/apple-touch-icon-v3.png` | Home screen of a phone |
 | `public/og-v3.png` | Picture in a shared link |
 
-The old pages (`?ui=2`) keep the old droplet until they are deleted.

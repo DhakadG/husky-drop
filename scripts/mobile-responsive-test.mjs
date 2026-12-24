@@ -2,31 +2,19 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const htmlPaths = [
-  "public/index.html",
-  "public/drop.html",
-  "public/privacy.html",
-  "public/terms.html",
-  "public/admin.html",
-  "public/share.html",
-];
+const htmlPaths = ["landing", "drop", "share", "privacy", "terms", "admin", "library", "state", "unsubscribe"].map((name) => `public/${name}-v3.html`);
 const [css, shareJs, ...pages] = await Promise.all([
   read("public/style.css"),
   Promise.all(["share", "share-viewer", "share-viewer-state", "share-viewer-assets", "share-viewer-video", "share-viewer-panels", "share-viewer-info", "share-viewer-strip", "share-select", "share-preview"].map((n) => read(`public/${n}.js`))).then((parts) => parts.join("\n").replace(/\bvs\./g, "")),
   ...htmlPaths.map(read),
 ]);
-const shareHtml = pages[htmlPaths.indexOf("public/share.html")];
+const shareHtml = pages[htmlPaths.indexOf("public/share-v3.html")];
 
 for (const [index, page] of pages.entries()) {
   assert.match(
     page,
     /<meta[^>]+name="viewport"[^>]+width=device-width/,
     `${htmlPaths[index]} must keep mobile viewport semantics`,
-  );
-  assert.match(
-    page,
-    /href="\/style\.css"/,
-    `${htmlPaths[index]} must load the shared stylesheet`,
   );
   assert.doesNotMatch(
     page,
@@ -198,8 +186,7 @@ assert.match(
   "the smart header toggles only its hidden-state class",
 );
 
-assert.match(shareHtml, /<span class="sort-control">[\s\S]*<select id="sort"[^>]*aria-label="sort files/);
-assert.match(shareHtml, /<\/select>\s*<svg[^>]*aria-hidden="true"/);
+assert.match(shareHtml, /<label class="g3-row">(?:(?!<\/label>)[\s\S])*<select[^>]*id="sort"/, "the order of the photos has a label");
 
 assert.match(
   css,

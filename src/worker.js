@@ -153,15 +153,13 @@ export default {
     const p = url.pathname;
     try {
       if (p.startsWith("/api/")) return await api(request, env, url, ctx);
-      const v3 = url.searchParams.get("ui") !== "2"; // ?ui=2 is the way back to the old pages
-      if (p === "/") return servePage(env, url, v3 ? "/landing-v3.html" : "/index.html");
-      if (p === "/privacy" || p === "/terms") return servePage(env, url, `${p}${v3 ? "-v3" : ""}.html`);
+      if (p === "/") return servePage(env, url, "/landing-v3.html");
+      if (p === "/privacy" || p === "/terms") return servePage(env, url, `${p}-v3.html`);
       if (p.startsWith("/d/") || p.startsWith("/s/")) {
-        if (await bannedRequest(env, request)) return v3 ? withStatus(await servePage(env, url, "/state-v3.html"), 403) : blockedResponse(true);
-        const page = `/${p.startsWith("/s/") ? "share" : "drop"}${v3 ? "-v3" : ""}.html`;
-        return withDeviceId(request, await servePage(env, url, page));
+        if (await bannedRequest(env, request)) return withStatus(await servePage(env, url, "/state-v3.html"), 403);
+        return withDeviceId(request, await servePage(env, url, p.startsWith("/s/") ? "/share-v3.html" : "/drop-v3.html"));
       }
-      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, v3 ? "/admin-v3.html" : "/admin.html");
+      if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin-v3.html");
       if (p === "/library" || p.startsWith("/library/")) return servePage(env, url, "/library-v3.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.
@@ -188,7 +186,7 @@ function withDeviceId(request, response) {
 const withStatus = (res, status) => new Response(res.body, { status, headers: res.headers });
 
 // Search engines may list these; links, albums and the admin pages stay out.
-const PUBLIC_PAGE = /^\/(index|landing-v3|privacy|privacy-v3|terms|terms-v3)\.html$/;
+const PUBLIC_PAGE = /^\/(landing|privacy|terms)-v3\.html$/;
 
 async function servePage(env, url, assetPath) {
   const listed = PUBLIC_PAGE.test(assetPath);
@@ -247,7 +245,7 @@ async function api(request, env, url, ctx) {
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
-  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/(preflight|profile)$/.test(p) && (await bannedRequest(env, request))) return blockedResponse(false);
+  if (/^\/api\/(session|verify|link\/|share\/(meta|verify|list|search|favs|comments|summary|stats|dl|zip|media|redirect|file-info|refresh-dl))|^\/api\/(preflight|profile)$/.test(p) && (await bannedRequest(env, request))) return blockedResponse();
   if (m === "GET" && p.startsWith("/api/link/")) {
     return getPublicLink(request, env, p.slice("/api/link/".length));
   }

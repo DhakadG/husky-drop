@@ -109,10 +109,7 @@ export async function bannedRequest(env, request) {
   banCache.set(key, { at: Date.now(), banned });
   return banned;
 }
-export const blockedResponse = (html) =>
-  html
-    ? new Response('<!doctype html><meta name="viewport" content="width=device-width"><title>Blocked</title><body style="font-family:system-ui;padding:48px 24px;text-align:center;color:#0c1a2b"><h1 style="font-size:22px">Access blocked</h1><p style="color:#4a5b70">The owner has blocked this account or device.</p>', { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
-    : json({ error: "blocked" }, 403);
+export const blockedResponse = () => json({ error: "blocked" }, 403);
 
 export async function clientHello(request, env, ctx) {
   const b = await request.json().catch(() => ({}));

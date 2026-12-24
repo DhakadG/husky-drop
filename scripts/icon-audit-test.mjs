@@ -46,10 +46,7 @@ assert.equal(offenders.length, 0, `inline glyphs bypass the icon catalog:\n${off
 const unknown = [...used].filter(([n]) => !catalog.has(n));
 assert.equal(unknown.length, 0, `icons referenced but not in UI_ICON_NAMES: ${unknown.map(([n, f]) => `${n} (${f})`).join(", ")}`);
 
-const adminSource = (await Promise.all(["admin.js", "admin-live.js"].map(read))).join("\n");
 const css = await read("style.css");
-assert.match(adminSource, /class="stat-label"/, "Overview stat cards use an explicit label hook");
-assert.doesNotMatch(adminSource, /querySelector\(["']div > span["']\)/, "stat labels never target the icon span structurally");
 assert.match(publicJs, /throw new Error\(`Unknown icon:/, "unknown dynamic icons fail loudly instead of rendering blank");
 assert.match(css, /\.stat-card\.v3 \.stat-ico\s*\{[\s\S]*?margin-bottom:\s*0;/, "stat icon tiles reset legacy span spacing");
 assert.match(css, /\.stat-card\.v3 \.stat-label\s*\{/, "stat label typography is scoped to the explicit label hook");

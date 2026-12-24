@@ -23,7 +23,7 @@ export function toast(title, message = "", tone = "") {
   }, 4200);
 }
 
-// fmtBytes/fmtTime/escAttr live in public.js (shared with admin.js/share.js).
+// fmtBytes/fmtTime/escAttr live in public.js (shared with share.js).
 
 export function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));

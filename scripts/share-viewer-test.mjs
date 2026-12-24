@@ -11,7 +11,7 @@ try {
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const [shareJs, shareHtml, shareCss, shareFx, publicJs, viewerEngine, shareBackend, worker, drive, pkg] = await Promise.all([
   Promise.all(["share", "share-urls", "share-state", "share-utils", "share-beacon", "share-download", "share-preview", "share-viewer", "share-viewer-state", "share-viewer-assets", "share-viewer-video", "share-viewer-panels", "share-viewer-info", "share-viewer-strip", "share-select"].map((n) => read(`public/${n}.js`))).then((parts) => parts.join("\n").replace(/\bvs\./g, "")),
-  read("public/share.html"),
+  read("public/share-v3.html"),
   Promise.all([read("public/player.css"), read("public/viewer.css"), read("public/style.css")]).then((parts) => parts.join("\n")),
   read("public/share-fx.js"),
   read("public/public.js"),
@@ -181,7 +181,7 @@ assert.doesNotMatch(shareJs, /document\.addEventListener\(\s*["']contextmenu["']
 assert.match(shareJs, /if \(sel3\.on \|\| selected\.size\) return toggleSelect\(file, fig\);[\s\S]+openViewer/);
 assert.doesNotMatch(shareJs, /touchHoldTimer/);
 assert.doesNotMatch(shareJs, /touch-scrubbing/);
-assert.match(shareHtml, /id="mobile-sel-info"[^>]+aria-live="polite"/);
+assert.match(shareHtml, /id="zip-say" role="status"/, "a screen reader hears how many are selected");
 assert.match(shareHtml, /id="gallery-tools-toggle"/);
 assert.match(shareHtml, /id="gallery-tools-sheet"/);
 assert.match(shareJs, /function setGalleryToolsOpen/);
@@ -199,7 +199,7 @@ assert.match(shareCss, /body\.share-page #gallery-tools-close/);
 assert.match(shareCss, /env\(safe-area-inset-bottom\)/);
 assert.match(
   shareHtml,
-  /id="switch-google-account"[^>]*>Use a different Google account<\/button>/,
+  /id="switch-google-account"[^>]*>Switch account<\/button>/,
   "the signed-in share gate exposes an account switch action",
 );
 assert.match(
@@ -262,7 +262,7 @@ assert.match(shareJs, /noteRapidNavigation/);
 assert.doesNotMatch(shareJs, /function warmNeighbors/);
 assert.doesNotMatch(shareJs, /pswp-caption-in/);
 assert.match(shareHtml, /id="tile-size"/);
-assert.match(shareHtml, /type="range"[^>]+max="9"/);
+assert.match(shareHtml, /name="g3-size"[\s\S]*name="g3-size"/, "tile sizes to choose from");
 assert.match(shareJs, /newRevealTargets/);
 assert.match(shareJs, /mountStripSizeControl/);
 assert.match(shareJs, /stopFilmstripPropagation/);
@@ -407,8 +407,6 @@ for (const asset of [
   "public/logo-mark.png",
   "public/logo-lockup.svg",
   "public/logo-lockup.png",
-  "public/favicon.svg",
-  "public/favicon.png",
 ]) {
   const info = await stat(new URL(`../${asset}`, import.meta.url));
   assert.ok(info.size > 100, `${asset} should be a real asset`);

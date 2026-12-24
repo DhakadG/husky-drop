@@ -197,5 +197,5 @@ await recovers("follow");
   assert.equal(store.size, 0, "a 401 clears it");
   forget();
 }
-for (const name of ["admin.js", "admin-v3.js"]) assert.match(fs.readFileSync(`public/${name}`, "utf8"), /logout"[^]{0,120}caches\?\.delete\("arukura-library"\)/, `${name} clears it when the owner signs out`);
+for (const name of ["admin-v3.js"]) assert.match(fs.readFileSync(`public/${name}`, "utf8"), /logout"[^]{0,120}caches\?\.delete\("arukura-library"\)/, `${name} clears it when the owner signs out`);
 console.log("library-open-test: ok");

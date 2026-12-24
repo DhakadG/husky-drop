@@ -114,8 +114,8 @@ const LANDSCAPE_EXIF = {
   location: null,
 };
 
-// Gallery fixtures for the v3 share page: /s/<slug> serves share-v3.html, or
-// share.html with ?ui=2. fx-pin takes 1234; other fx- slugs are missing
+// Gallery fixtures for the v3 share page: /s/<slug> serves share-v3.html.
+// fx-pin takes 1234; other fx- slugs are missing
 // shares. /s/fx-banned serves the v3 state page.
 const GALLERY_META = {
   label: "Himachal trip 2026",
@@ -1106,17 +1106,13 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
   let requestPath = decodedPath;
   let isFixtureShare = false;
   if (["/", "/privacy", "/terms"].includes(decodedPath)) {
-    const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") !== "2";
-    const name = decodedPath === "/" ? (v3 ? "/landing" : "/index") : decodedPath;
-    requestPath = `${name}${v3 ? "-v3" : ""}.html`;
+    requestPath = `${decodedPath === "/" ? "/landing" : decodedPath}-v3.html`;
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
-    // As in production: with ui=2 it is the v2 page, where v3 sends what it has no screen for.
-    requestPath = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") !== "2" ? "/admin-v3.html" : "/admin.html";
+    requestPath = "/admin-v3.html";
   } else if (decodedPath === "/library" || decodedPath.startsWith("/library/")) {
     requestPath = "/library-v3.html";
   } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {
-    const v3 = new URL(request.url || "/", `http://${HOST}`).searchParams.get("ui") !== "2";
-    requestPath = !v3 ? "/share.html" : decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";
+    requestPath = decodedPath === "/s/fx-banned" ? "/state-v3.html" : "/share-v3.html";
     isFixtureShare = true;
   } else if (decodedPath.startsWith("/d/")) {
     // ?fx=<state> adds test/dev-fixtures/v3/drop-fx.js, which fakes an upload

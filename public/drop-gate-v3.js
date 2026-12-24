@@ -16,7 +16,7 @@ import { retryReceipt, saveReceipt } from "./drop-receipt-v3.js";
 // flow; this module supplies the v3 markup for the gate body, the owner strip,
 // the offline banner, and files that arrive before the guest can send them:
 // dropped on the gate (held until unlock) or before a name is typed (kept
-// until there is one). Nothing here runs on drop.html.
+// until there is one).
 
 const held = [];
 const owner = () => st.link?.ownerName || "";
