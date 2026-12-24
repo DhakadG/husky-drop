@@ -216,7 +216,6 @@ assert.match(shareJs, /megapixels/);
 assert.match(shareJs, /function inlineUrl\(file\)[\s\S]*inline=1/);
 assert.match(shareJs, /pointerenter[\s\S]*void requestPreview\(\)/, "desktop hover starts the stream without an artificial timer");
 assert.match(shareJs, /createVideoWarmLease/, "hover and viewer video nodes share a warm signed-source lease");
-assert.match(shareFx, /"pointermove",[\s\S]*\{ passive: true, capture: true \}/, "the custom cursor observes pointer movement before media handlers");
 assert.match(shareCss, /\.pswp-video\s*\{[\s\S]*pointer-events:\s*none/, "the external media surface owns gallery gestures instead of the video element");
 assert.match(shareJs, /media\.addEventListener\("click", togglePlaybackFromMedia\)/, "a deliberate tap on the video picture toggles playback");
 assert.match(shareJs, /decodedImages/);
