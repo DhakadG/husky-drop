@@ -97,6 +97,7 @@ globalThis.WebSocketPair = class { 0 = {}; 1 = {}; };
 live.state.acceptWebSocket = () => { throw new Error("accepted"); };
 assert.equal((await upgrade(before.split(".")[1])).status, 401, "a server that has not heard of it lets nobody back in");
 await assert.rejects(upgrade(after.split(".")[1]), /accepted/);
+assert.equal((await ask("previews/ws", { cookie: `hd_admin=${after}`, upgrade: "websocket" })).status, 401, "the runners' connection takes the token only");
 const clock = Date.now;
 Date.now = () => clock() + 31_000;
 KV.get = async () => { throw new Error("KV is down"); };
