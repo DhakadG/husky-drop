@@ -82,7 +82,7 @@ async function start(item) {
 
 function pump() {
   const t = Date.now();
-  items.filter((i) => i.state === "waiting" && i.from <= t).slice(0, Math.max(0, speed.lanes - active)).forEach(start);
+  for (const item of items.filter((i) => i.state === "waiting" && i.from <= t).slice(0, Math.max(0, speed.lanes - active))) start(item).catch(console.error);
   told.paint();
   if (sending()) return void (timer ||= setInterval(tick, 1000));
   if (!timer) return;
