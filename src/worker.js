@@ -160,6 +160,7 @@ export default {
         return withDeviceId(request, await servePage(env, url, p.startsWith("/s/") ? "/share-v3.html" : "/drop-v3.html"));
       }
       if (p === "/admin" || p.startsWith("/admin/")) return servePage(env, url, "/admin-v3.html");
+      if (p === "/library/get") return servePage(env, url, "/library-get-v3.html");
       if (p === "/library" || p.startsWith("/library/")) return servePage(env, url, "/library-v3.html");
       const asset = await env.ASSETS.fetch(request);
       // A person at a wrong address gets the state page; scripts and images keep a bare 404.

@@ -1109,6 +1109,8 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     requestPath = `${decodedPath === "/" ? "/landing" : decodedPath}-v3.html`;
   } else if (decodedPath === "/admin" || decodedPath.startsWith("/admin/")) {
     requestPath = "/admin-v3.html";
+  } else if (decodedPath === "/library/get") {
+    requestPath = "/library-get-v3.html";
   } else if (decodedPath === "/library" || decodedPath.startsWith("/library/")) {
     requestPath = "/library-v3.html";
   } else if (decodedPath === SHARE_PATH || decodedPath.startsWith("/s/fx-")) {

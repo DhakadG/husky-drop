@@ -1,0 +1,63 @@
+/* Get a shoot. The frame around it is the library's (library-v3.css). */
+.g3-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-12); align-items: end; max-width: 880px; }
+.g3-link .d3-field, .g3-rclone .d3-field { min-width: 0; }
+.get3 .d3-input > .ico3 { flex: none; width: 18px; height: 18px; }
+.g3-link .d3-input { height: 48px; }
+.g3-link .c-button { height: 48px; }
+.g3-say { grid-column: 1 / -1; margin: 0; min-height: 16px; color: var(--color-err); }
+
+.g3-shoot { display: grid; gap: var(--space-12); max-width: 1100px; }
+.g3-shoot p { margin: 0; color: var(--color-text-2); }
+.g3-head { display: flex; align-items: center; gap: var(--space-12); }
+.g3-head > div { flex: 1; min-width: 0; }
+.g3-head h2 { margin: 0; overflow-wrap: anywhere; }
+.g3-types { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.g3-count { font-variant-numeric: tabular-nums; }
+.g3-types [aria-pressed="false"] span:not(.g3-count) { text-decoration: line-through; }
+
+.g3-tree, .g3-kids { list-style: none; margin: 0; padding: 0; }
+.g3-tree { border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); overflow: hidden; }
+.g3-kids { padding-left: var(--space-24); }
+.g3-row { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0 var(--space-12); border-bottom: 1px solid var(--color-border); }
+.g3-tree > li:last-child > .g3-row:only-child { border-bottom: 0; }
+.g3-row > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.g3-row > .t-caption { flex: none; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.g3-check { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
+.g3-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g3-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-8); align-self: stretch; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.g3-open .ico3 { flex: none; width: 18px; height: 18px; }
+.g3-open .ico3:first-child { transition: rotate 160ms; }
+.g3-open[aria-expanded="true"] .ico3:first-child { rotate: 90deg; }
+.g3-row:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+label.g3-row { cursor: pointer; }
+.is-out > .g3-row { cursor: default; }
+.is-out .g3-name { color: var(--color-text-2); text-decoration: line-through; }
+.g3-more { padding: var(--space-8) var(--space-12); }
+
+.g3-bar { position: fixed; bottom: var(--space-24); left: calc(50% + 120px); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: var(--space-24); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .16); }
+.g3-bar p { display: grid; margin: 0; min-width: 150px; font-variant-numeric: tabular-nums; }
+.g3-bar .t-caption { color: var(--color-text-2); }
+.g3-acts { display: flex; gap: var(--space-8); }
+.b3-main:has(~ .g3-bar:not([hidden])) { padding-bottom: 120px; }
+.library3:has(.g3-bar:not([hidden])) .c-toast-region { bottom: 110px; }
+
+.g3-rclone { width: min(620px, calc(100vw - 32px)); }
+.g3-rclone[open] { display: grid; gap: var(--space-16); }
+.g3-rclone p { margin: 0; }
+.g3-steps { display: grid; gap: var(--space-16); margin: 0; padding-left: var(--space-24); min-width: 0; }
+.g3-steps li > * { margin-top: var(--space-8); }
+.g3-steps li > .t-label { display: block; margin-top: 0; }
+.g3-command { margin: var(--space-8) 0 0; padding: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); font: 13px/20px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+
+@media (max-width: 767px) {
+  .g3-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .g3-kids { padding-left: var(--space-12); }
+  .g3-row { flex-wrap: wrap; row-gap: 0; padding-block: var(--space-4); }
+  .g3-folder > .g3-row > .t-caption { flex-basis: 100%; padding-left: 78px; margin-top: -8px; }
+  .g3-bar { inset: auto var(--space-16) calc(72px + env(safe-area-inset-bottom)); translate: none; flex-wrap: wrap; gap: var(--space-8) var(--space-12); }
+  .g3-acts { flex: 1; }
+  .g3-acts .c-button { flex: 1; }
+  .b3-main:has(~ .g3-bar:not([hidden])) { padding-bottom: 210px; }
+  .library3:has(.g3-bar:not([hidden])) .c-toast-region { bottom: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { .g3-open .ico3:first-child { transition: none; } }

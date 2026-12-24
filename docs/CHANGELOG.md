@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Get a shoot from a shared Drive link
+
+- New page `/library/get`, for the owner. Somebody shares a Drive folder with hundreds of gigabytes of footage; the owner pastes the link, ticks folders and files, and switches file types on and off. The files that cameras write for themselves (XML, THM, LRV, LRF and the like) are left out from the start. A choice for a type is remembered for the next shoot.
+- The page reads the folders itself, four at a time, and shows what it has so far. The Worker keeps nothing: `GET /api/library/get/open` and `/list` pass Drive's answer on. `open` comes first, because Drive answers a folder that is not shared with us with an empty list.
+- Older links carry a resource key. It goes to Drive in its own header, for the folder and for shortcut targets.
+- First way out: rclone. The page saves a list of the chosen files (`--files-from-raw`, with the names as they are in Drive) and gives the command. The shared folder goes in as `remote,root_folder_id=…:` and not as a flag, because a flag would hit the target too when that is a Drive. Downloads in the browser and copies to Drive come next.
+- It is a page of its own and not a view of the library: a long download must not end because somebody opened another folder.
+
 ## 2026-12-24 — After a second look at today's changes
 
 - A drop link that closes no longer stops files that already have their upload address: they finish. Only files that had not started are stopped, and the toast that told guests to press Retry is gone in that case.

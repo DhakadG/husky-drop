@@ -352,6 +352,11 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   in the page; every other type stays a download.
 - `GET /api/library/info/:id` returns `{file, exif}` like `POST /api/share/file-info`, always with the
   location. It is asked for when the Info panel opens.
+- `GET /api/library/get/open?id=&key=` returns `{item}`: what a shared Drive link leads to. `key` is the
+  `resourcekey` of older links. 404 with `code: "access"` when Drive does not show it to the owner's account.
+- `GET /api/library/get/list?id=&key=&cursor=` returns `{items, next}`, up to 1,000 of one folder, all file kinds. A folder is
+  `{id, name, folder: true, key?}`, a file `{id, name, size, mime, at, md5, key?, no?, still?}`. Names are Drive's own, not cleaned. `no` says why there
+  is nothing to download (`google`, `owner`, `gone`), `still` that the owner forbids copies. Shortcuts are followed.
 - `POST /api/library/upload` `{folder, name, size, mime, made, pageOrigin}` returns `{sessionUri}`, the address
   the browser sends the bytes to. Only `image/*` and `video/*` (415). `made` is the date of the file in ms and
   becomes `modifiedTime`. 507 with `code: "full"` when Drive has no room. Bytes never pass through the Worker.
