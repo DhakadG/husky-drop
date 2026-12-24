@@ -2,7 +2,9 @@
 // ids to a third-party model. The prompt now carries opaque ids only, and
 // the model's answer is mapped back to real keys on the Worker.
 import assert from "node:assert/strict";
-import { runIdentityStitch } from "../src/stitch.js";
+import { DatabaseSync } from "node:sqlite";
+import { LiveTracker } from "../src/live.js";
+import { SUGGESTION_SCHEMA, replaceSuggestions, runIdentityStitch, suggestionRows } from "../src/stitch.js";
 
 let posted = null;
 const people = [
@@ -51,4 +53,20 @@ for (const bad of ['{"suggestions":[{"visit":"U1","acc', "", '{"other":1}']) {
 answer = '{"suggestions":[]}';
 await runIdentityStitch(env, null, { force: true });
 assert.deepEqual(posted, { rows: [] }, "a real empty answer is saved");
+
+// "Not the same person" has to reach the table (the DELETE body was never read) and outlive the next night.
+const db = new DatabaseSync(":memory:");
+db.exec(SUGGESTION_SCHEMA);
+const sql = { exec: (q, ...args) => ({ toArray: () => db.prepare(q).all(...args), ...(/^SELECT/.test(q) ? {} : db.prepare(q).run(...args)) }) };
+const live = Object.create(LiveTracker.prototype);
+live.state = { storage: { sql } };
+const guess = (key, email) => ({ key, email, confidence: 0.8, reason: "" });
+const keys = () => suggestionRows(sql).map((r) => r.key).sort();
+replaceSuggestions(sql, [guess("device:a", "x@example.com"), guess("device:b", "x@example.com")]);
+await live.fetch(new Request("https://live.internal/suggestions", { method: "DELETE", body: JSON.stringify({ key: "device:a" }) }));
+assert.deepEqual(keys(), ["device:b"], "a dismissed guess is gone");
+replaceSuggestions(sql, [guess("device:a", "x@example.com"), guess("device:c", "x@example.com")]);
+assert.deepEqual(keys(), ["device:c"], "and the next night does not bring it back");
+replaceSuggestions(sql, [guess("device:a", "y@example.com")]);
+assert.deepEqual(keys(), ["device:a"], "another account is a new guess");
 process.stdout.write("stitch-test: ok\n");
