@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The album page loses its old half
+
+`share.js` still held the old album page behind `V3` branches: its breadcrumbs, summary chips, folder cards, "gone" screens and the custom cursor. They could no longer run and are gone, with the parts of `share-fx.js` that served them.
+
 ## 2026-12-24 — The drop page loses the old court
 
 The basketball court of the old drop page (glass board, net, bench, scoreboard) was still downloaded and partly updated on every visit, but never shown. Its six modules, two tests, hidden elements and the `V3` branches in `drop*.js` are gone. The page behaves as before.

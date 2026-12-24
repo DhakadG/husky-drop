@@ -1,6 +1,6 @@
 import { vs } from "./share-viewer-state.js";
 import { createVideoSession, projectVideoTimeline } from "./share-video-session.js";
-import { fx, uiIcon } from "./share-state.js";
+import { uiIcon } from "./share-state.js";
 import { downloadFile, ensureFreshDownload, tokenFresh } from "./share-download.js";
 import { adoptPreviewVideo, videoWarmLease } from "./share-preview.js";
 import { inlineUrl, previewUrl, thumbUrl } from "./share-urls.js";
@@ -296,7 +296,6 @@ export function cleanupTilePreview(file) {
   fig.style.removeProperty("--scrub-x");
   fig.querySelector(".buffer-bar")?.remove();
   fig._scrubBadge = null;
-  fx.setScrubbing(false, fig);
 }
 
 export const SHORTCUTS = [

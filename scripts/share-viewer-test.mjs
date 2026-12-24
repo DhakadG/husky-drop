@@ -185,7 +185,6 @@ assert.match(shareHtml, /id="zip-say" role="status"/, "a screen reader hears how
 assert.match(shareHtml, /id="gallery-tools-toggle"/);
 assert.match(shareHtml, /id="gallery-tools-sheet"/);
 assert.match(shareJs, /function setGalleryToolsOpen/);
-assert.match(shareJs, /box\.scrollLeft = box\.scrollWidth/);
 assert.match(shareJs, /Math\.floor\(grid\.getBoundingClientRect\(\)\.width\)/);
 assert.match(shareCss, /body\.share-page\.drag-selecting/);
 assert.match(shareCss, /body\.share-page \.g-card \.g-check[\s\S]+opacity:\s*0[\s\S]+pointer-events:\s*none/);
