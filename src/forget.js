@@ -98,12 +98,16 @@ async function clearOutside(env, guest) {
 
 // ---- Inside ----
 
+// Whole addresses and ids only: "ann@x.com" is not in "joann@x.com" or "ann@x.com.au".
+const PART = "[\\p{L}\\p{N}_%+-]";
+const wholeWord = (word) => new RegExp(`(?<!${PART}|${PART}\\.)${word.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}(?!${PART}|\\.${PART})`, "u");
+
 function clearLog(db, { email, dids, fps, names }) {
-  const words = [email, ...dids, ...fps, ...[...names].map((name) => `"uploader":${JSON.stringify(name)}`)].filter(Boolean);
+  const words = [email, ...dids, ...fps, ...[...names].map((name) => `"uploader":${JSON.stringify(name)}`)].filter(Boolean).map((word) => wholeWord(lower(word)));
   // Not in SQL: its lower() leaves É as it is.
   for (const { id, message, detail } of db.exec("SELECT id, message, detail FROM app_log").toArray()) {
     const line = lower(`${message} ${detail || ""}`);
-    if (words.some((word) => line.includes(lower(word)))) db.exec("DELETE FROM app_log WHERE id = ?", id);
+    if (words.some((word) => word.test(line))) db.exec("DELETE FROM app_log WHERE id = ?", id);
   }
 }
 
@@ -158,7 +162,14 @@ export async function forgetGuest(live, key) {
   const gone = await clearOutside(live.env, guest);
   const last = guestOf(db, key); // with what came in meanwhile
   clearTables(db, last);
-  await live.keepDone(live.recentDone.filter((s) => !last.uploads.has(session(s.slug, s.id)) && !last.is({ u: s.uploader, si: s.id })));
+  const theirs = (s, id) => last.uploads.has(session(s.slug, id)) || last.is({ u: s.uploader, si: id });
+  // Before the finished ones: a session that goes stale is written there.
+  for (const [id, s] of live.sessions) if (theirs(s, id)) {
+    live.sessions.delete(id);
+    live.markDirty(id);
+  }
+  for (const [id, d] of live.digests.map) if (theirs(d, id)) live.digests.map.delete(id);
+  await live.keepDone(live.recentDone.filter((s) => !theirs(s, s.id)));
   return { ok: true, events: last.events.length, ...gone };
 }
 

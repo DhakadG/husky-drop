@@ -3,7 +3,7 @@
 // public with no record to retry. Failed revokes are now kept and retried by
 // the nightly cron, which skips folders a share has granted again since.
 import assert from "node:assert/strict";
-import { retryPendingRevokes, revokeSharePermissions } from "../src/share-admin.js";
+import { grantMissing, retryPendingRevokes, revokeSharePermissions } from "../src/share-admin.js";
 
 const kv = new Map();
 const env = {
@@ -11,11 +11,13 @@ const env = {
   KV: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => void kv.set(k, String(v)), delete: async (k) => void kv.delete(k) },
 };
 let deleteStatus = 503;
+let refuse = "";
 const deleted = [];
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" ? input : input.url);
   if (url.hostname === "oauth2.googleapis.com") return Response.json({ access_token: "t", expires_in: 3600 });
   if (init.method === "DELETE") { deleted.push(url.pathname.split("/")[4]); return new Response(null, { status: deleteStatus }); }
+  if (init.method === "POST") return url.pathname.split("/")[4] === refuse ? new Response("no", { status: 403 }) : Response.json({ id: "new" });
   return Response.json({});
 };
 console.error = () => {};
@@ -49,4 +51,34 @@ assert.deepEqual(pending(), {});
 deleteStatus = 404; // already gone counts as revoked
 await revokeSharePermissions(env, { slug: "s3", permissionIds: { folderC: "p" } });
 assert.deepEqual(pending(), {});
+
+// Two shares on one folder: closing one must not shut out the guests of the other.
+deleteStatus = 204;
+deleted.length = 0;
+const one = { slug: "one", mode: "redirect", permissionIds: { folderB: "anyoneWithLink", folderF: "anyoneWithLink" } };
+await revokeSharePermissions(env, one);
+assert.deepEqual([deleted, one.permissionIds], [["folderF"], {}], "s2 still sends its guests to folderB");
+
+// One of two folders cannot be opened: the other must not stay public with nobody knowing.
+deleted.length = 0;
+refuse = "bad";
+const half = { slug: "half", mode: "redirect", folderIds: ["good", "bad"], permissionIds: {} };
+await assert.rejects(grantMissing(env, half), /grant failed/);
+assert.deepEqual([deleted, half.permissionIds], [["good"], {}]);
+refuse = "";
+assert.equal(await grantMissing(env, half), true);
+assert.deepEqual(half.permissionIds, { good: "new", bad: "new" });
+assert.equal(await grantMissing(env, half), false, "nothing left to open");
+
+// Reopened while the nightly job runs: the edit stays.
+kv.set("shares:index", JSON.stringify(["back"]));
+kv.set("share:back", JSON.stringify({ slug: "back", mode: "redirect", archived: true, permissionIds: { folderG: "anyoneWithLink" } }));
+deleted.length = 0;
+const { put } = env.KV;
+env.KV.put = async (key, value) => {
+  await put(key, value);
+  if (key === "drive:revoke-pending" && value.includes("folderG")) kv.set("share:back", JSON.stringify({ slug: "back", mode: "redirect", label: "new name", permissionIds: { folderG: "anyoneWithLink" } }));
+};
+await retryPendingRevokes(env, null);
+assert.deepEqual([deleted, JSON.parse(kv.get("share:back")).label], [[], "new name"]);
 console.log("revoke-retry-test: ok");

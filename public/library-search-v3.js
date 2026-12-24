@@ -65,26 +65,28 @@ function drawIdle() {
   $("hits-count").textContent = "";
 }
 
-// In a folder the search starts over; on a page of results its filters stay.
-const baseAsk = () => (current().folder ? NONE : current().ask);
+// In a folder the search starts over; on a page of results its filters stay, but not "Show" for what is kept out: no address has that.
+const baseAsk = () => (current().folder ? NONE : { ...current().ask, hid: "" });
 
 function drawHits(q) {
   if (!index.data) {
     $("hits").replaceChildren(h("p", "b3-hit-label t-caption", index.error ? "Press Enter to search." : "Reading the search details…"));
     return;
   }
-  const { folders, files, total } = suggest(index.data, q);
+  const { folders, files } = suggest(index.data, q);
+  const ask = { ...baseAsk(), q };
+  const found = find(index.data, ask); // with the filters that stay on
+  const total = found.folders.length + found.files.length;
   const meant = understand(q, index.data);
   const filtered = meant && join(baseAsk(), meant);
   const fits = filtered ? find(index.data, filtered).files : [];
-  const all = askAddress({ ...current().ask, q });
   const n = folders.length + files.length + (fits.length ? 1 : 0);
   const say = n ? `${n} ${n === 1 ? "suggestion" : "suggestions"}` : `No matches for “${q}”`;
   $("hits").replaceChildren(
     ...(fits.length ? [label("With filters"), row("sliders", askName(filtered, index.data), tally(fits), askAddress(filtered))] : []),
     ...(folders.length ? [label("Folders"), ...folders.map((f) => row("folder", f.names.slice(-2).join(" / "), f.line, address(f.id)))] : []),
     ...(files.length ? [label("Files"), ...files.map((f) => row(isVideo(f) ? "video" : "image", f.name, isVideo(f) && f.dur ? clock(f.dur) : fileDay(f), askAddress({ ...NONE, q: f.name })))] : []),
-    total ? row("search", `See all ${total.toLocaleString("en")} results for “${q}”`, "", all) : fits.length ? "" : h("p", "b3-hit-label t-caption", `No matches for “${q}”`),
+    total ? row("search", `See all ${total.toLocaleString("en")} results for “${q}”`, "", askAddress(ask)) : fits.length ? "" : h("p", "b3-hit-label t-caption", `No matches for “${q}”`),
   );
   $("hits-count").textContent = say;
 }

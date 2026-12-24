@@ -242,8 +242,9 @@ export async function signOutEverywhere(env) {
   const since = Date.now();
   const live = await liveStub(env).fetch("https://live.internal/admin-out", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ since }) });
   if (!live.ok) throw new Error("the live connections did not close");
-  await env.KV.put(OUT_KEY, String(since)); // last: this cookie must still count when the owner has to press again
-  out = { since, readAt: since };
+  const last = Math.max(since, out.since, Number(await env.KV.get(OUT_KEY)) || 0); // a slower press must not take a newer one back
+  await env.KV.put(OUT_KEY, String(last)); // at the end: this cookie must still count when the owner has to press again
+  out = { since: last, readAt: Date.now() };
   return adminLogout();
 }
 

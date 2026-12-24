@@ -181,7 +181,7 @@ export function suggest(index, q) {
   const { folders, files } = find(index, ask);
   const words = wordsOf(q);
   const named = files.filter((f) => words.every((w) => plain(f.name).includes(w)));
-  return { folders: folders.slice(0, 3), files: named.slice(0, 3), total: folders.length + files.length };
+  return { folders: folders.slice(0, 3), files: named.slice(0, 3) };
 }
 
 // One group for each day of the timeline. A page of results spans years, so it stays with months.

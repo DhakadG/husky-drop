@@ -168,4 +168,34 @@ r2.set("comments/trip.json", JSON.stringify({ list: [...JSON.parse(r2.get("comme
 assert.equal((await (await ask(`device:${anna.d}`)).json()).comments, 1);
 assert.deepEqual(places().filter(([, text]) => /anna/i.test(text)), []);
 assert.deepEqual(found(BEN), bens);
+
+// Somebody whose address ends the same way, and a list that says another account than its device.
+await tell("/log", { message: "risky visit (joanna@example.com)", detail: "", area: "people" });
+await tell("/log", { message: "risky visit (anna@example.com).", detail: "", area: "people" });
+r2.set("favs/trip/other.json", JSON.stringify({ name: "Ben", mail: BEN.mail, ids: ["x"] }));
+const shared = "did-shared-000000001";
+r2.set(`favs/trip/${(await sha256(shared)).slice(0, 40)}.json`, JSON.stringify({ name: "Ben", mail: BEN.mail, ids: ["x"] }));
+await tell("/hello", { did: shared, fp: "", email: "anna@example.com", slug: "trip", at: now, meta: "" });
+// An upload that is on its way, with its mail to the owner, and a flush that already took the pending file.
+const sending = { si: "sess-now", u: "Anna Now" };
+live.analytics.recordEvent({ t: "start", at: now, s: "trip", u: sending.u, si: sending.si, e: "anna@example.com", d: shared, p: "" });
+live.recordSession({ id: sending.si, slug: "trip", uploader: sending.u, state: "uploading", sent: 5, total: 9, done: 0 });
+live.digests.note(sending.si, { slug: "trip", uploader: sending.u });
+live.completions.add("trip", "Trip", { n: "now.jpg", s: 5, u: sending.u, si: sending.si, f: "f-now", at: now });
+const { put } = KV;
+KV.put = async (key, ...rest) => {
+  if (key === "recent:trip") {
+    KV.put = put; // the write of the running flush is slow
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return put(key, ...rest);
+};
+const alarm = live.completions.flush();
+assert.equal((await ask("email:anna@example.com")).status, 200);
+await alarm;
+const log = db.prepare("SELECT message FROM app_log").all().map((r) => r.message).join();
+assert.ok(log.includes("joanna@example.com") && !log.includes("(anna@example.com)"), "only the whole address");
+assert.equal([...r2.keys()].filter((key) => key.startsWith("favs/trip/")).filter((key) => JSON.parse(r2.get(key)).mail === BEN.mail && JSON.parse(r2.get(key)).ids[0] === "x").length, 2, "the list of the other account stays");
+assert.deepEqual([live.sessions.has(sending.si), live.digests.get(sending.si), live.recentDone.some((s) => s.uploader === sending.u)], [false, undefined, false]);
+assert.ok(!kv.get("recent:trip").value.includes(sending.u), "not written back by the flush that was running");
 console.log("forget-test: ok");

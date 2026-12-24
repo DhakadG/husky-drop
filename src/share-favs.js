@@ -129,7 +129,13 @@ export async function dropFavs(env, slug) {
 export async function dropGuestFavs(env, { email, dids }) {
   const names = new Set(await Promise.all([...(email ? [`mail:${email}`] : []), ...dids].map(async (id) => `${(await sha256(id)).slice(0, 40)}.json`)));
   const keys = (await listAll(env.MEDIA_BUCKET, { prefix: "favs/" })).map((o) => o.key);
-  const theirs = await Promise.all(keys.map(async (key) => names.has(key.slice(key.lastIndexOf("/") + 1)) || (!!email && (await readJson(env, key, EMPTY)).value.mail?.toLowerCase() === email)));
+  const theirs = await Promise.all(keys.map(async (key) => {
+    const named = names.has(key.slice(key.lastIndexOf("/") + 1));
+    if (!named && !email) return false;
+    // An account in the list says more than the device: somebody else can have used it.
+    const mail = (await readJson(env, key, EMPTY)).value.mail?.toLowerCase();
+    return mail ? mail === email : named;
+  }));
   const gone = keys.filter((_, i) => theirs[i]);
   await Promise.all(gone.map((key) => env.MEDIA_BUCKET.delete(key)));
   return gone.length;

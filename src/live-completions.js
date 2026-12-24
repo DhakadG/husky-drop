@@ -40,7 +40,12 @@ export class CompletionQueue {
     return { id, meta };
   }
 
-  async flush() {
+  // One after the other: a second call also waits for what the first still has in its hands.
+  flush() {
+    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(() => this.flushPending()));
+  }
+
+  async flushPending() {
     const pending = this.pending;
     this.pending = new Map();
     for (const [slug, pend] of pending) {

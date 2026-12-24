@@ -158,11 +158,7 @@ export async function createShareRecord(env, ctx, request, b) {
     theme: normalizeTheme(b.theme),
   };
 
-  if (mode === "redirect" && env.GOOGLE_CLIENT_ID) {
-    for (const id of folderIds) {
-      share.permissionIds[id] = await driveGrantAnyoneReader(env, id);
-    }
-  }
+  if (mode === "redirect" && env.GOOGLE_CLIENT_ID) await grantMissing(env, share);
 
   await env.KV.put(`share:${slug}`, JSON.stringify(share));
   await env.KV.put(`sstats:${slug}`, JSON.stringify(normalizeShareStats()));
@@ -244,11 +240,32 @@ export async function patchShare(request, env, slug, ctx) {
 // Behind a redirect share is a folder that Drive opens for everybody with its address. It
 // is open there only while the share is: paused, closed or archived takes it away.
 async function matchDrive(env, share) {
-  if (shareState(share) !== "active") return revokeSharePermissions(env, share);
+  await (shareState(share) === "active" ? grantMissing(env, share) : revokeSharePermissions(env, share));
+}
+
+// Opens the folders that are not open yet, all or none: a share that is not saved must not
+// leave a folder public that nobody knows of. True when there was one.
+export async function grantMissing(env, share) {
   share.permissionIds ||= {};
   const missing = share.folderIds.filter((id) => !share.permissionIds[id]);
-  const granted = await Promise.all(missing.map(async (id) => [id, await driveGrantAnyoneReader(env, id)]));
-  Object.assign(share.permissionIds, Object.fromEntries(granted));
+  const tried = await Promise.allSettled(missing.map((id) => driveGrantAnyoneReader(env, id)));
+  const granted = Object.fromEntries(missing.map((id, i) => [id, tried[i].value]).filter(([, permission]) => permission));
+  const failed = tried.find((t) => t.status === "rejected");
+  if (failed) {
+    await revokeSharePermissions(env, { slug: share.slug, permissionIds: granted });
+    throw failed.reason;
+  }
+  Object.assign(share.permissionIds, granted);
+  return missing.length > 0;
+}
+
+// Drive gives every "anyone" grant on a folder the same permission id, so a folder that
+// another open share sends its guests to must stay open.
+const grantsOf = (share) => Object.entries(share.permissionIds || {}).filter(([, id]) => id);
+const isOpen = (share) => share.mode === "redirect" && shareState(share) === "active";
+async function heldFolders(env, except = "") {
+  const shares = await getAllShares(env);
+  return new Set(shares.filter((s) => s.slug !== except && isOpen(s)).flatMap((s) => grantsOf(s).map(([id]) => id)));
 }
 
 // A revoke Drive did not confirm is kept here (folderId -> permissionId) and
@@ -258,9 +275,12 @@ const REVOKE_PENDING = "drive:revoke-pending";
 
 export async function revokeSharePermissions(env, share) {
   if (!env.GOOGLE_CLIENT_ID) return;
+  const granted = grantsOf(share);
+  if (!granted.length) return;
+  const held = await heldFolders(env, share.slug);
   const failed = {};
-  for (const [folderId, permId] of Object.entries(share.permissionIds || {})) {
-    if (permId && !(await driveRevokePermission(env, folderId, permId))) failed[folderId] = permId;
+  for (const [folderId, permId] of granted) {
+    if (!held.has(folderId) && !(await driveRevokePermission(env, folderId, permId))) failed[folderId] = permId;
   }
   share.permissionIds = {};
   if (!Object.keys(failed).length) return;
@@ -271,19 +291,18 @@ export async function revokeSharePermissions(env, share) {
 
 export async function retryPendingRevokes(env, ctx) {
   const shares = await getAllShares(env);
-  const granted = (s) => Object.entries(s.permissionIds || {}).filter(([, id]) => id);
   // The closing date passed and nobody came since, or it was archived before that took the access away.
-  const [ended, rest] = [true, false].map((want) => shares.filter((s) => (s.mode === "redirect" && shareState(s) !== "active") === want));
-  const late = ended.filter((s) => granted(s).length);
-  const pending = { ...(await env.KV.get(REVOKE_PENDING, "json")), ...Object.fromEntries(late.flatMap(granted)) };
+  const late = shares.filter((s) => s.mode === "redirect" && !isOpen(s) && grantsOf(s).length);
+  const pending = { ...(await env.KV.get(REVOKE_PENDING, "json")), ...Object.fromEntries(late.flatMap(grantsOf)) };
   if (!Object.keys(pending).length) return;
   if (late.length) {
     await env.KV.put(REVOKE_PENDING, JSON.stringify(pending)); // first: a crash here must not lose them
-    await Promise.all(late.map((s) => env.KV.put(`share:${s.slug}`, JSON.stringify({ ...s, permissionIds: {} }))));
+    await Promise.all(late.map(async ({ slug }) => {
+      const share = await env.KV.get(`share:${slug}`, "json"); // as it is now: the owner may have edited or reopened it
+      if (share && !isOpen(share)) await env.KV.put(`share:${slug}`, JSON.stringify({ ...share, permissionIds: {} }));
+    }));
   }
-  // Drive gives every "anyone" grant on a folder the same permission id, so a
-  // folder some share has granted again since must not be revoked.
-  const held = new Set(rest.flatMap((s) => granted(s).map(([id]) => id)));
+  const held = await heldFolders(env);
   const left = {};
   for (const [folderId, permId] of Object.entries(pending)) {
     if (!held.has(folderId) && !(await driveRevokePermission(env, folderId, permId))) left[folderId] = permId;
