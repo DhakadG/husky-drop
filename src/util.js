@@ -245,6 +245,9 @@ export async function pinMatches(link, pin) {
   return timingSafeEqual(candidate, link.pinHash);
 }
 
+// "Close now": already past, so that the answer to the same request says "expired".
+export const closedNow = () => Date.now() - 1;
+
 export function linkState(link) {
   if (!link) return "missing";
   if (link.archived) return "archived";

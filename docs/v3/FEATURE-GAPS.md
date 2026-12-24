@@ -131,7 +131,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-205 | Overview: recent activity mini list | done | "See all" opens the Activity tab. | P2 |
 | W-208 | Admin: QR modal | done | Copy, Open, Send (where the device has a share menu), PNG, SVG and the poster. | P1 |
 | W-212 | Drops: list of drop link cards | done | Closing date, password, sign-in, opens, upload visits and limits under the name. Files at once, part size and folder per guest are in the drop's Settings. No Refresh button on purpose: the list reloads by itself. | P1 |
-| W-220 | Drops: expire now | missing | Was a wish. No expire-now action; date input minimum is today. | wish |
+| W-220 | Drops: expire now | done | "Close now" in the menu of a drop and of an album, with Undo. | wish |
 | W-221 | New drop link: basics step | done | Paste a link or ID in the picker. The new link is copied when the drop is made, where the browser allows it. | P1 |
 | W-223 | New drop link: success card | done | Share this folder, and Create another. | P2 |
 | W-224 | New drop link: 'Share this drop's folder' | done | On the page of a new drop and in every drop's menu. Opens New share with the title and folder filled in. | P1 |

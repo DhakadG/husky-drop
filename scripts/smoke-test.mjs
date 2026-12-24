@@ -952,6 +952,14 @@ async function main() {
   assert.equal(overview.totals.bytes, 200);
   assert.ok(Array.isArray(overview.shares), "overview includes share links");
 
+  // Close now, and Undo.
+  const closing = async (body) => (await worker.fetch(jsonRequest("/api/admin/links/inbox", body, "test-admin", "PATCH"), env)).json();
+  const openUntil = (await closing({})).expiresAt;
+  assert.equal((await closing({ closeNow: true })).state, "expired");
+  res = await worker.fetch(request("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ linkId: "inbox", sessionId: "s", filename: "a.jpg", size: 10 }) }), env);
+  assert.equal(res.status, 410);
+  assert.equal((await closing({ expiresAt: openUntil })).state, "active");
+
   // Pause / resume.
   res = await worker.fetch(jsonRequest("/api/admin/links/inbox", { disabled: true }, "test-admin", "PATCH"), env);
   assert.equal(res.status, 200);
@@ -1200,6 +1208,12 @@ async function main() {
     res = await worker.fetch(request(firstImage.thumbs.base), driveEnv);
     assert.equal(res.status, 403, "a paused share serves nothing from any cache tier");
     await worker.fetch(jsonRequest("/api/admin/shares/drive-share", { disabled: false }, "test-admin", "PATCH"), driveEnv);
+    const closing = async (body) => (await worker.fetch(jsonRequest("/api/admin/shares/drive-share", body, "test-admin", "PATCH"), driveEnv)).json();
+    const openUntil = (await closing({})).expiresAt;
+    assert.equal((await closing({ closeNow: true })).state, "expired", "Close now counts in the same answer");
+    assert.equal((await worker.fetch(request(firstImage.thumbs.base), driveEnv)).status, 410, "an address given out before stops too");
+    assert.equal((await closing({ expiresAt: openUntil })).state, "active", "Undo");
+    assert.equal((await worker.fetch(request(firstImage.thumbs.base), driveEnv)).status, 200);
 
     // 720p previews: a full play warms R2 (watched previews become the durable
     // copy); ranged reads then come straight from R2.

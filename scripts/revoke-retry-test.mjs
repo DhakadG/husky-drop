@@ -35,6 +35,17 @@ await retryPendingRevokes(env, null);
 assert.deepEqual(deleted, ["folderA"], "only the folder nobody holds is revoked");
 assert.deepEqual(pending(), {}, "and nothing is left to retry");
 
+// Closed by its date with no visit since, or archived: the folder must not stay open in Drive.
+deleteStatus = 204;
+deleted.length = 0;
+kv.set("shares:index", JSON.stringify(["s2", "ended", "shelved"]));
+kv.set("share:ended", JSON.stringify({ slug: "ended", mode: "redirect", expiresAt: 5, permissionIds: { folderB: "anyoneWithLink", folderD: "anyoneWithLink" } }));
+kv.set("share:shelved", JSON.stringify({ slug: "shelved", mode: "redirect", archived: true, permissionIds: { folderE: "anyoneWithLink" } }));
+await retryPendingRevokes(env, null);
+assert.deepEqual(deleted, ["folderD", "folderE"], "not the one another share still has open");
+assert.deepEqual(["ended", "shelved"].map((slug) => JSON.parse(kv.get(`share:${slug}`)).permissionIds), [{}, {}]);
+assert.deepEqual(pending(), {});
+
 deleteStatus = 404; // already gone counts as revoked
 await revokeSharePermissions(env, { slug: "s3", permissionIds: { folderC: "p" } });
 assert.deepEqual(pending(), {});

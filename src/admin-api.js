@@ -7,6 +7,7 @@ import {
   APP_NAME,
   addShareStats,
   clamp,
+  closedNow,
   expiryFrom,
   cleanText,
   dayKey,
@@ -193,7 +194,8 @@ export async function patchLink(request, env, slug) {
   // Archived = closed to visitors and tucked away in the admin, but nothing
   // is deleted: stats, folder and history stay.
   if ("archived" in b) link.archived = !!b.archived;
-  if ("expiresDays" in b || "expiresAt" in b) {
+  if (b.closeNow === true) link.expiresAt = closedNow();
+  else if ("expiresDays" in b || "expiresAt" in b) {
     link.expiresAt = expiryFrom(b);
     if (Number.isNaN(link.expiresAt)) return json({ error: "the closing date has passed" }, 400);
   }

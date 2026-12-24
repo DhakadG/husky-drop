@@ -103,6 +103,7 @@ export function actions(state, redraw, kind = DROP) {
       if (!open.length) return toast("Those drops are already paused.", { kind: "info" });
       return change(open, { disabled: true }, "paused", { disabled: false });
     },
+    close: (link) => change([link], { closeNow: true }, "is closed", { expiresAt: link.expiresAt || null }),
     resume: (links) => change(links, { disabled: false }, "is open again"),
     archive: (links) => {
       const rest = links.filter((l) => !l.archived);
@@ -176,6 +177,7 @@ export const linkItems = (link, act, extra = {}) => [
   ["activity", "View activity", `/admin/people?ui=3#${act.kind.word}:${encodeURIComponent(link.slug)}`],
   ...(extra.middle || []),
   !link.archived && link.state !== "expired" && (link.disabled ? ["play", "Resume", () => act.resume([link])] : ["pause", "Pause", () => act.pause([link])]),
+  link.state === "active" && ["lock", "Close now", () => act.close(link)],
   link.archived ? ["inbox", "Unarchive", () => act.unarchive([link])] : ["archive", "Archive", () => act.archive([link])],
   ["trash", "Delete", extra.remove || (() => act.remove([link])), "is-destructive"],
 ];
