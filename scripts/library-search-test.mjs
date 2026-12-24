@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { answer, understand } from "../public/library-ask-v3.js";
-import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, onThisDay, readAsk, suggest, tally, thisMonth, writeAsk } from "../public/library-search-data-v3.js";
+import { boxOf, fit, groups, isSpot, lines, scaleBar } from "../public/library-map-data-v3.js";
+import { areaOf, askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, onlyWords, onThisDay, readAsk, suggest, tally, thisMonth, writeAsk } from "../public/library-search-data-v3.js";
 
 const at = (text) => Date.parse(`${text}Z`);
 const photo = (id, parent, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", in: parent, ...over });
@@ -58,6 +59,35 @@ assert.equal(writeAsk(answer("clip 2019", { ...asked, files: [{ id: "x", name: "
 assert.equal(enter("sana march 2026", "cam=Canon+R5&from=2020-01-01"), "from=2026-03-01&to=2026-03-31&cam=Canon+R5&who=s");
 assert.equal(enter("sana november 2026", "cam=Canon+R5&from=2020-01-01"), "from=2026-11-01&to=2026-11-30&cam=Canon+R5&who=s", "filters that were on stay on");
 
+// The map: a box of the world, groups that open closer, and photos of one box.
+const spot = (id, lat, lon) => ({ ...photo(id, "trip", { taken: at("2026-01-01") }), gps: [lat, lon] });
+const spots = [spot("p1", 28.613, 77.229), spot("p2", 28.614, 77.229), spot("p3", 48.858, 2.294), spot("p4", -33.857, 151.215), spot("p5", -33.857, 151.215)];
+const near = (a, b, by = 0.01) => a.every((n, i) => Math.abs(n - b[i]) < by);
+assert.deepEqual(boxOf(spots), [-33.857, 2.294, 48.858, 151.215]);
+for (const [w, h] of [[960, 500], [343, 340]]) {
+  const world = fit(boxOf(spots), w, h);
+  for (const f of spots) assert.ok(world.put(f.gps).every((n, i) => n > 50 && n < [w, h][i] - 50), "every photo is inside, with air");
+  assert.ok(near([...world.put([world.seen[0], world.seen[1]]), ...world.put([world.seen[2], world.seen[3]])], [0, h, w, 0]), "the box of the picture is its corners");
+  const made = groups(spots, world);
+  assert.equal(made.reduce((n, g) => n + g.files.length, 0), 5, "nobody is lost");
+  for (const a of made) for (const b of made) assert.ok(a === b || Math.hypot(a.x - b.x, a.y - b.y) >= 84, "groups do not cover each other");
+  const one = fit(boxOf(spots.slice(3)), w, h);
+  assert.ok(near(one.put(spots[3].gps), [w / 2, h / 2]) && Number.isFinite(one.size), "two photos of one place: in the middle, not endless");
+  assert.equal(groups(spots.slice(3), one).length, 1);
+  for (const v of [world, one]) assert.ok(lines(v).lats.length + lines(v).lons.length > 0 && lines(v).lons.length < 30, "some lines, not a wall");
+  for (const v of [world, one]) assert.ok(scaleBar(v).width <= 120.001 && scaleBar(v).width > 40);
+}
+assert.deepEqual([isSpot(boxOf(spots.slice(0, 2))), isSpot(boxOf(spots))], [true, false]);
+assert.equal(groups(spots, fit(boxOf(spots), 960, 500)).length, 3);
+assert.equal(groups([spot("w", 0, 179.99), spot("e", 0, -179.99)], fit([0, -179.99, 0, 179.99], 960, 500)).length, 2, "both sides of the date line");
+assert.deepEqual(["1,2,3,4", "3,2,1,4", "1,2,3", "1,2,3,x", "-91,0,0,0", "-33.857,2.294,48.858,151.215", "1,2,3,4.12345"].map(areaOf), ["1,2,3,4", "", "", "", "", "-33.857,2.294,48.858,151.215", ""]);
+const world = buildIndex([{ folders: [{ id: "trip", name: "Trip", in: "root" }], files: [...spots, { ...photo("before", "trip"), gps: 1 }, photo("none", "trip")] }]);
+const there = (search) => find(world, readAsk(search)).files.map((f) => f.id).sort().join(" ");
+assert.equal(there("at=28.613,77.229,28.614,77.229"), "p1 p2", "the edges of the box count");
+assert.equal(there("at=-90,-180,90,180"), "p1 p2 p3 p4 p5", "a place that is not known yet is nowhere");
+assert.equal(chips(readAsk("at=1,2,3,4&type=raw"), world).at(-1).without.at, "");
+assert.equal(writeAsk(onlyWords(readAsk("q=x&at=1,2,3,4&fav=1&in=trip"))), "q=x");
+
 // On this day: the camera's date, never this year, a day without a date, or what is kept out.
 const old = (id, taken, over = {}) => ({ ...photo(id, "trip"), taken: taken && at(taken), thumb: true, ...over });
 const thatDay = (files, now, favs) => onThisDay({ files, favs }, now).map((y) => `${y.ago}|${y.name}|${y.date}|${y.cover.id}`);
@@ -74,7 +104,7 @@ assert.deepEqual(days([shotAt("a", Date.UTC(2026, 9, 14, 23, 59)), shotAt("b", D
 const typed = suggest(index, "hima");
 assert.deepEqual([typed.folders.length, typed.files.map((f) => f.id), typed.total], [1, ["himalaya"], 5]);
 
-assert.deepEqual(readAsk("from=2026-13-45&type=nope&in=../x&q=%20a%20"), { q: "a", from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
+assert.deepEqual(readAsk("from=2026-13-45&type=nope&in=../x&q=%20a%20"), { q: "a", from: "", to: "", cam: [], type: [], who: [], fav: "", in: "", at: "" });
 const ask = readAsk("q=Sana&from=2026-11-01&to=2026-11-30&cam=A&cam=B&type=raw&in=trip");
 assert.deepEqual(readAsk(new URL(askAddress(ask), "https://x").search), ask);
 assert.equal(filterCount(ask), 5);
