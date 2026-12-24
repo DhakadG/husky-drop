@@ -482,7 +482,6 @@ export function retryItem(item) {
   item.reprobe = !!item.uri; // the browser sent more than Drive kept
   if (item.state === "skipped") {
     // "Upload anyway" for a preflight duplicate.
-    item.duplicateOf = "";
     item.stat = "";
     setState(item, "queued");
     pump();

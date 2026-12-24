@@ -527,10 +527,9 @@ async function preflightBatch(items) {
     results.forEach((res, i) => {
       const item = items[i];
       if (!item || item.state !== "checking" || res?.status !== "duplicate" || item.resumedUri) return;
-      item.duplicateOf = res.fileId || "";
       item.stat = res.at ? `in Drive since ${new Date(res.at).toLocaleDateString()}` : "already in Drive";
       setState(item, "skipped");
-      window.dropTrekker?.track("upload_skipped_duplicate", item.file.name, { size: item.file.size, fileId: res.fileId || "", uploadSessionId: sessionId });
+      window.dropTrekker?.track("upload_skipped_duplicate", item.file.name, { size: item.file.size, uploadSessionId: sessionId });
       dupes++;
     });
     return dupes;

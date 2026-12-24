@@ -380,7 +380,8 @@ export async function logComplete(request, env) {
   if (env.GOOGLE_CLIENT_ID) {
     const driveFile = await driveFileMeta(env, fileId);
     if (!driveFile?.id) return json({ error: "Drive file could not be verified" }, 502);
-    if (driveFile.appProperties?.dropLink && driveFile.appProperties.dropLink !== linkId) {
+    // Written when the upload starts, after the PIN and the sign-in. A file without it never came in through a drop.
+    if (driveFile.appProperties?.dropLink !== linkId) {
       return json({ error: "Drive file belongs to a different drop link" }, 400);
     }
     const driveSize = Number(driveFile.size);
@@ -440,11 +441,10 @@ export async function preflightFiles(request, env) {
   const results = clean.map(({ name, size, lastModified: lm }, i) => {
     const candidates = byKey.get(`${name}|${size}`) || [];
     const match = candidates.find((u) => !u.lm || !lm || u.lm === lm);
-    if (match) return { status: "duplicate", fileId: match.f || "", at: match.at, uploader: match.u };
-    const hit = indexed?.[i];
-    return hit ? { status: "duplicate", fileId: hit.fileId, at: hit.at } : { status: "new" };
+    // Not who sent it, when, or as which file: that is about another guest.
+    return { status: match || indexed?.[i] ? "duplicate" : "new" };
   });
-  return json({ ok: true, results, known: known.length });
+  return json({ ok: true, results });
 }
 
 export async function logClientError(request, env) {
