@@ -5,7 +5,7 @@
 // by the Durable Object; checked with a KV whose calls take time.
 import assert from "node:assert/strict";
 import { serialBatches } from "../src/previews.js";
-import { applyJobOps, loadJobs, runShareIndexChunk } from "../src/share-index.js";
+import { applyJobOps, loadJobs, planShareIndex, runShareIndexChunk } from "../src/share-index.js";
 
 const kv = new Map();
 const tick = () => new Promise((r) => setTimeout(r, 5));
@@ -33,4 +33,20 @@ assert.deepEqual(by, { a: "done", b: "failed", c: "running" }, "no finish is los
 const late = { id: "d", slug: "delta", status: "running" };
 assert.equal(await runShareIndexChunk(env, null, "d", null), null, "an unknown job does nothing");
 assert.equal((await runShareIndexChunk(env, null, "d", null, late)).status, "failed", "a job the list does not show yet is worked on (here its share is gone)");
+
+// A job that runs out of steps with folders still to read has failed. It was
+// marked done, and the owner saw a finished index with files missing.
+const r2 = new Map();
+const capped = { ...env, MEDIA_BUCKET: { get: async (k) => (r2.has(k) ? { json: async () => JSON.parse(r2.get(k)), text: async () => r2.get(k) } : null), put: async (k, v) => { r2.set(k, String(v)); } } };
+kv.set("share:big", JSON.stringify({ slug: "big", folderIds: ["f1"], folderNames: ["One"] }));
+const big = (await planShareIndex(capped, null, { slug: "big", folderIds: ["f1"], folderNames: ["One"] })).job;
+const [cursorKey, cursor] = [...r2].find(([, v]) => JSON.parse(v).id === big.id);
+const budgetGone = { ...JSON.parse(cursor), chunks: 4999, phase: "done", changed: [], queue: [{ id: "f1", path: "One", parent: "", root: true }] };
+r2.set(cursorKey, JSON.stringify(budgetGone));
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url) => Response.json(String(url).includes("token") ? { access_token: "x", expires_in: 3600 } : { files: [{ id: "p1", name: "a.jpg", mimeType: "image/jpeg", size: "1" }], nextPageToken: "more" });
+const stopped = await runShareIndexChunk(capped, null, big.id, null, big);
+globalThis.fetch = realFetch;
+assert.equal(stopped.status, "failed", "a job that ran out of steps is not done");
+assert.match(stopped.error, /before the whole album was read/);
 console.log("share-index-jobs-test: ok");
