@@ -1,6 +1,6 @@
 // What a drop tells and believes a guest: nothing about other guests, and only files that came in through this drop.
 import assert from "node:assert/strict";
-import { logComplete, preflightFiles } from "../src/drop-api.js";
+import { createSession, logComplete, preflightFiles } from "../src/drop-api.js";
 
 const kv = new Map([
   ["link:trip", { slug: "trip", label: "Trip" }],
@@ -11,8 +11,10 @@ const env = { GOOGLE_CLIENT_ID: "g", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_T
   put: async (key, value) => void kv.set(key, JSON.parse(value)), delete: async () => {}, list: async () => ({ keys: [], list_complete: true }),
 } };
 const marks = { mine: { dropLink: "trip" }, other: { dropLink: "beach" }, private: undefined };
-globalThis.fetch = async (input) => {
+const mails = [];
+globalThis.fetch = async (input, init) => {
   const url = new URL(String(input.url || input));
+  if (url.hostname === "api.resend.com") return mails.push({ ...JSON.parse(init.body), key: init.headers["idempotency-key"] }), Response.json({ id: "m" });
   if (!url.pathname.startsWith("/drive/v3/files/")) return Response.json({ access_token: "t", expires_in: 3600 });
   const id = url.pathname.split("/").pop();
   // Drive answers only the fields that were asked for.
@@ -26,4 +28,15 @@ assert.deepEqual(checked, { ok: true, results: [{ status: "duplicate" }, { statu
 const finish = async (fileId) => (await logComplete(post({ filename: "b.jpg", size: 5, fileId, uploader: "Ben", sessionId: "s" }), env)).status;
 assert.deepEqual([await finish("private"), await finish("other"), await finish("mine")], [400, 400, 200]);
 assert.deepEqual(kv.get("recent:trip").map((r) => r.f).sort(), ["file-mia", "mine"]);
+
+// At its limit a drop pauses itself. The owner is told once, also when the drop sends no mails of its own.
+Object.assign(env, { RESEND_API_KEY: "k", NOTIFY_TO: "o@example.com", NOTIFY_FROM: "a@example.com" });
+kv.set("link:full", { slug: "full", label: "Full <drop>", settings: { maxTotalFiles: 1 } });
+kv.set("stats:full", { files: 1 });
+const start = async () => (await createSession(post({ linkId: "full", filename: "c.jpg", size: 5, sessionId: "s" }), env)).status;
+assert.deepEqual(await Promise.all([start(), start()]), [413, 413]);
+assert.equal(await start(), 403);
+assert.equal(kv.get("link:full").disabledReason, "file budget reached");
+assert.deepEqual([new Set(mails.map((m) => m.key)).size, mails[0].subject], [1, "Full <drop> reached its limit and paused"]);
+assert.match(mails[0].html, /Full &lt;drop&gt;.*Number of files/s);
 console.log("drop-answers-test: ok");

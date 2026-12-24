@@ -233,6 +233,27 @@ export async function logProgress(request, env, ctx) {
   return json({ ok: true });
 }
 
+// Told by mail whatever the drop's own mails are set to: guests stand before a closed door until the owner acts.
+async function pauseAtLimit(request, env, link, breach) {
+  const { maxTotalBytes, maxTotalFiles, maxSessions } = normalizeSettings(link.settings);
+  link.disabled = true;
+  link.disabledReason = breach;
+  await env.KV.put(`link:${link.slug}`, JSON.stringify(link));
+  await logEvent(env, { type: "autopause", slug: link.slug, label: link.label, message: breach }, request);
+  await sendNotify(env, {
+    ...notifyEmail({
+      subject: `${link.label} reached its limit and paused`,
+      headline: `<b>${escapeHtml(link.label)}</b> reached its limit and paused itself. Guests cannot send more files.`,
+      facts: [["Limit", { byte: "Total size", file: "Number of files", session: "Number of visits with uploads" }[breach.split(" ")[0]]]],
+      cta: { href: `${new URL(request.url).origin}/admin/drops`, label: "Raise the limit" },
+    }),
+    category: "drop-paused",
+    because: "a drop paused itself",
+    // Several files hit the limit at once: one mail. A limit that was raised and reached again is a new one.
+    idempotencyKey: ["paused", link.slug, new Date().toISOString().slice(0, 10), maxTotalBytes, maxTotalFiles, maxSessions].join("-"),
+  });
+}
+
 export async function createSession(request, env) {
   const b = await request.json().catch(() => ({}));
   const { linkId, pin, filename, size, mimeType, uploaderName, uploaderAlias, relativePath, queueCount, queueBytes } = b;
@@ -265,12 +286,7 @@ export async function createSession(request, env) {
       if (!(await env.KV.get(`started:${link.slug}:${sessionId}`))) breach = "session budget reached";
     }
     if (breach) {
-      if (!link.disabled) {
-        link.disabled = true;
-        link.disabledReason = breach;
-        await env.KV.put(`link:${linkId}`, JSON.stringify(link));
-        await logEvent(env, { type: "autopause", slug: link.slug, label: link.label, message: breach }, request);
-      }
+      if (!link.disabled) await pauseAtLimit(request, env, link, breach);
       return json({ error: `link paused: ${breach}` }, 413);
     }
   }

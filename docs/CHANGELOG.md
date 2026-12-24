@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — A mail when guests stand before a closed door
+
+- When Google no longer accepts the sign-in to Drive, the check at 08:10 and 22:45 UTC sends one mail, and one when it is back. Until now only the admin pages said so.
+- A drop that reaches its limit and pauses itself tells the owner at once, also when its own mails are off. Several files that hit the limit together make one mail.
+
 ## 2026-12-24 — No more session replay
 
 Microsoft Clarity is removed. It recorded clicks, scrolling and the content of every page, also of `/admin` and `/library`, and an album handed it the e-mail address and name of a guest who had signed in. The plan for v3 already said that it goes (D3). The privacy page, the content security policy and the settings no longer name it. Cloudflare Web Analytics, which sets no cookies, stays. What Clarity recorded before is kept at Microsoft until the project is deleted there.
