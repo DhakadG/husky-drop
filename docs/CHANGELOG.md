@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — A drop tells guests less
+
+- The check for files that are already there answered with the name of the guest who sent the file, the time and its Drive id. It now says only "new" or "duplicate"; the page never used the rest.
+- A finished upload was recorded for any Drive file that carried no mark of a drop, so somebody with the address of a drop could write other files of the owner into its history and mail. The file must now carry the mark of that drop, which is set when an upload starts, after the PIN and the sign-in.
+
 ## 2026-12-24 — Live progress only from uploads that started
 
 The connection that carries upload progress asked for no password and no sign-in, so anybody with the address of a drop could show invented uploads on the Live page and start mails about them. A message now counts only for a session that started an upload to that drop, and starting one checks both. A visit in which every file is already in Drive starts no upload, so it no longer appears under Live; it is still in Activity.

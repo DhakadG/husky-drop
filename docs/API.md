@@ -11,7 +11,7 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 > - `POST /api/client-error` `{linkId?, uploader?, name, message, details?}` - rate
 >   limited 5/min/IP via the Durable Object; logged as `clienterror` events.
 > - `POST /api/preflight` `{linkId, pin, files:[{name,size,lastModified}]}` -
->   per file `{status:"new"|"duplicate", fileId?, at?, uploader?}` against the
+>   per file `{status:"new"|"duplicate"}` against the
 >   drop's completed uploads (name + size, + lastModified when recorded). At
 >   most 500 files per call (the client batches); matched against every
 >   verified completion in the Durable Object's index, plus the recent KV rows.
@@ -239,7 +239,8 @@ Body:
 { "linkId": "trip", "filename": "IMG.MOV", "size": 2000, "mimeType": "video/quicktime", "uploader": "Riya", "fileId": "drive-file-id" }
 ```
 
-Writes upload history, file event, and counters.
+Writes upload history, file event, and counters. Drive must know the file as an
+upload of this drop (`appProperties.dropLink`), or the answer is 400.
 
 ### `POST /api/opened`
 
