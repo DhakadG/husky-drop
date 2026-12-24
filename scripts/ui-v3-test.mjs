@@ -147,6 +147,9 @@ assert.doesNotMatch(dropCss, /@keyframes sb\w+ \{[^}]*scale\(/, "a make lights t
 assert.match(dropHtml, /id="log-filters"/, "the log filters by status");
 assert.match(dropJs, /const LOG_VIEWS = \[/, "the log has one view per status");
 const queueJs = await read("public/drop-queue.js");
+assert.match(queueJs, /item\.reprobe = !!item\.uri/, "after a cancel Drive says how much it kept; the browser sent more");
+assert.doesNotMatch(queueJs, /\.uri = d\.sessionUri/, "a late answer never replaces the address a file is sent to");
+assert.match(queueJs, /const gone = \(\) => item\.run !== run/, "a canceled upload that goes again does not wake the first one too");
 const uploadFileSrc = queueJs.slice(queueJs.indexOf("async function uploadFile"), queueJs.indexOf("export function sessionBody"));
 assert.doesNotMatch(uploadFileSrc, /await sleep\(/, "a backoff never sleeps inside a lane");
 assert.match(uploadFileSrc, /isTransient\(err\) && \+\+item\.retries <= MAX_RETRIES\) return park\(item, err\)/, "a transient failure parks the file and frees its lane");

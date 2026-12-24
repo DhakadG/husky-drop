@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Undo or a question before everything that destroys
+
+- These did their work at once and now ask first: cancel a run, stop the video previews, run a rule now, and disconnect Google Photos.
+- These have Undo now: "Cancel all" for a guest, and taking a name or a device off an account.
+- What already asked or had Undo stays as it is: deleting links and comments, the trash, blocking, the archive jobs, favourites, people and the timeline. Pausing and archiving have Undo, and their opposites are one press away.
+- An older fault came out in the test: after a cancel, "Retry" went on from what the browser had sent, and Drive keeps less than that. It asks Drive now. A file canceled before its session existed could also go twice at the same time when it was tried again at once. And a late answer for a session could replace the one in use; the first address stays now.
+
 ## 2026-12-24 — A mail when a background job fails
 
 - Before this, a nightly job could fail or stop for weeks, and only the System page knew. Now the Worker looks twice a day at the jobs on GitHub, the backup, the nightly read of the library and the album lists. One mail for each trouble, and one when it is over.

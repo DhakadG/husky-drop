@@ -169,7 +169,7 @@ function ruleRow(r) {
     el.addEventListener("click", run);
     return el;
   };
-  const runNow = () => void ruleCall(() => api(`${RULES}/${encodeURIComponent(v.id)}/run`, "POST", {}), (d) => (d.jobId ? "Started as a job" : d.reason || "Nothing to do"));
+  const runNow = async () => (await ask({ title: `Run “${v.name}” now?`, body: `${v.what}. It starts at once. You can undo the job afterwards.`, ok: "Run now" })) && ruleCall(() => api(`${RULES}/${encodeURIComponent(v.id)}/run`, "POST", {}), (d) => (d.jobId ? "Started as a job" : d.reason || "Nothing to do"));
   const acts = [...(v.replaces ? [] : [small("play", "Run now", runNow), small("edit", "Change", () => edit(r))]), small("trash", "Delete", () => void removeRule(v), "is-ghost")];
   return h("li", "m3-job", h("div", "", h("h3", "t-label", v.name), h("label", "c-switch", input, h("span", "c-switch-track"))), h("p", "t-caption", v.what), h("p", "t-caption", v.last), h("div", "m3-acts", ...acts));
 }

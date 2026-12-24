@@ -1,4 +1,5 @@
 // Settings: the connection to Google Photos (src/photos-auth.js).
+import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -34,6 +35,7 @@ const connect = (text) => link("is-primary", "images", text, "/api/admin/photos/
 const again = () => button("is-secondary", "refresh", "Check again", readPhotos);
 
 async function disconnect(b) {
+  if (!(await ask({ title: "Disconnect Google Photos?", body: "Arukura can’t send there until you connect it again. What is in Google Photos stays.", ok: "Disconnect" }))) return;
   b.disabled = true;
   try {
     asked += 1; // an older question must not bring the connection back

@@ -1,4 +1,5 @@
 import { chooseMany } from "./choose-many-v3.js";
+import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { ago } from "./admin-people-data-v3.js";
@@ -100,6 +101,7 @@ async function startRun(body, forget) {
 }
 
 async function stop() {
+  if (!(await ask({ title: "Stop making previews?", body: "Previews that are finished stay. The videos that are left wait for the next run.", ok: "Stop" }))) return;
   try {
     const d = await api("/api/admin/previews/cancel", "POST", {});
     toast(d.cancelled ? "Stopping. What is finished stays." : "Nothing is running now.", { kind: "info" });
