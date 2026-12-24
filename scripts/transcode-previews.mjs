@@ -8,7 +8,7 @@
 //   GET  /api/admin/previews/source/:id              -> original bytes (Drive stream)
 //   PUT  /api/admin/previews/:id                     -> store 720p preview (Drive stream)
 //   POST /api/admin/previews/report                  -> batched KV report (1 KV write per 25 files)
-//   GET  /api/admin/previews/ws?token=...            -> real-time WebSocket to LiveTracker DO
+//   GET  /api/admin/previews/ws                      -> real-time WebSocket to LiveTracker DO
 //
 // Usage:
 //   HUSKY_ORIGIN=... HUSKY_ADMIN_TOKEN=... PARALLEL=3 node scripts/transcode-previews.mjs
@@ -74,9 +74,9 @@ let wsReconnectTimer = null;
 let isStopping = false;
 
 function initWebSocket() {
-  const wsUrl = `${origin.replace(/^http/, "ws")}/api/admin/previews/ws?token=${encodeURIComponent(token)}`;
+  const wsUrl = `${origin.replace(/^http/, "ws")}/api/admin/previews/ws`;
   try {
-    ws = new WebSocket(wsUrl);
+    ws = new WebSocket(wsUrl, { headers: { authorization: `Bearer ${token}` } }); // Node takes headers here, a browser does not
   } catch (err) {
     console.warn(`[ws] could not create WebSocket: ${reasonOf(err)}`);
     return;

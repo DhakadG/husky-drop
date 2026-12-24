@@ -241,7 +241,7 @@ async function api(request, env, url, ctx) {
     return openUploadLiveSocket(request, env, p.slice("/api/live/upload/".length));
   }
   if (m === "GET" && p === "/api/admin/live") return openAdminLiveSocket(request, env);
-  if (m === "GET" && p === "/api/admin/previews/ws") return openTranscoderLiveSocket(request, env, url);
+  if (m === "GET" && p === "/api/admin/previews/ws") return openTranscoderLiveSocket(request, env);
 
   if (m === "POST" && p === "/api/hello") return clientHello(request, env, ctx);
   // Banned accounts/devices get no session, listing or download.
@@ -503,15 +503,13 @@ async function openAdminLiveSocket(request, env) {
   return liveStub(env).fetch(req);
 }
 
-async function openTranscoderLiveSocket(request, env, url) {
+async function openTranscoderLiveSocket(request, env) {
   if (request.headers.get("upgrade") !== "websocket") {
     return json({ error: "expected websocket" }, 426);
   }
-  const qToken = url.searchParams.get("token") || "";
+  // Never in the address: logs keep those.
   const authHeader = request.headers.get("authorization") || "";
-  const tokenValid = (env.ADMIN_TOKEN && qToken && timingSafeEqual(qToken, env.ADMIN_TOKEN)) ||
-                     (env.ADMIN_TOKEN && authHeader && timingSafeEqual(authHeader, `Bearer ${env.ADMIN_TOKEN}`));
-  if (!tokenValid) return json({ error: "unauthorized" }, 401); // runners only: a cookie here would outlive "Sign out everywhere"
+  if (!env.ADMIN_TOKEN || !timingSafeEqual(authHeader, `Bearer ${env.ADMIN_TOKEN}`)) return json({ error: "unauthorized" }, 401); // runners only: a cookie here would outlive "Sign out everywhere"
   const req = new Request("https://live.internal/ws?role=transcoder", request);
   return liveStub(env).fetch(req);
 }
