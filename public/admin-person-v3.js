@@ -3,7 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { blockPerson } from "./admin-block-v3.js";
 import { device, feed, ownDevices, told } from "./admin-activity-data-v3.js";
 import { deviceItem, usedItem } from "./admin-activity-v3.js";
-import { ago, blockTargets, joined, nameOf, short } from "./admin-people-data-v3.js";
+import { ago, blockTargets, joined, nameOf, short, stillOpen } from "./admin-people-data-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
 import { join, split } from "./admin-matches-v3.js";
@@ -79,13 +79,23 @@ async function unblock(p, bans) {
   }
 }
 
+function anyOpen(target, bans) {
+  const { emails, devices } = stillOpen(target, bans);
+  return emails.length + devices.length > 0;
+}
+
 function acts(p, target, bans) {
   if (!target.items.length) return [];
-  const button = h("button", `c-button ${bans.length ? "is-secondary" : "p3-block"}`, i3(bans.length ? "check" : "ban"), h("span", "", bans.length ? "Unblock" : "Block"));
-  button.type = "button";
-  button.dataset.k = "block";
-  button.addEventListener("click", () => void (bans.length ? unblock(p, bans) : blockPerson(p, () => loadPerson(true), data)));
-  return [button];
+  const button = (k, look, icon, text, go) => {
+    const el = h("button", `c-button ${look}`, i3(icon), h("span", "", text));
+    Object.assign(el, { type: "button" }).dataset.k = k;
+    el.addEventListener("click", () => void go());
+    return el;
+  };
+  return [
+    ...(bans.length ? [button("unblock", "is-secondary", "check", "Unblock", () => unblock(p, bans))] : []),
+    ...(anyOpen(target, bans) ? [button("block", "p3-block", "ban", bans.length ? "Block more" : "Block", () => blockPerson(p, () => loadPerson(true), data))] : []),
+  ];
 }
 
 function lost() {
@@ -100,7 +110,7 @@ function lost() {
 function sub(p, target, bans) {
   const names = p.emails[0] && p.names.length ? [`Also goes by ${p.names.slice(0, 3).join(", ")}`] : [];
   return [
-    ...(bans.length ? [h("span", "c-status is-ended t-caption", `Blocked since ${short(bans[0].at)}`)] : []),
+    ...(bans.length ? [h("span", "c-status is-ended t-caption", `${anyOpen(target, bans) ? "Partly blocked" : "Blocked"} since ${short(bans[0].at)}`)] : []),
     ...names.map((text) => h("span", "t-body-small", text)),
     ...(p.places.length ? [h("span", "p3-place t-body-small", i3("map-pin"), p.places.slice(0, 3).join(" · "))] : []),
     h("span", "p3-place t-body-small", i3("clock"), `First seen ${short(p.first)}, last ${ago(p.last)}`),

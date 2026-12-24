@@ -80,11 +80,15 @@ function button(cls, icon, text, run, label = text) {
   return el;
 }
 
+// What the owner typed. An empty field leaves the number to the server.
+const typed = () => Object.fromEntries([["limit", "previews-most"], ["shards", "previews-shards"]].filter(([, id]) => $(id).value).map(([key, id]) => [key, Number($(id).value)]));
+
 async function startRun(body, forget) {
+  if (!body.fileIds && !$("previews-numbers").reportValidity()) return false;
   try {
     if (forget) await api("/api/admin/previews/retry", "POST", forget);
     // Without a number the server makes 40. It fills a run up with whatever waits, so the number is what was asked for.
-    const { ok, text } = started(await api(RUN, "POST", { limit: howMany(body, seen), ...body }));
+    const { ok, text } = started(await api(RUN, "POST", { limit: howMany(body, seen), ...(!body.fileIds && typed()), ...body }));
     toast(text, ok ? {} : { kind: "error" });
     return ok;
   } catch (error) {
@@ -250,6 +254,7 @@ const many = chooseMany({
     renderPreviews();
   },
 });
+$("previews-numbers").addEventListener("submit", (event) => event.preventDefault());
 $("previews-retry").addEventListener("click", () => loadPreviews());
 $("previews-fresh").addEventListener("click", () => readDrive(true));
 $("previews-all").addEventListener("click", async (event) => {

@@ -585,8 +585,8 @@ export async function startPreviewRun(request, env) {
   const index = await previewIndex(env);
   const folderIds = (b.folderIds || []).map((id) => cleanText(id, 120)).filter(Boolean).slice(0, 50);
   const fileIds = (b.fileIds || []).map((id) => cleanText(id, 120)).filter(Boolean).slice(0, 500);
-  const limit = Math.max(1, Math.min(MAX_RUN_LIMIT, Number(b.limit) || 40));
-  const shards = Math.max(1, Math.min(MAX_SHARDS, Number(b.shards) || defaultShards(limit)));
+  const limit = Math.max(1, Math.min(MAX_RUN_LIMIT, Math.trunc(b.limit) || 40));
+  const shards = Math.max(1, Math.min(MAX_SHARDS, Math.trunc(b.shards) || defaultShards(limit)));
   if (b.retryFailed) index.failed = {};
   index.queue = { folderIds, fileIds, limit, at: Date.now() };
   await saveIndex(env, index);

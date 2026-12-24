@@ -46,8 +46,10 @@
 .p3-table .c-avatar.is-warn { color: var(--color-warn); }
 
 .p3-dialog form { display: grid; gap: var(--space-16); }
-.p3-covers-list { display: grid; gap: var(--space-8); max-height: 30vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; color: var(--color-text); }
+.p3-covers-list { display: grid; gap: var(--space-8); max-height: 30vh; margin: 0; padding: 4px; overflow-y: auto; list-style: none; color: var(--color-text); }
 .p3-covers-list li { display: flex; gap: var(--space-8); overflow-wrap: anywhere; }
+.p3-covers-list label { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; }
+.p3-covers-list label .ico3 { margin: 0; }
 .p3-covers-list .ico3 { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--color-text-2); }
 
 @media (max-width: 767px) {

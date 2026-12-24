@@ -569,6 +569,8 @@ pixel work with sharp + libraw + libheif + exiftool.
   `pending` counts files whose preview is still to be made, `failed` videos whose
   preview was given up on. A share of a single
   folder shows its subfolders, and its loose files as a card of their own.
+- `POST /api/admin/shares` without `expiresAt` and `expiresDays` closes the share in 14 days. `expiresAt: null`
+  leaves it without a closing date.
 - `POST /api/admin/shares` and `PATCH /api/admin/shares/:slug` also take
   `showLocation` (missing = shown; off keeps the photo location out of
   `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a

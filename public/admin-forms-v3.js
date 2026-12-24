@@ -66,7 +66,16 @@ export function fields(prefix) {
 
   return {
     control, field, text, toggle, access, password, select,
-    closes: (word) => text("closes", "Closes on", { type: "date" }, { icon: "calendar", hint: `Open through this day, at most ${MAX_DAYS} days ahead. Leave it empty to keep the ${word} open.` }),
+    closes(word) {
+      const never = Object.assign(h("button", "a3-never t-label", "Keep open"), { type: "button" });
+      never.addEventListener("click", () => {
+        const input = $(`${prefix}-closes`);
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      });
+      return text("closes", "Closes on", { type: "date" }, { icon: "calendar", after: [never], hint: `Open through this day, at most ${MAX_DAYS} days ahead. Empty: the ${word} has no closing date.` });
+    },
     slug: () => text("slug", "Link address", { maxLength: 60, placeholder: "Made for you if empty" }, { icon: "link", hint: "The last part of the link. It can’t be changed later." }),
     url: (name, label, icon) => text(name, label, { type: "url", placeholder: "https://" }, { icon }),
     colour: (name, label) => text(name, label, { type: "color" }, { after: [h("span", "a3-hex t-body-small")] }),

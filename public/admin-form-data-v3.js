@@ -3,6 +3,7 @@
 const GB = 1024 ** 3;
 const NO_LIMIT = 5 * 1024 ** 4; // the server's cap; a drop set to it has no limit of its own
 const DAY = 86400_000;
+export const DAYS_OPEN = 14; // a new link, when nothing else is chosen: as in src/share-admin.js
 export const MAX_DAYS = 29; // the server stops 30 days from now to the minute, so day 30 would close early
 
 const THEME = ["welcome", "logoUrl", "backgroundUrl", "accentColor", "backgroundColor", "promoTitle", "promoText", "ctaLabel", "ctaUrl", "videoUrl"];
@@ -17,7 +18,7 @@ const inGb = (bytes) => (bytes ? String(+(bytes / GB).toFixed(2)) : "");
 const toBytes = (gb) => Math.round((Number(gb) || 0) * GB);
 
 export const blank = (now = Date.now()) => ({
-  label: "", folderId: "", folderName: "", closes: dayValue(now + 14 * DAY), access: "pin", both: false, pin: "",
+  label: "", folderId: "", folderName: "", closes: dayValue(now + DAYS_OPEN * DAY), access: "pin", both: false, pin: "",
   total: "", file: "", maxFiles: "", maxSessions: "", perUploaderFolders: false,
   finish: true, start: false, slug: "", createShare: false,
   ...Object.fromEntries(THEME.map((k) => [k, ""])), accentColor: "#2f6bff", backgroundColor: "#eaf0f9",
@@ -102,8 +103,8 @@ export function toBody(v, link = null, old = link && fromLink(link)) {
 const LOOK = ["logoUrl", "backgroundUrl", "accentColor", "backgroundColor"];
 const FLAGS = ["allowZip", "showLocation", "likes", "comments", "emailOnFirst"];
 
-export const blankShare = () => ({
-  label: "", folders: "[]", closes: "", access: "google", both: false, pin: "",
+export const blankShare = (now = Date.now()) => ({
+  label: "", folders: "[]", closes: dayValue(now + DAYS_OPEN * DAY), access: "google", both: false, pin: "",
   allowZip: true, showLocation: false, likes: true, comments: false, emailOnFirst: true, schedule: "", drive: false, slug: "",
   logoUrl: "", backgroundUrl: "", accentColor: "#2f6bff", backgroundColor: "#eaf0f9",
 });

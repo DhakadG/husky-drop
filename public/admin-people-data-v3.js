@@ -93,13 +93,29 @@ export function blockTargets(key, emails, { sessions = [], events = [] }) {
   return { emails: [...mine], devices: list, shared, items };
 }
 
+// Only some of them. A fingerprint that a device left out has as well is left out too.
+export function onlyThese({ emails, devices }, on) {
+  const kept = devices.filter((d) => on(d));
+  const others = new Set(devices.filter((d) => !on(d)).map((d) => d.fp));
+  const prints = new Set(kept.map((d) => d.fp).filter((fp) => fp && !others.has(fp)));
+  return [...emails.filter((e) => on(e)).map((value) => ({ kind: "email", value })), ...kept.filter((d) => d.did).map((d) => ({ kind: "device", value: d.did })), ...[...prints].map((value) => ({ kind: "fp", value }))];
+}
+
 // Under a guest's name: what they did in 90 days, on what and from where.
 const some = (n, word) => n > 0 && plural(n, word);
 export const facts = (p) => [some(p.dropOpens + p.shareOpens, "open"), p.uploads > 0 && `${plural(p.uploads, "file")} sent`, p.looked > 0 && `${plural(p.looked, "file")} viewed`, some(p.downloads, "download"), some(p.errors, "error"), some(p.devices?.length, "device"), p.places?.[0]].filter(Boolean).join(" · ");
+// "all", "some" of the accounts and devices, or "".
 export const isBlocked = (p, bans) => {
   const mine = [p.key.replace(/^\w+:/, ""), ...p.emails, ...(p.devices || []).map((d) => d.id)].map((id) => id.toLowerCase());
-  return (bans || []).some((b) => mine.includes(b.value.toLowerCase()));
+  const values = new Set((bans || []).map((b) => b.value.toLowerCase()));
+  return mine.every((id) => values.has(id)) ? "all" : mine.some((id) => values.has(id)) ? "some" : "";
 };
+
+// What of a target is still open.
+export function stillOpen(target, bans) {
+  const has = (kind, value) => !!value && bans.some((b) => b.kind === kind && b.value === value);
+  return { ...target, emails: target.emails.filter((e) => !has("email", e)), devices: target.devices.filter((d) => !has("device", d.did) && !has("fp", d.fp)) };
+}
 
 export const covers = (emails, devices) => [devices && plural(devices, "device"), emails && (emails === 1 ? "email" : `${emails} emails`)].filter(Boolean).join(" · ");
 

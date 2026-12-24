@@ -152,6 +152,9 @@ a.b3-file:hover { background: var(--color-surface-2); }
 .b3-switch > .ico3 + span { flex: 1; }
 :is(.b3-switch, .b3-access label) > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
 
+.b3-qr:empty { display: none; }
+.b3-qr svg { display: block; width: 176px; height: 176px; margin: 0 auto; border: 1px solid var(--color-border); border-radius: var(--radius-8); }
+
 /* Selecting: the bar floats over the photos. */
 #banner:empty { display: none; }
 #banner .c-notice__text { flex: 1; }

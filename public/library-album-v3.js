@@ -3,6 +3,8 @@
 import { api } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
 import { count, filesOf, isVideo } from "./library-data-v3.js";
+import { DAYS_OPEN } from "./admin-form-data-v3.js";
+import { drawQr, qrReady } from "./qr-v3.js";
 import { toast } from "./v3-feedback.js";
 
 const ADD_AT_ONCE = 20; // as in src/share-album.js
@@ -18,8 +20,8 @@ export function newPin(random = (n) => crypto.getRandomValues(new Uint32Array(n)
   return value < 4_294_000_000 ? String(value % 1_000_000).padStart(6, "0") : newPin(random);
 }
 
-export function albumShare({ name, folder, access, pin: code, hide }) {
-  return { label: name, folders: [folder], mode: "gallery", requireAuth: access === "google", showLocation: !hide, ...(access === "pin" && { pin: code }) };
+export function albumShare({ name, folder, access, pin: code, hide, closes }, now = Date.now()) {
+  return { label: name, folders: [folder], mode: "gallery", requireAuth: access === "google", showLocation: !hide, expiresAt: closes ? now + DAYS_OPEN * 86400_000 : null, ...(access === "pin" && { pin: code }) };
 }
 
 export function openAlbum(files, onDone) {
@@ -72,9 +74,11 @@ async function shareAlbum(event) {
   try {
     await buildAlbum(name);
     $("album-go-text").textContent = "Creating the link";
-    const { url } = await api("/api/admin/shares", "POST", albumShare({ name, folder: made.folder, access, pin, hide: $("album-hide").checked }));
+    const { url } = await api("/api/admin/shares", "POST", albumShare({ name, folder: made.folder, access, pin, hide: $("album-hide").checked, closes: $("album-closes").checked }));
     $("album-link").value = new URL(url, location.origin).href;
     $("album-note").textContent = { pin: `Guests need the PIN ${pin}. Write it down: it is not shown again.`, google: "Guests sign in with Google first.", anyone: "Anyone with the link can open it." }[access];
+    $("album-qr").replaceChildren();
+    qrReady().then(() => $("album-qr").replaceChildren(drawQr($("album-link").value, name).svg)).catch(console.error); // the link is there without it
     $("album-form").hidden = true;
     $("album-done").hidden = false;
     $("album-copy").focus();

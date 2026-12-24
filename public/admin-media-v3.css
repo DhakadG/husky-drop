@@ -9,6 +9,7 @@
 .m3-main > p:empty { display: none; }
 .m3-head, .m3-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); }
 .m3-head { min-height: 36px; }
+.m3-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--space-8) var(--space-16); max-width: 460px; }
 .m3-tools .p3-chips { margin: 0; }
 .m3-tools .c-search-field { flex: 0 1 280px; }
 
