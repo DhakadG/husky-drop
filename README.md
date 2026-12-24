@@ -259,7 +259,6 @@ For local API calls, create an ignored `.dev.vars` file containing the same requ
 | `OWNER_DISPLAY_NAME` | Public collector name shown to guests until one is saved in the v3 admin settings. |
 | `LINK_SLUGS` | Optional recovery/fast-path list of existing drop slugs. |
 | `CF_BEACON_TOKEN` | Optional Cloudflare Web Analytics token injected into HTML. |
-| `CLARITY_PROJECT_ID` | Optional Microsoft Clarity project identifier injected into HTML. |
 
 ## Project map
 

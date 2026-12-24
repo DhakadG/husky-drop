@@ -45,8 +45,6 @@
     "OWNER_DISPLAY_NAME": "REPLACE_WITH_OWNER_DISPLAY_NAME",
     // Optional: Cloudflare Web Analytics beacon token (Worker injects it).
     "CF_BEACON_TOKEN": "",
-    // Optional: Microsoft Clarity project id (Worker injects it).
-    "CLARITY_PROJECT_ID": "",
     "SELF_ORIGIN": "https://your-worker-domain",
     "INDEX_CHUNK": "40",
     "CHANGE_WINDOW_SEC": "300",

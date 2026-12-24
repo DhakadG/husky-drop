@@ -103,11 +103,10 @@ wrangler secret put NOTIFY_FROM
 
 Secrets persist across deploys; you only re-run these when rotating a value.
 
-Optional non-secret analytics vars can live in `wrangler.jsonc` under `vars`:
+An optional, non-secret analytics var can live in `wrangler.jsonc` under `vars`:
 
 ```jsonc
-"CF_BEACON_TOKEN": "cloudflare-web-analytics-token",
-"CLARITY_PROJECT_ID": "microsoft-clarity-project-id"
+"CF_BEACON_TOKEN": "cloudflare-web-analytics-token"
 ```
 
 For Google sign-in, add these authorized redirect URIs in Google Cloud, for

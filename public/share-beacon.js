@@ -1,7 +1,4 @@
-import {
-  slug,
-  viewer,
-} from "./share-state.js";
+import { slug } from "./share-state.js";
 
 // Browsing-session analytics: batched, sendBeacon on unload.
 // ---- Browsing-session analytics beacon ----
@@ -17,12 +14,10 @@ export function trackEvent(t, name, data = {}) {
   const mapped = t === "view" ? "media_view_start" : t;
   if (window.shareTrekker) {
     window.shareTrekker.track(mapped, name, data);
-    window.clarity?.("event", mapped);
     return;
   }
   trackQueue.push({ t: mapped, name: String(name || "").slice(0, 160), data });
   if (trackQueue.length >= 20) flushTrack();
-  window.clarity?.("event", t);
 }
 
 function flushTrack(useBeacon = false) {
@@ -47,6 +42,4 @@ export function installTracking() {
     if (document.visibilityState === "hidden") flushTrack(true);
   });
   window.addEventListener("pagehide", () => flushTrack(true));
-  window.clarity?.("identify", viewer?.email || `anon-${trackSessionId}`, trackSessionId, slug, viewer?.name);
-  window.clarity?.("set", "slug", slug);
 }
