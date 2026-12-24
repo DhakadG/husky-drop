@@ -320,6 +320,8 @@ async function uploadFile(item) {
       return;
     }
     if (err.status !== 413 && isTransient(err) && ++item.retries <= MAX_RETRIES) return park(item, err);
+    if (err.chunk && err.status < 500) err.status = 500; // Drive said no to a piece: that is not "the link is closed"
+    const closed = err.status === 403 || err.status === 410;
     if (err.status === 413) {
       st.queuePaused = true;
       $("pause-all").innerHTML = `${uiIcon("play")}Resume`;
@@ -332,7 +334,16 @@ async function uploadFile(item) {
     crumb(`upload failed: ${item.file.name} - ${err?.message || err}`);
     reportError("upload", err, item.file.name);
     window.dropTrekker?.track("upload_error", item.file.name, { size: item.file.size, status: err.status || 0, message: String(err.message || err).slice(0, 120), retries: item.retries || 0, uploadSessionId: sessionId });
+    if (closed) return stopRest(item);
     toast("Couldn't upload a file", `${item.file.name}: ${humanError(err)}`, "err");
+  }
+}
+
+// The link closed: the files that wait would each ask, fail and complain. One notice says it (drop-up-v3.js).
+function stopRest({ stat, errorCode: code, errorDetail }) {
+  for (const it of queue.filter((q) => q.state === "queued")) {
+    Object.assign(it, { stat, errorCode: code, errorDetail });
+    setState(it, "error");
   }
 }
 
@@ -490,7 +501,8 @@ export function cancelItem(item) {
 export function retryAll() {
   let n = 0;
   for (const it of queue) {
-    if (ATTENTION_STATES.has(it.state)) {
+    // Not what the guest canceled or what is in Drive already.
+    if (it.state === "error" || it.state === "warning") {
       retryItem(it);
       n++;
     }

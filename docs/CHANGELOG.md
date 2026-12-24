@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — A drop link that closes while someone sends
+
+- When a link closed or was paused midway, every waiting file asked the server, failed and showed its own message. Now the first refusal stops the rest, one notice says that the link closed, and the receipt says to ask the owner instead of "retry before you close this tab".
+- "Retry failed" also sent files that the guest had cancelled, and files that were already in Drive. It now sends only what failed.
+- A refusal from Google Drive for one piece of a file (403) was shown as "this link is closed". It is now shown as a server problem.
+
 ## 2026-12-24 — An index that ran out of steps says so
 
 An album index stops after 5,000 steps so that it cannot run for ever. Such a job was marked done, with files missing. It is now marked failed, with the reason, and the album still counts as not fully read.

@@ -57,7 +57,8 @@ export function paintReceipt(kind) {
   } else {
     const was = skipped.length ? `${plural(skipped.length, "was", "were")} already in Drive. ` : "";
     const large = big.length ? `${plural(big.length, "was", "were")} too large for this link. ` : "";
-    const again = failed.length ? `${plural(failed.length, "file needs", "files need")} a retry before you close this tab.` : "";
+    const shut = failed.some((it) => /^E_(CLOSED|EXPIRED)$/.test(it.errorCode));
+    const again = shut ? `The link closed before ${plural(failed.length, "file", "files")} could go. Ask ${owner} to open it again, then retry.` : failed.length ? `${plural(failed.length, "file needs", "files need")} a retry before you close this tab.` : "";
     if (kind === "some") {
       title = `${arrived} of ${plural(n, "file", "files")} arrived`;
       sub = `${was}${large}${again}`.trim();
