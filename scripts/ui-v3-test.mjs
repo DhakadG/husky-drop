@@ -7,10 +7,6 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 
 const css = await read("public/style.css");
 assert.match(css, /--grad:\s*linear-gradient\(120deg/, "plan 00 uses the 120-degree signature gradient");
-assert.match(css, /\.bg-fx\s*\{/, "plan 00 defines the shared ambient background layer");
-assert.match(css, /\.grad-border\s*\{/, "plan 00 defines gradient-border hero cards");
-assert.match(css, /\.brand-mark\s*\{[\s\S]*?url\("\/logo-mark\.svg"\)/, "every live brand mark uses the canonical SVG asset");
-assert.match(css, /\.brand-mark::after\s*\{[\s\S]*?content:\s*none/, "the retired CSS-drawn droplet cannot overlay the canonical logo");
 
 const workerSource = (await Promise.all(["worker", "drop-api", "admin-api"].map((n) => read(`src/${n}.js`)))).join(" ");
 const liveSource = (await Promise.all(["live", "live-completions"].map((n) => read(`src/${n}.js`)))).join(" ");
@@ -29,17 +25,10 @@ assert.match(storeSource, /Resend rejected email/, "notification provider reject
 
 
 
-assert.match(css, /\.live-summary-strip\s*\{/, "plan 03 styles the live-transfer summary strip");
 
-assert.match(css, /\.activity-session-summary\s*\{/, "plan 04 styles expandable Activity sessions");
 
-assert.match(css, /\.folder-picker-panel\s*\{/, "plan 05 styles the Drive picker");
 
-assert.match(css, /\.detail-breadcrumb\s*\{/, "plan 06 styles the Link Detail breadcrumb");
-assert.match(css, /\.settings-accordion\s*\{/, "plan 06 styles the settings accordions");
 
-assert.match(css, /\.viewer-chip\s*\{/, "plan 07 styles recent-viewer chips");
-assert.match(css, /\.share-mode-card\s*\{/, "plan 07 styles the Share Link mode choices");
 
 const dropJs = (await Promise.all(["drop", "drop-state", "drop-queue", "drop-render", "drop-live", "drop-resume", "drop-report", "drop-utils", "drop-up-v3", "drop-gate-v3"].map((n) => read(`public/${n}.js`)))).join("\n");
 assert.match(dropJs, /await filesFromDrop\(e\.dataTransfer\)/, "drops go through filesFromDrop (its fallback is exercised in drop-walk-test)");

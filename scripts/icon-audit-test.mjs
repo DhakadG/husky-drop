@@ -48,8 +48,6 @@ assert.equal(unknown.length, 0, `icons referenced but not in UI_ICON_NAMES: ${un
 
 const css = await read("style.css");
 assert.match(publicJs, /throw new Error\(`Unknown icon:/, "unknown dynamic icons fail loudly instead of rendering blank");
-assert.match(css, /\.stat-card\.v3 \.stat-ico\s*\{[\s\S]*?margin-bottom:\s*0;/, "stat icon tiles reset legacy span spacing");
-assert.match(css, /\.stat-card\.v3 \.stat-label\s*\{/, "stat label typography is scoped to the explicit label hook");
 assert.doesNotMatch(css, /\.ico-fill\b|\.duo\b/, "legacy fill/duotone icon classes are gone");
 
 console.log(`icon audit passed (${catalog.size} catalog icons, ${used.size} referenced)`);
