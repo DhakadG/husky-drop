@@ -42,10 +42,7 @@ export async function libraryFile(request, env, ctx, id) {
     const meta = await driveMeta(env, id, FILE_FIELDS);
     if (/^application\/vnd\.google-apps\./.test(meta.mimeType)) return json({ error: "this has no file to download" }, 404);
     const inline = new URL(request.url).searchParams.get("inline") === "1" && inlineAllowed(meta.mimeType);
-    const answer = await streamDriveFile(request, env, ctx, meta, { inline });
-    // Only the owner may see it, so no cache between us may keep it.
-    if (inline) answer.headers.set("cache-control", "private, max-age=86400");
-    return answer;
+    return await streamDriveFile(request, env, ctx, meta, { inline });
   } catch (error) {
     return refusal(error);
   }
