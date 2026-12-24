@@ -95,10 +95,13 @@ const take = () => getShoot(new Request("https://x.test/f", { headers: { range: 
 const part = await take();
 assert.deepEqual([part.status, part.headers.get("content-range"), await part.text(), !!part.headers.get("etag")], [206, "bytes 4-9/10", "456789", true]);
 assert.deepEqual(requests, [["about", null, "clip/0-c"], ["media", "bytes=4-9", "clip/0-c"]], "both requests carry the key of the link");
-for (const [reason, code] of [["downloadQuotaExceeded", "quota"], ["cannotDownloadAbusiveFile", "abuse"], ["backendError", "drive"]]) {
+const codeOf = async (reason) => {
   refuse = reason;
-  assert.equal((await (await take()).json()).code, code);
-}
+  return (await (await take()).json()).code;
+};
+assert.equal(await codeOf("downloadQuotaExceeded"), "quota");
+assert.equal(await codeOf("cannotDownloadAbusiveFile"), "abuse");
+assert.equal(await codeOf("backendError"), "drive");
 
 // ---- Places on the disk ----
 

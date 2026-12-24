@@ -1,7 +1,7 @@
 // The download manager's queue against a disk and a network that misbehave. The disk is a fake with the
 // one trait that matters: what is written to a file counts only once the file is closed.
 import assert from "node:assert/strict";
-import { createQueue } from "../public/library-get-queue-v3.js";
+import { Queue } from "../public/library-get-queue-v3.js";
 
 const events = new EventTarget();
 globalThis.addEventListener ??= events.addEventListener.bind(events);
@@ -88,11 +88,12 @@ function run(files, { drive = disk(), marks = new Map(), plan = [], lanes = 1, .
   Object.assign(net, { plan, asked: [] });
   let end;
   const over = new Promise((done) => (end = done));
-  const queue = createQueue({ dir: drive.root, files, marks, note: async () => {}, stopped: end, stallMs: 60, backoff: () => 1, ...more });
+  const queue = new Queue({ dir: drive.root, files, marks, note: async () => {}, stopped: end, stallMs: 60, backoff: () => 1, ...more });
   queue.lanes = lanes;
   queue.go();
   return { queue, drive, marks, over, files };
 }
+const until = async (what) => what() || (await new Promise((done) => setTimeout(done, 5)), until(what));
 const same = (drive, path, id) => assert.ok(Buffer.from(drive.all.get(path)).equals(net.files.get(id).body), `${path} is ${id}, byte for byte`);
 const quiet = console.warn;
 console.warn = () => {};
@@ -129,9 +130,9 @@ serve("c", 3, 0);
   const no = run([file("a", 3 * MB + 17), file("b", 900_000)], { plan: Array(8).fill(502) });
   await no.over;
   assert.deepEqual(no.files.map((f) => [f.state, f.why]), [["failed", "drive"], ["done", ""]], "one bad file does not stop the others");
-  no.queue.retry([no.files[0]]);
+  no.queue.putBack([no.files[0]]);
   no.queue.go();
-  while (no.files[0].state !== "done") await new Promise((r) => setTimeout(r, 5));
+  await until(() => no.files[0].state === "done");
   same(no.drive, "Card 1/a.mp4", "a");
 }
 
@@ -139,7 +140,7 @@ serve("c", 3, 0);
   let queue;
   const first = run([file("a", 3 * MB + 17)], { plan: [{ cut: 2 * MB }, () => void queue.pause()] });
   queue = first.queue;
-  while (queue.running) await new Promise((r) => setTimeout(r, 5));
+  await until(() => !queue.running);
   await queue.pause();
   assert.equal(first.drive.all.get("Card 1/a.mp4").length, 2 * MB);
   assert.equal(first.files[0].state, "queued");
@@ -174,7 +175,7 @@ serve("c", 3, 0);
   const drive = disk();
   const first = run([file("a", 3 * MB + 17)], { drive, checkpoint: MB, plan: [{ cut: 2.5 * MB }, "hang"], stallMs: 1e6 });
   queue = first.queue;
-  while (net.asked.length < 2) await new Promise((r) => setTimeout(r, 5));
+  await until(() => net.asked.length >= 2);
   assert.equal(drive.all.get("Card 1/a.mp4").length, 2 * MB, "kept at 1 MB and 2 MB");
   const kept = new Map(drive.all);
   await queue.pause();
@@ -189,7 +190,7 @@ serve("c", 3, 0);
 { // A crash while a changed file comes in again: never the old bytes under the new mark, however the change was noticed.
   const crash = async (more, drive, marks) => {
     const r = run([file("a", 3 * MB + 17, more)], { drive, marks, plan: ["hang"], stallMs: 1e6 });
-    while (!r.files[0].got) await new Promise((done) => setTimeout(done, 5));
+    await until(() => r.files[0].got);
     const left = { drive: disk(), marks: structuredClone(marks) }; // what a dead tab leaves behind
     for (const [k, v] of drive.all) left.drive.all.set(k, v);
     await r.queue.pause();
@@ -239,7 +240,7 @@ serve("c", 3, 0);
 { // Skip, first, and the speed limit.
   const files = [file("a", 3 * MB + 17), file("b", 900_000)];
   const one = run(files, { plan: ["hang"], stallMs: 1e6 });
-  one.queue.skip(files[0]);
+  one.queue.leaveOut(files[0]);
   await one.over;
   assert.deepEqual(files.map((f) => f.state), ["skipped", "done"]);
   const start = Date.now();

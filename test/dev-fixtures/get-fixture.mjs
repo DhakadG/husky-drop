@@ -34,6 +34,14 @@ export function bytesOf(id, from, to) {
   return out;
 }
 
+async function send(response, id, at, stop) {
+  if (at >= stop || response.destroyed) return;
+  const to = Math.min(stop, at + 65_536);
+  response.write(bytesOf(id, at, to));
+  await new Promise((done) => setTimeout(done, net.slow || 0));
+  return send(response, id, to, stop);
+}
+
 export async function getBytes(request, response, id) {
   const size = byId(id)?.size;
   if (!size) return response.writeHead(404).end();
@@ -48,11 +56,8 @@ export async function getBytes(request, response, id) {
   if (mode === "401") return response.writeHead(401, { "content-type": "application/json" }).end('{"error":"admin only"}');
   const range = !whole && request.headers.range;
   response.writeHead(range ? 206 : 200, { etag, "content-length": size - from, "content-type": "application/octet-stream", "content-disposition": "attachment", ...(range && { "content-range": `bytes ${from}-${size - 1}/${size}` }) });
-  const stop = mode === "cut" || mode === "hang" ? from + Math.floor((size - from) / 2) : size;
-  for (let at = from; at < stop && !response.destroyed; at += 65_536) {
-    response.write(bytesOf(id, at, Math.min(stop, at + 65_536)));
-    await new Promise((done) => setTimeout(done, net.slow || 0));
-  }
+  const half = mode === "cut" || mode === "hang";
+  await send(response, id, from, half ? from + Math.floor((size - from) / 2) : size);
   if (mode === "cut") return response.destroy();
   if (mode !== "hang") response.end();
 }

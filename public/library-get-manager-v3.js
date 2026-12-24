@@ -2,7 +2,7 @@
 // earlier shoots. The queue itself is library-get-queue-v3.js.
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { diskName, ICON, kindOf } from "./library-get-data-v3.js";
-import { createQueue } from "./library-get-queue-v3.js";
+import { Queue } from "./library-get-queue-v3.js";
 import { dropMarks, dropShoot, keepMark, keepShoot, marksOf, shootKept, shootsKept } from "./library-get-store-v3.js";
 import { confirmDialog, toast } from "./v3-feedback.js";
 
@@ -91,8 +91,8 @@ function rowWords(f) {
 function actions(f) {
   const { queue } = now;
   if (f.state === "failed" || f.state === "skipped") return [iconButton("retry", `Try ${f.name} again`, () => again([f]))];
-  if (f.state === "queued") return [iconButton("arrow-up", `Get ${f.name} next`, () => queue.first(f)), iconButton("close", `Skip ${f.name}`, () => queue.skip(f))];
-  return f.state === "going" ? [iconButton("close", `Skip ${f.name}`, () => queue.skip(f))] : [];
+  if (f.state === "queued") return [iconButton("arrow-up", `Get ${f.name} next`, () => queue.putFirst(f)), iconButton("close", `Skip ${f.name}`, () => queue.leaveOut(f))];
+  return f.state === "going" ? [iconButton("close", `Skip ${f.name}`, () => queue.leaveOut(f))] : [];
 }
 
 const rows = new Map(); // file id to its row, so that a button keeps the focus while the numbers run
@@ -234,7 +234,7 @@ async function goOn() {
   stayAwake(true);
 }
 function again(files) {
-  now.queue.retry(files);
+  now.queue.putBack(files);
   if (!now.queue.running) return goOn();
 }
 function stop(why) {
@@ -254,7 +254,7 @@ async function load(shoot) {
   });
   rows.clear();
   filter = "all";
-  const queue = createQueue({ dir: shoot.dir, files, marks, note: (id, mark) => keepMark(shoot.id, id, mark), changed: paint, stopped: ended });
+  const queue = new Queue({ dir: shoot.dir, files, marks, note: (id, mark) => keepMark(shoot.id, id, mark), changed: paint, stopped: ended });
   Object.assign(queue, { lanes, rate });
   now = { shoot, queue, unlock: null };
   paint(true);
@@ -308,7 +308,7 @@ function shootRow(shoot) {
   const acts = h("div", "g3-job-acts");
   if (!whole) acts.append(button("c-button is-secondary is-s", "play", "Go on", () => resume(shoot.id)));
   const again = Object.assign(h("a", "c-button is-ghost is-s", i3("refresh"), "What’s new"), { href: `#${[shoot.link.id, shoot.link.key].filter(Boolean).join("/")}` });
-  again.addEventListener("click", () => again.hash === location.hash && dispatchEvent(new Event("hashchange"))); // it is open already: read it once more
+  again.addEventListener("click", () => location.href === again.href && dispatchEvent(new Event("hashchange"))); // it is open already: read it once more
   acts.append(again, iconButton("trash", `Forget ${shoot.name}`, () => forget(shoot)));
   el.append(acts);
   return el;
