@@ -2,13 +2,10 @@ import {
   $,
   ATTENTION_CAP,
   ATTENTION_STATES,
-  DONE_TAIL,
   MAX_ACTIVE,
   MAX_RETRIES,
   MEM_WINDOW,
   attention,
-  doneRecent,
-  leaving,
   queue,
   sessionId,
   slug,
@@ -22,7 +19,7 @@ import { crumb, reportError } from "./drop-report.js";
 import { probeOffset, putChunk } from "./drop-put.js";
 import { schedulePaint, humanError, errorCode } from "./drop-render.js";
 import { sendLive, acquireWakeLock, releaseWakeLock } from "./drop-live.js";
-import { V3, toast, sleep } from "./drop-utils.js";
+import { toast, sleep } from "./drop-utils.js";
 import { toast as undoToast } from "./v3-feedback.js";
 
 // Upload engine: queue, concurrency, chunked resumable PUTs, retries,
@@ -37,15 +34,10 @@ export function toggleQueuePause() {
   if (!st.queuePaused) pump();
 }
 
-// The sender field glows until there is a name to send under; the Drive box
-// says which folder the files land in.
+// The sender field glows until there is a name to send under.
 export function syncNameStep() {
   const name = $("who").value.trim();
   $("sender")?.classList.toggle("named", !!name);
-  const own = st.link?.settings?.perUploaderFolders;
-  const folder = $("alias")?.value.trim() || name;
-  const path = $("tray-path");
-  if (path) path.textContent = own && folder ? `your folder: ${folder}` : "the collector's folder";
 }
 
 // Going offline pauses the queue without touching the user's own pause; back
@@ -73,7 +65,6 @@ export function setNetworkPaused(offline) {
 
 export function setState(item, next) {
   if (item.state === next) return;
-  const prev = item.state;
   totals[item.state]--;
   if (item.state === "uploading") removeFrom(uploadingList, item);
   if (ATTENTION_STATES.has(item.state)) removeFrom(attention, item);
@@ -88,20 +79,6 @@ export function setState(item, next) {
     if (attention.length > ATTENTION_CAP) attention.shift();
   } else if (next === "done") {
     item.stat = "";
-    doneRecent.push(item);
-    if (doneRecent.length > DONE_TAIL) doneRecent.shift();
-    leaving.push(item);
-    setTimeout(() => {
-      removeFrom(leaving, item);
-      schedulePaint();
-    }, 1400);
-  }
-  // The court hooks in here to animate; a bug there must never turn a
-  // finished upload into a failed one, so it is fenced off.
-  try {
-    st.onState?.(item, prev, next);
-  } catch (err) {
-    reportError("court", err, item.file.name);
   }
   schedulePaint();
 }
@@ -526,6 +503,5 @@ export function cancelAll() {
   stopped.forEach(cancelItem);
   if (!stopped.length) return;
   const words = `${stopped.length} file${stopped.length === 1 ? "" : "s"} canceled`;
-  if (!V3) return toast("Canceled", words, "warn");
   undoToast(words, { kind: "undo", ms: 8000, onAction: () => stopped.forEach(retryItem) });
 }

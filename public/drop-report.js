@@ -1,5 +1,4 @@
 import { $, slug, st, totals } from "./drop-state.js";
-import { toast } from "./drop-utils.js";
 
 // Client error reporting to the admin. Reports carry a short trail of what
 // the page was doing (breadcrumbs) and a state snapshot so the admin can
@@ -38,14 +37,6 @@ export function reportError(name, err, context = "") {
 
 // What the v3 report dialog sends besides the words of the guest.
 export const reportDetail = () => ({ uploader: $("who")?.value?.trim() || "", where: st.lastClientError || "", url: location.pathname + location.hash, state: snapshot(), crumbs });
-
-export function reportProblem() {
-  sendErrorReport(
-    "manual-report",
-    st.lastClientError || `no captured error - ${totals.done}/${totals.count} done, ${totals.error} errors`
-  );
-  toast("Report sent", "Thanks - the admin can now see what went wrong.", "ok");
-}
 
 export function sendErrorReport(name, message, extra = {}) {
   fetch("/api/client-error", {

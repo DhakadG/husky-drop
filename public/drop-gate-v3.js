@@ -1,7 +1,6 @@
 import { paintAvatar } from "./owner-photo-v3.js";
 import { editProfile, letter, readProfile } from "./v3-profile.js";
 import { $, st } from "./drop-state.js";
-import { V3 } from "./drop-utils.js";
 import { ICON3 } from "./drop-icons-v3.js";
 import { filesFromDrop } from "./drop-walk.js";
 import { reportDetail } from "./drop-report.js";
@@ -23,7 +22,7 @@ const owner = () => st.link?.ownerName || "";
 const i3 = (name) => `<svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#${ICON3[name] || name}"></use></svg>`;
 const plural = (n) => `${n} file${n === 1 ? "" : "s"}`;
 
-if (V3) install();
+install();
 
 const BOARD = "Drop photos and videos here";
 
@@ -82,7 +81,7 @@ function install() {
     retryReceipt();
     schedulePaint();
   });
-  $("receipt-more").addEventListener("click", () => $("add-more").click());
+  $("receipt-more").addEventListener("click", () => pickerGate() && $("picker").click());
   $("receipt-save").addEventListener("click", saveReceipt);
 }
 
