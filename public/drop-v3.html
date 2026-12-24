@@ -26,8 +26,9 @@
      drop.html (drop.js and drop-*.js); <html data-ui="3"> switches the gate,
      the ready screen and the icons over. Every id the engine reads is here
      (scripts/drop-v3-test.mjs checks); the upload-phase block is plain until
-     the uploading screens are reskinned. The court, bench and trekker are not
-     part of the v3 design: drop.js never starts them. -->
+     the uploading screens are reskinned. The court and the bench are not
+     part of the v3 design: drop.js never starts them. The trekker is here: the
+     owner's "Upload sessions" and failed files come from it. -->
 <body class="v3-paper drop3 st3 drop4">
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
 <header class="d3-top st-board">
@@ -200,7 +201,7 @@
 <footer class="d3-foot t-caption">
   <a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button><button class="d3-sound" type="button" data-sound="off"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume-off"/></svg>Sounds</button>
 </footer>
-<script src="/vendor-fp.js"></script><script src="/public.js"></script><script type="module" src="/drop.js"></script>
+<script src="/vendor-fp.js"></script><script src="/public.js"></script><script src="/drop-trekker.js"></script><script type="module" src="/drop.js"></script>
 <script type="module" src="/brand-v3.js"></script>
 </body>
 </html>

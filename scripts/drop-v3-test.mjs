@@ -9,7 +9,7 @@ import { ICON3 } from "../public/drop-icons-v3.js";
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 
 // Modules drop-v3.html loads (drop.js and its import graph minus the court,
-// bench, batch and trekker, which drop.js skips on the v3 page).
+// bench and batch, which drop.js skips on the v3 page).
 const RUNS = ["drop.js", "drop-render.js", "drop-queue.js", "drop-resume.js", "drop-live.js", "drop-report.js", "drop-utils.js", "drop-state.js", "drop-gate-v3.js", "link-theme-v3.js", "state-v3.js", "drop-up-v3.js", "drop-receipt-v3.js", "drop-eta.js", "drop-walk.js"];
 const html = await read("public/drop-v3.html");
 const pageIds = new Set([...html.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]));
@@ -24,7 +24,9 @@ for (const [f, s] of sources) {
 // Without the <b>, a guest who came back to an unfinished upload got a page whose buttons did nothing.
 assert.match(html, /id="resume-banner">(?:(?!<\/div>)[\s\S])*<b>/, "the resume banner needs its <b> for the number of files");
 
-assert.ok(!/drop-(court|bench|batch|trekker)/.test(html), "drop-v3.html must not load the court, bench, batch or trekker");
+assert.ok(!/drop-(court|bench|batch)/.test(html), "drop-v3.html must not load the court, bench or batch");
+assert.match(html, /src="\/drop-trekker\.js"><\/script>[\s\S]*src="\/drop\.js"/, "the owner's upload sessions and failed files come from the trekker");
+assert.doesNotMatch(await read("public/drop-trekker.js"), /"click"|clientX/, "the drop page does not record clicks");
 assert.match(html, /<html lang="en" data-ui="3">/, "drop-v3.html must set data-ui=3 so drop.js takes the v3 paths");
 
 // v3 serves Figtree from /fonts; the page CSP must let it load.

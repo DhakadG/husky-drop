@@ -419,7 +419,7 @@ for (const tracker of ["public/share-trekker.js", "public/drop-trekker.js"]) {
   assert.match(source, /visibilitychange/);
   assert.match(source, /pagehide/);
   assert.match(source, /performance/);
-  assert.match(source, /data-track/);
+  if (tracker.includes("share")) assert.match(source, /data-track/); // the drop page records no clicks
 }
 
 // ---- hover media card: poster, progress bar, zoom, no play glyph ----

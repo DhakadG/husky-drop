@@ -1,5 +1,5 @@
-// Upload-side telemetry: operational milestones, resumability, network state
-// and precise interactions. File contents and form-field values are excluded.
+// Upload-side telemetry: what happened to each file, and the network. The owner's
+// "Upload sessions" and failed files come from it. No clicks, contents or typed values.
 (function () {
   "use strict";
   const slug = location.pathname.split("/").filter(Boolean).pop() || "";
@@ -9,12 +9,6 @@
   const queue = [];
   let timer = 0;
   const connection = () => { const c = navigator.connection || {}; return { effectiveType: c.effectiveType || "", downlink: Number(c.downlink) || 0, rtt: Number(c.rtt) || 0, saveData: !!c.saveData }; };
-  const label = (el) => {
-    const marked = el?.closest?.("[data-track]");
-    if (marked?.dataset.track) return marked.dataset.track.slice(0, 100);
-    const node = el?.closest?.("button,a,[role=button],input") || el;
-    return `${node?.tagName?.toLowerCase() || "node"}:${String(node?.getAttribute?.("aria-label") || node?.getAttribute?.("title") || (node?.tagName === "BUTTON" ? node.textContent : "") || "").trim().replace(/\s+/g, " ").slice(0, 80)}`;
-  };
   const flush = (beacon = false) => {
     clearTimeout(timer); timer = 0;
     if (!queue.length) return;
@@ -27,7 +21,6 @@
     queue.push({ t: String(t).slice(0, 40), name: String(name).slice(0, 160), at: Date.now(), mono: Math.round((performance.now() - zero) * 10) / 10, data });
     if (queue.length >= 30) flush(); else if (!timer) timer = setTimeout(flush, 10000);
   };
-  document.addEventListener("click", (event) => track("click", label(event.target), { x: Math.round(event.clientX), y: Math.round(event.clientY), trusted: event.isTrusted }), true);
   document.addEventListener("visibilitychange", () => track("visibility", document.visibilityState, { elapsedMs: Date.now() - startedAt }));
   window.addEventListener("online", () => track("network_online", "online", connection()));
   window.addEventListener("offline", () => track("network_offline", "offline", connection()));
