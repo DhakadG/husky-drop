@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Choose many photos with Shift or a drag
+
+- In the library, in albums and on the video previews page, Shift and a press choose everything from the last one up to there. A drag with the mouse does the same, and going back gives the others their old state.
+- In the library, Shift or holding a photo with a finger starts choosing by itself. Before, Shift did nothing until "Select" was pressed, and there was no way to drag. The old previews page had both, and the new one had lost them.
+- The mouse drags only while choosing, so a photo can still be dragged out of the page otherwise. An album without downloads stays without choosing.
+- All three use `choose-many-v3.js`. Holding, and scrolling at the edges, come from `share-selection-engine.js`, as in albums before. Fingers in albums work as they did.
+- Tried in Chrome with real mouse and touch input on the sample pages.
+
 ## 2026-12-24 — The drop page finds the upload speed by itself
 
 - `drop-speed.js` measures what really goes up each second and looks for the fewest files at once that fill the connection. More at once stay only when they bring more. Before, the number grew on every steady connection, also when that brought nothing.

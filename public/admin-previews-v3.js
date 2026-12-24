@@ -1,3 +1,4 @@
+import { chooseMany } from "./choose-many-v3.js";
 import { api } from "./admin-api-v3.js";
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { ago } from "./admin-people-data-v3.js";
@@ -231,6 +232,18 @@ export function openPreviews() {
   loadPreviews().catch(() => {});
 }
 
+// Shift, or the mouse over the rows of the open albums.
+const boxOf = (row) => row.querySelector("input");
+chooseMany({
+  area: $("previews-folders"),
+  tile: ".m3-row",
+  keyOf: (row) => boxOf(row)?.dataset.k,
+  has: (row) => picked.has(boxOf(row).dataset.k),
+  set(pairs) {
+    for (const [row, yes] of pairs) picked[yes ? "add" : "delete"](boxOf(row).dataset.k);
+    renderPreviews();
+  },
+});
 $("previews-retry").addEventListener("click", () => loadPreviews());
 $("previews-fresh").addEventListener("click", () => readDrive(true));
 $("previews-all").addEventListener("click", async (event) => {

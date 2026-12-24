@@ -455,6 +455,7 @@ function installV3Tools() {
     sel: sel3,
     selected,
     isSelected,
+    toggle: toggleSelect,
     visible: visibleFiles,
     toast,
     pin: () => pin,
