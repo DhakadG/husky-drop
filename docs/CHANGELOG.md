@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Upload sessions are recorded again
+
+- The new drop page did not load `drop-trekker.js`, which reports retries, errors, lost connections and finished files. Since it became the default on 22 December, "Upload sessions" and "Failed" of a drop stayed empty for new uploads. The uploads themselves were fine.
+- The page loads it again. It no longer records clicks and where they were: nothing the owner sees needs them. A test holds the page to both.
+
 ## 2026-12-24 — A map of the library
 
 - `/library/map` shows where photos were taken, in groups. A group opens closer; when its photos are within about a kilometre they show as photos. Each step is an address, so Back goes out again.
