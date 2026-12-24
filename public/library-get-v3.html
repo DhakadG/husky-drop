@@ -14,6 +14,10 @@
 <link rel="modulepreload" href="/library-get-data-v3.js" />
 <link rel="modulepreload" href="/library-get-tree-v3.js" />
 <link rel="modulepreload" href="/library-get-rclone-v3.js" />
+<link rel="modulepreload" href="/library-get-manager-v3.js" />
+<link rel="modulepreload" href="/library-get-queue-v3.js" />
+<link rel="modulepreload" href="/library-get-disk-v3.js" />
+<link rel="modulepreload" href="/library-get-store-v3.js" />
 <link rel="modulepreload" href="/drop-kinds.js" />
 <link rel="modulepreload" href="/admin-api-v3.js" />
 <link rel="modulepreload" href="/library-saved-v3.js" />
@@ -62,6 +66,25 @@
       <button class="c-button is-primary" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg>Open</button>
       <p class="t-caption g3-say" id="link-say" role="alert"></p>
     </form>
+    <section class="g3-manager" id="manager" aria-labelledby="m-name" hidden>
+      <header class="g3-head"><div><h2 class="t-heading" id="m-name" tabindex="-1"></h2><p class="t-caption" id="m-line" role="status"></p></div>
+        <button class="c-button is-secondary" id="m-pause" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#pause"/></svg>Pause</button>
+        <button class="c-button is-primary" id="m-go" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#play"/></svg>Go on</button>
+        <button class="c-icon-button" id="m-close" type="button" aria-label="Close" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></header>
+      <progress class="g3-meter is-big" id="m-meter" aria-label="The whole shoot"></progress>
+      <div class="g3-tools">
+        <div class="g3-types" id="job-tabs" role="group" aria-label="Show"></div>
+        <button class="c-button is-secondary is-s" id="m-retry" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#retry"/></svg>Try all failed again</button>
+        <label class="g3-pick"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span class="t-caption">At once</span><select id="m-lanes"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
+        <label class="g3-pick"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#gauge"/></svg><span class="t-caption">Speed</span><select id="m-rate"><option value="0">Full</option><option value="50000000">50 MB/s</option><option value="20000000">20 MB/s</option><option value="5000000">5 MB/s</option><option value="1000000">1 MB/s</option></select></label>
+      </div>
+      <ul class="g3-jobs" id="jobs" aria-label="Files"></ul>
+      <p class="t-caption" id="jobs-more"></p>
+    </section>
+    <section class="g3-shoot" id="shoots" aria-labelledby="shoots-title" hidden>
+      <h2 class="t-heading" id="shoots-title">Your shoots</h2>
+      <ul class="g3-jobs" id="shoots-list"></ul>
+    </section>
     <section class="g3-shoot" id="shoot" aria-labelledby="shoot-name" hidden>
       <header class="g3-head"><div><h2 class="t-heading" id="shoot-name"></h2><p class="t-caption" id="walk" role="status"></p></div>
         <button class="c-button is-ghost is-s" id="again" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Read again</button></header>
@@ -72,7 +95,8 @@
   </main>
   <div class="g3-bar" id="bar" role="region" aria-label="Chosen files" hidden>
     <p><span class="t-label" id="chosen"></span><span class="t-caption" id="chosen-more"></span></p>
-    <div class="g3-acts"><button class="c-button is-primary" id="rclone" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Get with rclone</button></div>
+    <label class="g3-again" id="again-box" hidden><input class="g3-check" id="get-again" type="checkbox" /><span class="t-caption">Get those again</span></label>
+    <div class="g3-acts"><button class="c-button is-secondary" id="rclone" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>rclone</button><button class="c-button is-primary" id="download" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button></div>
   </div>
   <nav class="c-library-tab-bar" aria-label="Library">
     <a href="/library/timeline"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
@@ -91,6 +115,15 @@
     <li><span class="t-label">In the folder of that list, run</span><pre class="g3-command" id="command" tabindex="0"></pre><button class="c-button is-primary is-s" id="copy-command" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy command</button></li>
   </ol>
   <p class="t-caption" id="rclone-say" role="status"></p>
+</dialog>
+<dialog class="c-dialog" id="forget-box" aria-labelledby="forget-title" aria-describedby="forget-body">
+  <h2 class="c-dialog__title" id="forget-title"></h2>
+  <p class="c-dialog__body" id="forget-body">The files on your disk stay. This page only forgets which ones you have.</p>
+  <form method="dialog" class="c-dialog__actions"><button class="c-dialog__btn c-button is-ghost" value="">Cancel</button><button class="c-dialog__btn c-button is-primary" value="ok">Forget</button></form>
+</dialog>
+<dialog class="c-dialog b3-sheet" id="other-box" aria-labelledby="other-title">
+  <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="other-title">This browser can’t save a whole folder</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
+  <p class="t-body-small">Downloads with pause and folders work in Chrome and Edge. Here you can use rclone, or open the folders below and download files one by one.</p>
 </dialog>
 <script type="module" src="/library-get-v3.js"></script>
 <script type="module" src="/brand-v3.js"></script>

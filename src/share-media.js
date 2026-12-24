@@ -328,16 +328,22 @@ function edgeEntry(meta, inline, { bytes, range, headers }) {
   return new Request(`https://media.internal.share/f-v3/${meta.id}/${revision}`);
 }
 
+// Two refusals last longer than a retry: too many people took the file today, or Google calls it harmful.
+async function whyNot(r) {
+  const text = r.ok ? "" : await r.text().catch(() => "");
+  return /downloadQuotaExceeded/.test(text) ? "quota" : /cannotDownloadAbusiveFile/.test(text) ? "abuse" : "drive";
+}
+
 // Drive's answer, or the error to send in its place.
-async function openMedia(request, env, meta, { range, headers, badRange }) {
-  const driveHeaders = new Headers({ authorization: `Bearer ${await accessToken(env)}` });
+async function openMedia(request, env, meta, { range, headers, badRange }, more) {
+  const driveHeaders = new Headers({ authorization: `Bearer ${await accessToken(env)}`, ...more });
   if (range) driveHeaders.set("range", `bytes=${range.start}-${range.end}`);
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?alt=media&supportsAllDrives=true`, {
     headers: driveHeaders,
     signal: request.signal,
   });
   if (r.status === 416) return { error: badRange() };
-  if (r.status !== (range ? 206 : 200) || !r.body) return { error: json({ error: "Drive download failed" }, 502) };
+  if (r.status !== (range ? 206 : 200) || !r.body) return { error: json({ error: "Drive download failed", code: await whyNot(r) }, 502) };
   if (range && r.headers.get("content-range") !== headers.get("content-range")) {
     r.body.cancel().catch(() => {});
     return { error: json({ error: "Drive returned an invalid media range" }, 502) };
@@ -356,7 +362,7 @@ function fillEdge(ctx, key, body, headers) {
 
 // A Drive file with Range, validators and the edge cache. The caller has
 // checked who asks, and that `inline` is only set for safe types.
-export async function streamDriveFile(request, env, ctx, meta, { inline, onSend }) {
+export async function streamDriveFile(request, env, ctx, meta, { inline, onSend, driveHeaders }) {
   const media = await describeMedia(request, meta, inline);
   const { range, headers } = media;
   if (range === false) return media.badRange();
@@ -373,7 +379,7 @@ export async function streamDriveFile(request, env, ctx, meta, { inline, onSend 
   const key = edgeEntry(meta, inline, media);
   const hit = key ? await caches.default.match(key) : null;
   if (hit?.body) return new Response(hit.body, { status: 200, headers });
-  const { body, error } = await openMedia(request, env, meta, media);
+  const { body, error } = await openMedia(request, env, meta, media, driveHeaders);
   if (error) return error;
 
   // Count the transfer once: skip stat bumps for mid-file seeks so scrubbing

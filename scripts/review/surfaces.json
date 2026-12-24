@@ -94,6 +94,7 @@
     "what": "/library/get: the owner pastes a shared Drive link, picks folders and file types, and takes them.",
     "files": [
       "public/library-get-v3.js", "public/library-get-data-v3.js", "public/library-get-tree-v3.js", "public/library-get-rclone-v3.js",
+      "public/library-get-manager-v3.js", "public/library-get-queue-v3.js", "public/library-get-disk-v3.js", "public/library-get-store-v3.js",
       "public/library-get-v3.css",
       "src/library-get.js"
     ],
@@ -102,7 +103,8 @@
     ],
     "api": [
       "/api/library/get/open",
-      "/api/library/get/list"
+      "/api/library/get/list",
+      "/api/library/get/file/"
     ]
   },
   "library-v3": {

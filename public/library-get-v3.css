@@ -34,6 +34,37 @@ label.g3-row { cursor: pointer; }
 .is-out .g3-name { color: var(--color-text-2); text-decoration: line-through; }
 .g3-more { padding: var(--space-8) var(--space-12); }
 
+.g3-file { display: flex; }
+.g3-file > .g3-row { flex: 1; min-width: 0; }
+
+.g3-manager { display: grid; gap: var(--space-12); max-width: 1100px; padding: var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.g3-manager p { margin: 0; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.g3-manager h2:focus { outline: none; }
+.g3-manager .g3-head { flex-wrap: wrap; }
+.g3-manager .g3-head > div { flex-basis: 240px; }
+.g3-manager p.is-bad { color: var(--color-err); }
+.g3-meter { appearance: none; display: block; width: 100%; height: 4px; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-border); }
+.g3-meter::-webkit-progress-bar { background: var(--color-border); }
+.g3-meter::-webkit-progress-value { background: var(--color-accent); }
+.g3-meter::-moz-progress-bar { background: var(--color-accent); }
+.g3-meter.is-big { height: 8px; }
+.g3-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.g3-tools .g3-types { flex: 1 1 320px; }
+.g3-pick { display: flex; align-items: center; gap: var(--space-4); min-height: 44px; }
+.g3-pick .ico3 { width: 16px; height: 16px; }
+.g3-pick select { height: 32px; padding: 0 var(--space-8); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.g3-jobs { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.g3-jobs:empty { display: none; }
+.g3-job { display: flex; align-items: center; gap: var(--space-12); min-height: 56px; padding: var(--space-4) var(--space-12); }
+.g3-job + .g3-job { border-top: 1px solid var(--color-border); }
+.g3-job > .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.g3-job[data-state="done"] > .ico3 { color: var(--color-ok); }
+.g3-job[data-state="failed"] > .ico3, .g3-job[data-state="failed"] .t-caption { color: var(--color-err); }
+.g3-job-text { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
+.g3-job-text .t-caption { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.g3-job-acts { flex: none; display: flex; align-items: center; gap: var(--space-4); }
+.g3-again { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; cursor: pointer; }
+
 .g3-bar { position: fixed; bottom: var(--space-24); left: calc(50% + 120px); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: var(--space-24); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .16); }
 .g3-bar p { display: grid; margin: 0; min-width: 150px; font-variant-numeric: tabular-nums; }
 .g3-bar .t-caption { color: var(--color-text-2); }
@@ -50,6 +81,8 @@ label.g3-row { cursor: pointer; }
 .g3-command { margin: var(--space-8) 0 0; padding: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); font: 13px/20px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 
 @media (max-width: 767px) {
+  .g3-job:has(.c-button) { flex-wrap: wrap; }
+  .g3-job:has(.c-button) .g3-job-acts { flex-basis: 100%; }
   .g3-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
   .g3-kids { padding-left: var(--space-12); }
   .g3-row { flex-wrap: wrap; row-gap: 0; padding-block: var(--space-4); }

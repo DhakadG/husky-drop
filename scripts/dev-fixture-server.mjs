@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serveAdminFixture } from "../test/dev-fixtures/admin-fixture.mjs";
+import { getBytes } from "../test/dev-fixtures/get-fixture.mjs";
 import { libraryFixture } from "../test/dev-fixtures/library-fixture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1068,6 +1069,7 @@ async function serveRequest(request, response, publicRoot, mediaRoot, fixtureDat
     const name = !decodedPath.includes("/v") ? "landscape-image" : n % 4 === 1 ? "unsupported-mov" : "h264-video";
     return serveMediaRequest(request, response, mediaRoot, MEDIA_PATH_PREFIX + name, logger);
   }
+  if (decodedPath.startsWith("/api/library/get/file/")) return getBytes(request, response, decodedPath.slice(22));
   if (decodedPath.startsWith("/api/library/")) {
     const { status = 200, wait = 0, ...body } = await libraryFixture(new URL(request.url, `http://${HOST}`), request, request.method === "POST" ? JSON.parse((await Array.fromAsync(request)).join("") || "{}") : null);
     setTimeout(() => sendJson(response, status, body), wait);

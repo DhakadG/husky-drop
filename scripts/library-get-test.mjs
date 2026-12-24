@@ -1,6 +1,6 @@
 // Fetch a shoot: links, the tree, the filters, the names on disk and the rclone list.
 import assert from "node:assert/strict";
-import { addItems, diskName, diskNames, filesOf, goodRemote, kindOf, newFolder, parseLink, picked, rcloneCommand, rcloneList, startsOff, tally, tick } from "../public/library-get-data-v3.js";
+import { addItems, diskName, diskNames, filesOf, goodRemote, isHere, kindOf, newFolder, parseLink, picked, plan, rcloneCommand, rcloneList, startsOff, tally, tick } from "../public/library-get-data-v3.js";
 import { getShoot } from "../src/library-get.js";
 
 const ID = "1AbCdEfGhIjKlMnOp-_x";
@@ -64,7 +64,7 @@ globalThis.fetch = async (url, init = {}) => {
   return found ? Response.json(found) : new Response("{}", { status: 404 });
 };
 const env = { GOOGLE_CLIENT_ID: "get-test", KV: { get: async () => null, put: async () => {} } };
-const ask = async (what, params) => { const r = await getShoot(env, what, new URLSearchParams(params)); return { status: r.status, ...(await r.json()) }; };
+const ask = async (what, params) => { const r = await getShoot(null, env, null, [what], new URLSearchParams(params)); return { status: r.status, ...(await r.json()) }; };
 assert.deepEqual((await ask("open", { id: "link", key: "0-k" })).item, { id: "link", name: "Shoot", folder: true, key: "0-k" });
 assert.deepEqual(asked[0], ["link", "link/0-k"], "Drive gets the key of the link");
 assert.equal((await ask("open", { id: "nowhere" })).code, "access", "a folder we cannot see is not an empty one");
@@ -74,5 +74,38 @@ const page = await ask("list", { id: "link", key: "0-k" });
 assert.equal(page.next, "n");
 assert.deepEqual(page.items.map((f) => [f.id, f.name, f.size, f.no, f.still]), [["target", "to.mp4", 7, undefined, true], ["s2", "dead", 0, "gone", undefined], ["d", "Plan", 0, "google", undefined], ["x", "C1M01.XML", 3, "owner", undefined]]);
 assert.ok(asked.some(([id, key]) => id === "target" && key === "target/0-t"));
+
+// ---- The bytes ----
+
+const requests = [];
+let refuse = "";
+globalThis.fetch = async (url, init = {}) => {
+  const { searchParams, hostname } = new URL(url);
+  if (hostname === "oauth2.googleapis.com") return Response.json({ access_token: "t", expires_in: 3600 });
+  const headers = new Headers(init.headers);
+  requests.push([searchParams.get("alt") || "about", headers.get("range"), headers.get("x-goog-drive-resource-keys")]);
+  if (searchParams.get("alt") !== "media") return Response.json({ id: "clip", name: "C0001.MP4", mimeType: "video/mp4", size: "10", modifiedTime: "2026-11-14T09:00:00Z" });
+  if (refuse) return Response.json({ error: { errors: [{ reason: refuse }] } }, { status: 403 });
+  return new Response("456789", { status: 206, headers: { "content-range": "bytes 4-9/10" } });
+};
+const take = () => getShoot(new Request("https://x.test/f", { headers: { range: "bytes=4-" } }), env, null, ["file", "clip"], new URLSearchParams({ key: "0-c" }));
+const part = await take();
+assert.deepEqual([part.status, part.headers.get("content-range"), await part.text(), !!part.headers.get("etag")], [206, "bytes 4-9/10", "456789", true]);
+assert.deepEqual(requests, [["about", null, "clip/0-c"], ["media", "bytes=4-9", "clip/0-c"]], "both requests carry the key of the link");
+for (const [reason, code] of [["downloadQuotaExceeded", "quota"], ["cannotDownloadAbusiveFile", "abuse"], ["backendError", "drive"]]) {
+  refuse = reason;
+  assert.equal((await (await take()).json()).code, code);
+}
+
+// ---- Places on the disk ----
+
+const top = newFolder({ id: "top", name: "Shoot" });
+addItems(top, [{ id: "d", name: "Card: 1", folder: true }, { id: "one", name: "A.MP4", size: 1, md5: "m" }, { id: "two", name: "a.mp4", size: 1, md5: "m2" }], new Set(["top"]), new Set(["two"]));
+addItems(top.folders[0], [{ id: "x", name: "C1.XML", size: 1, md5: "x" }, { id: "v", name: "C1.MP4", size: 5, md5: "v" }], new Set());
+const spots = plan(top, new Set(["xml"]));
+assert.deepEqual(spots.map((f) => [f.id, f.dirs.length]), [["one", 0], ["v", 1]], "unticked the last time stays unticked");
+assert.doesNotMatch(spots[1].dirs[0], /:/);
+assert.ok(isHere({ id: "v", md5: "v" }, new Map([["v", { done: true, rev: spots[1].rev }]])) && !isHere({ id: "v", md5: "new" }, new Map([["v", { done: true, rev: spots[1].rev }]])));
+
 globalThis.fetch = realFetch;
 console.log("library-get-test: ok");

@@ -1,6 +1,7 @@
 // Fetch a shoot (/library/get): somebody shared a Drive folder by link, and the owner picks what
 // to take from it. The page walks the folders itself, one request each, so nothing is kept here.
 import { driveList, driveMeta, FOLDER, refusal, SHORTCUT, validId } from "./library-drive.js";
+import { libraryFile } from "./library-files.js";
 import { json } from "./util.js";
 
 const FIELDS = "id,name,size,mimeType,modifiedTime,md5Checksum,resourceKey,capabilities(canDownload,canCopy),shortcutDetails(targetId,targetMimeType,targetResourceKey)";
@@ -53,10 +54,12 @@ async function listFolder(env, id, key, cursor) {
   return json({ items: await Promise.all((page.files || []).map((f) => follow(env, f))), next: page.nextPageToken || "" });
 }
 
-export async function getShoot(env, what, params) {
-  const id = params.get("id") || "";
+// GET file/<id>?key= gives the bytes, with Range, so that a download goes on where it stopped.
+export async function getShoot(request, env, ctx, [what, file], params) {
+  const id = file || params.get("id") || "";
   const key = params.get("key") || "";
   if (!validId(id) || !validKey(key)) return json({ error: "this is not a Google Drive link", code: "link" }, 400);
+  if (what === "file") return libraryFile(request, env, ctx, id, keyOf(id, key));
   try {
     if (what === "open") return await openLink(env, id, key);
     if (what === "list") return await listFolder(env, id, key, (params.get("cursor") || "").slice(0, 2000));
