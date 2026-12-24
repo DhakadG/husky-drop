@@ -513,9 +513,7 @@ async function openTranscoderLiveSocket(request, env, url) {
   const authHeader = request.headers.get("authorization") || "";
   const tokenValid = (env.ADMIN_TOKEN && qToken && timingSafeEqual(qToken, env.ADMIN_TOKEN)) ||
                      (env.ADMIN_TOKEN && authHeader && timingSafeEqual(authHeader, `Bearer ${env.ADMIN_TOKEN}`));
-  if (!tokenValid && !(await isAdmin(request, env))) {
-    return json({ error: "unauthorized" }, 401);
-  }
+  if (!tokenValid) return json({ error: "unauthorized" }, 401); // runners only: a cookie here would outlive "Sign out everywhere"
   const req = new Request("https://live.internal/ws?role=transcoder", request);
   return liveStub(env).fetch(req);
 }

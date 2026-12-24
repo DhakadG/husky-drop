@@ -139,6 +139,7 @@ async function signOutEverywhere(button) {
   try {
     await api("/api/admin/sign-out-everywhere", "POST");
     forget();
+    saved = null; // the question already said that unsaved changes are lost
     location.reload();
   } catch (error) {
     button.disabled = false;
