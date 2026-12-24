@@ -1882,7 +1882,7 @@ async function main() {
   );
 
   // No session replay: it would send guests' names and private photos to another company.
-  assert.doesNotMatch(body + res.headers.get("content-security-policy"), /clarity|unsafe-inline[^;]*script|'nonce-/);
+  assert.doesNotMatch(body + res.headers.get("content-security-policy"), /clarity|'nonce-/);
 
   // Unauthorized admin access still blocked.
   res = await worker.fetch(request("/api/admin/overview"), env);

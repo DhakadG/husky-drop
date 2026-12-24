@@ -49,9 +49,6 @@
     // Cloudflare Web Analytics beacon token; the Worker injects the snippet
     // into every HTML page when set. Public by design, not a secret.
     "CF_BEACON_TOKEN": "5e7e086782714160804ea9afc63dedc8",
-    // Microsoft Clarity project id; the Worker injects the snippet into
-    // every HTML page when set. Public by design, not a secret.
-    "CLARITY_PROJECT_ID": "xjtpz5cm04",
     // share-index (media-cache spec §4/§8.3): chunked walks re-invoke the
     // Worker at this origin; INDEX_CHUNK = subrequests per chunk (40 fits the
     // Free plan; 200 on the current Paid plan); CHANGE_WINDOW_SEC = how often changes.list
