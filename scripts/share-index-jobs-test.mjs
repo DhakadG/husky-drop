@@ -46,6 +46,17 @@ r2.set(cursorKey, JSON.stringify(budgetGone));
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url) => Response.json(String(url).includes("token") ? { access_token: "x", expires_in: 3600 } : { files: [{ id: "p1", name: "a.jpg", mimeType: "image/jpeg", size: "1" }], nextPageToken: "more" });
 const stopped = await runShareIndexChunk(capped, null, big.id, null, big);
+
+// Drive that does not answer (429, 5xx) for a changed file: the job fails and
+// is tried again. The file was taken for deleted and left the album's index.
+const files = [...r2].find(([k, v]) => JSON.parse(v).files?.some?.((f) => f.id === "p1"));
+assert.ok(files, "the walk above kept the photo");
+kv.set("share:big", JSON.stringify({ slug: "big", folderIds: ["f1"], folderNames: ["One"] }));
+const small = (await planShareIndex(capped, null, { slug: "big", folderIds: ["f1"] }, { full: false, changed: ["p1"] })).job;
+globalThis.fetch = async (url) => (String(url).includes("token") ? Response.json({ access_token: "x", expires_in: 3600 }) : new Response("", { status: 503 }));
+const hiccup = await runShareIndexChunk(capped, null, small.id, null, small);
+assert.equal(hiccup.status, "failed", "the job says so");
+assert.ok(JSON.parse(r2.get(files[0])).files.some((f) => f.id === "p1"), "and the photo stays in the index");
 globalThis.fetch = realFetch;
 assert.equal(stopped.status, "failed", "a job that ran out of steps is not done");
 assert.match(stopped.error, /before the whole album was read/);
