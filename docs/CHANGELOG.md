@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Originals stay out of shared caches
+
+An original that opens in the viewer was sent as `public, max-age=86400`. A cache between Cloudflare and the guest, such as the proxy of a company, was allowed to keep the photo for a day and hand it to somebody else, also after the album closed. Guests now get `private`. The copy in our own edge cache stays `public`, because Cloudflare stores nothing else: it has an internal key, and the Worker looks at the token, the album and the sign-in before it asks for it.
+
 ## 2026-12-24 — What the review found before the merge
 
 CodeRabbit read the changes from "Sign out everywhere" to "Upload sessions are recorded again" as one. Fixed:

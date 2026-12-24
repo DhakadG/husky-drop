@@ -347,7 +347,9 @@ async function openMedia(request, env, meta, { range, headers, badRange }) {
 
 function fillEdge(ctx, key, body, headers) {
   const [clientBody, cacheBody] = body.tee();
-  const write = caches.default.put(key, new Response(cacheBody, { status: 200, headers })).catch((cause) => console.error("edge cache put failed", cause?.message || cause));
+  const kept = new Headers(headers);
+  kept.set("cache-control", "public, max-age=86400"); // Cloudflare stores nothing private; only this Worker can ask for this key
+  const write = caches.default.put(key, new Response(cacheBody, { status: 200, headers: kept })).catch((cause) => console.error("edge cache put failed", cause?.message || cause));
   if (ctx?.waitUntil) ctx.waitUntil(write);
   return clientBody;
 }
@@ -413,7 +415,7 @@ function shareMediaHeaders(meta, inline, etag, lastModified) {
   const headers = new Headers({
     "content-type": meta.mimeType || "application/octet-stream",
     "content-disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(meta.name || "file")}`,
-    "cache-control": inline ? "public, max-age=86400" : "private, no-store",
+    "cache-control": inline ? "private, max-age=86400" : "private, no-store", // only the guest's own browser keeps it
     "x-content-type-options": "nosniff",
     "content-security-policy": "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'",
     "x-robots-tag": "noindex, nofollow, noarchive",
