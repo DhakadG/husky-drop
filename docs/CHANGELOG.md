@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Delete a guest's data
+
+- The page of a person ends with "Delete data". It clears everything kept about them, in every drop and share: activity, sessions, telemetry, log lines, profile and picture, comments, favourites, album mails, and their name in the upload history and the viewer lists.
+- It runs inside the live object and first writes what waits in memory. Otherwise the next flush, seconds later, would bring the name back.
+- What says who somebody is goes last. When a step fails, the owner presses again, and the same person is still found.
+- Files stay in Drive, with the name the guest typed written on them. So a drop that reads its files from Drive again shows that name again. Totals, a block, and a wish for no more album mails stay too. Older backups can still hold the data. The question before the delete says so.
+- A device that two accounts used belongs to the one that signed in there last, and is left alone when the other one is deleted.
+
 ## 2026-12-24 — Close a link now
 
 - The menu of a drop and of an album has "Close now". Guests see the page of a closed link at once, with the way to reach the owner; Pause says the link comes back. Undo brings the old closing date back, or none.

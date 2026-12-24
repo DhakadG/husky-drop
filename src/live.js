@@ -24,6 +24,7 @@ import { IDENTITY_SCHEMA, identityMap, personKey, rememberIdentity, withVisitor 
 import { SESSION_SCHEMA, upgradeBans } from "./identity.js";
 import { SUGGESTION_SCHEMA } from "./stitch.js";
 import { diagnosticsRoute } from "./live-diagnostics.js";
+import { forgetGuest } from "./forget.js";
 import { applyPreviewReports, serialBatches } from "./previews.js";
 import { applySharePreviewPuts } from "./share-previews.js";
 import { applyJobOps } from "./share-index.js";
@@ -179,6 +180,10 @@ export class LiveTracker {
 
     const diag = diagnosticsRoute(this.state, path, url, body, isPost, request.method);
     if (diag) return diag;
+
+    if (isPost && path === "/forget") {
+      return forgetGuest(this, cleanText(body.key || "", 200)).then(reply, (err) => reply({ error: err.message }, 500));
+    }
 
     if (isPost && path === "/ratelimit") {
       const key = cleanText(body.key || "", 120);
@@ -661,9 +666,13 @@ export class LiveTracker {
       endedAt: Date.now(),
     });
     const cutoff = Date.now() - 3600_000;
-    this.recentDone = this.recentDone.filter((s) => s.endedAt >= cutoff).slice(0, 20);
+    this.keepDone(this.recentDone.filter((s) => s.endedAt >= cutoff).slice(0, 20)).catch(() => {});
+  }
+
+  keepDone(list) {
+    this.recentDone = list;
     this.recentDirty = true;
-    this.state.storage.put(RECENT_DONE_KEY, this.recentDone).catch(() => {});
+    return this.state.storage.put(RECENT_DONE_KEY, list);
   }
 
   async alarm() {

@@ -33,6 +33,8 @@
 
 .p3-block { border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-err); }
 .p3-block:hover { background: var(--color-err-bg); }
+.p3-forget { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12) var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--color-border); }
+.p3-forget p { max-width: 60ch; margin: var(--space-4) 0 0; color: var(--color-text-2); }
 .p3-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); color: var(--color-text-2); }
 .p3-sub:empty { display: none; }
 #person-view { position: relative; }
@@ -82,12 +84,12 @@
   #people-tabs .c-tabs__count { display: none; }
   #person-view .a3-head { padding-right: 0; }
   #person-acts { position: static; }
-  #person-acts .c-button { width: 100%; min-height: 48px; }
+  #person-acts .c-button, #person-forget { width: 100%; min-height: 48px; }
   .p3-events { padding: 0; border: 0; background: none; }
   .p3-events li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--color-border); }
   .p3-events .ico3 { grid-row: 1 / 3; width: 40px; height: 40px; padding: 11px; border-radius: var(--radius-control); background: var(--color-surface-2); color: var(--color-text-2); }
   .p3-events .a3-empty { display: block; }
-  .p3-block, .p3-block:hover { border-color: transparent; background: var(--color-err); color: var(--color-surface); }
+  #person-acts .p3-block { border-color: transparent; background: var(--color-err); color: var(--color-surface); }
 }
 
 /* Matches, and joining two profiles by hand */

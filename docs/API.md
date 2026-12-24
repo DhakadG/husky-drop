@@ -606,6 +606,11 @@ pixel work with sharp + libraw + libheif + exiftool.
   can belong to another account. `file` and `sessionclose` events take their
   device and account from the `start` event of the same upload session. In the
   list, `problem` is the newest lockout or error `{t, s, l, at}`.
+- `POST /api/admin/people/forget` `{key}` — deletes what is kept about that
+  person: events, sessions, telemetry, log lines, profile, comments,
+  favourites, album mails, and the names in upload history and viewer lists.
+  Files in Drive, totals, blocks and unsubscribes stay. Returns `{ok, events,
+  comments, favourites}`. After an error the same call goes on where it stopped.
 - `POST /api/admin/people/merge` `{key, email}` — fold a `device:`/`name:`
   profile into a Google account (empty `email` unlinks). Typed names that
   only one signed-in account has ever used are merged automatically.

@@ -205,7 +205,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-353 | Logs: alerts strip (unread errors, area chips, mark all read) | done | `#log-alerts` in `public/admin-log-v3.js`. | P1 |
 | W-356 | Logs: log rows with detail | done | Read errors are dimmed. Times stay exact on purpose: they are grouped by day and compared with what a guest reports. | P2 |
 | W-357 | Logs: selection toolbar (select all, copy, mark read, clear) | done | Select, with Shift for a range. The CSV export stays. | P1 |
-| W-422 | People: delete a guest's data | missing | Was a wish. Searched people files for erase/delete guest data; none. | wish |
+| W-422 | People: delete a guest's data | done | "Delete data" at the end of the page of a person. | wish |
 | AX-1 | Previews: orphaned-previews count | missing | Said under the title. | done |
 | AX-2 | Previews: streaming saved per playthrough | missing | Said under the title. | done |
 

@@ -6,6 +6,7 @@ import { cleanText, deviceIdFrom, json, sha256 } from "./util.js";
 import { getViewer } from "./auth.js";
 import { gatePin, rateLimitRemote } from "./store.js";
 import { loadActiveShare, requireViewer } from "./share.js";
+import { listAll } from "./backup.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { sharedIndex, signFiles } from "./share-search.js";
 import { thumb } from "./share-detail.js";
@@ -122,4 +123,14 @@ export async function dropFavs(env, slug) {
   const { objects, truncated } = await env.MEDIA_BUCKET.list({ prefix: prefix(slug), limit: 1000 });
   if (objects.length) await env.MEDIA_BUCKET.delete(objects.map((o) => o.key));
   if (truncated) await dropFavs(env, slug);
+}
+
+// The lists of one guest in every share: under the account, under a device, and those of a device where the account was signed in.
+export async function dropGuestFavs(env, { email, dids }) {
+  const names = new Set(await Promise.all([...(email ? [`mail:${email}`] : []), ...dids].map(async (id) => `${(await sha256(id)).slice(0, 40)}.json`)));
+  const keys = (await listAll(env.MEDIA_BUCKET, { prefix: "favs/" })).map((o) => o.key);
+  const theirs = await Promise.all(keys.map(async (key) => names.has(key.slice(key.lastIndexOf("/") + 1)) || (!!email && (await readJson(env, key, EMPTY)).value.mail?.toLowerCase() === email)));
+  const gone = keys.filter((_, i) => theirs[i]);
+  await Promise.all(gone.map((key) => env.MEDIA_BUCKET.delete(key)));
+  return gone.length;
 }

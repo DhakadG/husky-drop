@@ -31,6 +31,9 @@ export const allGuests = () => guests;
 
 const days = (before, n) => api(`/api/admin/events?before=${before}&days=${n}`);
 let asking = null;
+// The days on screen are only ever added to, so a deleted person would stay in them.
+export const forgetDays = () => Object.assign(guests, { days: [], oldest: "" });
+
 export function loadGuests(force = false) {
   if (asking && !force) return asking;
   if (!force && guests.people && Date.now() - guests.at < FRESH) return Promise.resolve();

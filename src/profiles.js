@@ -138,3 +138,8 @@ export async function adminProfiles(env) {
   const keys = await allProfiles(env);
   return json({ people: Object.fromEntries(keys.filter((k) => k.metadata?.email).map(({ name, metadata }) => [metadata.email.toLowerCase(), { name: metadata.name, photo: photoOf(name.slice("profile:".length), metadata) }])) });
 }
+
+export async function dropProfile(env, email) {
+  const id = await profileId(env, email);
+  await Promise.all([env.KV.delete(key(id)), env.KV.delete(faceKey(id))]);
+}

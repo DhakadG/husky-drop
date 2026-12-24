@@ -119,3 +119,9 @@ export async function unsubscribe(env, url) {
   else await env.KV.put(`nomail:${id}`, "1");
   return json({ ok: true });
 }
+
+// Everything but "no more of these": who asked for quiet must not hear from us again after the next visit.
+export async function dropFollower(env, email) {
+  const theirs = (await everyKey(env, PREFIX)).filter(({ metadata }) => metadata?.mail?.toLowerCase() === email);
+  await Promise.all(theirs.map(({ name }) => env.KV.delete(name)));
+}
