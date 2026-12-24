@@ -112,6 +112,7 @@ import { adminThumb, shareCover, shareDetail } from "./share-detail.js";
 import { adminProfiles, faceImage, profileApi } from "./profiles.js";
 import { shareFavs, sharePicks } from "./share-favs.js";
 import { adminComments, moderateComment, shareComments } from "./share-comments.js";
+import { adminForget } from "./forget.js";
 import { adminMerge, adminPeople, adminPerson } from "./people.js";
 import { sendDigests, unsubscribe } from "./share-digest.js";
 import { adminBans, adminSessions, bannedRequest, blockedResponse, clientHello } from "./identity.js";
@@ -331,6 +332,7 @@ async function api(request, env, url, ctx) {
     if (/^\/api\/admin\/photos\/dates(\/|$)/.test(p)) return photoDates(request, env, ctx, p.split("/").slice(5));
     if (m === "GET" && p === "/api/admin/people") return adminPeople(env, url);
     if (m === "POST" && p === "/api/admin/people/merge") return adminMerge(request, env);
+    if (m === "POST" && p === "/api/admin/people/forget") return adminForget(request, env);
     if (p === "/api/admin/people/suggestions") return adminSuggestions(request, env, ctx);
     if (m === "GET" && p === "/api/admin/sessions") return adminSessions(env, url);
     if (m === "GET" && p === "/api/admin/profiles") return adminProfiles(env);

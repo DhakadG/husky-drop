@@ -21,7 +21,7 @@ const KV_PREFIXES = ["link:", "share:", "profile:", "nomail:", "stats:", "sstats
 export const R2_PREFIXES = ["library/", "library/photos/", "library/photos/written/", "comments/", "favs/"];
 const LEFT_OUT = new Set(["library/state.json", "library/photos/token.json"]); // made again each night; a key to an account
 
-async function listAll(store, options, before = []) {
+export async function listAll(store, options, before = []) {
   const page = await store.list(options);
   const all = [...before, ...(page.keys || page.objects)];
   const more = page.keys ? !page.list_complete : page.truncated;

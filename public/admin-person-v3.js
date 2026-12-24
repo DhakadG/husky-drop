@@ -7,7 +7,7 @@ import { ago, blockTargets, joined, nameOf, short, stillOpen } from "./admin-peo
 import { $, draw, h, i3 } from "./admin-dom-v3.js";
 import { face } from "./admin-faces-v3.js";
 import { join, split } from "./admin-matches-v3.js";
-import { allGuests, loadGuests, personPath, placeNames } from "./admin-people-v3.js";
+import { allGuests, forgetDays, loadGuests, personPath, placeNames } from "./admin-people-v3.js";
 import { toast } from "./v3-feedback.js";
 
 // One guest (/admin/people/<key>?ui=3).
@@ -76,6 +76,28 @@ async function unblock(p, bans) {
     await loadPerson(true);
   } catch {
     toast(`Couldn’t unblock ${nameOf(p)}. Try again.`, { kind: "error" });
+  }
+}
+
+// What a delete leaves is said before it, because there is no Undo.
+async function forget() {
+  const p = person() || { emails: key.startsWith("email:") ? [key.slice(6)] : [], names: [], places: [] };
+  const target = blockTargets(key, p.emails, data);
+  const kept = matching(target).length ? " They stay blocked, and the block keeps their address and devices." : "";
+  const body = `Everything Arukura knows about them goes, in every drop and share. There is no Undo.${kept} Files they sent stay in your Drive with the name they typed. Older backups in your Drive can still hold the data. If they come back, a new record starts.`;
+  if (!(await ask({ title: `Delete the data of ${nameOf(p)}?`, body, ok: "Delete data" }))) return;
+  const [button, gone] = [$("person-forget"), key];
+  button.disabled = true;
+  try {
+    await api("/api/admin/people/forget", "POST", { key: gone });
+    forgetDays();
+    await loadGuests(true);
+    toast(`The data of ${nameOf(p)} is deleted`);
+    if (key === gone) go("/admin/people");
+  } catch {
+    toast(`Not everything of ${nameOf(p)} is deleted. Press Delete data again.`, { kind: "error" });
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -195,6 +217,7 @@ function paint() {
   $("person-loading").hidden = !!ready || bad;
   $("person-none").hidden = !bad;
   $("person-body").hidden = $("person-acts").hidden = !ready;
+  $("person-end").hidden = trouble || !data; // older visits are gone, but not the name, comments and favourites
   $("person-title").textContent = p ? nameOf(p) : "Person";
   if (p) draw($("person-face"), [key], () => [face(nameOf(p), p.emails[0], "is-40")]);
   $("person-face").hidden = !p;
@@ -214,3 +237,5 @@ function paint() {
   const rows = feed(told(data.events).filter((e) => !/^(link|share)(new|edit|del)$|^(filedel|livedismiss)$/.test(e.t)), { names });
   draw($("person-events"), [rows, Math.floor(Date.now() / 60_000)], () => (rows.length ? rows.map(row) : [h("li", "a3-empty", "Nothing but short visits.")]));
 }
+
+$("person-forget").addEventListener("click", () => void forget());

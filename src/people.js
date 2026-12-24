@@ -64,7 +64,7 @@ export const emailOf = (record, ids) => (record.e || (record.d && ids.get(record
 // "anonymous"/"guest"/blank is not a name - many strangers type it, so it
 // would fold them into one person. Those fall back to the session id.
 const NOBODY = /^(anonymous|anon|guest|unknown|user|test|temp|-+)?$/i;
-const typedName = (record) => {
+export const typedName = (record) => {
   const n = String(record.u || "").trim().toLowerCase();
   return NOBODY.test(n) ? "" : n;
 };

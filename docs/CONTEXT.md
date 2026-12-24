@@ -96,6 +96,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `job-alerts.js` | twice a day: which background jobs failed or stopped coming; one mail for each trouble, one when it is over |
 | `backup.js` | the daily backup of KV and R2 state to `_backup` in the owner's Drive; `scripts/unpack-state.mjs` reads it |
 | `identity.js`, `people.js`, `stitch.js` | device sessions, per-visitor profiles, nightly account stitching |
+| `forget.js` | "Delete data" of one guest, in the live object. A new place that keeps something about a guest must be added here and in `scripts/forget-test.mjs` |
 
 **Share side**
 

@@ -5,6 +5,7 @@ import { cleanText, deviceIdFrom, extractClientInfo, fpFrom, json } from "./util
 import { getViewer } from "./auth.js";
 import { guestProfile, peopleOf } from "./profiles.js";
 import { rateLimitRemote } from "./store.js";
+import { listAll } from "./backup.js";
 import { readJson, updateJson } from "./r2-json.js";
 import { sharedIndex } from "./share-search.js";
 import { guestOf, openedShare, otherLikes } from "./share-favs.js";
@@ -107,3 +108,19 @@ export async function moderateComment(request, env, slug) {
 
 // With the share, or a new one at the same address would start with these comments.
 export const dropComments = async (env, slug) => env.MEDIA_BUCKET.delete(keyOf(slug));
+
+// What one guest wrote, in every share.
+export async function dropGuestComments(env, { email, dids }) {
+  const theirs = ({ who }) => (who.email ? who.email === email : dids.has(who.did));
+  const keys = (await listAll(env.MEDIA_BUCKET, { prefix: "comments/" })).map((o) => o.key);
+  const counts = await Promise.all(keys.map(async (key) => {
+    let gone = 0;
+    const saved = await updateJson(env, key, EMPTY, ({ list }) => {
+      gone = list.filter(theirs).length;
+      return gone ? { list: list.filter((c) => !theirs(c)) } : null;
+    });
+    if (saved === false) throw new Error("a comment was not deleted");
+    return gone;
+  }));
+  return counts.reduce((sum, n) => sum + n, 0);
+}

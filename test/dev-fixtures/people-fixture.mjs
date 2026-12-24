@@ -87,7 +87,8 @@ function setAlias({ key, email }) {
   else joins.delete(key);
   return { ok: true };
 }
-const withJoins = (list) => list.filter((p) => !joins.has(p.key)).map((p) => ({ ...p, aliases: [...joins].filter(([, email]) => p.key === `email:${email}`).map(([key]) => key) }));
+const forgotten = new Set();
+const withJoins = (list) => list.filter((p) => !joins.has(p.key) && !forgotten.has(p.key)).map((p) => ({ ...p, aliases: [...joins].filter(([, email]) => p.key === `email:${email}`).map(([key]) => key) }));
 
 // Returns the body for one of these addresses, or null for any other.
 export function peopleFixture(method, url, fx, body) {
@@ -97,6 +98,7 @@ export function peopleFixture(method, url, fx, body) {
   if (path === "/api/admin/events") return none ? { ...eventDays(url), days: [] } : eventDays(url);
   if (path === "/api/admin/people") return { people: none ? [] : withJoins(people(fx)) };
   if (path === "/api/admin/people/suggestions") return suggestions(method, body, fx);
+  if (path === "/api/admin/people/forget") return forgotten.add(body.key), { ok: true };
   if (path === "/api/admin/people/merge") return setAlias(body);
   if (!path.startsWith("/api/admin/people/")) return null;
   const key = decodeURIComponent(path.slice("/api/admin/people/".length));
