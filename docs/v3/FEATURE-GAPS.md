@@ -145,7 +145,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-237 | Shares card: recent viewers and 'View activity →' | done | "View activity" in the menu of a drop or share opens Activity for that link only. | P2 |
 | W-238 | Shares card: Copy / QR / Share | done | "Send link" in the menu and the QR window, where the device has a share menu. | P2 |
 | W-244 | Shares header: 'Clear orphaned media' | partly | The same as W-348. | done |
-| W-245 | New share link: create form | done | Folders can be pasted and the link is copied. No closing date by default on purpose: a gallery is meant to stay. The QR code is one press away instead of opening by itself. | P2 |
+| W-245 | New share link: create form | done | Folders can be pasted, the link is copied, and the QR code is on the page at once. Closes in 14 days unless another day or no day is chosen. | P2 |
 | W-246 | New share link: pasted folder IDs ignored | done | The picker takes a pasted link or ID, and says so when it is a file, gone, or My Drive itself. | P1 |
 | W-251 | Live: metrics strip | works | Speed of all uploads together and files left, above the rows. | done |
 | W-252 | Live: nav badge | works | The nav shows how many people are sending. | done |
@@ -173,7 +173,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-280 | People: summary strip | works | Under the list. | done |
 | W-284 | People: person card grid | partly | The same line, with a Blocked mark. | done |
 | W-287 | People: person profile view | works | Places, first and last visit under the name. | done |
-| W-290 | People: block / unblock account or device cookie | partly | Blocks every account and device together (CHANGELOG: on purpose); cannot block or unblock one chosen device. | P2 |
+| W-290 | People: block / unblock account or device cookie | done | The dialog lists every account and device, all chosen, and each can be left out. It says that a device alone is easy to get around. | P2 |
 | W-292 | People: profile stat cards | works | Six numbers: files, data, opens, files viewed, downloads, errors. | done |
 | W-293 | People: profile devices list | works | All facts of the old card. Devices that another account uses are counted, not listed. | done |
 | W-294 | People: 'Drop links used' and 'Shares viewed' lists | works | With files, size and last visit. | done |
@@ -186,7 +186,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-324 | Image archive: 'output folder' and 'runner log' links | partly | Both links. | done |
 | W-325 | Image archive: job 'files' list | partly | Failed ones come first; each says its quality and way. | done |
 | W-327 | Video previews: stat cards | partly | Size of the previews. | done |
-| W-328 | Video previews: 'Run now' (videos limit, runners) | partly | Make all now takes all that wait (it stopped at 40), and the server picks the runners. | done |
+| W-328 | Video previews: 'Run now' (videos limit, runners) | done | Make all now takes all that wait. The number of videos and of runners can be typed; empty means the server picks. | done |
 | W-331 | Video previews: run state pill + 'open on GitHub' | partly | Runners, next run and a link to GitHub. | done |
 | W-332 | Video previews: queue line and no-token note | partly | What you asked for, and the token note, stand under the title. | done |
 | W-333 | Video previews: runs table + 'Retry this run's failures' | partly | Try the failed ones again, in each run. | done |

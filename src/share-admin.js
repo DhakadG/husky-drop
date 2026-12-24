@@ -117,6 +117,8 @@ export async function createShare(request, env, ctx) {
   return json({ ok: true, slug: result.share.slug, url: `/s/${result.share.slug}` });
 }
 
+const DAYS_OPEN = 14; // a new share that says nothing about its closing date
+
 // The share itself, shared by the admin form and by drop creation (spec §7:
 // "also create a share for this drop's folder"). Never throws for user
 // input; returns {error, status} instead.
@@ -131,7 +133,7 @@ export async function createShareRecord(env, ctx, request, b) {
   const mode = b.mode === "redirect" ? "redirect" : "gallery";
   const roots = await describeRoots(env, folderIds, mode);
   if (roots.error) return roots;
-  const expiresAt = expiryFrom(b);
+  const expiresAt = expiryFrom("expiresAt" in b || "expiresDays" in b ? b : { expiresDays: DAYS_OPEN }); // null keeps it open
   if (Number.isNaN(expiresAt)) return { error: "the closing date has passed" };
   const share = {
     slug,

@@ -1,7 +1,7 @@
 // The v3 People pages: who did what, what a block covers, and the rows behind it.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { blockTargets, blockedPeople, csv, facts, isBlocked, joinDays, joined, lastThing, nameOf, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
+import { blockTargets, blockedPeople, csv, facts, isBlocked, joinDays, joined, lastThing, nameOf, onlyThese, peopleRows, sureness, tomorrow } from "../public/admin-people-data-v3.js";
 import { choices, device, feed, ownDevices, pick, sorted, totals, visits } from "../public/admin-activity-data-v3.js";
 import { SESSION_SCHEMA, adminBans, banRows, isBanned, setBans, upgradeBans, upsertSession } from "../src/identity.js";
 import { Analytics } from "../src/live-analytics.js";
@@ -91,6 +91,10 @@ const session = (did, fp, email = "") => ({ key: did || fp, did, fp, email, os: 
 const mine = blockTargets("email:r@x.com", ["R@x.com"], { sessions: [session("d1", "f1", "r@x.com"), session("d2", "f2", "r@x.com"), session("d3", "f2", "other@x.com")], events: [{ d: "d1", p: "f1" }] });
 assert.deepEqual(mine.items, [{ kind: "email", value: "r@x.com" }, { kind: "device", value: "d1" }, { kind: "device", value: "d2" }, { kind: "fp", value: "f1" }], "a fingerprint another account has is left out");
 assert.equal(mine.devices.length, 2, "cookie and fingerprint of one device count once");
+const two = { emails: ["r@x.com"], devices: [{ did: "d1", fp: "f1" }, { did: "d2", fp: "f2" }, { did: "d3", fp: "f1" }] };
+assert.deepEqual(onlyThese(two, (x) => x === two.devices[1]), [{ kind: "device", value: "d2" }, { kind: "fp", value: "f2" }], "one device alone");
+assert.deepEqual(onlyThese(two, (x) => x === two.devices[0]), [{ kind: "device", value: "d1" }], "not the fingerprint that a device left out has too");
+assert.equal(onlyThese(two, () => true).length, 6, "or everything");
 const family = blockTargets("email:r@x.com", [], { sessions: [session("d1", "f1", "other@x.com")], events: [{ d: "d1", p: "f1" }] });
 assert.deepEqual([family.items, family.shared], [[{ kind: "email", value: "r@x.com" }], 1], "a device now used by another account is not blocked");
 const twin = blockTargets("device:d1", [], { sessions: [session("d1", "f1"), session("d5", "f1")], events: [{ d: "d1", p: "f1" }] });

@@ -1,6 +1,7 @@
 import { SHARE, copyBox, linkUrl, shareOf } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { showQr } from "./admin-qr-v3.js";
+import { drawQr } from "./qr-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { dropForm } from "./admin-form-v3.js";
 import { shareForm } from "./admin-share-form-v3.js";
@@ -18,9 +19,9 @@ let opening = 0;
 
 function made(answer, v, of) {
   const label = v.label.trim();
-  const qr = h("button", "c-button is-secondary", i3("qr"), "Show QR code");
-  qr.type = "button";
   const { kind } = of;
+  const qr = h("button", "c-button is-secondary", i3("qr"), kind === SHARE ? "Print or save" : "Show QR code");
+  qr.type = "button";
   qr.addEventListener("click", () => showQr({ slug: answer.slug, label, hasPin: !!v.pin, pin: v.pin, requireAuth: v.access === "google", expiresAt: v.closes ? new Date(`${v.closes}T23:59:59`).getTime() : 0 }, kind));
   const open = h("a", "c-button is-primary", i3("external"), of.open);
   open.href = `${of.list}/${encodeURIComponent(answer.slug)}?ui=3`;
@@ -34,7 +35,7 @@ function made(answer, v, of) {
   if (answer.share) extra.push(h("div", "a3-made-share", h("p", "t-label", "Gallery link for the same folder"), copyBox(linkUrl(answer.share.slug, SHARE))));
   if (answer.shareError) extra.push(h("div", "c-notice is-warn", i3("alert", "c-notice__icon"), h("span", "c-notice__text", `The drop works, but the gallery link was not made: ${answer.shareError}`)));
   $("made").replaceChildren(h("span", "a3-first-icon is-ok", i3("check")), h("h2", "t-heading", `${label} is ready`),
-    h("p", "t-body-small", of.say(v)), copyBox(linkUrl(answer.slug, kind)), h("div", "a3-made-acts", ...[qr, share, open, another].filter(Boolean)), ...extra);
+    h("p", "t-body-small", of.say(v)), copyBox(linkUrl(answer.slug, kind)), ...(kind === SHARE ? [h("div", "a3-made-qr", drawQr(linkUrl(answer.slug, kind), label).svg)] : []), h("div", "a3-made-acts", ...[qr, share, open, another].filter(Boolean)), ...extra);
 }
 
 function step(done) {

@@ -60,6 +60,8 @@ down = false;
 // ---- The mark comes from Drive, never from the request ----
 const made = await createShareRecord(env, ctx, request({}), { label: "Best", slug: "best", folderIds: [ALBUM, PLAIN], albumIds: [PLAIN], requireAuth: false });
 assert.deepEqual(made.share.albumIds, [ALBUM]);
+assert.equal(Math.round((made.share.expiresAt - Date.now()) / 86400_000), 14, "a share that says nothing closes in 14 days");
+assert.equal((await createShareRecord(env, ctx, request({}), { label: "Open", folderIds: [PLAIN], expiresAt: null })).share.expiresAt, null, "and stays open when that was chosen");
 assert.match((await createShareRecord(env, ctx, request({}), { label: "x", folderIds: [ALBUM], mode: "redirect" })).error, /gallery/);
 assert.equal((await patchShare(request({ mode: "redirect" }), env, "best")).status, 400);
 await createShareRecord(env, ctx, request({}), { label: "Plain", slug: "plain", folderIds: [PLAIN], requireAuth: false });
@@ -107,7 +109,8 @@ assert.equal((await post("album/add", { folder: ALBUM, files: [{ id: "../x" }] }
 // ---- The page ----
 assert.match(newPin(), /^\d{6}$/);
 assert.equal(newPin(() => [7]), "000007");
-const share = (access) => albumShare({ name: "n", folder: "f", access, pin: "123456", hide: true });
-assert.deepEqual(share("pin"), { label: "n", folders: ["f"], mode: "gallery", requireAuth: false, showLocation: false, pin: "123456" });
+const share = (access) => albumShare({ name: "n", folder: "f", access, pin: "123456", hide: true, closes: false });
+assert.equal(albumShare({ name: "n", folder: "f", access: "anyone", closes: true }, 0).expiresAt, 14 * 86400_000);
+assert.deepEqual(share("pin"), { label: "n", folders: ["f"], mode: "gallery", requireAuth: false, showLocation: false, expiresAt: null, pin: "123456" });
 assert.deepEqual([share("google").requireAuth, share("google").pin, share("anyone").requireAuth, share("anyone").pin], [true, undefined, false, undefined]);
 console.log("share-album-test: ok");

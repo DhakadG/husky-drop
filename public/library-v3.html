@@ -48,6 +48,7 @@
 <link rel="modulepreload" href="/share-selection-engine.js" />
 <link rel="modulepreload" href="/admin-form-data-v3.js" />
 <link rel="modulepreload" href="/library-album-v3.js" />
+<link rel="modulepreload" href="/qr-v3.js" />
 <link rel="modulepreload" href="/library-arrange-v3.js" />
 <link rel="modulepreload" href="/library-favourites-v3.js" />
 <link rel="modulepreload" href="/library-hidden-v3.js" />
@@ -279,6 +280,7 @@
       <label><input type="radio" name="access" value="google" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#user"/></svg>Google sign-in</label>
       <label><input type="radio" name="access" value="anyone" /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#globe"/></svg>Anyone with the link</label>
     </fieldset>
+    <label class="b3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#calendar"/></svg><span>Close it after 14 days</span><span class="c-switch"><input type="checkbox" role="switch" id="album-closes" checked /><span class="c-switch-track"></span></span></label>
     <label class="b3-switch t-body-small"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Hide photo location</span><span class="c-switch"><input type="checkbox" role="switch" id="album-hide" checked /><span class="c-switch-track"></span></span></label>
     <p class="d3-field-err t-caption" id="album-err" role="alert"></p>
     <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-cancel">Cancel</button><button class="c-button is-primary" type="submit" id="album-go"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><span id="album-go-text">Create share link</span></button></div>
@@ -286,6 +288,7 @@
   <div id="album-done" hidden>
     <div class="d3-field"><label class="t-label" for="album-link">Share link</label><div class="d3-input"><input type="text" id="album-link" readonly /></div></div>
     <p class="t-body-small" id="album-note"></p>
+    <div class="b3-qr" id="album-qr"></div>
     <div class="b3-filter-acts"><button class="c-button is-ghost" type="button" id="album-end">Done</button><button class="c-button is-primary" type="button" id="album-copy"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy link</button></div>
   </div>
 </dialog>

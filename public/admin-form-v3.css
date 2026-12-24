@@ -75,6 +75,8 @@
 .a3-made h2, .a3-made p { margin: 0; overflow-wrap: anywhere; }
 .a3-made p { color: var(--color-text-2); }
 .a3-made .is-ok { background: var(--color-ok-bg); color: var(--color-ok); }
+.a3-made-qr svg { display: block; width: 176px; height: 176px; border: 1px solid var(--color-border); border-radius: var(--radius-8); }
+.a3-never { flex: none; padding: var(--space-8); border: 0; background: none; color: var(--color-accent); cursor: pointer; }
 .a3-made-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
 .a3-made-acts a { text-decoration: none; }
 .a3-made .c-copy-link { box-sizing: border-box; text-align: left; }

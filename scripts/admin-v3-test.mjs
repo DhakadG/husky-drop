@@ -108,8 +108,10 @@ assert.deepEqual(as({ drive: true, schedule: "weekly" }), { indexSchedule: "week
 assert.deepEqual(as({ schedule: "" }), { indexSchedule: null }, "back to the schedule of the whole site");
 assert.equal(shareBody({ ...blankShare(), schedule: "daily" }).indexSchedule, "daily", "every day is a choice of its own");
 assert.deepEqual(as({ folders: JSON.stringify([{ id: "f2", name: "Two" }]) }), { folders: ["f2"] });
+assert.equal(blankShare(Date.UTC(2026, 11, 1, 12)).closes, "2026-12-15", "a new share closes in 14 days");
+assert.equal(shareBody({ ...blankShare(), closes: "" }).expiresAt, null, "or never, when the date is taken out");
 assert.deepEqual(Object.keys(shareProblems({ ...blankShare(), access: "pin" })), ["label", "folders", "pin"]);
-const shareNew = shareBody({ ...blankShare(), label: "Trip", folders: JSON.stringify([{ id: "f1", name: "One" }]), access: "anyone" });
+const shareNew = shareBody({ ...blankShare(), closes: "", label: "Trip", folders: JSON.stringify([{ id: "f1", name: "One" }]), access: "anyone" });
 assert.deepEqual([shareNew.requireAuth, shareNew.expiresAt, shareNew.folders, shareNew.mode, shareNew.showLocation, "pin" in shareNew], [false, null, ["f1"], "gallery", false, false], "an open share says so: the server asks for Google by default");
 
 const html = await read("admin-v3.html");

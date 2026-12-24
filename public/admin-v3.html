@@ -360,6 +360,10 @@
             <div class="m3-head"><h2 class="t-heading" id="previews-where">Folders</h2><button type="button" class="c-button is-ghost is-s" id="previews-fresh"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg><span>Read Drive again</span></button></div>
             <div class="m3-tools"><div class="p3-chips" id="previews-chips" role="group" aria-label="Show"><button type="button" class="c-filter-chip" data-chip="all" aria-pressed="true">All</button><button type="button" class="c-filter-chip" data-chip="waiting" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock"/></svg>Waiting</button><button type="button" class="c-filter-chip" data-chip="failed" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#alert"/></svg>Failed</button><button type="button" class="c-filter-chip" data-chip="done" aria-pressed="false"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#check"/></svg>Ready</button></div>
             <div class="c-search-field"><div class="c-search-field__box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><input type="search" class="c-search-field__input" id="previews-q" placeholder="Search folders" aria-label="Search folders" autocomplete="off" /></div></div></div>
+            <form class="m3-numbers" id="previews-numbers">
+              <label class="d3-field"><span class="t-label">Videos in a run</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><input id="previews-most" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="Automatic" /></span></label>
+              <label class="d3-field"><span class="t-label">Runners at once</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><input id="previews-shards" type="number" inputmode="numeric" min="1" max="20" step="1" placeholder="Automatic" /></span></label>
+            </form>
             <ul class="j3-list m3-folders" id="previews-folders"></ul>
             <p class="t-caption" id="previews-notes"></p>
           </section>
@@ -507,8 +511,9 @@
     <h2 class="c-dialog__title t-heading" id="block-title"></h2>
     <p class="c-dialog__body t-body-small" id="block-body"></p>
     <ul class="p3-covers-list t-body-small" id="block-list"></ul>
+    <p class="p3-note t-caption" id="block-note"></p>
     <label class="d3-field"><span class="t-label">Reason (only you see it)</span><span class="d3-input"><input id="block-reason" type="text" maxlength="120" autocomplete="off" /></span></label>
-    <div class="c-dialog__actions"><button type="button" class="c-dialog__btn" id="block-cancel">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary">Block</button></div>
+    <div class="c-dialog__actions"><button type="button" class="c-dialog__btn" id="block-cancel">Cancel</button><button type="submit" value="ok" id="block-go" class="c-dialog__btn is-primary">Block</button></div>
   </form>
 </dialog>
 <dialog class="c-dialog a3-qr" id="qr" aria-labelledby="qr-title">
