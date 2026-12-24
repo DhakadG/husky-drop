@@ -52,5 +52,15 @@ conclusion = "success";
 await watchJobs(env, null, T + 3 * HOUR);
 await watchJobs(env, null, T + 4 * HOUR);
 assert.deepEqual(mails.map((m) => m.subject), ["Needs a look: To Google Photos", "Works again: To Google Photos"]);
+// An album that is closed or gone has no list to wait for.
+const lists = (...slugs) => kv.set("share-index:jobs", JSON.stringify({ jobs: slugs.map((slug) => ({ slug, status: "failed", createdAt: T, finishedAt: T })) }));
+kv.set("share:closed", JSON.stringify({ slug: "closed", expiresAt: 1 }));
+kv.set("share:open", JSON.stringify({ slug: "open", expiresAt: null }));
+lists("closed", "gone");
+await watchJobs(env, null, T + 5 * HOUR);
+assert.deepEqual(open(JSON.parse(kv.get("alerts:jobs"))), []);
+lists("closed", "open");
+await watchJobs(env, null, T + 6 * HOUR);
+assert.deepEqual(open(JSON.parse(kv.get("alerts:jobs"))), ["album-lists"]);
 assert.match(mails[0].html, /because a background job changed its state/);
 console.log("job-alerts-test: ok");

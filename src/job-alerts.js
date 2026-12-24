@@ -8,7 +8,7 @@ import { loadState } from "./library-index.js";
 import { ALERTS_KEY, gh, WORKFLOWS } from "./pipelines.js";
 import { loadJobs } from "./share-index.js";
 import { notifyEmail, sendNotify } from "./store.js";
-import { escapeHtml } from "./util.js";
+import { escapeHtml, shareState } from "./util.js";
 
 const HOUR = 3600_000;
 const LATE = 50 * HOUR; // two nights: GitHub starts schedules hours late, and at times skips one
@@ -84,8 +84,10 @@ async function ownFacts(env, now) {
   const stuck = (job) => now - (job.createdAt || now) > 24 * HOUR;
   const ended = (await loadJobs(env)).filter((job) => job.status !== "running" || stuck(job));
   const newest = new Map(ended.reverse().map((job) => [job.slug, job])); // the list has the newest first, and the last one set stays
-  const bad = [...newest.values()].filter((job) => ["failed", "running"].includes(job.status)).map((job) => job.finishedAt || now);
-  facts.push({ id: "album-lists", last: { ok: !bad.length, at: Math.max(0, ...bad) } });
+  const bad = [...newest.values()].filter((job) => ["failed", "running"].includes(job.status));
+  const shares = await Promise.all(bad.map((job) => env.KV.get(`share:${job.slug}`, "json")));
+  const open = bad.filter((_, i) => shares[i] && shareState(shares[i]) === "active").map((job) => job.finishedAt || now); // nobody waits for the list of a closed album
+  facts.push({ id: "album-lists", last: { ok: !open.length, at: Math.max(0, ...open) } });
   if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return facts;
   const { state } = await loadState(env);
   if (state.live) facts.push({ id: "library", goodAt: state.live.at, late: READ_LATE });
