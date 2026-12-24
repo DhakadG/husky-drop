@@ -125,6 +125,7 @@ import {
 } from "./images-run.js";
 
 import { backupState } from "./backup.js";
+import { watchJobs } from "./job-alerts.js";
 
 export { LiveTracker } from "./live.js";
 
@@ -134,10 +135,10 @@ export default {
   // Nightly cron (wrangler triggers.crons): recurring image-archive rules.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
-    if (event.cron === PHOTOS_CRON) return ctx.waitUntil(backupState(env, ctx)); // apart from the nightly work, which has many reads of its own
+    if (event.cron === PHOTOS_CRON) return ctx.waitUntil(backupState(env, ctx).then(() => watchJobs(env, ctx))); // apart from the nightly work, which has many reads of its own
     ctx.waitUntil(runDueRules(env, ctx));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
-    ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })));
+    ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })).then(() => watchJobs(env, ctx)));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
     ctx.waitUntil(readNightly(env, ctx));
     ctx.waitUntil(sendDigests(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "email", message: `album e-mails crashed: ${e.message}` })));

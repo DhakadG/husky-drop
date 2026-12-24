@@ -20,6 +20,7 @@ export function pipelines(fx) {
     videoPreviews: { indexed: 64, failed: 0, runs: [], queue: null },
     images: { active: null, last: { status: "done", finishedAt: now - 6 * 60 * MIN, fileCount: 2140 } },
     changes: { checkedAt: now - 3 * MIN },
+    alerts: { checkedAt: now - 200 * MIN, open: [{ id: "backup", name: "The daily backup", text: "It has not finished a run for days.", at: now - 200 * MIN }] },
   };
   if (calm || fx === "nogithub") return base;
   base.github.runs = [runner(), runner({ id: 8, kind: "video-previews", status: "queued" })];

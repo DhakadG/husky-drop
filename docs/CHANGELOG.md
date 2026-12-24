@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — A mail when a background job fails
+
+- Before this, a nightly job could fail or stop for weeks, and only the System page knew. Now the Worker looks twice a day at the jobs on GitHub, the backup, the nightly read of the library and the album lists. One mail for each trouble, and one when it is over.
+- The watcher runs in the Worker's own cron. On GitHub it would sleep together with what it watches.
+- An answer that did not come changes nothing. If GitHub answers nothing two times in a row, that is a trouble of its own, since an expired token looks the same.
+- What failed before the watcher existed is not mailed. A mail that Resend refuses goes out the next time.
+
 ## 2026-12-24 — New albums close in 14 days, numbers for a run, and one device blocked
 
 - A new share closes in 14 days, as a drop does. This holds for the form, for an album made in the library, and in the server for a request that says nothing about it. "Keep open" in the form, or the switch in the library, leaves it without a closing date. The owner asked for this; before, a gallery stayed open on purpose. Shares that exist are not changed.

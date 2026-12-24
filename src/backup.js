@@ -93,6 +93,7 @@ export async function backupState(env, ctx) {
   if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return;
   try {
     const { less, entries } = await save(env);
+    await env.KV.put("alerts:backup", String(Date.now())).catch(console.error); // src/job-alerts.js mails when this gets old
     const kept = less.length ? `. Much smaller than before: ${less.join(", ")}. The older file is kept beside it` : "";
     appLog(env, ctx, { level: less.length ? "warn" : "info", area: "drive", message: `backup saved: ${entries} entries${kept}` });
   } catch (error) {
