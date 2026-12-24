@@ -21,6 +21,7 @@ function fileRow(f, page) {
   });
   check.disabled = !!f.no;
   const li = h("li", "g3-file", h("label", "g3-row", check, i3(ICON[kindOf(f)]), h("span", "g3-name", f.name), h("span", "t-caption", f.no ? WHY[f.no] : fmtBytes(f.size))));
+  if (!f.no && !("showDirectoryPicker" in window)) li.append(single(f));
   f.paint = () => {
     const out = page.off.has(extOf(f.name));
     check.checked = f.on && !out;
@@ -29,6 +30,13 @@ function fileRow(f, page) {
   };
   f.paint();
   return li;
+}
+
+// Where the browser cannot save a folder, it can still save a file.
+function single(f) {
+  const a = Object.assign(h("a", "c-icon-button", i3("download")), { href: `/api/library/get/file/${encodeURIComponent(f.id)}${f.key ? `?key=${encodeURIComponent(f.key)}` : ""}`, download: f.name });
+  a.setAttribute("aria-label", `Download ${f.name}`);
+  return a;
 }
 
 function moreFiles(folder, page) {

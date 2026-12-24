@@ -19,7 +19,7 @@ async function driveGet(env, path, params, keys = {}) {
   if (r.ok) return r.json();
   throw driveError(r.status, await r.text());
 }
-export const keyHeader = (keys) => (Object.keys(keys).length ? { "x-goog-drive-resource-keys": Object.entries(keys).map((pair) => pair.join("/")).join(",") } : {});
+export const keyHeader = (keys = {}) => (Object.keys(keys).length ? { "x-goog-drive-resource-keys": Object.entries(keys).map((pair) => pair.join("/")).join(",") } : {});
 const driveError = (status, body) => Object.assign(new Error(`Drive said ${status}: ${body.slice(0, 200)}`), { drive: status, slow: status === 429 || /rateLimitExceeded/i.test(body.slice(0, 600)) });
 export const driveList = (env, params, keys) => driveGet(env, "/files", { includeItemsFromAllDrives: "true", ...params }, keys);
 export const driveMeta = (env, id, fields, keys) => driveGet(env, `/files/${id}`, { fields }, keys);

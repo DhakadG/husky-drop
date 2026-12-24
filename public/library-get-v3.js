@@ -1,9 +1,12 @@
 // Get a shoot (/library/get): reads a shared Drive folder and lets the owner pick from it.
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
-import { addItems, newFolder, parseLink, picked, startsOff, tally } from "./library-get-data-v3.js";
+import { addItems, filesOf, foldersOf, isHere, newFolder, parseLink, picked, plan, startsOff, tally } from "./library-get-data-v3.js";
+import { canSave, getHere, isBusy, startManager } from "./library-get-manager-v3.js";
 import { openRclone } from "./library-get-rclone-v3.js";
+import { marksOf, shootKept } from "./library-get-store-v3.js";
 import { drawTree, drawTypes } from "./library-get-tree-v3.js";
+import { toast } from "./v3-feedback.js";
 
 const LANES = 4;
 const TRIES = 4;
@@ -57,7 +60,7 @@ async function readFolder(folder, of) {
   folder.state = "reading";
   const { items, next } = await askDrive(`/api/library/get/list?${query(folder, folder.cursor ? { cursor: folder.cursor } : {})}`);
   if (of !== shoot) return;
-  queue.push(...addItems(folder, items, of.seen));
+  queue.push(...addItems(folder, items, of.seen, of.out));
   folder.cursor = next;
   if (next) return readFolder(folder, of);
   folder.state = "done";
@@ -121,15 +124,20 @@ function draw() {
   drawTree($("tree"), shoot.root, page);
   $("bar").hidden = !sum.types.length;
   $("chosen").textContent = sum.n ? `${plural(sum.n, "file")} · ${fmtBytes(sum.bytes)}` : "Nothing chosen";
-  $("chosen-more").textContent = busy || queue.length ? "still reading" : "";
-  $("rclone").disabled = !sum.n || !!(busy || queue.length); // a list made now would miss files
+  const reading = !!(busy || queue.length);
+  const here = picked(shoot.root, page.off).filter((f) => isHere(f, shoot.marks)).length;
+  const unread = [...foldersOf(shoot.root)].filter((f) => f.state === "failed").length;
+  $("chosen-more").textContent = reading ? "still reading" : [unread && `${plural(unread, "folder")} could not be read`, here && `${here.toLocaleString()} of them you have`].filter(Boolean).join(" · ");
+  $("again-box").hidden = reading || !here;
+  for (const id of ["rclone", "download"]) $(id).disabled = !sum.n || reading; // a list made now would miss files
 }
 
-function begin(link, item) {
+async function begin(link, item) {
+  const [marks, before] = await Promise.all([marksOf(item.id), shootKept(item.id)]);
   const root = newFolder(item.folder ? item : { id: "", name: item.name });
   queue = item.folder ? [root] : [];
-  shoot = { link, name: item.name, root, seen: new Set([item.id]), single: !item.folder };
-  if (!item.folder) addItems(root, [item], shoot.seen);
+  shoot = { link, name: item.name, root, seen: new Set([item.id]), single: !item.folder, marks, out: new Set(before?.out) };
+  if (!item.folder) addItems(root, [item], shoot.seen, shoot.out);
   page.off.clear();
   known.clear();
   $("shoot").hidden = false;
@@ -150,7 +158,7 @@ async function openShoot(link) {
     const { item } = await askDrive(`/api/library/get/open?${query(link)}`);
     if (mine !== opens) return;
     history.replaceState(null, "", `#${[link.id, link.key].filter(Boolean).join("/")}`); // a reload opens it again
-    begin({ ...link, id: item.id, key: item.key || link.key }, item);
+    await begin({ ...link, id: item.id, key: item.key || link.key }, item);
   } catch (error) {
     if (mine === opens) say.textContent = WORDS[error.code] || "Google Drive didn’t answer. Try again.";
   } finally {
@@ -166,14 +174,34 @@ $("link-form").addEventListener("submit", (event) => {
 });
 $("link").addEventListener("paste", () => setTimeout(() => parseLink($("link").value) && $("link-form").requestSubmit()));
 $("again").addEventListener("click", () => openShoot(shoot.link));
+async function download() {
+  if (!canSave) return $("other-box").showModal();
+  const { link, name, root } = shoot;
+  const out = [...filesOf(root)].filter((f) => !f.on && !f.no).map((f) => f.id);
+  try {
+    await getHere({ id: root.id || root.files[0].id, link, name, single: shoot.single, out, files: plan(root, page.off), again: $("get-again").checked });
+    if (shoot) shoot.marks = await marksOf(root.id || root.files[0].id);
+    paint();
+  } catch (error) {
+    console.warn("The download did not start.", error);
+    toast("The browser can’t save there. Choose another folder.", { kind: "error" });
+  }
+}
+$("download").addEventListener("click", download);
 $("rclone").addEventListener("click", () => openRclone({ ...shoot, files: picked(shoot.root, page.off) }));
 
-whenSignedOut(() => location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.hash })}`));
-const [id, key = ""] = location.hash.slice(1).split("/");
-if (parseLink(id)) {
+addEventListener("hashchange", () => location.hash.length > 1 && openHash());
+
+whenSignedOut(() => !isBusy() && location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.hash })}`));
+function openHash() {
+  const [id, key = ""] = location.hash.slice(1).split("/");
+  if (!parseLink(id)) return false;
   $("link").value = `https://drive.google.com/drive/folders/${id}${key ? `?resourcekey=${key}` : ""}`;
   openShoot({ id, key });
-} else {
+  return true;
+}
+startManager();
+if (!openHash()) {
   $("link").focus();
   api("/api/library/home").catch((error) => console.warn("Google Drive did not answer.", error.message)); // asks for the sign-in now, not after the link
 }

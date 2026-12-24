@@ -1,5 +1,5 @@
 // What the owner does with files in the library: trash, undo, download.
-import { driveMeta, driveTrash, FOLDER, refusal, validId } from "./library-drive.js";
+import { driveMeta, driveTrash, FOLDER, keyHeader, refusal, validId } from "./library-drive.js";
 import { noteGone } from "./library-index.js";
 import { fileInfo, inlineAllowed, streamDriveFile } from "./share-media.js";
 import { zipResponse } from "./share-zip.js";
@@ -36,13 +36,13 @@ export async function trashFiles(request, env, trashed) {
   return json({ done, failed: results.filter((r) => r.why) });
 }
 
-export async function libraryFile(request, env, ctx, id) {
+export async function libraryFile(request, env, ctx, id, keys) {
   if (!validId(id || "")) return json({ error: "not found" }, 404);
   try {
-    const meta = await driveMeta(env, id, FILE_FIELDS);
-    if (/^application\/vnd\.google-apps\./.test(meta.mimeType)) return json({ error: "this has no file to download" }, 404);
+    const meta = await driveMeta(env, id, FILE_FIELDS, keys);
+    if (/^application\/vnd\.google-apps\./.test(meta.mimeType)) return json({ error: "this has no file to download", code: "google" }, 404);
     const inline = new URL(request.url).searchParams.get("inline") === "1" && inlineAllowed(meta.mimeType);
-    return await streamDriveFile(request, env, ctx, meta, { inline });
+    return await streamDriveFile(request, env, ctx, meta, { inline, driveHeaders: keyHeader(keys) });
   } catch (error) {
     return refusal(error);
   }

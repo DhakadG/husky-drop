@@ -357,6 +357,8 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
 - `GET /api/library/get/list?id=&key=&cursor=` returns `{items, next}`, up to 1,000 of one folder, all file kinds. A folder is
   `{id, name, folder: true, key?}`, a file `{id, name, size, mime, at, md5, key?, no?, still?}`. Names are Drive's own, not cleaned. `no` says why there
   is nothing to download (`google`, `owner`, `gone`), `still` that the owner forbids copies. Shortcuts are followed.
+- `GET /api/library/get/file/ID?key=` streams the bytes of a file behind a shared link, with `Range`, `ETag` and `If-Range` like
+  `/api/library/file/ID`. An error carries `code`: `access`, `google`, `quota` (downloaded too often today), `abuse`, or `drive` (try again).
 - `POST /api/library/upload` `{folder, name, size, mime, made, pageOrigin}` returns `{sessionUri}`, the address
   the browser sends the bytes to. Only `image/*` and `video/*` (415). `made` is the date of the file in ms and
   becomes `modifiedTime`. 507 with `code: "full"` when Drive has no room. Bytes never pass through the Worker.

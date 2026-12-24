@@ -38,11 +38,11 @@ export function kindOf(f) {
 export const newFolder = (item, up) => ({ ...item, path: up ? [...up.path, item.name] : [], up: up || null, folders: [], files: [], want: up ? up.want : true, state: "waiting" });
 
 // Puts one page of a folder into the tree. Returns the folders to read next. Shortcuts can point
-// back up the tree, so a folder is read once.
-export function addItems(folder, items, seen) {
+// back up the tree, so a folder is read once. `out` holds the files unticked the last time.
+export function addItems(folder, items, seen, out = new Set()) {
   const next = [];
   for (const item of items) {
-    if (!item.folder) folder.files.push({ ...item, on: folder.want && !item.no, path: folder.path });
+    if (!item.folder) folder.files.push({ ...item, on: folder.want && !item.no && !out.has(item.id), path: folder.path });
     else if (!seen.has(item.id)) {
       seen.add(item.id);
       next.push(newFolder(item, folder));
@@ -120,6 +120,20 @@ export function diskNames(items) {
   }
   return names;
 }
+
+// What the download manager needs to know: a place on the disk for each file. Names are settled over
+// the whole folder and not only the chosen files, so that they stay the same on each visit.
+export function plan(root, off) {
+  const files = [];
+  const walk = (folder, dirs) => {
+    const names = diskNames([...folder.folders, ...folder.files]);
+    for (const f of folder.files) if (isPicked(f, off)) files.push({ id: f.id, key: f.key || "", name: names.get(f.id), dirs, size: f.size, rev: f.md5 || `${f.at}-${f.size}` });
+    for (const child of folder.folders) walk(child, [...dirs, names.get(child.id)]);
+  };
+  walk(root, []);
+  return files;
+}
+export const isHere = (f, marks) => !!marks.get(f.id)?.done && marks.get(f.id).rev === (f.md5 || `${f.at}-${f.size}`);
 
 // ---- rclone ----
 

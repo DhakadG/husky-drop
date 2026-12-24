@@ -163,6 +163,6 @@ export function libraryApi(request, env, ctx, url) {
   if (p === "card") return libraryCard(env, url);
   if (p === "home") return libraryHome(env);
   if (p === "index") return indexStatus(env);
-  if (p.startsWith("get/")) return getShoot(env, p.slice(4), url.searchParams);
+  if (p.startsWith("get/")) return getShoot(request, env, ctx, p.slice(4).split("/"), url.searchParams);
   return libraryItem(request, env, ctx, p.split("/"));
 }
