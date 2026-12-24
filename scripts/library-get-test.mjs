@@ -1,6 +1,6 @@
 // Fetch a shoot: links, the tree, the filters, the names on disk and the rclone list.
 import assert from "node:assert/strict";
-import { addItems, diskName, diskNames, filesOf, goodRemote, isHere, kindOf, newFolder, parseLink, picked, plan, rcloneCommand, rcloneList, startsOff, tally, tick } from "../public/library-get-data-v3.js";
+import { addItems, diskName, diskNames, filesOf, goodRemote, isHere, kindOf, listName, newFolder, parseLink, picked, plan, rcloneCommand, rcloneFile, rcloneList, startsOff, tally, tick } from "../public/library-get-data-v3.js";
 import { getShoot } from "../src/library-get.js";
 
 const ID = "1AbCdEfGhIjKlMnOp-_x";
@@ -39,8 +39,11 @@ assert.equal(names.get("id-zzzzzz2"), "A (zzzzz2).mp4".replace("zzzzz2", "id-zzz
 
 const list = rcloneList([{ path: ["Card 1"], name: "a;b #1.mp4" }, { path: ["Card 1"], name: "a;b #1.mp4" }, { path: [], name: "c.mp4" }]);
 assert.deepEqual(list, { text: "Card 1/a;b #1.mp4\nc.mp4\n", lost: 1 });
+assert.equal(rcloneList([{ path: ["A/B"], name: "c\n1.mp4" }]).text, "A／B/c␊1.mp4\n", "a slash in a name is no folder");
+assert.equal(listName("Shoot $100"), "Shoot _100", "the saved list and the command have one name");
+assert.equal(rcloneFile({ link: { id: ID }, name: "x.mp4", remote: "gdrive", to: "D:\\Shoots\\" }), `rclone backend copyid "gdrive:" ${ID} "D:/Shoots/" --progress`);
 const command = rcloneCommand({ link: { id: ID, key: "0-k" }, name: 'My "shoot" $(x)', remote: "gdrive", to: "", list: "l.txt" });
-assert.ok(command.startsWith(`rclone copy "gdrive,root_folder_id=${ID},resource_key=0-k:" "My _shoot_ (x)" --files-from-raw "l.txt"`), command);
+assert.ok(command.startsWith(`rclone copy "gdrive,root_folder_id=${ID},resource_key=0-k:" "My _shoot_ _(x)" --files-from-raw "l.txt"`), command);
 assert.ok(goodRemote("gdrive") && !goodRemote("a:b") && !goodRemote("--x"));
 
 // ---- The Worker ----
