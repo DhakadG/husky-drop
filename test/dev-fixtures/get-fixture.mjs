@@ -62,7 +62,31 @@ export async function getBytes(request, response, id) {
   if (mode !== "hang") response.end();
 }
 
+// Copies to Drive: what is where, by the ID of the original. slowcopy=<n> refuses that many, full=1 all.
+const copies = new Map();
+const refuse = { slow: 0, full: false };
+export function postFixture(what, body) {
+  const into = copies.get(body.in) || copies.set(body.in, new Map()).get(body.in);
+  if (what === "folder") {
+    if (!into.has(body.src)) into.set(body.src, `copy-${body.src}`);
+    return { id: into.get(body.src) };
+  }
+  const there = body.files.filter((f) => into.get(f.id) === f.rev).map((f) => f.id);
+  const failed = [];
+  for (const f of body.files.filter((one) => !there.includes(one.id))) {
+    if (f.name === "DJI_003.MP4") failed.push({ id: f.id, why: "owner" });
+    else if (refuse.full) failed.push({ id: f.id, why: "full" });
+    else if (refuse.slow-- > 0) failed.push({ id: f.id, why: "slow" });
+    else into.set(f.id, f.rev);
+  }
+  return { wait: 60, done: body.files.filter((f) => !there.includes(f.id) && into.has(f.id)).map((f) => f.id), there, failed };
+}
+
 export function getFixture(what, params) {
+  if (what === "copies") {
+    if (params.has("slow")) Object.assign(refuse, { slow: Number(params.get("slow")), full: params.has("full") });
+    return { copies: [...copies].map(([id, m]) => [id, [...m.keys()]]) };
+  }
   if (what === "net") return Object.assign(net, { mode: params.get("mode") || "ok", left: Number(params.get("n")) || 0, slow: Number(params.get("slow")) || 0, salt: Number(params.get("salt")) || 0, log: params.has("keep") ? net.log : [] }) && {};
   if (what === "log") return { log: net.log };
   const id = params.get("id");

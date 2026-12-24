@@ -2,6 +2,7 @@
 import { api, whenSignedOut } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
 import { addItems, filesOf, foldersOf, isHere, newFolder, parseLink, picked, plan, startsOff, tally } from "./library-get-data-v3.js";
+import { isCopying, openCopy, startCopies } from "./library-get-copy-v3.js";
 import { canSave, getHere, isBusy, startManager } from "./library-get-manager-v3.js";
 import { openRclone } from "./library-get-rclone-v3.js";
 import { marksOf, shootKept } from "./library-get-store-v3.js";
@@ -114,6 +115,8 @@ function paint() {
   });
 }
 
+const unreadOf = (root) => [...foldersOf(root)].filter((f) => f.state === "failed").length;
+
 function draw() {
   learn(tally(shoot.root, page.off).types);
   const sum = tally(shoot.root, page.off);
@@ -126,10 +129,10 @@ function draw() {
   $("chosen").textContent = sum.n ? `${plural(sum.n, "file")} · ${fmtBytes(sum.bytes)}` : "Nothing chosen";
   const reading = !!(busy || queue.length);
   const here = picked(shoot.root, page.off).filter((f) => isHere(f, shoot.marks)).length;
-  const unread = [...foldersOf(shoot.root)].filter((f) => f.state === "failed").length;
+  const unread = unreadOf(shoot.root);
   $("chosen-more").textContent = reading ? "still reading" : [unread && `${plural(unread, "folder")} could not be read`, here && `${here.toLocaleString()} of them you have`].filter(Boolean).join(" · ");
   $("again-box").hidden = reading || !here;
-  for (const id of ["rclone", "download"]) $(id).disabled = !sum.n || reading; // a list made now would miss files
+  for (const id of ["rclone", "copy", "download"]) $(id).disabled = !sum.n || reading; // a list made now would miss files
 }
 
 async function begin(link, item) {
@@ -179,7 +182,7 @@ async function download() {
   const { link, name, root } = shoot;
   const out = [...filesOf(root)].filter((f) => !f.on && !f.no).map((f) => f.id);
   try {
-    await getHere({ id: root.id || root.files[0].id, link, name, single: shoot.single, out, files: plan(root, page.off), again: $("get-again").checked });
+    await getHere({ id: root.id || root.files[0].id, link, name, single: shoot.single, unread: unreadOf(root), out, files: plan(root, page.off), again: $("get-again").checked });
     if (shoot) shoot.marks = await marksOf(root.id || root.files[0].id);
     paint();
   } catch (error) {
@@ -188,11 +191,12 @@ async function download() {
   }
 }
 $("download").addEventListener("click", download);
+$("copy").addEventListener("click", () => openCopy({ ...shoot, unread: unreadOf(shoot.root) }, picked(shoot.root, page.off)));
 $("rclone").addEventListener("click", () => openRclone({ ...shoot, files: picked(shoot.root, page.off) }));
 
 addEventListener("hashchange", () => location.hash.length > 1 && openHash());
 
-whenSignedOut(() => !isBusy() && location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.hash })}`));
+whenSignedOut(() => !isBusy() && !isCopying() && location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.hash })}`));
 function openHash() {
   const [id, key = ""] = location.hash.slice(1).split("/");
   if (!parseLink(id)) return false;
@@ -201,6 +205,7 @@ function openHash() {
   return true;
 }
 startManager();
+startCopies();
 if (!openHash()) {
   $("link").focus();
   api("/api/library/home").catch((error) => console.warn("Google Drive did not answer.", error.message)); // asks for the sign-in now, not after the link

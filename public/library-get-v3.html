@@ -15,6 +15,9 @@
 <link rel="modulepreload" href="/library-get-tree-v3.js" />
 <link rel="modulepreload" href="/library-get-rclone-v3.js" />
 <link rel="modulepreload" href="/library-get-manager-v3.js" />
+<link rel="modulepreload" href="/library-get-copy-v3.js" />
+<link rel="modulepreload" href="/admin-folders-v3.js" />
+<link rel="modulepreload" href="/admin-images-data-v3.js" />
 <link rel="modulepreload" href="/library-get-queue-v3.js" />
 <link rel="modulepreload" href="/library-get-fetch-v3.js" />
 <link rel="modulepreload" href="/library-get-disk-v3.js" />
@@ -32,6 +35,7 @@
 <link rel="stylesheet" href="/v3-motion.css" />
 <link rel="stylesheet" href="/v3-nav.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/admin-form-v3.css" />
 <link rel="stylesheet" href="/library-v3.css" />
 <link rel="stylesheet" href="/library-get-v3.css" />
 </head>
@@ -82,6 +86,13 @@
       <ul class="g3-jobs" id="jobs" aria-label="Files"></ul>
       <p class="t-caption" id="jobs-more"></p>
     </section>
+    <section class="g3-manager" id="copying" aria-labelledby="c-name" hidden>
+      <header class="g3-head"><div><h2 class="t-heading" id="c-name"></h2><p class="t-caption" id="c-line" role="status"></p></div>
+        <button class="c-button is-secondary" id="c-stop" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg>Stop</button>
+        <button class="c-icon-button" id="c-close" type="button" aria-label="Close" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></header>
+      <progress class="g3-meter is-big" id="c-meter" aria-label="Copied files"></progress>
+      <ul class="g3-jobs" id="c-lost" aria-label="Not copied"></ul>
+    </section>
     <section class="g3-shoot" id="shoots" aria-labelledby="shoots-title" hidden>
       <h2 class="t-heading" id="shoots-title">Your shoots</h2>
       <ul class="g3-jobs" id="shoots-list"></ul>
@@ -97,7 +108,7 @@
   <div class="g3-bar" id="bar" role="region" aria-label="Chosen files" hidden>
     <p><span class="t-label" id="chosen"></span><span class="t-caption" id="chosen-more"></span></p>
     <label class="g3-again" id="again-box" hidden><input class="g3-check" id="get-again" type="checkbox" /><span class="t-caption">Get those again</span></label>
-    <div class="g3-acts"><button class="c-button is-secondary" id="rclone" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>rclone</button><button class="c-button is-primary" id="download" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button></div>
+    <div class="g3-acts"><button class="c-button is-secondary" id="rclone" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>rclone</button><button class="c-button is-secondary" id="copy" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg>Copy to Drive</button><button class="c-button is-primary" id="download" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg>Download</button></div>
   </div>
   <nav class="c-library-tab-bar" aria-label="Library">
     <a href="/library/timeline"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
@@ -116,6 +127,26 @@
     <li><span class="t-label">In the folder of that list, run</span><pre class="g3-command" id="command" tabindex="0"></pre><button class="c-button is-primary is-s" id="copy-command" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy command</button></li>
   </ol>
   <p class="t-caption" id="rclone-say" role="status"></p>
+</dialog>
+<dialog class="c-dialog b3-sheet" id="copy-box" aria-labelledby="copy-title">
+  <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="copy-title">Copy to my Drive</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
+  <p class="t-body-small"><span id="copy-what"></span>. Google copies them, nothing passes through this device. What is there already is skipped. Keep this page open until it is done.</p>
+  <button class="g3-into" id="copy-to-pick" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span id="copy-to"></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></button>
+  <label class="g3-again" id="copy-hide-box"><input class="g3-check" id="copy-hide" type="checkbox" checked /><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><span class="t-body-small">Keep it out of my timeline</span></label>
+  <p class="t-caption g3-bad" id="copy-space" role="status"></p>
+  <p class="t-caption g3-bad" id="copy-unread"></p>
+  <p class="t-caption" id="copy-still"></p>
+  <button class="c-button is-primary" id="copy-go" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy</button>
+</dialog>
+<dialog class="c-dialog a3-folders" id="folders" aria-labelledby="folders-title">
+  <h2 class="c-dialog__title t-heading" id="folders-title">Choose a Drive folder</h2>
+  <form id="folders-paste"><div class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><input id="folders-link" type="text" placeholder="Paste a Drive folder link or ID" aria-label="Drive folder link or ID" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit">Open</button></form>
+  <div class="p3-chips a3-recent" id="folders-recent" role="group" aria-label="Folders used lately" hidden></div>
+  <nav class="a3-folder-nav" aria-label="Folder path"><button type="button" class="c-icon-button is-s" id="folders-up" aria-label="Up one folder" disabled><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-left"/></svg></button><ol id="folders-path"></ol></nav>
+  <ul id="folders-list" tabindex="-1" aria-live="polite" autofocus></ul>
+  <form id="folders-new"><div class="d3-input"><input id="folders-name" type="text" maxlength="120" placeholder="New folder in here" aria-label="New folder in here" autocomplete="off" /></div><button class="c-button is-secondary is-s" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder-plus"/></svg>Make</button></form>
+  <p class="a3-err t-caption" id="folders-err" role="alert"></p>
+  <form method="dialog" class="c-dialog__actions"><button type="submit" value="auto" class="c-button is-ghost is-s" id="folders-auto">Make one for me</button><button type="submit" value="cancel" class="c-dialog__btn">Cancel</button><button type="submit" value="ok" class="c-dialog__btn is-primary" id="folders-ok" disabled>Choose</button></form>
 </dialog>
 <dialog class="c-dialog" id="forget-box" aria-labelledby="forget-title" aria-describedby="forget-body">
   <h2 class="c-dialog__title" id="forget-title"></h2>
