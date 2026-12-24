@@ -71,6 +71,9 @@ if (process.env.SHOOT) {
   INDEX_FOLDERS.push({ id: "mixed", name: "Mixed bag", in: "root" }, { id: "mixedin", name: "From the group", in: "mixed" });
 }
 if (process.env.SHOOT) PAGES[1].files.push(...Array.from({ length: 140 }, (_, i) => ({ ...indexed(300 + i), id: `s${i}`, rev: `s${i}`, name: `SHOOT_${i}.${i % 2 ? "nef" : "jpg"}`, mime: "image/jpeg", dur: 0, in: "shoot", taken: Date.UTC(2026, 4, 2, 9) + i * 60_000 }))), INDEX_FOLDERS.push({ id: "shoot", name: "Product shoot", in: "root" });
+// "On this day": some photos of today's date in earlier years.
+const yearsAgo = (n) => { const d = new Date(); return Date.UTC(d.getFullYear() - n, d.getMonth(), d.getDate(), 11); };
+if (process.env.SHOOT) PAGES[1].files.push(...[1, 1, 2, 4, 5, 8].map((n, i) => ({ ...indexed(500 + i), id: `ago${i}`, rev: `ago${i}`, name: `AGO_${i}.jpg`, mime: "image/jpeg", dur: 0, thumb: true, taken: yearsAgo(n), at: yearsAgo(n) })));
 let polls = 0; // `fx=later`: the change comes with the second question
 function indexFixture(url, request) {
   const fx = new URL(request.headers.referer || "http://x/").searchParams.get("fx");

@@ -2,6 +2,7 @@
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { favs, index, openIndex, readDrive } from "./library-index-v3.js";
 import { count, join } from "./library-data-v3.js";
+import { drawDay } from "./library-day-v3.js";
 import { askAddress, chips, days, filterCount, find, folderLine, indexNote, months, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
 import { bones, folderCard, dateGrids } from "./library-view-v3.js";
 
@@ -145,6 +146,7 @@ export function drawFound(view, size, redraw) {
   if (found.out) $("notes").append(outNote(view, found.out, redraw));
   dateGrids(view.id === "timeline" ? days(files) : months(files), size);
   $("months").hidden = !files.length;
+  drawDay(view.id === "timeline" && !!files.length);
   $("more").hidden = !view.next;
   if (!found.files.length && !found.folders.length) return nothing(view);
   if (index.state !== "reading" || index.status.live) return;

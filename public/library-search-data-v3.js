@@ -189,6 +189,23 @@ export function thisMonth(now = new Date()) {
   return { from: iso(y, m, 1), to: iso(y, m + 1, 0) };
 }
 
+// Today's date in earlier years, newest first. Only what a camera or a file says itself:
+// the time a file came to Drive would put a whole upload on one day.
+export function onThisDay(index, now = new Date()) {
+  const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  const mine = index.files.filter((f) => {
+    if (!f.taken || f.hid || !f.thumb) return false;
+    const at = new Date(f.taken); // the camera's clock, as if in UTC
+    return at.getUTCMonth() === m && at.getUTCDate() === d && at.getUTCFullYear() < y;
+  });
+  return [...Map.groupBy(mine, (f) => new Date(f.taken).getUTCFullYear())].sort((a, b) => b[0] - a[0]).map(([year, files]) => ({
+    ago: y - year === 1 ? "1 year ago" : `${y - year} years ago`,
+    name: day(files[0].taken, { day: "numeric", month: "long", year: "numeric" }),
+    date: iso(year, m, d),
+    cover: files.find((f) => index.favs?.has(f.id)) || files.find((f) => !isVideo(f)) || files[0],
+  }));
+}
+
 export function dateName({ from, to }) {
   const short = (text) => day(Date.parse(text), { day: "numeric", month: "short", year: "numeric" });
   if (!from || !to) return from ? `From ${short(from)}` : to ? `Until ${short(to)}` : "";
