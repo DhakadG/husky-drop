@@ -153,6 +153,8 @@ is open is on System, and the row "Job alerts" there says when it looked last.
 - A run that was cancelled, and a workflow that was disabled by hand, are left alone.
 - "The runners on GitHub: does not answer" two times in a row most likely means that
   `GITHUB_TOKEN` has expired.
+- "Google Drive: Google no longer accepts the sign-in" means a new refresh token, see
+  "Google refresh token" below. Uploads, albums and the library stand still until then.
 - No mail at all: `RESEND_API_KEY`, `NOTIFY_TO` or `NOTIFY_FROM` is missing. The page
   still shows it.
 

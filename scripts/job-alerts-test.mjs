@@ -63,4 +63,9 @@ lists("closed", "open");
 await watchJobs(env, null, T + 6 * HOUR);
 assert.deepEqual(open(JSON.parse(kv.get("alerts:jobs"))), ["album-lists"]);
 assert.match(mails[0].html, /because a background job changed its state/);
+
+// Google took the sign-in away: said at once, and again when it is back.
+const drive = (gone, was) => judge([{ id: "drive", gone }], null, was, T);
+assert.equal(publicAlerts(drive(true, start)).open[0].name, "Google Drive");
+assert.deepEqual([open(drive(false, start)), open(drive(false, drive(true, start)))], [[], []]);
 console.log("job-alerts-test: ok");
