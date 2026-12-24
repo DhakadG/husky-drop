@@ -21,95 +21,109 @@ export function sweep(from, yes) {
 
 const inside = (n, most) => Math.max(1, Math.min(most - 2, n));
 
-// `area` holds the things, `tile` finds them and `keyOf` names one (nothing: not
-// to choose). `set` gets [element, chosen] pairs. `ready`: a press chooses now.
-// `begin` turns that on, and says no where nothing can be chosen.
-export function chooseMany({ area, tile, keyOf, has, set, ready = () => true, begin = () => true, touch = false }) {
-  let last = null; // the key pressed last: Shift goes from here
-  let held = null; // where the mouse went down
-  let run = null; // the drag: { move, at }
-  let quiet = false; // the press that ends a drag is no press
+const READY = { ready: () => true, begin: () => true, touch: false };
 
-  const all = () => new Map([...area.querySelectorAll(tile)].filter((el) => keyOf(el) && el.checkVisibility()).map((el) => [keyOf(el), el]));
-  // Through the bars at the edges, and with the mouse outside of the window too.
-  const under = (x, y) => {
-    const els = document.elementsFromPoint(inside(x, innerWidth), inside(y, innerHeight));
-    const el = els.map((one) => one.closest(tile)).find((one) => one && area.contains(one));
-    return el && keyOf(el);
+// The things on the page now: key -> element, and the key under a point.
+function things({ area, tile, keyOf }) {
+  const key = (el) => (el && area.contains(el) && keyOf(el)) || "";
+  return {
+    all: () => new Map([...area.querySelectorAll(tile)].filter((el) => keyOf(el) && el.checkVisibility()).map((el) => [keyOf(el), el])),
+    of: (event) => key(event.target.closest(tile)),
+    // Through the bars at the edges, and with the mouse outside of the window too.
+    under: (x, y) => document.elementsFromPoint(inside(x, innerWidth), inside(y, innerHeight)).map((el) => key(el.closest(tile))).find(Boolean),
   };
+}
+
+// The drag itself. `st`: { last: the key pressed last, held: where the mouse went down, run: { move, at } }
+function dragging({ ready, begin, has, set }, st, { all, under }) {
   function reach(key) {
-    if (!run || !key || key === run.at) return;
-    run.at = last = key;
-    set(run.move(all(), key, has));
+    if (!st.run || !key || key === st.run.at) return;
+    st.run.at = st.last = key;
+    set(st.run.move(all(), key, has));
   }
-  const drag = createDragSelectionController({
+  return createDragSelectionController({
     isSelected: () => false,
     setSelected(key) { // the drag begins
       const el = all().get(key);
       if (!el || (!ready() && !begin())) return;
-      run = { move: sweep(key, !has(el)) };
+      st.run = { move: sweep(key, !has(el)) };
       reach(key);
     },
     hitTest: (x, y) => reach(under(x, y)),
     scrollBy: (y) => scrollBy({ top: y, behavior: "instant" }),
     viewportHeight: () => innerHeight,
-    scheduleHold: (go, ms) => (held ? go() : setTimeout(go, ms)), // a mouse does not wait
+    scheduleHold: (go, ms) => (st.held ? go() : setTimeout(go, ms)), // a mouse does not wait
     vibrate: (ms) => navigator.vibrate?.(ms),
   });
-  const stop = () => {
-    drag.cancel();
-    held = run = null;
-  };
+}
 
+const point = (event) => ({ pointerId: event.pointerId, x: event.clientX, y: event.clientY });
+
+function watchPointer({ area, touch, ready }, st, seen, drag, stop) {
   area.addEventListener("pointerdown", (event) => {
     stop();
-    quiet = false;
-    const el = event.target.closest(tile);
-    const key = el && keyOf(el);
+    st.quiet = false;
+    const key = seen.of(event);
     if (!key || event.button || event.shiftKey) return;
-    const at = { pointerId: event.pointerId, fileId: key, x: event.clientX, y: event.clientY };
-    if (event.pointerType !== "touch") held = ready() ? at : null;
+    const at = { ...point(event), fileId: key };
+    if (event.pointerType !== "touch") st.held = ready() ? at : null;
     else if (touch) drag.pointerDown(at);
   });
   addEventListener("pointermove", (event) => {
-    const at = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    if (held && !run && held.pointerId === at.pointerId) {
-      const key = under(at.x, at.y);
-      if (key && key !== held.fileId) drag.pointerDown(held);
-    }
+    const at = point(event);
+    const key = st.held && !st.run && seen.under(at.x, at.y);
+    if (key && key !== st.held.fileId) drag.pointerDown(st.held);
     drag.pointerMove(at);
   });
   addEventListener("pointerup", (event) => {
-    quiet = drag.pointerUp(event.pointerId);
-    held = run = null;
+    st.quiet = drag.pointerUp(event.pointerId);
+    st.held = st.run = null;
   });
   for (const type of ["pointercancel", "blur"]) addEventListener(type, stop);
   addEventListener("keydown", (event) => event.key === "Escape" && stop(), true);
-  if (touch) {
-    area.addEventListener("touchmove", (event) => run && event.preventDefault(), { passive: false });
-    area.addEventListener("contextmenu", (event) => event.pointerType === "touch" && event.target.closest(tile) && event.preventDefault());
-  }
-  for (const type of ["dragstart", "selectstart"]) area.addEventListener(type, (event) => (held || run) && event.preventDefault());
-  area.addEventListener("mousedown", (event) => event.shiftKey && event.target.closest(tile) && event.preventDefault()); // no text gets marked
+}
+
+// What the browser would do by itself: carry a picture away, mark text, scroll, open its menu.
+function keepBrowserOut({ area, touch }, st, seen) {
+  for (const type of ["dragstart", "selectstart"]) area.addEventListener(type, (event) => (st.held || st.run) && event.preventDefault());
+  area.addEventListener("mousedown", (event) => event.shiftKey && seen.of(event) && event.preventDefault());
+  if (!touch) return;
+  area.addEventListener("touchmove", (event) => st.run && event.preventDefault(), { passive: false });
+  area.addEventListener("contextmenu", (event) => event.pointerType === "touch" && seen.of(event) && event.preventDefault());
+}
+
+// `area` holds the things, `tile` finds them and `keyOf` names one (nothing: not
+// to choose). `set` gets [element, chosen] pairs. `ready`: a press chooses now.
+// `begin` turns that on, and says no where nothing can be chosen.
+export function chooseMany(options) {
+  const o = { ...READY, ...options };
+  const st = { last: null, held: null, run: null, quiet: false }; // quiet: the press that ends a drag is no press
+  const seen = things(o);
+  const drag = dragging(o, st, seen);
+  const stop = () => {
+    drag.cancel();
+    st.held = st.run = null;
+  };
+  watchPointer(o, st, seen, drag, stop);
+  keepBrowserOut(o, st, seen);
 
   function upTo(key) {
-    const was = ready();
-    if (!was && !begin()) return false;
-    const items = all();
-    const from = was && items.has(last) ? last : key;
-    set(sweep(from, !has(items.get(key)))(items, key, has));
-    last = key;
+    const was = o.ready();
+    if (!was && !o.begin()) return false;
+    const items = seen.all();
+    const from = was && items.has(st.last) ? st.last : key;
+    o.set(sweep(from, !o.has(items.get(key)))(items, key, o.has));
+    st.last = key;
     return true;
   }
-  area.addEventListener("click", (event) => {
-    const el = event.target.closest(tile);
-    const key = el && keyOf(el);
-    const own = !ready() && event.target.closest("button"); // a heart on a photo stays a heart
-    if (quiet || (key && event.shiftKey && !own && upTo(key))) {
-      quiet = false;
+  o.area.addEventListener("click", (event) => {
+    const key = seen.of(event);
+    const own = !o.ready() && event.target.closest("button"); // a heart on a photo stays a heart
+    if (st.quiet || (key && event.shiftKey && !own && upTo(key))) {
+      st.quiet = false;
       event.preventDefault();
       event.stopImmediatePropagation();
-    } else if (key) setTimeout(() => (last = ready() ? key : null));
+    } else if (key) setTimeout(() => (st.last = o.ready() ? key : null));
   }, true);
-  return { forget: () => (stop(), last = null) };
+  return { forget: () => (stop(), st.last = null) };
 }
