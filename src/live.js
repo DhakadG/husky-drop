@@ -53,6 +53,7 @@ export class LiveTracker {
     this.folderLocks = new Map(); // key -> in-flight resolve promise
     this.folderIds = new Map(); // key -> { id, at } resolved Drive folder id (KV is eventually consistent; this is not)
     this.started = new Set();
+    this.strangers = new Set(); // sessions that KV did not know
     this.pendingOpens = new Map(); // slug -> count
     this.rateBuckets = new Map(); // key -> { count, reset }
     this.dismissed = new Map(); // session id -> hidden until (admin "dismiss")
@@ -353,10 +354,27 @@ export class LiveTracker {
       this.handleTranscoderMessage(msg);
       return;
     }
-    if (meta.role !== "upload") return;
-    if (msg?.type !== "progress") return;
-    const session = this.recordProgress({ ...msg, slug: meta.slug });
-    if (meta.sessionId !== session.id) ws.serializeAttachment({ ...meta, sessionId: session.id });
+    if (meta.role === "upload" && msg?.type === "progress") return this.uploadMessage(ws, meta, msg);
+  }
+
+  // Anybody with the address of a drop can open this socket. The password and the sign-in are
+  // checked when an upload starts, so only a session that started here has progress to tell.
+  async uploadMessage(ws, meta, msg) {
+    const id = cleanText(msg.sessionId || "", 80);
+    if (!id) return;
+    if (meta.sessionId !== id && !(await this.hasStarted(`${meta.slug}:${id}`))) return;
+    this.recordProgress({ ...msg, sessionId: id, slug: meta.slug });
+    if (meta.sessionId !== id) ws.serializeAttachment({ ...meta, sessionId: id });
+  }
+
+  // Memory answers, also "no" for the seconds before the first file starts. KV is asked once for each session, after memory was emptied.
+  async hasStarted(key) {
+    if (this.started.has(key)) return true;
+    if (this.strangers.has(key)) return false;
+    if (this.strangers.size >= 1000) this.strangers.clear();
+    this.strangers.add(key);
+    if (await this.env.KV.get(`started:${key}`)) this.started.add(key);
+    return this.started.has(key);
   }
 
   webSocketClose(ws) {

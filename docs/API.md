@@ -190,7 +190,9 @@ call. If `settings.perUploaderFolders` is enabled, the Worker finds or creates
 ### `GET /api/live/upload/:slug`
 
 Uploader WebSocket endpoint. Preferred live-progress path because it does not
-write to KV.
+write to KV. The socket opens for every active drop, but a message counts only
+for a `sessionId` that started an upload to this drop with `POST /api/session`,
+which checks the PIN and the sign-in. Other messages are dropped without an answer.
 
 The drop page sends:
 
