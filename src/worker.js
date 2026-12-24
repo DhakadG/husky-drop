@@ -53,9 +53,12 @@ import {
   adminAuthCallback,
   adminAuthLogin,
   adminCookie,
+  adminLogout,
   authCallback,
   authLogin,
   authLogout,
+  signedInAt,
+  signOutEverywhere,
   verifyAdminSession,
 } from "./auth.js";
 import {
@@ -317,6 +320,7 @@ async function api(request, env, url, ctx) {
     if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
     if (!sameOriginOk(request, url)) return json({ error: "bad origin" }, 403);
     if (m === "GET" && p === "/api/admin/me") return json({ ok: true });
+    if (m === "POST" && p === "/api/admin/sign-out-everywhere") return signOutEverywhere(env);
     if (m === "GET" && p === "/api/admin/logs") return adminLogs(env, url);
     if (m === "GET" && p === "/api/admin/settings") return adminSettings(env);
     if (m === "PUT" && p === "/api/admin/settings") return saveSettings(request, env);
@@ -478,12 +482,6 @@ async function adminLogin(request, env) {
   return json({ ok: true }, 200, { "set-cookie": await adminCookie(env, body.shared === true) });
 }
 
-function adminLogout() {
-  return json({ ok: true }, 200, {
-    "set-cookie": "hd_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict",
-  });
-}
-
 // ---- Live sockets ----
 
 async function openUploadLiveSocket(request, env, slug) {
@@ -500,7 +498,8 @@ async function openAdminLiveSocket(request, env) {
   // Cookie-authenticated: the browser sends hd_admin on same-origin WS
   // upgrades, so the token never appears in a URL anymore.
   if (!(await isAdmin(request, env))) return json({ error: "unauthorized" }, 401);
-  const req = new Request("https://live.internal/ws?role=admin", request);
+  const cookie = getCookie(request, "hd_admin");
+  const req = new Request(`https://live.internal/ws?role=admin&at=${cookie ? signedInAt(cookie) : Date.now()}`, request);
   return liveStub(env).fetch(req);
 }
 

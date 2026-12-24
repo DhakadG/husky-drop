@@ -140,6 +140,7 @@ const NOT_KEPT = {
   "what the jobs did last": ["alerts"],
   "short-lived": ["libzip", "sharezip", "started", "bfg", "bf", "recent", "events", "ev", "drive", "folder", "pathfolder", "cerr", "dtrack", "strack", "login", "favs", "comments", "path", "digest"],
   "a guest gets it again on the next visit, and its key is the link that ends the mails": ["follow"],
+  "old sign-ins end by themselves after a week": ["signout"],
   "pictures, set again in one step": ["face"],
 };
 const kept = new Set(["links", "shares", "link", "share", "profile", "nomail", "stats", "sstats", "settings", "images"]);

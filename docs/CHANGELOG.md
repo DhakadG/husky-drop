@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Sign out everywhere
+
+- System > Settings has "Sign out everywhere". A lost phone or a forgotten browser stayed signed in for up to seven days, and the only cure was a new admin token.
+- The owner's cookie now says when it was made, and that time is signed. Pressing the button keeps one moment in KV; what was made before it counts no more. Cookies from before this change have no time and still work until the button is pressed.
+- Each server asks KV at most twice a minute, because every picture in the library checks the cookie. So it can take up to two minutes until all of them know. The live object knows at once and closes the live connection of open admin pages.
+- When KV does not answer, nobody gets in with a cookie. Runners use the token and never ask.
+- The moment is not in the daily backup.
+
 ## 2026-12-24 — Upload in the library
 
 - The library has an Upload button. In a folder it sends there; on the timeline, Videos, Favourites and the first page it asks which of the folders used last. Folders of other people have none.

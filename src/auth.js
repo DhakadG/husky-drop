@@ -13,6 +13,7 @@
 
 import { ADMIN_SESSION_TTL, b64url, b64urlDecode, cleanText, getCookie, json, safeUrl, timingSafeEqual } from "./util.js";
 import { syncProfile } from "./profiles.js";
+import { liveStub } from "./store.js";
 
 const VIEWER_COOKIE = "hd_viewer";
 const VIEWER_TTL = 30 * 86400; // seconds a signed-in viewer session lives
@@ -201,20 +202,53 @@ export function ownerPage(path) {
 }
 
 export async function mintAdminSession(env, ttl = ADMIN_SESSION_TTL) {
-  const exp = Math.floor(Date.now() / 1000) + ttl;
-  const key = await adminSessionKey(env);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(exp)));
-  return `${exp}.${b64url(new Uint8Array(mac))}`;
+  const body = `${Math.floor(Date.now() / 1000) + ttl}.${Date.now()}`;
+  const mac = await crypto.subtle.sign("HMAC", await adminSessionKey(env), new TextEncoder().encode(body));
+  return `${body}.${b64url(new Uint8Array(mac))}`;
 }
 
 export async function verifyAdminSession(env, value) {
-  const dot = String(value || "").indexOf(".");
+  const dot = String(value || "").lastIndexOf(".");
   if (dot < 1) return false;
-  const exp = Number(value.slice(0, dot));
+  const body = value.slice(0, dot);
+  const exp = Number(body.split(".")[0]);
   if (!Number.isFinite(exp) || exp * 1000 < Date.now()) return false;
-  const key = await adminSessionKey(env);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(exp)));
-  return timingSafeEqual(value.slice(dot + 1), b64url(new Uint8Array(mac)));
+  const mac = await crypto.subtle.sign("HMAC", await adminSessionKey(env), new TextEncoder().encode(body));
+  return timingSafeEqual(value.slice(dot + 1), b64url(new Uint8Array(mac))) && signedInAt(value) >= (await signedOutAt(env));
+}
+
+// <ends, s>.<signed in, ms>.<signature>. One from before there was a sign-in time counts as the oldest.
+export const signedInAt = (value) => {
+  const parts = String(value || "").split(".");
+  return parts.length === 3 ? Number(parts[1]) : 0;
+};
+
+// Sign out everywhere: what was signed in before this moment counts no more.
+const OUT_KEY = "signout:admin";
+const OUT_FRESH = 30_000; // every picture of the library asks
+let out = { since: 0, readAt: -OUT_FRESH };
+
+// A read that fails throws: nobody gets in, and nobody is told that they are signed out.
+async function signedOutAt(env) {
+  if (Date.now() - out.readAt >= OUT_FRESH) {
+    const since = Number(await env.KV.get(OUT_KEY)) || 0;
+    out = { since: Math.max(since, out.since), readAt: Date.now() }; // KV can still have the older one
+  }
+  return out.since;
+}
+
+// POST /api/admin/sign-out-everywhere
+export async function signOutEverywhere(env) {
+  const since = Date.now();
+  const live = await liveStub(env).fetch("https://live.internal/admin-out", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ since }) });
+  if (!live.ok) throw new Error("the live connections did not close");
+  await env.KV.put(OUT_KEY, String(since)); // last: this cookie must still count when the owner has to press again
+  out = { since, readAt: since };
+  return adminLogout();
+}
+
+export function adminLogout() {
+  return json({ ok: true }, 200, { "set-cookie": "hd_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
 }
 
 export async function adminAuthLogin(request, env, url) {

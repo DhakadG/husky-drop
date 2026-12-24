@@ -1,6 +1,8 @@
+import { ask } from "./admin-actions-v3.js";
 import { api } from "./admin-api-v3.js";
 import { $ } from "./admin-dom-v3.js";
 import { openPhotos } from "./admin-photos-v3.js";
+import { forget } from "./library-saved-v3.js";
 import { setShareDefaults } from "./admin-share-form-v3.js";
 import { paintAvatar, squareJpeg } from "./owner-photo-v3.js";
 import { toast } from "./v3-feedback.js";
@@ -129,6 +131,21 @@ async function save() {
   renderSettings();
   shell.redraw();
 }
+
+async function signOutEverywhere(button) {
+  const body = `Every browser and phone where you are signed in as the owner must sign in again, this one too. It takes up to two minutes. The admin token stays the same, and guests notice nothing.${dirty() ? " What you changed here and did not save is lost." : ""}`;
+  if (!(await ask({ title: "Sign out everywhere?", body, ok: "Sign out everywhere" }))) return;
+  button.disabled = true;
+  try {
+    await api("/api/admin/sign-out-everywhere", "POST");
+    forget();
+    location.reload();
+  } catch (error) {
+    button.disabled = false;
+    if (error.status !== 401) toast("Couldn’t sign out everywhere. Try again.", { kind: "error" });
+  }
+}
+$("settings-out").addEventListener("click", (event) => void signOutEverywhere(event.currentTarget));
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
