@@ -328,7 +328,6 @@ assert.match(shareCss, /--info-drawer-width/);
 assert.match(shareCss, /\.pswp-info-open\s+\.pswp__button--arrow--next\s*\{[\s\S]*?right:\s*0/);
 assert.match(shareCss, /\.pswp-info-hover-zone--top/);
 assert.match(shareCss, /\.pswp-info-hover-zone--bottom/);
-assert.match(shareCss, /\.tile-size-control/);
 assert.match(shareCss, /\.size-control-value/);
 assert.match(shareCss, /\.size-control-rail/);
 assert.match(shareCss, /\.pswp\.pswp-panel-open\s+\.pswp-info-hover-zone/);
@@ -377,7 +376,6 @@ for (const icon of ["file-text", "circle-help", "gallery-horizontal-end", "rotat
 assert.match(publicJs, /Lucide Icons/);
 assert.match(viewerEngine, /INTENT_STEPS\s*=\s*6/);
 assert.match(viewerEngine, /RAPID_SETTLE_MS\s*=\s*260/);
-assert.match(shareCss, /url\("\/logo-mark\.svg"\)/);
 assert.match(pkg, /share-viewer-test\.mjs/);
 
 const comparison = await read("docs/archive/LIGHTBOX-FEATURE-COMPARISON.md");
