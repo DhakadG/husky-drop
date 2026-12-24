@@ -27,7 +27,7 @@ assert.ok(html.indexOf("/share-fx.js") < html.indexOf("/library-v3.js"), "share-
 for (const page of ["library-v3.html", "share-v3.css"]) assert.match(read(page), /\/player\.css/, `${page} has no player styles`);
 
 const store = { getItem: () => null, setItem() {} };
-Object.assign(globalThis, { location: { pathname: "/library" }, localStorage: store, sessionStorage: store, shareFx: { canHoverPreview: false, setScrubbing() {} }, matchMedia: () => ({ matches: false }) });
+Object.assign(globalThis, { location: { pathname: "/library" }, localStorage: store, sessionStorage: store, shareFx: { canHoverPreview: false }, matchMedia: () => ({ matches: false }) });
 globalThis.window = globalThis;
 const { playable, wholeFile } = await import("../public/library-player-v3.js");
 const { inlineUrl, previewUrl, thumbUrl } = await import("../public/share-urls.js");

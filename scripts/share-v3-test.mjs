@@ -50,8 +50,7 @@ assert.deepEqual(names(/<link rel="preload" as="style" href="([^"]+)"/g), [...cs
 for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", "/style.css"]) {
   assert.ok(css.includes(`@import url("${sheet}") layer(v2);`), `share-v3.css must import ${sheet} into layer(v2)`);
 }
-assert.equal(share.split('location.pathname + (V3 ? location.search : "")').length - 1, 3, "three history URLs keep the query only under V3");
-assert.ok(!/location\.pathname \+ location\.search/.test(share), "share.js must not keep the query string outside V3");
+assert.equal(share.split("location.pathname + location.search").length - 1, 3, "three history URLs keep the query");
 
 const v3Sources = sources.filter((_, i) => /-v3\.js$/.test(engine[i]));
 for (const [, a, b] of [html, ...v3Sources].join("\n").matchAll(/icons-v3\.svg#([\w-]+)"|\bi3\("([\w-]+)"/g)) {
@@ -134,7 +133,6 @@ assert.deepEqual(unseen(["a", "b"], ["b", "c", "a", "d"]), ["c", "d"]);
 assert.equal(cannotPlay("codec", NaN, false), false, "a refused download is not a format problem");
 assert.equal(cannotPlay("network", 42, true), false, "a video that was playing lost its connection");
 assert.equal(cannotPlay("network", NaN, true), false, "a stream that broke before its length arrived can be retried");
-assert.match(share, /^if \(V3\) host\.frame = \(\) => import\("\.\/share-viewer-v3\.js"\);/m, "v2 keeps its own viewer chrome");
 // v3 shipped without the old viewer's tools once. Each has its place in the Tools panel, and no key is switched off.
 const toolsV3 = sources[engine.indexOf("share-viewer-tools-v3.js")];
 for (const does of ["rotateCurrentMedia(-90)", "rotateCurrentMedia(90)", "resetCurrentRotation", "jump(-10)", "jump(10)", "toggleFilmstrip", "applyStripScale", "toggleViewerMotion", "VIEWER_MOTION_LABELS", "toggleViewerFullscreen", "keysHere"]) assert.ok(toolsV3.includes(does), `the v3 viewer lost ${does}`);

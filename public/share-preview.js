@@ -1,5 +1,5 @@
 import { createVideoWarmLease } from "./share-video-session.js";
-import { canHoverPreview, fx, previewVideos, selected, videoWarmLeases } from "./share-state.js";
+import { canHoverPreview, previewVideos, selected, videoWarmLeases } from "./share-state.js";
 import { fmtDur, writeLength } from "./share-utils.js";
 import { ensureFreshDownload, tokenFresh } from "./share-download.js";
 import { inlineUrl, page, previewUrl } from "./share-urls.js";
@@ -39,7 +39,6 @@ export function installHoverPreview(fig, file) {
     video.pause();
     video.addEventListener("seeked", applySeek);
     fig.classList.add("scrubbing");
-    fx.setScrubbing(true, fig);
     return true;
   };
 
@@ -76,7 +75,6 @@ export function installHoverPreview(fig, file) {
     state.scrubbing = false;
     fig.classList.remove("scrubbing");
     fig.style.removeProperty("--scrub-x");
-    fx.setScrubbing(false, fig);
     const video = previewVideos.get(file.id);
     if (stopPreview) stopHoverPreview(fig, file, { removeBar: true });
     else if (resume && video && fig.classList.contains("previewing")) video.play().catch(() => {});
@@ -249,7 +247,6 @@ function promoteVideoFrameAsThumb(file, fig, video) {
         fig.prepend(img);
       }
       fig.classList.remove("plain");
-      fig.dataset.cursor = "video";
       page.relayout();
     } catch {
       file._sessionThumbFailed = true;

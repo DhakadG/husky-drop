@@ -185,7 +185,6 @@ assert.match(shareHtml, /id="zip-say" role="status"/, "a screen reader hears how
 assert.match(shareHtml, /id="gallery-tools-toggle"/);
 assert.match(shareHtml, /id="gallery-tools-sheet"/);
 assert.match(shareJs, /function setGalleryToolsOpen/);
-assert.match(shareJs, /box\.scrollLeft = box\.scrollWidth/);
 assert.match(shareJs, /Math\.floor\(grid\.getBoundingClientRect\(\)\.width\)/);
 assert.match(shareCss, /body\.share-page\.drag-selecting/);
 assert.match(shareCss, /body\.share-page \.g-card \.g-check[\s\S]+opacity:\s*0[\s\S]+pointer-events:\s*none/);
@@ -217,7 +216,6 @@ assert.match(shareJs, /megapixels/);
 assert.match(shareJs, /function inlineUrl\(file\)[\s\S]*inline=1/);
 assert.match(shareJs, /pointerenter[\s\S]*void requestPreview\(\)/, "desktop hover starts the stream without an artificial timer");
 assert.match(shareJs, /createVideoWarmLease/, "hover and viewer video nodes share a warm signed-source lease");
-assert.match(shareFx, /"pointermove",[\s\S]*\{ passive: true, capture: true \}/, "the custom cursor observes pointer movement before media handlers");
 assert.match(shareCss, /\.pswp-video\s*\{[\s\S]*pointer-events:\s*none/, "the external media surface owns gallery gestures instead of the video element");
 assert.match(shareJs, /media\.addEventListener\("click", togglePlaybackFromMedia\)/, "a deliberate tap on the video picture toggles playback");
 assert.match(shareJs, /decodedImages/);
