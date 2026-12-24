@@ -1,6 +1,6 @@
 // The library index: every page is read once, a broken read goes on, two reads at once do no harm.
 import assert from "node:assert/strict";
-import { cameraName, readNightly, takenAt } from "../src/library-index.js";
+import { cameraName, mediaRow, readNightly, takenAt } from "../src/library-index.js";
 import { libraryApi } from "../src/library.js";
 import worker from "../src/worker.js";
 
@@ -16,7 +16,7 @@ const folder = (id, parent, mine = true) => ({ id, name: id, mimeType: FOLDER, p
 const photo = (id, parent, img = {}) => ({ id, name: `${id}.jpg`, mimeType: "image/jpeg", parents: [parent], ownedByMe: true, modifiedTime: "2026-12-01T10:00:00Z", hasThumbnail: true, md5Checksum: id, imageMediaMetadata: { width: 4, height: 3, ...img } });
 const PAGES = {
   folders: { "": { files: [folder("trip", "root"), folder("office", "", false)] } },
-  files: { "": { files: [photo("a", "trip", { time: "2026:11:30 23:30:00", cameraMake: "Canon", cameraModel: "Canon R5", location: { latitude: 1 } })], nextPageToken: "f2" }, f2: { files: [photo("b", "trip")] } },
+  files: { "": { files: [photo("a", "trip", { time: "2026:11:30 23:30:00", cameraMake: "Canon", cameraModel: "Canon R5", location: { latitude: 1, longitude: 77.10449 } })], nextPageToken: "f2" }, f2: { files: [photo("b", "trip")] } },
   office: { "": { files: [folder("inner", "office", false), photo("c", "office")] } },
   inner: { "": { files: [photo("d", "inner")] } },
 };
@@ -78,8 +78,8 @@ assert.deepEqual(calls, ["files:f2", "office:", "inner:"], "it goes on where it 
 assert.equal(first.next, null);
 assert.equal(await names(first.live), "abcd");
 const [a] = (await call(`index/${first.live.run}/1`)).files;
-assert.deepEqual([a.taken, a.cam, a.gps, a.mine, "link" in a, "dur" in a], [Date.UTC(2026, 10, 30, 23, 30), "Canon R5", 1, 1, false, false]);
-assert.ok(!r2.get(`library/${first.live.run}/1.json`).text.includes("latitude"), "the place itself is not stored");
+assert.deepEqual([a.taken, a.cam, a.gps, a.mine, "link" in a, "dur" in a], [Date.UTC(2026, 10, 30, 23, 30), "Canon R5", [1, 77.104], 1, false, false]);
+assert.deepEqual([mediaRow({}).gps, mediaRow({ imageMediaMetadata: { location: { latitude: 0, longitude: 0 } } }).gps, mediaRow({ imageMediaMetadata: { location: { latitude: -1.23456, longitude: 0 } } }).gps], [undefined, undefined, [-1.235, 0]], "an empty place is none");
 assert.equal((await call("index/..%2f/0")).status, 404);
 
 // ---- A second read fails half way: search keeps the first ----

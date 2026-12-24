@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The index keeps where a photo was taken
+
+- The owner asked for a map of the library. Until now the index only said that a photo has a place, on purpose. Now it keeps the place, rounded to about 100 metres.
+- Only the owner's library reads the index. Guests never get these rows: what an album shows of a place still follows the setting of that album.
+- The nightly read fills it in. Rows from before have a 1, which means "has a place, not known yet".
+
 ## 2026-12-24 — Delete a guest's data
 
 - The page of a person ends with "Delete data". It clears everything kept about them, in every drop and share: activity, sessions, telemetry, log lines, profile and picture, comments, favourites, album mails, and their name in the upload history and the viewer lists.

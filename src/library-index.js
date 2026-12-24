@@ -49,9 +49,12 @@ export function cameraName({ cameraMake = "", cameraModel = "" } = {}) {
   return model.toLowerCase().startsWith(make.toLowerCase().split(" ")[0]) ? model : cleanText(`${make} ${model}`, 80);
 }
 
+// Where a photo was taken, to about 100 metres: enough for the map. Only the owner gets these rows.
+const placeOf = ({ latitude, longitude } = {}) => (Number.isFinite(latitude) && Number.isFinite(longitude) && (latitude || longitude) ? [latitude, longitude].map((n) => Math.round(n * 1000) / 1000) : 0);
+
 export function mediaRow(f) {
   const img = f.imageMediaMetadata || {};
-  const row = { ...fileRow(f), cam: cameraName(img), gps: img.location ? 1 : 0 };
+  const row = { ...fileRow(f), cam: cameraName(img), gps: placeOf(img.location) };
   delete row.link; // the page makes it from the id
   return Object.fromEntries(Object.entries(row).filter(([k, v]) => v || k === "mine")); // thousands of rows: leave out what is empty
 }
