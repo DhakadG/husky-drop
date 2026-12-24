@@ -14,6 +14,11 @@
 <script src="/share-fx.js"></script>
 <script src="/admin-theme-v3.js"></script>
 <!-- All modules at once. library-open-test.mjs says when one is missing. -->
+<link rel="modulepreload" href="/library-upload-v3.js" />
+<link rel="modulepreload" href="/library-send-v3.js" />
+<link rel="modulepreload" href="/drop-drive.js" />
+<link rel="modulepreload" href="/drop-speed.js" />
+<link rel="modulepreload" href="/drop-kinds.js" />
 <link rel="modulepreload" href="/library-v3.js" />
 <link rel="modulepreload" href="/admin-api-v3.js" />
 <link rel="modulepreload" href="/library-saved-v3.js" />
@@ -150,6 +155,9 @@
       <label class="b3-sort" id="sort-box"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span class="b3-sr">Sort by</span>
         <select class="c-pick" id="sort"><option value="name"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-a-z"/></svg>Name</option><option value="new"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-down"/></svg>Newest</option><option value="old"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#clock-arrow-up"/></svg>Oldest</option><option value="size"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#arrow-down-wide-narrow"/></svg>Largest</option></select></label>
       <button class="c-filter-chip is-on" id="arrange" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#sort"/></svg><span id="arrange-text"></span></button>
+      <button class="c-button is-primary is-s" id="upload" type="button" hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><span>Upload</span></button>
+      <div class="c-menu b3-menu" id="upload-menu" role="menu" aria-label="Upload to" popover></div>
+      <input id="upload-files" type="file" multiple hidden aria-label="Choose photos and videos" />
       <a class="c-filter-chip" id="to-photos" data-go hidden><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg>To Google Photos</a>
       <button class="c-filter-chip" id="keep-out" type="button" popovertarget="keep-out-menu" aria-haspopup="menu" hidden></button>
       <div class="c-menu b3-menu" id="keep-out-menu" role="menu" popover></div>
@@ -169,6 +177,8 @@
     <ul class="b3-files" id="files" aria-label="Files" hidden></ul>
     <div class="b3-bones" id="bones" role="status"><span class="b3-sr">Loading…</span></div>
     <div id="stage"></div>
+    <section class="b3-up" id="uploads" aria-label="Uploads" hidden></section>
+    <p class="b3-sr" id="upload-say" role="status"></p>
     <div class="b3-more" id="more" hidden><button class="c-button is-secondary" id="more-go" type="button">Load more</button><p class="t-caption">Scrolling loads the next page on its own</p></div>
   </main>
   <div class="b3-pick" id="pick-bar" role="region" aria-label="Selection" hidden>

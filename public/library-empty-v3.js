@@ -9,7 +9,7 @@ const EMPTY = {
   shared: ["Nothing shared with you", "Folders that other people share with you in Google Drive show here."],
 };
 export function empty({ id, list, head }) {
-  const [title, body] = EMPTY[id] || ["Nothing in this folder yet", "Add photos in Google Drive, or send a drop link to collect them."];
+  const [title, body] = EMPTY[id] || ["Nothing in this folder yet", "Upload photos here, or send a drop link to collect them."];
   const up = !list && crumbs(head).at(-2);
   const acts = [];
   if (up) {
@@ -17,8 +17,10 @@ export function empty({ id, list, head }) {
     a.dataset.go = "";
     acts.push(a);
   }
+  const mine = head.canAdd && !head.owner;
+  if (mine) acts.push(button("c-button is-primary", () => $("upload").click(), i3("upload"), "Upload photos"));
   if (head.canAdd) acts.push(button("c-button is-secondary", openCollect, i3("inbox"), "Collect photos here"));
-  if (head.link) acts.push(Object.assign(h("a", "c-button is-primary", i3("external"), "Open in Drive"), { href: head.link, target: "_blank", rel: "noopener noreferrer" }));
+  if (head.link) acts.push(Object.assign(h("a", `c-button ${mine ? "is-secondary" : "is-primary"}`, i3("external"), "Open in Drive"), { href: head.link, target: "_blank", rel: "noopener noreferrer" }));
   stage("folder", title, body, ...acts);
 }
 

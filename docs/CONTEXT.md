@@ -126,7 +126,7 @@ it defines the globals `esc`, `escAttr`, `reconcile`, `fmtBytes`, `uiIcon`.
 | Group | Files | Notes |
 | --- | --- | --- |
 | Shared | `public.js`, `identity.js`, `skeleton.js` | `skeleton.js` is the one loading-state vocabulary (see §6) |
-| Drop page | `drop.js` + `drop-{queue,render,state,resume,live,report,trekker,utils,put,speed}.js` | the upload engine: parallel chunked PUTs (`drop-put.js`), how many at once and in what pieces (`drop-speed.js`, pure), resume from IndexedDB, stall watchdog |
+| Drop page | `drop.js` + `drop-{queue,render,state,resume,live,report,trekker,utils,put,speed}.js` | the upload engine: parallel chunked PUTs (`drop-drive.js`, shared with the library; `drop-put.js` is the guest page's side of it), how many at once and in what pieces (`drop-speed.js`, pure), resume from IndexedDB, stall watchdog |
 | Drop court | `drop-court.js`, `drop-court-shots.js`, `drop-court-ball.js`, `drop-court-physics.js`, `drop-bench.js`, `drop-batch.js`, `drop-walk.js`, `drop-eta.js`, `drop.css`, `drop-side.css` | the drop page's UI (side column: header, scoreboard, log; stage: court and bench): glass board, canvas rim and net, the shot queue (bursts bundle), the floor pile and Drive box, bench of upload lanes, drag-in batch, scoreboard. `-ball` (18-shot book, rim/glass/net collisions) `-physics` (net cloth) and `drop-eta.js` (scoreboard clock) are DOM-free and tested; the engine only exposes `st.onState` |
 | Share page | `share.js` (1.3k lines, the big one) + `share-{state,utils,cache,access,download,select,selection-engine,gallery-layout,smart-header,preview,beacon,trekker,fx}.js` | |
 | Share viewer | `share-viewer.js` + `share-viewer-{engine,state,assets,info,panels,strip,video}.js` | PhotoSwipe-based lightbox; `-engine` is deliberately DOM-free so it can be unit-tested |
@@ -167,7 +167,7 @@ Sounds are `public/sound-v3.js` (six tones, a `data-sound` switch turns them off
 Search and the timeline run in the page over that index: `library-index-v3.js` (loads it, has it read),
 `library-search-data-v3.js` (search, filters, days and months; no DOM), `library-search-v3.js` (box, suggestions, filters)
 and `library-found-v3.js` (results). Shift and dragging over many things are `choose-many-v3.js`, for albums and the video previews too. Selecting, trash, ZIP and "collect here" are `library-select-v3.js`
-with `src/library-files.js` (`scripts/library-files-test.mjs`). "Share as album" is `library-album-v3.js` with
+with `src/library-files.js` (`scripts/library-files-test.mjs`). The Upload button is `library-upload-v3.js` (folder, files, card) and `library-send-v3.js` (the queue) with `src/library-upload.js`; `drop-kinds.js` says what a file is and what is left out. "Share as album" is `library-album-v3.js` with
 `src/share-album.js` (`scripts/share-album-test.mjs`): an album is a Drive folder of shortcuts that carries our
 mark. **Only such a folder has its shortcuts followed; list shared folders through `listShareFolder`.** People tags are
 `library-people-v3.js` with `src/library-people.js` (one R2 object, `scripts/library-people-test.mjs`). The owner's own favourites are `src/library-favourites.js` with

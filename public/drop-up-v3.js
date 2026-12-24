@@ -23,8 +23,7 @@ export function moreV3() {
   else st.logFilter = "done";
 }
 
-// The server answers an oversize file with 413, which the engine files as a
-// budget stop; the file's size against the link's limit tells them apart.
+// Left out before anything was asked (addFiles in drop.js).
 export const tooBig = (it) => it.state === "error" && it.file.size > (st.link?.settings?.maxTransferBytes || Infinity);
 const failed = (it) => (it.state === "error" && !tooBig(it)) || it.state === "canceled" || it.state === "warning";
 const skipped = (it) => it.state === "skipped" || tooBig(it);
@@ -119,8 +118,6 @@ function paintNotice() {
   }
   const code = (c) => queue.find((it) => it.state === "error" && it.errorCode === c);
   const big = queue.find(tooBig);
-  // ponytail: the engine still pauses the queue on that 413; only the wrong notice is hidden here
-  if (big && !queue.some((it) => it.errorCode === "E_BUDGET" && !tooBig(it))) budget.classList.add("hidden");
   let text = "";
   let kind = "is-err";
   let ico = "alert";
@@ -131,7 +128,7 @@ function paintNotice() {
   } else if (code("E_QUOTA")) {
     text = `${owner}’s Google Drive is full or disconnected. ${landed} file${landed === 1 ? "" : "s"} arrived; ${rest} are waiting and will retry.`;
     ico = "drive";
-  } else if (big) text = `${big.file.name} is ${fmtBytes(big.file.size)}. This link takes files up to ${fmtBytes(st.link.settings.maxTransferBytes)}, so it was skipped. ${st.queuePaused ? "Press Resume to send the rest." : "The rest are sending."}`;
+  } else if (big) text = `${big.file.name} is ${fmtBytes(big.file.size)}. This link takes files up to ${fmtBytes(st.link.settings.maxTransferBytes)}, so it was left out. The rest are sent.`;
   const note = $("up-notice");
   note.querySelector("span").textContent = text;
   note.className = `c-notice ${kind} d3-up${text ? "" : " hidden"}`;

@@ -1,4 +1,5 @@
 import { $ } from "./drop-state.js";
+export { fileExt, fileFamily } from "./drop-kinds.js";
 import { ICON3 } from "./drop-icons-v3.js";
 
 // drop-v3.html sets <html data-ui="3">: the Arukura v3 page. It runs the same
@@ -58,32 +59,12 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-// Format cards: a file reads as photo, RAW, video or other by its extension
-// first (Windows hands HEIC and RAW over with an empty MIME type).
-const FAMILY_EXT = {
-  video: /^(mp4|mov|m4v|mkv|avi|webm|3gp|mts|m2ts|hevc|wmv|mpg|mpeg)$/,
-  raw: /^(dng|cr2|cr3|nef|nrw|arw|srf|sr2|raf|orf|rw2|pef|srw|x3f|3fr|iiq|erf|kdc)$/,
-  photo: /^(jpe?g|png|heic|heif|webp|avif|gif|tiff?|bmp|jxl)$/,
-};
 export const FAMILY = {
   photo: { icon: "image", from: "#15c0c9", to: "#0b7f8a" },
   raw: { icon: "aperture", from: "#7b6bff", to: "#4b3bc4" },
   video: { icon: "film", from: "#2f6bff", to: "#1d3fa8" },
   file: { icon: "file", from: "#64748b", to: "#334155" },
 };
-
-export function fileExt(name) {
-  const m = /\.([a-z0-9]{1,5})$/i.exec(name || "");
-  return m ? m[1].toLowerCase() : "";
-}
-
-export function fileFamily(name, mime = "") {
-  const ext = fileExt(name);
-  for (const fam of ["video", "raw", "photo"]) if (FAMILY_EXT[fam].test(ext)) return fam;
-  if (/^video\//.test(mime)) return "video";
-  if (/^image\//.test(mime)) return "photo";
-  return "file";
-}
 
 // "GX010294.MP4" stays whole; "IMG_20260914_183022.HEIC" keeps both ends.
 export function midTrunc(name, max = 16) {

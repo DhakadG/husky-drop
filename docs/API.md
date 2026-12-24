@@ -349,6 +349,9 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   in the page; every other type stays a download.
 - `GET /api/library/info/:id` returns `{file, exif}` like `POST /api/share/file-info`, always with the
   location. It is asked for when the Info panel opens.
+- `POST /api/library/upload` `{folder, name, size, mime, made, pageOrigin}` returns `{sessionUri}`, the address
+  the browser sends the bytes to. Only `image/*` and `video/*` (415). `made` is the date of the file in ms and
+  becomes `modifiedTime`. 507 with `code: "full"` when Drive has no room. Bytes never pass through the Worker.
 - `POST /api/library/zip` `{name, files: [{id, name, size}]}` (up to 1,000) returns `{url}`, a
   download link that works for 10 minutes and only with the admin session.
 - `POST /api/library/album` `{name}` makes an empty album in the Drive folder "Arukura albums" and returns

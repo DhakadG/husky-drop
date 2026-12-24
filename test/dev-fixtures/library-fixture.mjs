@@ -143,6 +143,8 @@ const ANSWERS = {
   album: () => ({ folder: "album1" }),
   // One photo named p3 is refused, as when it was just deleted.
   "album/add": ({ body }) => ({ failed: body.files.filter((f) => f.id === "p3").map((f) => f.id) }),
+  // The fixture server takes the bytes itself and keeps nothing.
+  upload: ({ body }) => ({ sessionUri: `/fixture-upload/${encodeURIComponent(body.name)}` }),
   zip: () => ({ url: "/api/library/zip/fixture" }),
   home: () => ({ name: "Lena", photo: "", quota: { usage: 335007449088, limit: 2199023255552 }, folders: [dir("trip", "Trips"), dir("family", "Family"), dir("camera", "Camera uploads"), dir("empty", "Drop inbox")] }),
   card: ({ id }) => cardFixture(id),

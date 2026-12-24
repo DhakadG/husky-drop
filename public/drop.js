@@ -476,7 +476,13 @@ export function addFiles(files) {
   schedulePaint();
   // Upload spec §1.2: one batched preflight before a byte leaves. Files the
   // drop already holds are marked skipped (and say so); the rest queue.
-  preflight(fresh).catch(() => {
+  // Too large for this link: said now. The server's refusal would stop the whole queue.
+  for (const item of fresh.filter((it) => it.file.size > (st.link?.settings?.maxTransferBytes || Infinity))) {
+    item.stat = "Too large for this link";
+    item.errorCode = "E_SIZE";
+    setState(item, "error");
+  }
+  preflight(fresh.filter((it) => it.state === "checking")).catch(() => {
     for (const item of fresh) if (item.state === "checking") setState(item, "queued");
     pump();
   });

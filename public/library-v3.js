@@ -20,6 +20,7 @@ import { readAsk, writeAsk } from "./library-search-data-v3.js";
 import { indexChanged, remember, showAsk, startSearch } from "./library-search-v3.js";
 import { SIZES, startBar, startSizes } from "./library-bar-v3.js";
 import { paintRefresh, startRefresh } from "./library-refresh-v3.js";
+import { startUpload, uploadButton } from "./library-upload-v3.js";
 import { bones, contents, folderCard, forgetTiles, layout, photos, resize, steady, trail } from "./library-view-v3.js";
 import { ago } from "./admin-data-v3.js";
 import { FILE_ORDER, needsAll } from "./share-order-v3.js";
@@ -93,6 +94,7 @@ function draw(view) {
   if (view !== now) return;
   if (view.ask) drawIndexed(view);
   else drawFolder(view);
+  uploadButton(view);
   $("select").hidden = $("view").hidden || !!view.early; // until Drive has said what is there now
   paintSelection();
   for (let i = 0; i < CARDS_AT_ONCE; i++) fillCards(view);
@@ -199,7 +201,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
+  for (const id of ["upload", "cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -442,6 +444,7 @@ startSizes(size, (next) => {
 });
 startBar();
 startRefresh(loadAgain);
+startUpload(loadAgain);
 whenChecked(paintRefresh);
 let wide = 0;
 new ResizeObserver(([entry]) => {
