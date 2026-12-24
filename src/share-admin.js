@@ -203,7 +203,6 @@ export async function patchShare(request, env, slug, ctx) {
   // PIN changes (see sigScope); guests who still qualify get fresh ones on
   // their next listing.
   if ((share.folderIds || []).some((id) => !nextFolderIds.includes(id)) || "pin" in b) share.tokenEpoch = (share.tokenEpoch || 0) + 1;
-  if (destinationChanged && share.mode === "redirect") await revokeSharePermissions(env, share);
   share.mode = nextMode;
   share.folderIds = nextFolderIds;
   share.folderNames = nextFolderNames;
@@ -226,7 +225,7 @@ export async function patchShare(request, env, slug, ctx) {
   if ("archived" in b) share.archived = !!b.archived;
   if ("indexSchedule" in b) share.indexSchedule = scheduleFrom(b);
   if ("disabled" in b) share.disabled = !!b.disabled;
-  if (share.mode === "redirect" && env.GOOGLE_CLIENT_ID) await matchDrive(env, share);
+  if (env.GOOGLE_CLIENT_ID) await matchDrive(env, share);
   await env.KV.put(`share:${slug}`, JSON.stringify(share));
   await logEvent(env, { type: "shareedit", slug, label: share.label }, request);
   // New folders need counts, covers and warm previews now, not at the nightly run.
@@ -240,7 +239,11 @@ export async function patchShare(request, env, slug, ctx) {
 // Behind a redirect share is a folder that Drive opens for everybody with its address. It
 // is open there only while the share is: paused, closed or archived takes it away.
 async function matchDrive(env, share) {
-  await (shareState(share) === "active" ? grantMissing(env, share) : revokeSharePermissions(env, share));
+  if (!isOpen(share)) return revokeSharePermissions(env, share);
+  await grantMissing(env, share); // first: when Drive refuses, the edit is not saved and what was open must stay so
+  const [kept, removed] = [true, false].map((want) => Object.fromEntries(grantsOf(share).filter(([id]) => share.folderIds.includes(id) === want)));
+  await revokeSharePermissions(env, { slug: share.slug, permissionIds: removed });
+  share.permissionIds = kept;
 }
 
 // Opens the folders that are not open yet, all or none: a share that is not saved must not

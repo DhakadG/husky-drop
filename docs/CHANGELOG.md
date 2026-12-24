@@ -10,12 +10,12 @@ CodeRabbit read the changes from "Sign out everywhere" to "Upload sessions are r
 
 - **Delete data** could reach the wrong person, when a join finished behind the open question and the page moved on. The question now belongs to the person it names.
 - It took a list of favourites by its device, also when the list names another account; and lines of the log with a longer address that ends the same way.
-- It could miss what was in memory: an upload on its way, the mail about it, and completed files that a running flush already had in its hands. Those came back after "deleted".
+- It could miss what was in memory: an upload on its way, the mail about it, and completed files that a running flush already had in its hands. Those came back after "deleted". No list is written by a flush while a deletion runs.
 - **Closing a redirect share** took a folder away from another open share with the same folder. That share's guests then stood before a closed door.
-- When Drive opened one folder and refused another, the first stayed public and no share knew. Now it is all or none, for a new share, an edit and a visit.
+- When Drive opened one folder and refused another, the first stayed public and no share knew. Now it is all or none, for a new share, an edit and a visit. An edit that Drive refuses leaves the folders that were open as they were.
 - The nightly job wrote a share back as it had read it, over an edit made in between.
 - Library: `2024-13-01` is not a date; a year on "On this day" stays when its picture fails; the map follows a change in height; "See all" counts with the filters that stay on.
-- Two presses on "Sign out everywhere" cannot take each other back.
+- A slow press on "Sign out everywhere" no longer takes a newer one back.
 
 ## 2026-12-24 — The gallery and the library open sooner
 

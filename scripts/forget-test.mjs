@@ -198,4 +198,29 @@ assert.ok(log.includes("joanna@example.com") && !log.includes("(anna@example.com
 assert.equal([...r2.keys()].filter((key) => key.startsWith("favs/trip/")).filter((key) => JSON.parse(r2.get(key)).mail === BEN.mail && JSON.parse(r2.get(key)).ids[0] === "x").length, 2, "the list of the other account stays");
 assert.deepEqual([live.sessions.has(sending.si), live.digests.get(sending.si), live.recentDone.some((s) => s.uploader === sending.u)], [false, undefined, false]);
 assert.ok(!kv.get("recent:trip").value.includes(sending.u), "not written back by the flush that was running");
+
+// Another guest's upload is written while the deletion runs: it must not bring the name back.
+const late = { u: "Lena Late", si: "sess-late", e: "lena@example.com", d: "did-lena-0000000001" };
+live.analytics.recordEvent({ t: "start", at: now, s: "trip", u: late.u, si: late.si, e: late.e, d: late.d, p: "" });
+live.completions.add("trip", "Trip", { n: "lena.jpg", s: 5, u: late.u, si: late.si, f: "f-lena", at: now });
+await live.completions.flush();
+assert.ok(kv.get("recent:trip").value.includes(late.u));
+let other;
+const { get } = KV;
+KV.get = async (key, type) => {
+  if (key === "recent:trip" && !other) {
+    live.completions.add("trip", "Trip", { n: "ben.jpg", s: 5, u: BEN.name, si: "sess-ben-3", f: "f-ben-3", at: now });
+    KV.put = async (name, ...rest) => {
+      if (name === "recent:trip" && rest[0].includes(late.u)) await new Promise((r) => setTimeout(r, 50));
+      return put(name, ...rest);
+    };
+    other = live.completions.flush();
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  return get(key, type);
+};
+assert.equal((await ask(`email:${late.e}`)).status, 200);
+await other;
+Object.assign(KV, { get, put });
+assert.ok(!kv.get("recent:trip").value.includes(late.u) && kv.get("recent:trip").value.includes("f-ben-3"), "the other upload is there, the name is not");
 console.log("forget-test: ok");

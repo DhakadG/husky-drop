@@ -3,7 +3,7 @@
 // public with no record to retry. Failed revokes are now kept and retried by
 // the nightly cron, which skips folders a share has granted again since.
 import assert from "node:assert/strict";
-import { grantMissing, retryPendingRevokes, revokeSharePermissions } from "../src/share-admin.js";
+import { grantMissing, patchShare, retryPendingRevokes, revokeSharePermissions } from "../src/share-admin.js";
 
 const kv = new Map();
 const env = {
@@ -18,7 +18,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.hostname === "oauth2.googleapis.com") return Response.json({ access_token: "t", expires_in: 3600 });
   if (init.method === "DELETE") { deleted.push(url.pathname.split("/")[4]); return new Response(null, { status: deleteStatus }); }
   if (init.method === "POST") return url.pathname.split("/")[4] === refuse ? new Response("no", { status: 403 }) : Response.json({ id: "new" });
-  return Response.json({});
+  return Response.json({ name: "Folder", mimeType: "application/vnd.google-apps.folder" });
 };
 console.error = () => {};
 const pending = () => JSON.parse(kv.get("drive:revoke-pending") || "{}");
@@ -69,6 +69,23 @@ refuse = "";
 assert.equal(await grantMissing(env, half), true);
 assert.deepEqual(half.permissionIds, { good: "new", bad: "new" });
 assert.equal(await grantMissing(env, half), false, "nothing left to open");
+
+// An edit through the page. Drive refuses the new folder: the edit is not saved, and the old one stays open.
+const [A, B] = ["folder-a-000000000001", "folder-b-000000000002"];
+const edit = (body) => patchShare(new Request("https://x/", { method: "PATCH", body: JSON.stringify(body) }), env, "edited", null);
+const saved = () => JSON.parse(kv.get("share:edited"));
+kv.set("shares:index", JSON.stringify(["edited"]));
+kv.set("share:edited", JSON.stringify({ slug: "edited", label: "Edited", mode: "redirect", folderIds: [A], folderNames: ["A"], permissionIds: { [A]: "old" } }));
+deleted.length = 0;
+refuse = B;
+await assert.rejects(edit({ folders: [A, B] }), /grant failed/);
+await assert.rejects(edit({ folders: [B] }), /grant failed/);
+assert.deepEqual([deleted, saved().folderIds, saved().permissionIds], [[], [A], { [A]: "old" }]);
+refuse = "";
+assert.equal((await edit({ folders: [B] })).status, 200);
+assert.deepEqual([deleted, saved().permissionIds], [[A], { [B]: "new" }], "the one taken out is closed");
+assert.equal((await edit({ mode: "gallery" })).status, 200);
+assert.deepEqual([deleted, saved().permissionIds], [[A, B], {}], "a gallery needs no public folder");
 
 // Reopened while the nightly job runs: the edit stays.
 kv.set("shares:index", JSON.stringify(["back"]));

@@ -42,7 +42,12 @@ export class CompletionQueue {
 
   // One after the other: a second call also waits for what the first still has in its hands.
   flush() {
-    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(() => this.flushPending()));
+    return this.alone(() => this.flushPending());
+  }
+
+  // Work that no flush may run beside. A flush inside of it would wait for itself.
+  alone(work) {
+    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(work));
   }
 
   async flushPending() {

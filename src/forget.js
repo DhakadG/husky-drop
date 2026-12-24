@@ -153,11 +153,16 @@ function clearTables(db, guest) {
 
 // POST https://live.internal/forget {key}
 export async function forgetGuest(live, key) {
-  const db = live.state.storage.sql;
   // What waits in memory is written first, so that it is found.
   await live.completions.flush();
   await live.analytics.flushKV(live.env);
   if (live.completions.size || live.analytics.hasPending()) throw new Error("the last uploads are not saved yet");
+  // A flush reads a list, and writes it back later: beside this it would bring back what goes.
+  return live.completions.alone(() => live.analytics.alone(() => clearGuest(live, key)));
+}
+
+async function clearGuest(live, key) {
+  const db = live.state.storage.sql;
   const guest = guestOf(db, key);
   const gone = await clearOutside(live.env, guest);
   const last = guestOf(db, key); // with what came in meanwhile

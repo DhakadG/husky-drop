@@ -371,7 +371,11 @@ export class Analytics {
 
   // One after the other, as in live-completions.js.
   flushKV(env) {
-    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(() => this.flushPending(env)));
+    return this.alone(() => this.flushPending(env));
+  }
+
+  alone(work) {
+    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(work));
   }
 
   async flushPending(env) {
