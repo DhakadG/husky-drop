@@ -2,6 +2,7 @@
 // looks up exists, share.js loads the v3 modules late, and a gallery visitor
 // never reads upload wording on a state page.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
 import { judge, percent, totals } from "../public/share-zip-v3.js";
@@ -25,14 +26,27 @@ for (const [i, source] of sources.entries()) {
   }
 }
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
-assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js loads the v3 modules late, so the first photos do not wait for them");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js picks its page module when it runs; the page names it up front, below");
 
 // The dock is drawn with component classes: its sheet must be on the page.
 assert.match(html, /href="\/v3-viewer\.css"/, "share-v3.html needs v3-viewer.css for the selection dock");
 
-// Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar).
-assert.ok(!/href="\/vendor\/[^"]*\.css"/.test(html), "share-v3.html must not link vendor CSS directly");
+// Vendor sheets linked directly would be unlayered and beat style.css (broke the viewer toolbar). A preload applies nothing.
+assert.ok(!/rel="stylesheet" href="\/vendor\//.test(html), "share-v3.html must not link vendor CSS directly");
 const css = await read("public/share-v3.css");
+
+// The page names its modules and the sheets behind share-v3.css, so that they load side by side and not layer by layer.
+const text = new Map(engine.map((f, i) => [f, sources[i]]));
+const names = (re) => [...html.matchAll(re)].map((m) => m[1]).sort();
+function graph(file, seen = new Set()) {
+  if (seen.has(file)) return seen;
+  seen.add(file);
+  const source = text.get(file) ?? readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
+  for (const [, name] of source.matchAll(/^(?:(?:import|export)\b[^;]*?\bfrom |import )"\.\/([^"]+)";/gm)) graph(name, seen);
+  return seen;
+}
+assert.deepEqual(names(/<link rel="modulepreload" href="\/([^"]+)"/g), [...graph("share-v3.js", graph("share.js"))].sort(), "share-v3.html names each module once in a modulepreload");
+assert.deepEqual(names(/<link rel="preload" as="style" href="([^"]+)"/g), [...css.matchAll(/@import url\("([^"]+)"\)/g)].map((m) => m[1]).sort(), "share-v3.html names each sheet that share-v3.css imports");
 for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", "/style.css"]) {
   assert.ok(css.includes(`@import url("${sheet}") layer(v2);`), `share-v3.css must import ${sheet} into layer(v2)`);
 }

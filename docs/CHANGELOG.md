@@ -4,6 +4,21 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The gallery and the library open sooner
+
+Measured on a model of a slow phone (200 KB/s, 150 ms, a processor four times slower; middle of three runs, fixture data):
+
+| | before | after |
+| --- | --- | --- |
+| Gallery, first large picture | 4.6 s | 3.6 s |
+| Library, first paint | 1.5 s | 0.9 s |
+
+- `share-v3.html` names its modules and the sheets behind `share-v3.css`, so they load side by side. `share-v3-test.mjs` says when one is missing.
+- Swiper loads with the photo viewer, and the backup fingerprint script only when the first one is blocked (`load-script-v3.js`). That is 54 KB less for each gallery visit.
+- gsap no longer holds back the first paint of the library.
+- Tried and left out: the same list of modules on the drop page and the admin gained nothing that could be measured, and low priority for modules made the content later.
+- Left as it is: the fingerprint script keeps a slow phone busy for about a second on the drop page. Starting it later moves that second but does not remove it, and blocking a device depends on it.
+
 ## 2026-12-24 — Names for a screen reader
 
 - Each page was scanned with axe-core at 1280 and 375 px, and again with the viewer, sheets and menus open.

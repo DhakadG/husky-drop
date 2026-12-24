@@ -152,7 +152,8 @@ the same `drop.js` engine; `drop-gate-v3.js` (gate, held files, offline),
 `state-v3.js` + `.css` is the one template for links that cannot open;
 `state-v3.html` (with `state-v3-page.js`) is the site 404, live for everyone,
 and the blocked page. `scripts/state-v3-test.mjs` covers it.
-`/s/:slug` serves `share-v3.html`: `share.js` and its modules, plus
+`/s/:slug` serves `share-v3.html` (it names all its modules up front, as the library does; `load-script-v3.js`
+brings classic scripts such as Swiper when they are needed): `share.js` and its modules, plus
 `share-v3.js`, which `share.js` imports only when `data-ui="3"`, and
 `share-tools-v3.js` (View panel, album search, DOM helpers), `link-theme-v3.js` (the owner's colours, always readable) and
 `share-zip-v3.js` (select mode, ZIP dock and job),

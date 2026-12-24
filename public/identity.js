@@ -3,6 +3,8 @@
 // cookies; the vendored open-source agent (vendor-fp.js, MIT) is the
 // fallback when an ad blocker eats the Pro script. Either id is kept in the
 // hd_fp cookie so every later request carries it without extra plumbing.
+import { loadScript } from "./load-script-v3.js";
+
 const FP_PRO_KEY = "Ju77MjhZRhdHsc51ifga";
 const FP_PRO_REGION = "ap";
 const cookie = (n) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1] || "";
@@ -24,6 +26,7 @@ export async function identify({ slug = "", sessionId = "", linkedId = "", kind 
   } catch {}
   if (!fp) {
     try {
+      await loadScript("/vendor-fp.js", () => window.FingerprintJS);
       fp = window.FingerprintJS ? (await (await window.FingerprintJS.load()).get()).visitorId : "";
     } catch {}
   }
