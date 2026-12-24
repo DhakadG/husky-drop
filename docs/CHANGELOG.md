@@ -4,6 +4,13 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — On this day
+
+- The timeline opens with "On this day": one card for each earlier year with photos of today's date. It leads to that day. Without such photos nothing shows.
+- Only the date inside a photo or video counts. The time a file came to Drive would put a whole upload on one day.
+- Folders kept out of the timeline stay out of it. A favourite is the picture of its year.
+- It comes from the index in the page, so there is no new request to the server except the small pictures.
+
 ## 2026-12-24 — The index keeps where a photo was taken
 
 - The owner asked for a map of the library. Until now the index only said that a photo has a place, on purpose. Now it keeps the place, rounded to about 100 metres.

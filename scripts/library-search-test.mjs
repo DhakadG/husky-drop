@@ -1,7 +1,7 @@
 // Search, filters and months over a small index.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, readAsk, suggest, tally, thisMonth } from "../public/library-search-data-v3.js";
+import { askAddress, askName, buildIndex, chips, dateName, days, filterCount, find, folderLine, indexNote, months, onThisDay, readAsk, suggest, tally, thisMonth } from "../public/library-search-data-v3.js";
 
 const at = (text) => Date.parse(`${text}Z`);
 const photo = (id, parent, over = {}) => ({ id, name: `${id}.jpg`, mime: "image/jpeg", in: parent, ...over });
@@ -33,6 +33,15 @@ assert.deepEqual(find(index, readAsk("q=himachal")).folders.map((f) => f.id), ["
 assert.deepEqual(find(index, readAsk("q=himachal&type=raw")).folders, [], "a filter on photos leaves folders out");
 assert.deepEqual(index.cameras.sort(), ["Canon R5", "Sony ILCE-7M4"]);
 assert.deepEqual(months(index.files).map((m) => m.name), ["November 2026", "March 2026", "March 2024"], "no shift to the next month");
+
+// On this day: the camera's date, never this year, a day without a date, or what is kept out.
+const old = (id, taken, over = {}) => ({ ...photo(id, "trip"), taken: taken && at(taken), thumb: true, ...over });
+const thatDay = (files, now, favs) => onThisDay({ files, favs }, now).map((y) => `${y.ago}|${y.name}|${y.date}|${y.cover.id}`);
+assert.deepEqual(thatDay([
+  old("a", "2024-12-24T23:59:00"), old("b", "2024-12-24T00:00:00"), old("v", "2025-12-24T12:00:00", { mime: "video/mp4" }), old("w", "2025-12-24T09:00:00"),
+  old("now", "2026-12-24T09:00:00"), old("next", "2025-12-25T00:00:00"), old("hid", "2020-12-24T09:00:00", { hid: "trip" }), old("sent", 0, { when: at("2019-12-24T09:00:00"), at: at("2019-12-24T09:00:00") }),
+], new Date(2026, 11, 24, 23, 30), new Set(["b"])), ["1 year ago|24 December 2025|2025-12-24|w", "2 years ago|24 December 2024|2024-12-24|b"]);
+assert.deepEqual(thatDay([old("a", "2024-02-29T10:00:00")], new Date(2027, 1, 28)), []);
 
 assert.deepEqual(days(index.files).map((d) => d.files.length).reduce((a, b) => a + b), index.files.length);
 const shotAt = (id, when) => ({ id, when });
