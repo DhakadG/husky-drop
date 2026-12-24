@@ -13,7 +13,7 @@ const day = (ms, options) => {
   if (!written.has(key)) written.set(key, new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", ...options }));
   return written.get(key);
 };
-const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+export const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 const month = (ms) => day(ms, { month: "long", year: "numeric" });
 
 // ---- The index ----
@@ -183,7 +183,7 @@ export function months(files) {
 
 // ---- Words for it ----
 
-const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+export const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
 export function thisMonth(now = new Date()) {
   const [y, m] = [now.getFullYear(), now.getMonth()];
   return { from: iso(y, m, 1), to: iso(y, m + 1, 0) };

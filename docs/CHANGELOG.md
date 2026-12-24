@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The search understands what is typed
+
+- "Videos of Sana last month" becomes three filters: a type, a person and dates. They show as the usual chips, so each can be taken away.
+- It knows tagged people, photos, videos, RAW, favourites, and dates such as "24 Dec 2024", "June 2024", "2019 to 2021", "since 2020", "last week" and "past 7 days". Weeks begin on Monday.
+- Folders, file names and cameras were found as words already, so those words stay in the box.
+- A folder of the typed name wins, and so does a file name when the filters would find nothing.
+- It runs in the page on the index. Nothing typed goes to a server or a model.
+
 ## 2026-12-24 — On this day
 
 - The timeline opens with "On this day": one card for each earlier year with photos of today's date. It leads to that day. Without such photos nothing shows.
