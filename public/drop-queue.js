@@ -22,7 +22,8 @@ import { crumb, reportError } from "./drop-report.js";
 import { probeOffset, putChunk } from "./drop-put.js";
 import { schedulePaint, humanError, errorCode } from "./drop-render.js";
 import { sendLive, acquireWakeLock, releaseWakeLock } from "./drop-live.js";
-import { toast, sleep } from "./drop-utils.js";
+import { V3, toast, sleep } from "./drop-utils.js";
+import { toast as undoToast } from "./v3-feedback.js";
 
 // Upload engine: queue, concurrency, chunked resumable PUTs, retries,
 // cancel/pause, session minting and completion.
@@ -250,6 +251,8 @@ export function isTransient(err) {
 }
 
 async function uploadFile(item) {
+  const { run } = item;
+  const gone = () => item.run !== run; // canceled, also when it goes again by now
   item.canceled = false;
   item.stat = "";
   setState(item, "uploading");
@@ -257,7 +260,7 @@ async function uploadFile(item) {
   schedulePaint();
   try {
     await ensureSession(item);
-    if (item.canceled) return;
+    if (gone()) return;
     prefetchNextSessions();
 
     let offset = item.sent;
@@ -295,7 +298,7 @@ async function uploadFile(item) {
     }
 
     while (offset < item.file.size) {
-      if (item.canceled) return;
+      if (gone()) return;
       try {
         offset = await putChunk(item, offset);
         const milestone = Math.min(100, Math.floor((offset / Math.max(1, item.file.size)) * 4) * 25);
@@ -307,7 +310,7 @@ async function uploadFile(item) {
         // Fewer lanes than files on the way: this one waits, and goes on from here.
         if (offset < item.file.size && st.active > st.speed.lanes) return requeue(item, false);
       } catch (err) {
-        if (item.canceled) return;
+        if (gone()) return;
         st.limited ||= err.limited;
         // A session Drive no longer knows starts over, a few times at most:
         // a link that keeps answering 404 must not spin without a pause.
@@ -331,7 +334,7 @@ async function uploadFile(item) {
     window.dropTrekker?.track("upload_bytes_complete", item.file.name, { size: item.file.size, retries: item.retries || 0, uploadSessionId: sessionId });
     await finalizeComplete(item);
   } catch (err) {
-    if (item.canceled) return;
+    if (gone()) return;
     if (err.chunk && isFree(item, err)) return requeue(item, true);
     if (err.chunk && isSilent(item, err)) {
       requeue(item, true);
@@ -476,6 +479,7 @@ export function retryItem(item) {
   item.retries = 0;
   item.restarts = 0;
   item.retryAt = 0;
+  item.reprobe = !!item.uri; // the browser sent more than Drive kept
   if (item.state === "skipped") {
     // "Upload anyway" for a preflight duplicate.
     item.duplicateOf = "";
@@ -498,6 +502,7 @@ export function retryItem(item) {
 export function cancelItem(item) {
   if (item.state === "done" || item.state === "canceled") return;
   item.canceled = true;
+  item.run = (item.run || 0) + 1;
   try {
     item.xhr?.abort();
   } catch {}
@@ -518,12 +523,10 @@ export function retryAll() {
 }
 
 export function cancelAll() {
-  let n = 0;
-  for (const it of queue) {
-    if (it.state === "queued" || it.state === "uploading") {
-      cancelItem(it);
-      n++;
-    }
-  }
-  if (n) toast("Canceled", `${n} file${n === 1 ? "" : "s"} stopped.`, "warn");
+  const stopped = queue.filter((it) => it.state === "queued" || it.state === "uploading");
+  stopped.forEach(cancelItem);
+  if (!stopped.length) return;
+  const words = `${stopped.length} file${stopped.length === 1 ? "" : "s"} canceled`;
+  if (!V3) return toast("Canceled", words, "warn");
+  undoToast(words, { kind: "undo", ms: 8000, onAction: () => stopped.forEach(retryItem) });
 }

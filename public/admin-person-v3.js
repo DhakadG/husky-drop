@@ -123,7 +123,7 @@ function sub(p, target, bans) {
 async function take(p, x, button) {
   const mine = key;
   button.disabled = true;
-  const saved = await split(x.key, x.text, () => loadPerson(true));
+  const saved = await split(x.key, x.text, () => loadPerson(true), p.emails[0]);
   // A name that only this account ever typed is joined by the server itself.
   if (saved && key === mine && x.name && person()?.aliases.includes(x.key)) toast(`Only ${nameOf(p)} has used the name ${x.text}, so it stays joined.`, { kind: "info" });
   button.disabled = false;

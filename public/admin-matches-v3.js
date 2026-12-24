@@ -41,15 +41,15 @@ export async function join(key, name, email, after, undone = after) {
   return true;
 }
 
-// Resolves to whether it was saved; `after` runs only then.
-export async function split(key, name, after) {
+// Resolves to whether it was saved; `after` runs only then. With `email`, Undo joins the two again.
+export async function split(key, name, after, email = "") {
   try {
     await setAccount(key, "");
   } catch {
     toast(`Couldn’t separate ${name}. Try again.`, { kind: "error" });
     return false;
   }
-  toast(`${name} is on its own again`);
+  toast(`${name} is on its own again`, email ? { kind: "undo", onAction: () => void join(key, name, email, after) } : {});
   await after();
   return true;
 }
