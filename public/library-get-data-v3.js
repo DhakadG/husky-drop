@@ -121,19 +121,34 @@ export function diskNames(items) {
   return names;
 }
 
+const version = (f) => f.md5 || `${f.at}-${f.size}`;
+
 // What the download manager needs to know: a place on the disk for each file. Names are settled over
 // the whole folder and not only the chosen files, so that they stay the same on each visit.
 export function plan(root, off) {
   const files = [];
   const walk = (folder, dirs) => {
     const names = diskNames([...folder.folders, ...folder.files]);
-    for (const f of folder.files) if (isPicked(f, off)) files.push({ id: f.id, key: f.key || "", name: names.get(f.id), dirs, size: f.size, rev: f.md5 || `${f.at}-${f.size}` });
+    for (const f of folder.files) if (isPicked(f, off)) files.push({ id: f.id, key: f.key || "", name: names.get(f.id), dirs, size: f.size, rev: version(f) });
     for (const child of folder.folders) walk(child, [...dirs, names.get(child.id)]);
   };
   walk(root, []);
   return files;
 }
-export const isHere = (f, marks) => !!marks.get(f.id)?.done && marks.get(f.id).rev === (f.md5 || `${f.at}-${f.size}`);
+export const isHere = (f, marks) => !!marks.get(f.id)?.done && marks.get(f.id).rev === version(f);
+
+// For a copy in Drive: folder after folder, parents first, up to ten files at a time. A folder in
+// which nothing is chosen is left out.
+export function batches(root, files, size = 10) {
+  const chosen = new Set(files.map((f) => f.id));
+  const walk = (folder, parent) => {
+    const mine = folder.files.filter((f) => chosen.has(f.id)).map((f) => ({ id: f.id, key: f.key || "", name: f.name, at: f.at, rev: version(f) }));
+    const own = Array.from({ length: Math.ceil(mine.length / size) }, (_, i) => ({ folder, parent, batch: mine.slice(i * size, (i + 1) * size) }));
+    const below = folder.folders.flatMap((child) => walk(child, folder));
+    return own.length ? [...own, ...below] : below.length ? [{ folder, parent, batch: [] }, ...below] : [];
+  };
+  return walk(root, null);
+}
 
 // ---- rclone ----
 

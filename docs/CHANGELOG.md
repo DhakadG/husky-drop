@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Copy a shared shoot to my Drive
+
+- "Copy to Drive" on `/library/get` puts the chosen folders and files of a shared link into a folder of the owner's Drive. Google makes the copies, so no bytes pass through the browser or the Worker.
+- The page asks folder by folder, ten files at a time and one request after another. Google's limit is on the account: more at once only brings more refusals.
+- Each copy carries the ID and version of its original (`appProperties`), and the Worker looks before it copies. So a lost answer, a stopped copy or another try tomorrow does not copy again what is there. (An answer lost while Google still works on a big file can end in a second copy; nothing is lost.) A file that changed since then is copied beside the older copy; nothing is replaced or deleted.
+- When Google says "too fast", the page waits up to two minutes and tries again. When that does not help, it says so: Google copies at most 750 GB a day for one account.
+- "In your Drive" is said only when it is all there. Folders that could not be read, files that the owner protects and files that Google refused are named, because somebody may delete the original on the strength of it. The download manager does the same.
+- The copy keeps the file's date. It stays out of the timeline unless the owner unticks that, by a rule for the new folder.
+
 ## 2026-12-24 — Get a shoot from a shared Drive link
 
 - New page `/library/get`, for the owner. Somebody shares a Drive folder with hundreds of gigabytes of footage; the owner pastes the link, ticks folders and files, and switches file types on and off. The files that cameras write for themselves (XML, THM, LRV, LRF and the like) are left out from the start. A choice for a type is remembered for the next shoot.

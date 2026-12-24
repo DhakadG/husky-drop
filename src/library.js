@@ -5,6 +5,7 @@ import { startUpload } from "./library-upload.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryInfo, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
+import { copyFiles, copyFolder } from "./library-copy.js";
 import { getShoot } from "./library-get.js";
 import { listDates, saveDates } from "./library-dates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
@@ -148,6 +149,8 @@ const POST = {
   videos: askForCopies,
   dates: saveDates,
   album: (request, env) => createAlbum(request, env).catch(refusal),
+  "get/folder": copyFolder,
+  "get/copy": copyFiles,
   "album/add": (request, env) => addToAlbum(request, env).catch(refusal),
 };
 function libraryPost(request, env, p, query) {

@@ -73,7 +73,8 @@ function line(sum) {
   const { queue } = now;
   const left = `${sum.done.toLocaleString()} of ${plural(sum.n - sum.skipped, "file")} · ${fmtBytes(sum.got)} of ${fmtBytes(sum.bytes)}`;
   if (queue.why) return STOPPED[queue.why] || "Stopped.";
-  if (!queue.running) return sum.going ? "Saving what is here…" : left;
+  const unread = now.shoot.unread ? `${left} · ${plural(now.shoot.unread, "folder")} of the shoot could not be read. Read it again, then download.` : left;
+  if (!queue.running) return sum.going ? "Saving what is here…" : unread;
   if (!navigator.onLine || [...queue.files].some((f) => f.state === "going") && queue.files.filter((f) => f.state === "going").every((f) => f.waiting)) return `${left} · Waiting for the connection. It goes on by itself.`;
   return [left, speed.bps > 1 && `${fmtBytes(speed.bps)}/s`, speed.bps > 1 && minutes((sum.bytes - sum.got) / speed.bps)].filter(Boolean).join(" · ");
 }
@@ -161,7 +162,7 @@ function paint(soon) {
 
 function title(sum) {
   if (now.queue.running) return `Getting ${now.shoot.name}`;
-  if (sum.done + sum.skipped === sum.n) return `${now.shoot.name} is here`;
+  if (sum.done + sum.skipped === sum.n) return `${now.shoot.name} is here${now.shoot.unread ? ", but not all" : ""}`;
   return `${now.shoot.name} ${sum.failed && !sum.queued ? "is not complete" : "is paused"}`;
 }
 
@@ -216,7 +217,7 @@ async function ended(why) {
   await saveShoot(sum);
   if (why === "paused") return;
   if (why !== "end") return toast(STOPPED[why] || "The download stopped.", { kind: "error" });
-  toast(sum.failed ? `${plural(sum.failed, "file")} didn’t arrive` : `${now.shoot.name} is here`, { kind: sum.failed ? "error" : "done" });
+  toast(sum.failed ? `${plural(sum.failed, "file")} didn’t arrive` : title(sum), { kind: sum.failed || now.shoot.unread ? "error" : "done" });
 }
 
 const saveShoot = async (sum) => {
@@ -291,7 +292,7 @@ export async function getHere(plan) {
   const same = !!before && (await before.dir.isSameEntry(dir));
   const top = same ? before.top : inside(plan, dir);
   const files = top ? plan.files.map((f) => ({ ...f, dirs: [top, ...f.dirs] })) : plan.files;
-  const shoot = { id: plan.id, link: plan.link, name: plan.name, out: plan.out, files, dir, top, folder: [dir.name, top].filter(Boolean).join(" / "), at: Date.now() };
+  const shoot = { id: plan.id, link: plan.link, name: plan.name, out: plan.out, files, dir, top, unread: plan.unread, folder: [dir.name, top].filter(Boolean).join(" / "), at: Date.now() };
   await freshMarks(plan, same);
   await keepShoot(shoot);
   await load(shoot);

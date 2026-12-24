@@ -63,6 +63,12 @@ label.g3-row { cursor: pointer; }
 .g3-job-text { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
 .g3-job-text .t-caption { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .g3-job-acts { flex: none; display: flex; align-items: center; gap: var(--space-4); }
+.g3-into { display: flex; align-items: center; gap: var(--space-12); width: 100%; min-height: 48px; padding: 0 var(--space-12); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.g3-into > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g3-into .ico3, .g3-again .ico3 { flex: none; width: 18px; height: 18px; color: var(--color-text-2); }
+.g3-bad { color: var(--color-err); }
+.g3-bad:empty, #copy-still:empty { display: none; }
+.a3-recent { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .g3-again { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; cursor: pointer; }
 
 .g3-bar { position: fixed; bottom: var(--space-24); left: calc(50% + 120px); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: var(--space-24); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .16); }
@@ -81,6 +87,8 @@ label.g3-row { cursor: pointer; }
 .g3-command { margin: var(--space-8) 0 0; padding: var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); font: 13px/20px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 
 @media (max-width: 767px) {
+  .g3-bar .g3-acts { flex-wrap: wrap; }
+  .g3-bar .g3-acts > .is-primary { flex-basis: 100%; }
   .g3-job:has(.c-button) { flex-wrap: wrap; }
   .g3-job:has(.c-button) .g3-job-acts { flex-basis: 100%; }
   .g3-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
