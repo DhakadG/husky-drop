@@ -62,8 +62,8 @@ async function fill(p) {
   live.analytics.storeTelemetry({ kind: "share", slug: "trip", sessionId: `t-${p.si}`, viewer: p.mail, events: [{ t: "x" }] });
   live.analytics.storeTelemetry({ kind: "drop", slug: "trip", sessionId: p.si, viewer: "", events: [{ t: p.name }] });
   live.analytics.bumpShareStat("trip", { opens: 1, viewer: { email: p.mail.toUpperCase(), name: p.name } });
-  sql.exec("INSERT INTO suggestions (key, email, confidence, reason, at) VALUES (?, ?, ?, ?, ?)", `device:x-${p.si}`, p.mail, 0.9, p.name, now);
-  sql.exec("INSERT INTO aliases (key, email, at) VALUES (?, ?, ?)", `name:${p.name.toLowerCase()} phone`, p.mail, now);
+  db.prepare("INSERT INTO suggestions (key, email, confidence, reason, at) VALUES (?, ?, ?, ?, ?)").run(`device:x-${p.si}`, p.mail, 0.9, p.name, now);
+  db.prepare("INSERT INTO aliases (key, email, at) VALUES (?, ?, ?)").run(`name:${p.name.toLowerCase()} phone`, p.mail, now);
   await tell("/log", { message: `risky visit on trip: vpn (${p.mail})`, detail: JSON.stringify({ did: p.did }), area: "people" });
   await tell("/log", { message: "page: TypeError", detail: JSON.stringify({ uploader: p.name }), area: "client" });
   await tell("/bans", { items: [{ kind: "email", value: p.mail }], who: p.name });
