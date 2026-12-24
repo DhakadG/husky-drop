@@ -110,6 +110,7 @@ export function maybeQueueNotice() {
   if (totals.checking) return;
   if (!totals.count || st.active !== 0 || stateKey === st.lastQueueNotice) return;
   st.lastQueueNotice = stateKey;
+  if (queue.some((it) => it.state === "error" && /^E_(CLOSED|EXPIRED)$/.test(it.errorCode))) return; // the notice says it, and Retry cannot help
   if (totals.error) {
     const need = totals.error;
     toast(`${need} file${need === 1 ? "" : "s"} need attention`, "Tap a row's retry button to resend it.", "err");

@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — After a second look at today's changes
+
+- A drop link that closes no longer stops files that already have their upload address: they finish. Only files that had not started are stopped, and the toast that told guests to press Retry is gone in that case.
+- A change in Drive no longer overwrites the changes that a failed index job still had to read.
+- "Load next files" says "200 of 640 shown" only for a folder without subfolders. The total counts subfolders, so in other folders it never came out right.
+
 ## 2026-12-24 — Drive that does not answer does not empty an album
 
 When a photo changed and Google Drive did not answer for it (429 or 5xx), the album index took it for deleted. The job now fails and is tried again; only a real "not found" removes a file.

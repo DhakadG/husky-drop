@@ -85,8 +85,9 @@ export async function maybeCheckChanges(env, ctx, request, { force = false } = {
     const mine = [...changed].filter(([id, parents]) => fileIds.has(id) || folderIds.has(id) || parents.some((p) => folderIds.has(p))).map(([id]) => id);
     if (!mine.length) continue;
     hits += 1;
-    await env.KV.put(statsPointerKey(share.slug), JSON.stringify({ ...pointer, needsReindex: true, changed: mine.slice(0, 500) }));
-    const { job, started } = await planShareIndex(env, ctx, share, { trigger: "changes", full: false, changed: mine });
+    const todo = [...new Set([...(pointer.changed || []), ...mine])]; // with what a failed job left
+    await env.KV.put(statsPointerKey(share.slug), JSON.stringify({ ...pointer, needsReindex: true, changed: todo.slice(0, 500) }));
+    const { job, started } = await planShareIndex(env, ctx, share, { trigger: "changes", full: false, changed: todo });
     if (started && job) ctx?.waitUntil?.(runShareIndexChunk(env, ctx, job.id, request, job));
   }
   appLog(env, ctx, { area: "share-index", message: `change feed: ${changed.size} change(s) across Drive, ${hits} share(s) affected` });

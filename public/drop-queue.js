@@ -340,8 +340,9 @@ async function uploadFile(item) {
 }
 
 // The link closed: the files that wait would each ask, fail and complain. One notice says it (drop-up-v3.js).
+// A file with an upload address of its own can still finish.
 function stopRest({ stat, errorCode: code, errorDetail }) {
-  for (const it of queue.filter((q) => q.state === "queued")) {
+  for (const it of queue.filter((q) => q.state === "queued" && !q.uri)) {
     Object.assign(it, { stat, errorCode: code, errorDetail });
     setState(it, "error");
   }

@@ -884,13 +884,15 @@ export function refreshLoadMoreCopy() {
 
 function updateLoadMoreCopy(button, folder, state = "") {
   const loaded = (folder.files || []).length;
-  const total = current?.summary?.files || 0;
+  // The summary counts subfolders and the other folders too, so it fits only a folder that stands alone.
+  const alone = current?.folders?.length === 1 && !folder.subfolders?.length;
+  const total = (alone && current.summary?.files) || 0;
   const remaining = total ? Math.max(0, total - loaded) : 0;
   const next = Math.min(200, remaining || 200);
   button.classList.toggle("loading", state === "loading");
   button.classList.toggle("error", state === "error");
   button.querySelector(".load-more-main").textContent = state === "loading" ? "Loading more files..." : state === "error" ? "Could not load. Try again" : `Load next ${next}`;
-  button.querySelector(".load-more-sub").textContent = total ? `${loaded} of ${total} shown` : `${loaded} shown - counting total`;
+  button.querySelector(".load-more-sub").textContent = total ? `${loaded} of ${total} shown` : `${loaded} shown`;
 }
 
 function addPage(folder, page) {
