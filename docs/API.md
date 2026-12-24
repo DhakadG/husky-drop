@@ -402,7 +402,7 @@ The owner's library at `/library`, read live from Drive (`src/library.js`).
   the last whole read is under an hour old, so only the owner can start the next one.
 - `GET /api/library/index/:run/:n` returns page `n` of a read, `{folders, files, links: [[file, folder, shortcut]]}`. A file row is
   like in `list`, without `link` and without empty fields, plus `taken` (the camera's clock, as if in UTC),
-  `cam`, `gps` (1 when the photo has a place; the place itself is not stored) and `mine`.
+  `cam`, `gps` (`[latitude, longitude]` to about 100 metres; rows from before 24 December 2026 have 1) and `mine`.
   404 `replaced` means that a newer read took its place.
 
 Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
