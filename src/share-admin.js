@@ -246,7 +246,9 @@ export async function patchShare(request, env, slug, ctx) {
 async function matchDrive(env, share) {
   if (shareState(share) !== "active") return revokeSharePermissions(env, share);
   share.permissionIds ||= {};
-  for (const id of share.folderIds) share.permissionIds[id] ||= await driveGrantAnyoneReader(env, id);
+  const missing = share.folderIds.filter((id) => !share.permissionIds[id]);
+  const granted = await Promise.all(missing.map(async (id) => [id, await driveGrantAnyoneReader(env, id)]));
+  Object.assign(share.permissionIds, Object.fromEntries(granted));
 }
 
 // A revoke Drive did not confirm is kept here (folderId -> permissionId) and
