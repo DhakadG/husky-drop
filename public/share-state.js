@@ -5,7 +5,7 @@
 export const $ = (id) => document.getElementById(id);
 export const slug = location.pathname.split("/").filter(Boolean).pop();
 // ponytail: share-fx.js is a plain <script> loaded before this module in
-// share.html, so window.shareFx is always set by the time this runs.
+// share-v3.html, so window.shareFx is always set by the time this runs.
 export const fx = window.shareFx;
 export const { uiIcon } = window;
 

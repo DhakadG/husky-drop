@@ -32,19 +32,12 @@ const SAFE_CALL =
 const REVIEWED = {
   "public/drop-gate-v3.js:ICON3[name] || name": "i3() is only called with literal icon names in this file",
   "public/drop-gate-v3.js:ICON3[name]": "values of the static ICON3 map in drop-icons-v3.js, checked against the v3 set",
-  "public/admin-images.js:name": "internal setting key (maxMp, format, metadata), not user text",
   "public/share-viewer-panels.js:label": "call sites pass literals (Download, Share, Info, ...)",
   "public/share-viewer-panels.js:name": "uiIcon() on the line above validates it against the icon catalog",
-  "public/admin-people.js:label": "call sites pass literals (uploads, views, last seen)",
-  "public/admin-people-profile.js:label": "call sites pass literals; the value beside it is esc()'d",
-  "public/admin-detail.js:label(e)": "maps an event type to a fixed phrase",
   "public/share.js:name.slice(0, 20)": "inside shortName(); every caller esc()s the result",
   "public/share.js:name.slice(-11)": "inside shortName(); every caller esc()s the result",
   "src/drop-api.js:link.slug": "slug is [a-z0-9-] by validation, and this is an email href",
   "src/store.js:cta.label": "call sites pass literals; notifyEmail escapes it one line below",
-  "public/admin-previews.js:detail": "local, built out of esc()'d parts a few lines above",
-  "public/admin-previews.js:label": "FILTERS is a literal table of segment labels",
-  "public/admin-images.js:i.q": "encoder quality, a number the admin picked from a fixed list",
 };
 
 const files = [];

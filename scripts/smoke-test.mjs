@@ -405,49 +405,39 @@ async function legacySha256(text) {
 async function main() {
   const env = makeEnv({ OWNER_DISPLAY_NAME: "Ghanishth" });
 
-  const policyAssetRequests = [];
   const policyEnv = makeEnv({
     ASSETS: {
       fetch: async (req) => {
-        policyAssetRequests.push(new URL(req.url).pathname);
         return new Response(`page:${new URL(req.url).pathname}`, {
           headers: { "content-type": "text/html; charset=utf-8" },
         });
       },
     },
   });
-  let policyRes = await worker.fetch(request("/privacy?ui=2"), policyEnv);
-  assert.equal(policyRes.status, 200, "privacy policy route serves a page");
-  assert.equal(await policyRes.text(), "page:/privacy.html");
-  policyRes = await worker.fetch(request("/terms?ui=2"), policyEnv);
-  assert.equal(policyRes.status, 200, "terms route serves a page");
-  assert.equal(await policyRes.text(), "page:/terms.html");
-  assert.deepEqual(policyAssetRequests, ["/privacy.html", "/terms.html"]);
   await Promise.all([["/", "landing-v3"], ["/privacy", "privacy-v3"], ["/terms", "terms-v3"]].map(async ([path, file]) => {
     const res = await worker.fetch(request(path), policyEnv);
-    assert.equal(await res.text(), `page:/${file}.html`, `the v3 page is the default at ${path}`);
+    assert.equal(await res.text(), `page:/${file}.html`, `the page of ${path}`);
     assert.equal(res.headers.get("x-robots-tag"), null, `search engines may list ${path}`);
   }));
   await Promise.all(["/d/spiti", "/s/spiti", "/admin", "/admin/links?ui=3", "/library"].map(async (path) =>
     assert.match((await worker.fetch(request(path), policyEnv)).headers.get("x-robots-tag") || "", /noindex/, `${path} stays out of search engines`)));
-  // Every link serves the v3 page; ?ui=2 is the way back, and an old ?ui=3 link still works.
-  assert.deepEqual(await Promise.all(["/admin", "/admin/images", "/admin?ui=2", "/s/spiti?ui=2", "/?ui=2"].map(async (path) => (await worker.fetch(request(path), policyEnv)).text())),
-    ["page:/admin-v3.html", "page:/admin-v3.html", "page:/admin.html", "page:/share.html", "page:/index.html"]);
+  // Old links with ?ui=2 (the pages from before) and ?ui=3 open the only pages there are.
+  assert.deepEqual(await Promise.all(["/admin", "/admin/images", "/admin?ui=2", "/s/spiti?ui=2", "/?ui=2", "/privacy?ui=2"].map(async (path) => (await worker.fetch(request(path), policyEnv)).text())),
+    ["page:/admin-v3.html", "page:/admin-v3.html", "page:/admin-v3.html", "page:/share-v3.html", "page:/landing-v3.html", "page:/privacy-v3.html"]);
   assert.equal(await (await worker.fetch(request("/d/spiti"), policyEnv)).text(), "page:/drop-v3.html");
   assert.equal(await (await worker.fetch(request("/d/spiti?ui=3"), policyEnv)).text(), "page:/drop-v3.html", "?ui=3 serves the v3 drop page");
-  assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop.html");
+  assert.equal(await (await worker.fetch(request("/d/spiti?ui=2"), policyEnv)).text(), "page:/drop-v3.html");
   assert.equal(await (await worker.fetch(request("/s/spiti"), policyEnv)).text(), "page:/share-v3.html", "the v3 gallery is the default");
   // A person at a wrong address gets the state page, still a 404; a script gets a bare one.
   const lostEnv = makeEnv({ ASSETS: { fetch: async (req) => (req.url.endsWith("/state-v3.html") ? new Response("state", { headers: { "content-type": "text/html" } }) : new Response(null, { status: 404 })) } });
   const lost = await worker.fetch(request("/zzz", { headers: { accept: "text/html" } }), lostEnv);
   assert.deepEqual([lost.status, await lost.text(), !!lost.headers.get("content-security-policy")], [404, "state", true]);
   assert.equal(await (await worker.fetch(request("/zzz.js"), lostEnv)).text(), "", "a missing script is not answered with a page");
-  // A blocked device keeps its 403; ?ui=2 only changes the page.
+  // A blocked device keeps its 403, also with ?ui=2.
   lostEnv.LIVE_TRACKER = { idFromName: () => "x", get: () => ({ fetch: async () => Response.json({ banned: true }) }) };
   const banned = (q) => worker.fetch(request(`/d/spiti${q}`, { headers: { cookie: "hd_did=0123456789abcdef01234567" } }), lostEnv);
   const [v2Ban, v3Ban] = [await banned("?ui=2"), await banned("")];
-  assert.deepEqual([v2Ban.status, v3Ban.status, await v3Ban.text()], [403, 403, "state"]);
-  assert.match(await v2Ban.text(), /Access blocked/);
+  assert.deepEqual([v2Ban.status, v3Ban.status, await v2Ban.text(), await v3Ban.text()], [403, 403, "state", "state"]);
 
   let res = await worker.fetch(
     jsonRequest("/api/admin/links", {
@@ -1095,9 +1085,9 @@ async function main() {
     res = await worker.fetch(request("/api/admin/auth/login?ui=2"), driveEnv);
     const oldState = encodeURIComponent(new URL(res.headers.get("location")).searchParams.get("state"));
     res = await worker.fetch(request(`/api/admin/auth/callback?code=fake-code&state=${oldState}`), driveEnv);
-    assert.equal(res.headers.get("location"), "/admin?ui=2", "a sign-in from the old admin returns to it");
+    assert.equal(res.headers.get("location"), "/admin", "an old address signs in to the admin");
     res = await worker.fetch(request(`/api/admin/auth/callback?state=${oldState}`), driveEnv);
-    assert.match(res.headers.get("location"), /\/admin\?ui=2&adminSigninError=/, "a cancelled one too");
+    assert.match(res.headers.get("location"), /\/admin\?adminSigninError=/, "a cancelled one too");
     res = await worker.fetch(request("/api/admin/overview", { headers: { cookie: adminCookie } }), driveEnv);
     assert.equal(res.status, 200, "admin OAuth cookie authorizes admin APIs");
 

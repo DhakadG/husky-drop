@@ -76,8 +76,7 @@ let route = { view: "home" };
 
 function show(focus) {
   const next = match(location.pathname);
-  // No v3 screen yet: the same address with ui=2 is the v2 page.
-  if (!next) return location.replace(`${location.pathname}?ui=2`);
+  if (!next) return location.replace("/admin");
   if (route.slug && (next.slug !== route.slug || next.view !== route.view)) LEAVE[route.view]();
   if (next.view !== "drops") resetDrops();
   route = next;
@@ -271,7 +270,7 @@ document.addEventListener("visibilitychange", () => on && !document.hidden && re
 
 const signedIn = await fetch("/api/admin/me").then((r) => r.ok, () => false);
 const back = ownPage(new URLSearchParams(location.search).get("next"));
-if (!match(location.pathname)) location.replace(`${location.pathname}?ui=2`); // before the sign-in, so the old page asks for it
+if (!match(location.pathname)) location.replace("/admin"); // a wrong address
 else if (signedIn && back) location.replace(back); // another tab signed in first
 else if (signedIn) await start();
 else askSignIn(start);

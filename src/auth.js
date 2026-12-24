@@ -253,8 +253,7 @@ export function adminLogout() {
 
 export async function adminAuthLogin(request, env, url) {
   if (!adminGoogleConfigured(env)) return json({ error: "Admin Google sign-in is not configured" }, 503);
-  const old = url.searchParams.get("ui") === "2"; // a flag, never a return address
-  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL, ...(old ? { ui: 2 } : {}), next: ownerPage(url.searchParams.get("next")), shared: url.searchParams.get("shared") === "1" });
+  const state = await signPayload(env, { purpose: "admin", exp: Math.floor(Date.now() / 1000) + STATE_TTL, next: ownerPage(url.searchParams.get("next")), shared: url.searchParams.get("shared") === "1" });
   return googleAuthRedirect(env, `${url.origin}/api/admin/auth/callback`, state);
 }
 
@@ -280,7 +279,7 @@ export async function adminAuthCallback(request, env, url) {
     return new Response(null, {
       status: 302,
       headers: {
-        location: stateData.ui === 2 ? "/admin?ui=2" : ownerPage(stateData.next) || "/admin",
+        location: ownerPage(stateData.next) || "/admin",
         "set-cookie": await adminCookie(env, stateData.shared),
       },
     });
@@ -292,7 +291,7 @@ export async function adminAuthCallback(request, env, url) {
 
 function redirectAdminWithError(url, message, state) {
   const next = ownerPage(state?.next);
-  const q = new URLSearchParams({ ...(state?.ui === 2 ? { ui: 2 } : {}), ...(next ? { next } : {}), ...(state?.shared ? { shared: 1 } : {}), adminSigninError: message });
+  const q = new URLSearchParams({ ...(next ? { next } : {}), ...(state?.shared ? { shared: 1 } : {}), adminSigninError: message });
   return Response.redirect(`${url.origin}/admin?${q.toString()}`, 302);
 }
 

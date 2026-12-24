@@ -223,52 +223,11 @@ class MockWebSocket {
   console.log("✓ Copy sizes, bitrates and HDR verified");
 }
 
-// ---- Test 4: Progressive Preview UI & Skeletons Contract ----
+// ---- Test 4: run limits, runners and routes ----
 {
   const fs = await import("node:fs");
-  const adminHtml = fs.readFileSync(new URL("../public/admin.html", import.meta.url), "utf8");
-  const adminPreviewsJs = fs.readFileSync(new URL("../public/admin-previews.js", import.meta.url), "utf8");
-  const css = fs.readFileSync(new URL("../public/style.css", import.meta.url), "utf8");
   const workerJs = fs.readFileSync(new URL("../src/worker.js", import.meta.url), "utf8");
   const previewsJs = fs.readFileSync(new URL("../src/previews.js", import.meta.url), "utf8");
-
-  // Verify admin.html initial skeleton state
-  assert.ok(adminHtml.includes('id="previews-stat-grid"'), "admin.html has previews stat grid skeleton");
-  assert.ok(adminHtml.includes("stat-card v3 skel"), "admin.html has skeleton stat cards");
-  assert.ok(adminHtml.includes('id="previews-runs-section"'), "admin.html has previews runs section skeleton");
-  assert.ok(adminHtml.includes('id="previews-coverage-section"'), "admin.html has previews coverage section skeleton");
-  assert.ok(adminHtml.includes("coverage-loading-badge"), "admin.html has coverage loading badge");
-  assert.ok(!adminHtml.includes("Loading preview status…"), "admin.html no longer contains blank loading text");
-
-  // Verify admin-previews.js progressive decoupled functions
-  assert.ok(adminPreviewsJs.includes("export function renderSkeletons"), "admin-previews exports renderSkeletons");
-  assert.ok(adminPreviewsJs.includes("export async function loadCoverage"), "admin-previews exports loadCoverage");
-  assert.ok(adminPreviewsJs.includes("loadCoverage({ fresh"), "admin-previews kicks off background coverage fetch");
-  assert.ok(adminPreviewsJs.includes("renderCoverageLoading"), "admin-previews has renderCoverageLoading skeleton");
-  assert.ok(adminPreviewsJs.includes("updateStatCards"), "admin-previews updates stat cards in place");
-
-  // Anti-flicker contract. A telemetry tick or a poll must patch panels in
-  // place; re-rendering the whole tab reset folder checkboxes mid-click and
-  // re-triggered a full Drive crawl every 20s.
-  const liveFn = adminPreviewsJs.slice(adminPreviewsJs.indexOf("export function updatePreviewsLive"));
-  assert.ok(!liveFn.split("\n}")[0].includes("render()"), "a live telemetry tick never re-renders the whole tab");
-  assert.ok(adminPreviewsJs.includes("function patch()"), "admin-previews patches panels in place");
-  assert.ok(adminPreviewsJs.includes("next.folders = data.folders"), "a refreshed overview keeps folders already loaded");
-  assert.ok(adminPreviewsJs.includes("if (coverageLoading) return;"), "only one Drive crawl runs at a time");
-
-  // Coverage panel: bulk selection, search, filters and a real folder tree.
-  assert.ok(adminPreviewsJs.includes('id="coverage-all"'), "coverage has a select-all checkbox");
-  assert.ok(adminPreviewsJs.includes('id="coverage-search"'), "coverage has a search box");
-  assert.ok(adminPreviewsJs.includes("data-filter="), "coverage has filter buttons");
-  assert.ok(adminPreviewsJs.includes("data-collapse="), "folder rows can fold their subtree away");
-  assert.ok(adminPreviewsJs.includes("pointerover"), "rows can be drag-selected");
-  assert.ok(adminPreviewsJs.includes("shiftKey"), "rows can be range-selected");
-  assert.ok(adminPreviewsJs.includes('id="previews-stop"'), "a run in progress can be stopped");
-  assert.ok(adminPreviewsJs.includes('id="previews-shards"'), "the runner count is settable");
-  assert.ok(!adminPreviewsJs.includes('max="1000"'), "the videos-per-run cap is no longer 1000");
-  assert.ok(css.includes(".pick {"), "style.css has the compact checkbox");
-  assert.ok(css.includes("#previews-body {"), "style.css spaces the previews panels apart");
-  assert.ok(css.includes(".tree-caret"), "style.css has the folder tree caret");
 
   // Run limits and fan-out.
   assert.ok(previewsJs.includes("const MAX_RUN_LIMIT = 5000;"), "a run may ask for more than 300 videos");
@@ -294,88 +253,23 @@ class MockWebSocket {
   assert.ok(Math.min(...counts) > 500 / 8 / 2, "the hash spreads work over every runner");
 
   // Verify CSS skeleton and spinner rules
-  assert.ok(css.includes(".skel-bone"), "style.css includes .skel-bone");
-  assert.ok(css.includes("@keyframes skel-wave"), "style.css includes @keyframes skel-wave");
-  assert.ok(css.includes(".stat-card.v3.skel"), "style.css includes .stat-card.v3.skel");
-  assert.ok(css.includes(".coverage-loading-badge"), "style.css includes .coverage-loading-badge");
-  assert.ok(css.includes("@keyframes spin"), "style.css includes @keyframes spin");
 
   // Verify Worker & backend routes
   assert.ok(workerJs.includes('rest === "coverage"'), "worker.js routes GET /api/admin/previews/coverage");
   assert.ok(previewsJs.includes("export async function previewsCoverage"), "previews.js exports previewsCoverage");
   assert.ok(previewsJs.includes("foldersLoading"), "previewsOverview supports foldersLoading");
 
-  console.log("✓ Progressive previews UI contracts, skeletons & decoupled routes verified");
+  console.log("✓ Run limits, runners and routes verified");
 }
 
 console.log("\nAll video transcoder tests passed successfully!");
 
-
-// ---- Test 5: folder tree is rebuilt from parent ids, not list order ----
-{
-  const fs = await import("node:fs");
-  const src = fs.readFileSync(new URL("../public/admin-previews.js", import.meta.url), "utf8");
-  const body = src.slice(src.indexOf("function indexTree"), src.indexOf("// ---------- live telemetry"));
-  const indexTree = new Function(`${body}; return indexTree;`)();
-
-  // scanShares walks siblings concurrently, so children can arrive before the
-  // parent they belong to. Depth alone would nest these wrongly.
-  const scrambled = [
-    { folderId: "b1", parentId: "b", name: "b-child", depth: 1, videos: 1, ready: 0, pending: 1, failed: 0 },
-    { folderId: "b", parentId: null, name: "beta", depth: 0, videos: 1, ready: 0, pending: 1, failed: 0 },
-    { folderId: "a", parentId: null, name: "alpha", depth: 0, videos: 1, ready: 0, pending: 1, failed: 0 },
-    { folderId: "a1", parentId: "a", name: "a-child", depth: 1, videos: 1, ready: 0, pending: 1, failed: 0 },
-  ];
-  const tree = indexTree(scrambled);
-  assert.deepEqual(tree.map((f) => f.folderId), ["a", "a1", "b", "b1"], "rows come back depth-first under their own parent");
-  assert.deepEqual(tree.map((f) => f.depth), [0, 1, 0, 1], "depth follows the parent chain");
-  assert.equal(tree[0].hasKids, true, "a parent knows it has children");
-  assert.equal(tree[1].hasKids, false);
-  assert.equal(tree[1].parent, "a", "a child points at its parent so collapsing works");
-
-  // An orphan (its share went away mid-scan) is still listed, not swallowed.
-  const orphaned = indexTree([{ folderId: "x1", parentId: "gone", name: "orphan", depth: 1, videos: 1, ready: 0, pending: 1, failed: 0 }]);
-  assert.equal(orphaned.length, 1, "a folder whose parent vanished is still shown");
-
-  console.log("\u2713 Folder tree ordering verified");
-}
-
-// ---- Test 6: the coverage table survives the global form styles ----
-{
-  const fs = await import("node:fs");
-  const css = fs.readFileSync(new URL("../public/style.css", import.meta.url), "utf8");
-  const js = fs.readFileSync(new URL("../public/admin-previews.js", import.meta.url), "utf8");
-  const rule = (selector) => {
-    const at = css.indexOf(`\n${selector} {`);
-    assert.ok(at > -1, `${selector} is defined`);
-    return css.slice(at, css.indexOf("}", at));
-  };
-
-  // `input, select` sets width:100%, min-height:48px and 12px padding. A
-  // checkbox that only overrides width/height renders as a 48px slab and
-  // stretches every row it sits in.
-  const pick = rule(".pick");
-  for (const prop of ["min-height: 0", "padding: 0", "box-sizing: border-box"]) {
-    assert.ok(pick.includes(prop), `.pick undoes the global input ${prop.split(":")[0]}`);
-  }
-  assert.ok(rule(".coverage-search input").includes("min-height: 0"), "the search field undoes the global input height too");
-
-  // A <td> that is display:flex drops out of the table's column layout, which
-  // smeared selected rows sideways over the neighbouring columns.
-  assert.ok(!rule(".tree-cell").includes("display: flex"), "the folder cell stays a table cell");
-  assert.ok(rule(".tree-row").includes("display: flex"), "the span inside it does the laying out");
-  assert.ok(js.includes('<span class="tree-row">'), "folder rows wrap their contents in that span");
-  assert.ok(!js.includes('class="bar-cell"'), "the progress cell is not a flex container either");
-
-  console.log("\u2713 Coverage table form-style overrides verified");
-}
 
 // ---- Test 7: silent sources, duplicate previews, and honest live stats ----
 {
   const fs = await import("node:fs");
   const script = fs.readFileSync(new URL("./transcode-previews.mjs", import.meta.url), "utf8");
   const previewsJs = fs.readFileSync(new URL("../src/previews.js", import.meta.url), "utf8");
-  const ui = fs.readFileSync(new URL("../public/admin-previews.js", import.meta.url), "utf8");
 
   // "-c:a aac -ac 2" against a source with no audio stream makes ffmpeg build an
   // output audio stream nothing feeds, and it exits 234 with
@@ -403,8 +297,6 @@ console.log("\nAll video transcoder tests passed successfully!");
   // Coverage is only meaningful against the folder tree. Counting every preview
   // in the index against the tree's video count reported "3777 of 3654 · 103%".
   assert.ok(previewsJs.includes("const orphans = Object.keys(index.files)"), "previews outside the shares are counted separately");
-  assert.ok(ui.includes("next.totals = { ...data.totals, previewBytes: next.totals.previewBytes }"), "a refresh keeps the crawl's coverage numbers");
-  assert.ok(ui.includes("Math.min(videos, data.totals.ready"), "live progress cannot push ready past the number of videos");
 
   // Three decimals, and they must not be rounded to an int on the way.
   const pct3 = (a, b) => (b > 0 ? Math.min(100, (a / b) * 100) : 0).toFixed(3);
@@ -412,8 +304,6 @@ console.log("\nAll video transcoder tests passed successfully!");
   assert.equal(pct3(0, 2464), "0.000");
   assert.equal(pct3(2464, 2464), "100.000");
   assert.equal(pct3(1, 0), "0.000", "an empty run does not divide by zero");
-  assert.ok(ui.includes("const pct3 ="), "the live panel uses it");
-  assert.ok(!ui.includes('<span class="chip mini">'), "finished files no longer carry a button-looking chip");
 
   console.log("✓ Audio fallback, duplicate cleanup and live stats verified");
 }

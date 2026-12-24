@@ -4,6 +4,15 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The old pages are gone
+
+- `?ui=2` no longer brings back the pages from before v3. The value is ignored, so old links and bookmarks open the page there is. Commit `01c7854` is the last one that has them.
+- 28 files, about 420 KB: six pages, 17 modules of the old admin, two stylesheets and the old droplet icons.
+- Before that, each call the old admin made to the server was compared with the new one: nothing is missing. That comparison is how the missing upload sessions were found (below).
+- A wrong address below `/admin` goes to `/admin`. It used to go to the old admin.
+- Tests that read the old markup are removed or read the new pages; the tests of the engines stay.
+- Still there, for a later change: the branches for the old pages inside `share.js` and `drop.js`, the court of the old drop page, and `style.css`, which the gallery and its viewer use.
+
 ## 2026-12-24 — Upload sessions are recorded again
 
 - The new drop page did not load `drop-trekker.js`, which reports retries, errors, lost connections and finished files. Since it became the default on 22 December, "Upload sessions" and "Failed" of a drop stayed empty for new uploads. The uploads themselves were fine.

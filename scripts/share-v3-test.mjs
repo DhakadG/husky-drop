@@ -1,7 +1,6 @@
-// The v3 gallery page (public/share-v3.html) runs the same engine as
-// share.html. Guards: every element id the engine looks up exists, share.js
-// loads the v3 module only on the v3 page, and a gallery visitor never reads
-// upload wording on a state page.
+// The gallery page (public/share-v3.html). Guards: every element id the engine
+// looks up exists, share.js loads the v3 modules late, and a gallery visitor
+// never reads upload wording on a state page.
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { stateCopy, stateKind } from "../public/state-v3.js";
@@ -12,22 +11,21 @@ import { hintText, matchesName, nearestSize, updatedText } from "../public/share
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 
 const engine = (await readdir(new URL("../public/", import.meta.url))).filter((f) => /^share.*\.js$/.test(f));
-const [html, v2, share, sprite, ...sources] = await Promise.all([
-  read("public/share-v3.html"), read("public/share.html"), read("public/share.js"), read("public/icons-v3.svg"),
+const [html, share, sprite, ...sources] = await Promise.all([
+  read("public/share-v3.html"), read("public/share.js"), read("public/icons-v3.svg"),
   ...engine.map((f) => read(`public/${f}`)),
 ]);
 const ids = (s) => new Set([...s.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]));
 const pageIds = ids(html);
-const v2Ids = ids(v2);
-v2Ids.delete("gone"); // the v2 closed panel; showGone() in share-v3.js replaces it
+const made = new Set([...sources.join("\n").matchAll(/id="([\w-]+)"|\.id = "([\w-]+)"/g)].map((m) => m[1] || m[2]));
+made.add("gone"); // the old closed panel, only on the old path of share.js; showGone() in share-v3.js replaces it
 for (const [i, source] of sources.entries()) {
   for (const [, id] of source.matchAll(/(?:\$|getElementById)\("([\w-]+)"\)/g)) {
-    // The v3 modules run only here; other modules may name an element they create.
-    if (/-v3\.js$/.test(engine[i]) || v2Ids.has(id)) assert.ok(pageIds.has(id), `${engine[i]} looks up #${id}, which share-v3.html does not have`);
+    assert.ok(pageIds.has(id) || made.has(id), `${engine[i]} looks up #${id}, which share-v3.html does not have`);
   }
 }
 assert.match(html, /<html lang="en" data-ui="3">/, "share-v3.html must set data-ui=3 so share.js takes the v3 paths");
-assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js must load the v3 modules lazily: live v2 galleries share this file");
+assert.ok(!/from "\.\/(share-v3|share-tools-v3|share-zip-v3|share-viewer-v3|state-v3)\.js"/.test(share), "share.js loads the v3 modules late, so the first photos do not wait for them");
 
 // The dock is drawn with component classes: its sheet must be on the page.
 assert.match(html, /href="\/v3-viewer\.css"/, "share-v3.html needs v3-viewer.css for the selection dock");
@@ -38,7 +36,6 @@ const css = await read("public/share-v3.css");
 for (const sheet of ["/vendor/photoswipe.css", "/vendor/swiper-bundle.min.css", "/style.css"]) {
   assert.ok(css.includes(`@import url("${sheet}") layer(v2);`), `share-v3.css must import ${sheet} into layer(v2)`);
 }
-// Live v2 galleries have always dropped the query string from history URLs.
 assert.equal(share.split('location.pathname + (V3 ? location.search : "")').length - 1, 3, "three history URLs keep the query only under V3");
 assert.ok(!/location\.pathname \+ location\.search/.test(share), "share.js must not keep the query string outside V3");
 

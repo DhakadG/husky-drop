@@ -26,7 +26,7 @@ uses a Durable Object instead:
 - The admin opens `GET /api/admin/live` as a WebSocket (cookie auth).
 - `LiveTracker` stores active sessions in memory. A new admin socket gets a
   full `snapshot`; afterwards it receives coalesced `patch` deltas (changed /
-  removed sessions, at most one every 200 ms) that `admin.js` merges by id.
+  removed sessions, at most one every 200 ms) that `admin-v3.js` merges by id.
 - Sockets use the Durable Object hibernation API, so an idle dashboard does
   not keep the DO in memory. Per-socket state (role, slug, session id) lives
   in the socket attachment.

@@ -27,7 +27,7 @@ Run the checks locally. Never deploy red.
 ```powershell
 npm test            # smoke tests (worker logic, dedup, security headers)
 node --check public/drop.js
-node --check public/admin.js
+node --check public/admin-v3.js
 node --check src/worker.js
 ```
 
@@ -66,8 +66,8 @@ npm run deploy        # alias for: wrangler deploy
 
 What this uploads:
 
-- **Static assets** in `public/` (`drop.html`, `drop.js`, `admin.html`,
-  `admin.js`, `style.css`) — Wrangler only re-uploads changed files.
+- **Static assets** in `public/` (`drop-v3.html`, `drop.js`, `admin-v3.html`,
+  `admin-v3.js`, `style.css`) — Wrangler only re-uploads changed files.
 - **The Worker** `src/worker.js` (control plane + `LiveTracker` Durable Object).
 - **The Worker** `src/worker.js` (control plane + `LiveTracker` Durable Object).
 

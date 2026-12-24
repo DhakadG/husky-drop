@@ -128,12 +128,9 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 
 ### `GET /d/:slug` (page)
 
-Serves the drop page, `drop-v3.html`. With `?ui=2` it serves the old page,
-`drop.html`, and the same goes for `/`, `/privacy`, `/terms`, `/s/:slug` and
-`/admin`. Both pages run the same upload engine and call the same endpoints
-below; only the markup differs. Any other `ui` value is ignored. The Google
-sign-in round trip returns to `/d/:slug` without the parameter. A blocked
-visitor gets a 403 page on `/d/` and `/s/`, in the old design with `?ui=2`.
+Serves the drop page, `drop-v3.html`. A `ui` value in the address is ignored on every
+page; `?ui=2` opened the pages from before v3 until 24 December 2026. The Google sign-in
+round trip returns to `/d/:slug` without it. A blocked visitor gets a 403 page on `/d/` and `/s/`.
 
 Any address the site does not have answers 404: the v3 "Page not found" page
 when the request accepts `text/html`, an empty body otherwise.
@@ -410,9 +407,7 @@ Errors have a `code`: `access` (404), `slow` (429, Drive's rate limit),
 
 `GET /api/admin/auth/login?next=<path>&shared=1` signs in with Google and returns to `next`, which may only be
 a page below `/admin` or `/library`. `shared=1` is the short session of `POST /api/admin/login`.
-
-`GET /api/admin/auth/login?ui=2` signs in from the old admin: Google returns the
-owner to `/admin?ui=2` instead of `/admin`, with `adminSigninError` added if sign-in failed.
+ When sign-in fails, the owner comes back to `/admin` with `adminSigninError`.
 
 ### `POST /api/admin/live/close`
 

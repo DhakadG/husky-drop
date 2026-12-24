@@ -1,4 +1,4 @@
-// The v3 drop page (public/drop-v3.html) runs the same engine as drop.html.
+// The drop page (public/drop-v3.html) and its engine, drop.js.
 // Guards: every element id the running modules look up exists in the page or
 // is created by those modules, the page leaves out the court, and every v3
 // icon the engine is redirected to exists in the Figma icon set.
