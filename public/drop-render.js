@@ -110,12 +110,12 @@ export function maybeQueueNotice() {
   if (totals.checking) return;
   if (!totals.count || st.active !== 0 || stateKey === st.lastQueueNotice) return;
   st.lastQueueNotice = stateKey;
-  if (totals.error || totals.canceled) {
-    const need = totals.error + totals.canceled;
+  if (totals.error) {
+    const need = totals.error;
     toast(`${need} file${need === 1 ? "" : "s"} need attention`, "Tap a row's retry button to resend it.", "err");
   } else if (totals.warning) {
     toast("Upload needs verification", "Drive received the files; tap retry to finish the dashboard log.", "warn");
-  } else if (totals.done === totals.count) {
+  } else if (totals.done && totals.done + totals.canceled === totals.count) {
     toast("Upload complete", `${totals.done} file${totals.done === 1 ? "" : "s"} saved to Drive.`, "ok");
   }
 }
