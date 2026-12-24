@@ -81,6 +81,12 @@ new ResizeObserver(() => {
   drawMarks(shown);
 }).observe($("map-box"));
 
+function noPlaces(waiting, { at }) {
+  const back = at ? [link("c-button is-secondary", "/library/map", "Whole map")] : [];
+  if (waiting) return stage("map-pin", "The places are on their way", `Arukura reads your Drive each night. The next read brings the places of ${count(waiting, "photo", "photos")}.`, ...back);
+  stage("map-pin", "No places yet", at ? "No photo here has a place any more." : "Photos taken with location on show here.", ...back);
+}
+
 export function drawMap(view) {
   $("bones").hidden = true;
   $("stage").replaceChildren();
@@ -98,7 +104,7 @@ export function drawMap(view) {
   $("sum").textContent = files.length ? [tally(files), later].filter(Boolean).join(" · ") : "";
   $("map").hidden = $("cards").hidden = !files.length;
   shown = files;
-  if (!files.length) return stage("map-pin", waiting ? "The places are on their way" : "No places yet", waiting ? `Arukura reads your Drive each night. The next read brings the places of ${count(waiting, "photo", "photos")}.` : view.ask.at ? "No photo here has a place any more." : "Photos taken with location on show here.", ...(view.ask.at ? [link("c-button is-secondary", "/library/map", "Whole map")] : []));
+  if (!files.length) return noPlaces(waiting, view.ask);
   wide = $("map-box").clientWidth;
   drawMarks(files);
   $("map-acts").replaceChildren(...(view.ask.at ? [link("c-button is-secondary is-s", "/library/map", i3("globe"), "Whole map"), link("c-button is-ghost is-s", askAddress(view.ask), i3("images"), `Show ${tally(files)}`)] : []));
