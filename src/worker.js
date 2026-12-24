@@ -194,7 +194,7 @@ async function servePage(env, url, assetPath) {
   const type = res.headers.get("content-type") || "";
   if (type.includes("text/html") && env.CF_BEACON_TOKEN) {
     // The Cloudflare Web Analytics beacon, only when a token is configured.
-    const injection = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${escapeHtml(env.CF_BEACON_TOKEN)}"}'></script>`;
+    const injection = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${escapeHtml(JSON.stringify({ token: env.CF_BEACON_TOKEN }))}"></script>`;
     let html = await res.text();
     html = html.includes("</body>") ? html.replace("</body>", `${injection}</body>`) : html + injection;
     return secureAsset(new Response(html, { status: res.status, headers: { "content-type": type } }), listed);
