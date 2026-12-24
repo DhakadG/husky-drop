@@ -29,11 +29,13 @@ export function guestOf(db, key) {
   const own = (owner) => !owner || owner === email;
   const rows = email ? db.exec("SELECT did, fp FROM sessions WHERE lower(email) = ?", email).toArray() : [];
   const known = email ? [...ids].filter(([, who]) => lower(who.email) === email).map(([did]) => did) : [];
+  // Joined by the owner, perhaps so long ago that no event is left.
+  const joined = (type) => (email ? [...ids.aliases].filter(([id, who]) => id.startsWith(`${type}:`) && lower(who) === email).map(([id]) => id.slice(type.length + 1)) : []);
   const [dids, fps] = [
-    [...events.map((r) => r.d), ...rows.map((r) => r.did), ...known, kind === "device" && value].filter((id) => id && own(lower(ids.get(id)?.email))),
-    [...events.map((r) => r.p), ...rows.map((r) => r.fp), kind === "fp" && value].filter((id) => id && own(ids.aliases.get(`fp:${id}`))),
+    [...events.map((r) => r.d), ...rows.map((r) => r.did), ...known, ...joined("device"), kind === "device" && value].filter((id) => id && own(lower(ids.get(id)?.email))),
+    [...events.map((r) => r.p), ...rows.map((r) => r.fp), ...joined("fp"), kind === "fp" && value].filter((id) => id && own(ids.aliases.get(`fp:${id}`))),
   ].map((list) => new Set(list));
-  const names = new Set(events.filter((r) => typedName(r)).map((r) => r.u));
+  const names = new Set([...events.filter((r) => typedName(r)).map((r) => r.u), ...joined("name")]);
   if (kind === "name") names.add(value);
   const uploads = new Set(events.filter((r) => r.si).map((r) => session(r.s, r.si)));
   const visits = new Set([...events.map((r) => r.si).filter(Boolean), ...(kind === "session" ? [value] : [])]);
@@ -98,13 +100,18 @@ async function clearOutside(env, guest) {
 
 function clearLog(db, { email, dids, fps, names }) {
   const words = [email, ...dids, ...fps, ...[...names].map((name) => `"uploader":${JSON.stringify(name)}`)].filter(Boolean);
-  for (const word of words) db.exec("DELETE FROM app_log WHERE instr(lower(message || ' ' || COALESCE(detail, '')), ?) > 0", lower(word));
+  // Not in SQL: its lower() leaves É as it is.
+  for (const { id, message, detail } of db.exec("SELECT id, message, detail FROM app_log").toArray()) {
+    const line = lower(`${message} ${detail || ""}`);
+    if (words.some((word) => line.includes(lower(word)))) db.exec("DELETE FROM app_log WHERE id = ?", id);
+  }
 }
 
 function clearSessions(db, { email, dids, fps, visits }) {
   if (email) db.exec("DELETE FROM sessions WHERE lower(email) = ?", email);
-  // One without an account, on a device of this person.
-  for (const id of [...dids, ...fps, ...visits]) db.exec("DELETE FROM sessions WHERE COALESCE(email, '') = '' AND (key = ? OR did = ? OR fp = ?)", id, id, id);
+  // One without an account, on a device of this person. Equal phones can have the same fingerprint, so it counts only where there is no device.
+  for (const id of [...dids, ...visits]) db.exec("DELETE FROM sessions WHERE COALESCE(email, '') = '' AND (key = ? OR did = ?)", id, id);
+  for (const id of fps) db.exec("DELETE FROM sessions WHERE COALESCE(email, '') = '' AND COALESCE(did, '') = '' AND fp = ?", id);
 }
 
 function clearViewers(db, email) {
@@ -119,7 +126,10 @@ function clearTables(db, guest) {
   for (const id of guest.events) db.exec("DELETE FROM activity_events WHERE id = ?", id);
   for (const upload of guest.uploads) {
     const at = upload.indexOf(" ");
-    db.exec("DELETE FROM telemetry_batches WHERE slug = ? AND session_id = ?", upload.slice(0, at), upload.slice(at + 1));
+    const [slug, id] = [upload.slice(0, at), upload.slice(at + 1)];
+    // The page has an id of its own, and names the upload inside of its events.
+    const pages = db.exec("SELECT DISTINCT session_id FROM telemetry_batches WHERE slug = ? AND (session_id = ? OR instr(events_json, ?) > 0)", slug, id, JSON.stringify(id)).toArray();
+    for (const { session_id } of pages) db.exec("DELETE FROM telemetry_batches WHERE slug = ? AND session_id = ? AND (session_id <> '' OR instr(events_json, ?) > 0)", slug, session_id, JSON.stringify(id));
   }
   clearLog(db, guest);
   clearSessions(db, guest);

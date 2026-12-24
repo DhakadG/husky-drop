@@ -81,9 +81,8 @@ async function unblock(p, bans) {
 
 // What a delete leaves is said before it, because there is no Undo.
 async function forget() {
-  const p = person();
-  const target = p && data && blockTargets(key, p.emails, data);
-  if (!target) return;
+  const p = person() || { emails: key.startsWith("email:") ? [key.slice(6)] : [], names: [], places: [] };
+  const target = blockTargets(key, p.emails, data);
   const kept = matching(target).length ? " They stay blocked, and the block keeps their address and devices." : "";
   const body = `Everything Arukura knows about them goes, in every drop and share. There is no Undo.${kept} Files they sent stay in your Drive with the name they typed. Older backups in your Drive can still hold the data. If they come back, a new record starts.`;
   if (!(await ask({ title: `Delete the data of ${nameOf(p)}?`, body, ok: "Delete data" }))) return;
@@ -218,6 +217,7 @@ function paint() {
   $("person-loading").hidden = !!ready || bad;
   $("person-none").hidden = !bad;
   $("person-body").hidden = $("person-acts").hidden = !ready;
+  $("person-end").hidden = trouble || !data; // older visits are gone, but not the name, comments and favourites
   $("person-title").textContent = p ? nameOf(p) : "Person";
   if (p) draw($("person-face"), [key], () => [face(nameOf(p), p.emails[0], "is-40")]);
   $("person-face").hidden = !p;

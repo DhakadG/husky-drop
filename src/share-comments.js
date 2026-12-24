@@ -110,8 +110,8 @@ export async function moderateComment(request, env, slug) {
 export const dropComments = async (env, slug) => env.MEDIA_BUCKET.delete(keyOf(slug));
 
 // What one guest wrote, in every share.
-export async function dropGuestComments(env, { email, dids, fps }) {
-  const theirs = ({ who }) => (who.email ? who.email === email : dids.has(who.did) || fps.has(who.fp));
+export async function dropGuestComments(env, { email, dids }) {
+  const theirs = ({ who }) => (who.email ? who.email === email : dids.has(who.did));
   const keys = (await listAll(env.MEDIA_BUCKET, { prefix: "comments/" })).map((o) => o.key);
   const counts = await Promise.all(keys.map(async (key) => {
     let gone = 0;

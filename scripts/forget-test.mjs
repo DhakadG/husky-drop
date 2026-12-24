@@ -60,7 +60,8 @@ async function fill(p) {
   for (const record of events) live.analytics.recordEvent(record);
   live.analytics.recordEvent({ t: "file", at: now - 4000, s: "trip", u: p.name, si: p.si, f: "a.jpg", n: 1, b: 5 }); // the tracker wrote it: no device
   live.analytics.storeTelemetry({ kind: "share", slug: "trip", sessionId: `t-${p.si}`, viewer: p.mail, events: [{ t: "x" }] });
-  live.analytics.storeTelemetry({ kind: "drop", slug: "trip", sessionId: p.si, viewer: "", events: [{ t: p.name }] });
+  live.analytics.storeTelemetry({ kind: "drop", slug: "trip", sessionId: `page-${p.si}`, viewer: "", events: [{ t: p.name, data: { uploadSessionId: p.si } }] });
+  live.analytics.storeTelemetry({ kind: "drop", slug: "trip", sessionId: `page-${p.si}`, viewer: "", events: [{ t: "click", name: p.name }] });
   live.analytics.bumpShareStat("trip", { opens: 1, viewer: { email: p.mail.toUpperCase(), name: p.name } });
   db.prepare("INSERT INTO suggestions (key, email, confidence, reason, at) VALUES (?, ?, ?, ?, ?)").run(`device:x-${p.si}`, p.mail, 0.9, p.name, now);
   db.prepare("INSERT INTO aliases (key, email, at) VALUES (?, ?, ?)").run(`name:${p.name.toLowerCase()} phone`, p.mail, now);
@@ -93,6 +94,20 @@ async function fill(p) {
 }
 await fill(MIA);
 await fill(BEN);
+// A device that the owner joined to Mia long ago: no event is left of it.
+const OLD = "did-old-000000000001";
+await tell("/alias", { key: `device:${OLD}`, email: MIA.mail });
+// Somebody without an account whose phone has the same fingerprint as Mia's.
+const TWIN = "did-twin-00000000001";
+const comments = JSON.parse(r2.get("comments/trip.json")).list;
+for (const [did, fp] of [[OLD, ""], [TWIN, MIA.fp]]) {
+  comments.push({ id: did, file: "a", name: "?", text: "Hi", at: 1, who: { email: "", did, fp } });
+  db.prepare("INSERT INTO sessions (key, did, fp, email, first, last) VALUES (?, ?, ?, '', 1, 1)").run(did, did, fp);
+}
+r2.set("comments/trip.json", JSON.stringify({ list: comments }));
+r2.set(`favs/trip/${(await sha256(OLD)).slice(0, 40)}.json`, JSON.stringify({ name: "old-pick", mail: "", since: 1, ids: [] }));
+await tell("/log", { message: "Problem of ÉLODIE", detail: JSON.stringify({ uploader: "Élodie" }), area: "client" });
+await tell("/alias", { key: "name:élodie", email: MIA.mail });
 
 // Every value anywhere, as one text for each place.
 const TABLES = ["activity_events", "telemetry_batches", "share_stats", "identities", "aliases", "sessions", "suggestions", "app_log", "completed_files", "day_stats"];
@@ -125,6 +140,12 @@ assert.equal(answer.status, 200);
 const gone = await answer.json();
 assert.deepEqual([gone.ok, gone.events >= 5], [true, true]); // comments and favourites went in the try that failed
 
+const twins = db.prepare("SELECT did FROM sessions WHERE fp = ?").all(MIA.fp).map((r) => r.did);
+assert.deepEqual(twins, [TWIN], "the same fingerprint is not the same person");
+assert.ok(r2.get("comments/trip.json").includes(TWIN));
+db.prepare("DELETE FROM sessions WHERE did = ?").run(TWIN);
+r2.set("comments/trip.json", JSON.stringify({ list: JSON.parse(r2.get("comments/trip.json")).list.filter((c) => c.who.did !== TWIN) }));
+assert.deepEqual(places().filter(([, text]) => text.includes(OLD) || /old-pick|élodie/i.test(text)), [], "nor of what was joined to them");
 assert.deepEqual(found(MIA), [], "nothing of the guest is left anywhere");
 assert.deepEqual(found(BEN), bens, "the other guest is still everywhere");
 assert.equal(db.prepare("SELECT COUNT(*) AS n FROM activity_events WHERE json_extract(record_json, '$.e') = ?").get(BEN.mail).n, 3);
