@@ -9,7 +9,8 @@ Base: the Worker origin. All request bodies are JSON. Errors use `{ "error":
 >
 > Public:
 > - `POST /api/client-error` `{linkId?, uploader?, name, message, details?}` - rate
->   limited 5/min/IP via the Durable Object; logged as `clienterror` events.
+>   limited 5/min/IP via the Durable Object; logged as `clienterror` events. At most one mail
+>   a page in 15 minutes and ten an hour in all.
 > - `POST /api/preflight` `{linkId, pin, files:[{name,size,lastModified}]}` -
 >   per file `{status:"new"|"duplicate"}` against the
 >   drop's completed uploads (name + size, + lastModified when recorded). At

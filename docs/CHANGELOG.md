@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Error mails have a ceiling
+
+- The page in an error report is whatever the sender says, so made-up pages could fill the owner's inbox. All pages together now make at most ten mails an hour. Reports that guests write by hand have their own ten. The log keeps everything.
+- A crash of the nightly image rules is written to the log, like that of every other nightly job.
+
 ## 2026-12-24 — A mail when guests stand before a closed door
 
 - When Google no longer accepts the sign-in to Drive, the check at 08:10 and 22:45 UTC sends one mail, and one when it is back. Until now only the admin pages said so.

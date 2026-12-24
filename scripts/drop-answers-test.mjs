@@ -1,6 +1,6 @@
 // What a drop tells and believes a guest: nothing about other guests, and only files that came in through this drop.
 import assert from "node:assert/strict";
-import { createSession, logComplete, preflightFiles } from "../src/drop-api.js";
+import { createSession, logClientError, logComplete, preflightFiles } from "../src/drop-api.js";
 
 const kv = new Map([
   ["link:trip", { slug: "trip", label: "Trip" }],
@@ -39,4 +39,19 @@ assert.equal(await start(), 403);
 assert.equal(kv.get("link:full").disabledReason, "file budget reached");
 assert.deepEqual([new Set(mails.map((m) => m.key)).size, mails[0].subject], [1, "Full <drop> reached its limit and paused"]);
 assert.match(mails[0].html, /Full &lt;drop&gt;.*Number of files/s);
+
+// Error mails: one a page, and ten an hour over all pages, whatever pages the sender makes up. Reports by hand have their own ten.
+const counts = {};
+env.LIVE_TRACKER = { idFromName: () => "live", get: () => ({ fetch: async (url, init) => {
+  if (!String(url).endsWith("/ratelimit")) return Response.json({ ok: true });
+  const { key, max } = JSON.parse(init.body);
+  counts[key] = (counts[key] || 0) + 1;
+  return Response.json({ allowed: counts[key] <= max, retryAfter: 1 });
+} }) };
+mails.length = 0;
+const crash = (name, i) => logClientError(new Request("https://x/", { method: "POST", headers: { "cf-connecting-ip": `10.0.0.${i}` }, body: JSON.stringify({ name, message: "boom", url: `/s/made-up-${i}` }) }), env);
+await Promise.all(Array.from({ length: 15 }, (_, i) => crash("TypeError", i)));
+assert.equal(mails.length, 10);
+await crash("manual-report", 20);
+assert.equal(mails.length, 11);
 console.log("drop-answers-test: ok");
