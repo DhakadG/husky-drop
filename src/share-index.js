@@ -342,7 +342,7 @@ function pruneUnreachable(state) {
 async function applyChanges(env, cur, state, budget) {
   while (cur.changed.length && budget.ok(2)) {
     const id = cur.changed.shift();
-    const meta = await driveFileMeta(env, id);
+    const meta = await driveFileMeta(env, id, { strict: true }); // no answer is not "gone"
     budget.left -= 1;
     const parent = meta?.parents?.find((p) => state.folders[p]) || "";
     const gone = !meta?.id || meta.trashed || !parent;

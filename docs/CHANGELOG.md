@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Drive that does not answer does not empty an album
+
+When a photo changed and Google Drive did not answer for it (429 or 5xx), the album index took it for deleted. The job now fails and is tried again; only a real "not found" removes a file.
+
 ## 2026-12-24 — "Not the same person" is remembered
 
 Dismissing a suggested match on the People page did nothing: the server read the request's content only for POST. It is read for DELETE too, and a dismissed match stays away on the following nights unless it names another account.
