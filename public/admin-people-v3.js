@@ -32,7 +32,7 @@ export const allGuests = () => guests;
 const days = (before, n) => api(`/api/admin/events?before=${before}&days=${n}`);
 let asking = null;
 // The days on screen are only ever added to, so a deleted person would stay in them.
-export const forgetDays = () => Object.assign(guests, { days: [], oldest: "" });
+export const forgetDays = () => Object.assign(guests, { days: [], oldest: "", cleared: (guests.cleared || 0) + 1 });
 
 export function loadGuests(force = false) {
   if (asking && !force) return asking;
@@ -49,9 +49,9 @@ export function loadGuests(force = false) {
 }
 
 async function earlier(n) {
-  const from = guests.oldest;
+  const { oldest: from, cleared } = guests;
   const more = await days(from, n);
-  if (guests.oldest === from) Object.assign(guests, { days: [...guests.days, ...more.days], oldest: more.oldest });
+  if (guests.oldest === from && guests.cleared === cleared) Object.assign(guests, { days: [...guests.days, ...more.days], oldest: more.oldest });
 }
 
 // The days of the chosen range that are not here yet. The server gives 14 at a time.

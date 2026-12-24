@@ -64,7 +64,7 @@ function eventDays(url) {
   const days = Number(url.searchParams.get("days"));
   const end = Date.parse(url.searchParams.get("before"));
   const list = Array.from({ length: days }, (_, i) => dayOf(end - (i + 1) * 86400_000));
-  return { days: list.map((day) => ({ day, events: events.filter((e) => dayOf(e.at) === day) })), oldest: list.at(-1) };
+  return { days: list.map((day) => ({ day, events: events.filter((e) => dayOf(e.at) === day && !forgotten.has(e.k)) })), oldest: list.at(-1) };
 }
 
 // ---- Matches: joining and dismissing is kept while the server runs. ----

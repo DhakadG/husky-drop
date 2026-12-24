@@ -21,7 +21,6 @@ import {
   isClosed,
   shareState,
 } from "./util.js";
-import { driveGrantAnyoneReader } from "./drive.js";
 import { listShareFolder } from "./share-album.js";
 import {
   bumpShareStats,
@@ -34,7 +33,7 @@ import {
 import { getViewer } from "./auth.js";
 import { previewFields, previewIndex } from "./previews.js";
 import { mailsFirstView, notifyFirstView } from "./share-stats.js";
-import { revokeSharePermissions } from "./share-admin.js";
+import { grantMissing, revokeSharePermissions } from "./share-admin.js";
 import { signShareToken, signShareTokenWithExpiry, verifyShareToken, publicDownloadSafety } from "./share-token.js";
 import { mediaThumbs } from "./media-cache.js";
 import { summaryFromStats } from "./share-index.js";
@@ -470,14 +469,7 @@ export async function shareRedirect(request, env) {
   if (failure) return failure;
   // Make sure the grant still exists (it may have been revoked while paused).
   if (env.GOOGLE_CLIENT_ID) {
-    let changed = false;
-    for (const id of share.folderIds) {
-      if (!share.permissionIds[id]) {
-        share.permissionIds[id] = await driveGrantAnyoneReader(env, id);
-        changed = true;
-      }
-    }
-    if (changed) await env.KV.put(`share:${share.slug}`, JSON.stringify(share));
+    if (await grantMissing(env, share)) await env.KV.put(`share:${share.slug}`, JSON.stringify(share));
   }
   const urls = share.folderIds.map((id) => `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`);
   return json({ urls });

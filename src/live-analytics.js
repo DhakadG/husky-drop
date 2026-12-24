@@ -369,7 +369,16 @@ export class Analytics {
 
   // ---- KV fallback flush (only has work when SQLite was unavailable) ----
 
-  async flushKV(env) {
+  // One after the other, as in live-completions.js.
+  flushKV(env) {
+    return this.alone(() => this.flushPending(env));
+  }
+
+  alone(work) {
+    return (this.flushing = (this.flushing ?? Promise.resolve()).catch(() => {}).then(work));
+  }
+
+  async flushPending(env) {
     const shareStats = this.pendingShareStats;
     this.pendingShareStats = new Map();
     for (const [slug, delta] of shareStats) {

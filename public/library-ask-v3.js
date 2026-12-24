@@ -8,7 +8,10 @@ const Y = "((?:19|20)\\d\\d)";
 const D = "(\\d\\d?)(?:st|nd|rd|th)?";
 const monthOf = (text) => MONTHS.findIndex((name) => name.startsWith(text.slice(0, 3)));
 
-const oneDay = (y, m, d) => (new Date(Date.UTC(y, m, d)).getUTCDate() === Number(d) ? { from: iso(y, m, d), to: iso(y, m, d) } : null);
+const oneDay = (y, m, d) => {
+  const real = new Date(Date.UTC(y, m, d)); // 30 February and month 13 roll over
+  return real.getUTCDate() === Number(d) && real.getUTCMonth() === Number(m) ? { from: iso(y, m, d), to: iso(y, m, d) } : null;
+};
 const years = (a, b = a) => ({ from: `${a}-01-01`, to: `${b}-12-31` });
 const today = (now) => [now.getFullYear(), now.getMonth(), now.getDate()];
 // Weeks begin on Monday.

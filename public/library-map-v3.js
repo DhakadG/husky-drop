@@ -74,10 +74,11 @@ function drawMarks(files) {
 }
 
 let shown = null;
-let wide = 0;
+let drawnAt = "";
+const size = () => `${$("map-box").clientWidth} ${$("map-box").clientHeight}`;
 new ResizeObserver(() => {
-  if (!shown || $("map").hidden || $("map-box").clientWidth === wide) return;
-  wide = $("map-box").clientWidth;
+  if (!shown || $("map").hidden || size() === drawnAt) return;
+  drawnAt = size();
   drawMarks(shown);
 }).observe($("map-box"));
 
@@ -105,7 +106,7 @@ export function drawMap(view) {
   $("map").hidden = $("cards").hidden = !files.length;
   shown = files;
   if (!files.length) return noPlaces(waiting, view.ask);
-  wide = $("map-box").clientWidth;
+  drawnAt = size();
   drawMarks(files);
   $("map-acts").replaceChildren(...(view.ask.at ? [link("c-button is-secondary is-s", "/library/map", i3("globe"), "Whole map"), link("c-button is-ghost is-s", askAddress(view.ask), i3("images"), `Show ${tally(files)}`)] : []));
 }

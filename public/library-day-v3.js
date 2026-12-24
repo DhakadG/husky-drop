@@ -7,7 +7,7 @@ import { thumb } from "./library-data-v3.js";
 function card({ ago, name, date, cover }) {
   const img = Object.assign(h("img"), { src: thumb(cover), alt: "", loading: "lazy" });
   const el = Object.assign(h("a", "b3-day", img, h("span", "t-label", ago), h("span", "t-caption", name)), { href: askAddress({ ...readAsk(""), from: date, to: date }) });
-  img.addEventListener("error", () => el.remove());
+  img.addEventListener("error", () => { img.style.visibility = "hidden"; }); // the day is still there to open
   el.dataset.go = "";
   return el;
 }

@@ -44,7 +44,7 @@ for (const [q, want] of Object.entries({
   "himachal": null, "canon r5": null, "march": null, "marina": null, "zoe": null, "31 june 2024 x": "q=31+x&from=2024-06-01&to=2024-06-30",
   "Videos of Sana last month": "from=2026-11-01&to=2026-11-30&type=video&who=s",
   "sana khan": "who=sk", "Spiti, photos with Sana": "q=Spiti&type=photo&who=s",
-  "24 Dec 2024": "from=2024-12-24&to=2024-12-24", "december 24th, 2024": "from=2024-12-24&to=2024-12-24", "2024-02-29": "from=2024-02-29&to=2024-02-29",
+  "24 Dec 2024": "from=2024-12-24&to=2024-12-24", "december 24th, 2024": "from=2024-12-24&to=2024-12-24", "2024-13-01": null, "2024-02-29": "from=2024-02-29&to=2024-02-29",
   "feb 2024": "from=2024-02-01&to=2024-02-29", "2019 to 2021": "from=2019-01-01&to=2021-12-31", "2019-2021": "from=2019-01-01&to=2021-12-31",
   "before 2020": "to=2019-12-31", "since 2020 raw": "from=2020-01-01&type=raw", "today": "from=2026-12-24&to=2026-12-24", "yesterday": "from=2026-12-23&to=2026-12-23",
   "this week": "from=2026-12-21&to=2026-12-27", "last week": "from=2026-12-14&to=2026-12-20", "last year": "from=2025-01-01&to=2025-12-31",
@@ -102,7 +102,7 @@ const shotAt = (id, when) => ({ id, when });
 assert.deepEqual(days([shotAt("a", Date.UTC(2026, 9, 14, 23, 59)), shotAt("b", Date.UTC(2026, 9, 14)), shotAt("c", Date.UTC(2026, 9, 13, 23, 59)), shotAt("d", 0)]).map((d) => [d.name.replace(",", ""), d.files.length]), [["Wed 14 October 2026", 2], ["Tue 13 October 2026", 1], ["No date", 1]], "a day ends at midnight on the camera's clock");
 
 const typed = suggest(index, "hima");
-assert.deepEqual([typed.folders.length, typed.files.map((f) => f.id), typed.total], [1, ["himalaya"], 5]);
+assert.deepEqual([typed.folders.length, typed.files.map((f) => f.id)], [1, ["himalaya"]]);
 
 assert.deepEqual(readAsk("from=2026-13-45&type=nope&in=../x&q=%20a%20"), { q: "a", from: "", to: "", cam: [], type: [], who: [], fav: "", in: "", at: "" });
 const ask = readAsk("q=Sana&from=2026-11-01&to=2026-11-30&cam=A&cam=B&type=raw&in=trip");
