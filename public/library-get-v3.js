@@ -40,26 +40,26 @@ const page = {
 // ---- Reading ----
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-async function ask(path, tries = TRIES) {
+async function askDrive(path, tries = TRIES) {
   try {
     return await api(path);
   } catch (error) {
     const passing = !error.status || error.status === 429 || error.status >= 500;
     if (tries < 2 || !passing || error.code === "disconnected") throw error;
     await wait(1000 * 2 ** (TRIES - tries));
-    return ask(path, tries - 1);
+    return askDrive(path, tries - 1);
   }
 }
 const query = (item, more = {}) => new URLSearchParams({ id: item.id, ...(item.key && { key: item.key }), ...more });
 
 // A folder that broke off goes on at the page it had.
-async function read(folder, of) {
+async function readFolder(folder, of) {
   folder.state = "reading";
-  const { items, next } = await ask(`/api/library/get/list?${query(folder, folder.cursor ? { cursor: folder.cursor } : {})}`);
+  const { items, next } = await askDrive(`/api/library/get/list?${query(folder, folder.cursor ? { cursor: folder.cursor } : {})}`);
   if (of !== shoot) return;
   queue.push(...addItems(folder, items, of.seen));
   folder.cursor = next;
-  if (next) return read(folder, of);
+  if (next) return readFolder(folder, of);
   folder.state = "done";
 }
 
@@ -68,7 +68,7 @@ function pump() {
     const folder = queue.shift();
     const of = shoot;
     busy++;
-    read(folder, of)
+    readFolder(folder, of)
       .catch((error) => {
         console.warn("A folder was not read.", error.message);
         folder.state = "failed";
@@ -138,13 +138,13 @@ function begin(link, item) {
   paint();
 }
 
-async function open(link) {
+async function openShoot(link) {
   const say = $("link-say");
   const button = $("link-form").querySelector("button");
   say.textContent = "";
   button.disabled = true;
   try {
-    const { item } = await ask(`/api/library/get/open?${query(link)}`);
+    const { item } = await askDrive(`/api/library/get/open?${query(link)}`);
     history.replaceState(null, "", `#${[link.id, link.key].filter(Boolean).join("/")}`); // a reload opens it again
     begin({ ...link, id: item.id, key: item.key || link.key }, item);
   } catch (error) {
@@ -157,18 +157,18 @@ async function open(link) {
 $("link-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const link = parseLink($("link").value);
-  if (link) open(link);
+  if (link) openShoot(link);
   else $("link-say").textContent = WORDS.link;
 });
 $("link").addEventListener("paste", () => setTimeout(() => parseLink($("link").value) && $("link-form").requestSubmit()));
-$("again").addEventListener("click", () => open(shoot.link));
+$("again").addEventListener("click", () => openShoot(shoot.link));
 $("rclone").addEventListener("click", () => openRclone({ ...shoot, files: picked(shoot.root, page.off) }));
 
 whenSignedOut(() => location.replace(`/admin?${new URLSearchParams({ ended: 1, next: location.pathname + location.hash })}`));
 const [id, key = ""] = location.hash.slice(1).split("/");
 if (parseLink(id)) {
   $("link").value = `https://drive.google.com/drive/folders/${id}${key ? `?resourcekey=${key}` : ""}`;
-  open({ id, key });
+  openShoot({ id, key });
 } else {
   $("link").focus();
   api("/api/library/home").catch((error) => console.warn("Google Drive did not answer.", error.message)); // asks for the sign-in now, not after the link

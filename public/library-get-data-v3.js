@@ -9,7 +9,7 @@ const FORMS = [new RegExp(`/(?:folders|d|folderview)/(${ID})`), new RegExp(`[?&]
 export function parseLink(text) {
   const link = String(text || "").trim();
   if (/^https?:/i.test(link) && !/^https?:\/\/(drive|docs)\.google\.com\//i.test(link)) return null;
-  const id = FORMS.map((form) => form.exec(link)?.[1]).find(Boolean);
+  const id = FORMS.map((form) => link.match(form)?.[1]).find(Boolean);
   return id ? { id, key: /[?&]resourcekey=([\w-]{1,120})/i.exec(link)?.[1] || "" } : null;
 }
 
