@@ -4,6 +4,16 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Names for a screen reader
+
+- Each page was scanned with axe-core at 1280 and 375 px, and again with the viewer, sheets and menus open.
+- On a phone the plus buttons of the admin had no name, because their words were hidden for everyone. They are hidden from sight only.
+- The drop area is no longer a button with buttons inside. A mouse can still press anywhere in it; the keyboard uses "Choose files". Enter on that button no longer asks for the files twice.
+- The photo viewer has a name, its thumbnails are buttons again (Swiper called them groups), and its bar is not a second page header.
+- The drop page keeps a main heading while files go up and on the receipt.
+- A photo without a preview, and a RAW, say so in their name. The map no longer calls its places "Folders".
+- Known: the items of an open row menu are outside the page regions. They open from a button and take the focus, so this is left.
+
 ## 2026-12-24 — The old pages are gone
 
 - `?ui=2` no longer brings back the pages from before v3. The value is ignored, so old links and bookmarks open the page there is. Commit `01c7854` is the last one that has them.

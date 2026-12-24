@@ -138,7 +138,7 @@ function topBar(linked, file) {
   const more = button("vw3-icon", "Tools", () => toggleTools(), i3("sliders"));
   for (const opener of [info, talk, more]) opener?.setAttribute("aria-expanded", "false");
   const like = enabled() ? heart("vw3-icon", file) : null;
-  const bar = h("header", `c-viewer-top vw3-top${linked ? " is-linked" : ""}${talk ? " has-talk" : ""}`,
+  const bar = h("div", `c-viewer-top vw3-top${linked ? " is-linked" : ""}${talk ? " has-talk" : ""}`,
     h("div", "c-viewer-top-meta", h("b", "c-viewer-top-title", meta.label || "Shared files"), h("span", "c-viewer-top-sub t-caption", owner)),
     h("div", "c-viewer-top-file", name, count, qualityMark(file)),
     ...(like ? [like] : []),

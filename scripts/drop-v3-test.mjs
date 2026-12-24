@@ -28,6 +28,7 @@ assert.ok(!/drop-(court|bench|batch)/.test(html), "drop-v3.html must not load th
 assert.match(html, /src="\/drop-trekker\.js"><\/script>[\s\S]*src="\/drop\.js"/, "the owner's upload sessions and failed files come from the trekker");
 assert.doesNotMatch(await read("public/drop-trekker.js"), /"click"|clientX/, "the drop page does not record clicks");
 assert.match(html, /<html lang="en" data-ui="3">/, "drop-v3.html must set data-ui=3 so drop.js takes the v3 paths");
+assert.doesNotMatch(html, /id="zone"[^>]*(role|tabindex)=/, "the drop area holds buttons, so it is not one itself");
 
 // v3 serves Figtree from /fonts; the page CSP must let it load.
 assert.match(await read("src/util.js"), /"font-src 'self'/, "the CSP font-src must allow 'self' for /fonts/figtree");

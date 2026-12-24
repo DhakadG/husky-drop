@@ -92,6 +92,7 @@ function blind(el, f, state) {
   const soon = state === "preparing";
   el.classList.add(soon ? "is-preparing-preview" : "is-unsupported");
   const text = soon ? "Preparing" : "No preview";
+  el.setAttribute("aria-label", `${tileName(f)}, ${text}`);
   el.append(h("span", "c-photo-tile-message", i3(soon ? "hourglass" : isVideo(f) ? "video" : "image"), h("span", "", text)));
 }
 
@@ -108,7 +109,7 @@ function unsaved(el, img, f) {
 
 function tileName(f) {
   const name = f.raw ? `${f.name} and ${extension(f.raw.name)}` : f.name;
-  return [name, f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
+  return [name, kindOf(f), f.dur ? clock(f.dur) : "", f.link ? "opens in Google Drive" : ""].filter(Boolean).join(", ");
 }
 
 const AGAIN_MS = 4000;

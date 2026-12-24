@@ -34,6 +34,7 @@ export function mountStrip(instance, bar) {
     mousewheel: { enabled: true, forceToAxis: false, releaseOnEdges: false, sensitivity: 0.8 },
     keyboard: false, // PhotoSwipe already owns arrow keys for the main image
     initialSlide: instance.currIndex,
+    a11y: { slideRole: "" }, // the slides are buttons already
   });
   host.addEventListener("click", (event) => {
     const slide = event.target.closest?.(".lb-thumb");

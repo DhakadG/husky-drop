@@ -150,10 +150,10 @@ function days() {
 function alertStrip(list) {
   const text = `${list.length === PAGE ? `${PAGE}+` : list.length} unread ${list.length === 1 ? "error" : "errors"} since yesterday`;
   const chips = byArea(list).map(([area, n]) => {
-    const chip = h("button", "c-filter-chip", areaName(area), h("b", "", n), i3("chevron-right"));
+    const chip = h("button", "c-filter-chip", areaName(area), " ", h("b", "", n), i3("chevron-right"));
     chip.type = "button";
     chip.dataset.area = chip.dataset.k = area;
-    chip.setAttribute("aria-label", `Show ${n} from ${areaName(area)}`);
+    chip.setAttribute("aria-label", `${areaName(area)} ${n}, show them`);
     return chip;
   });
   const all = h("button", "c-button is-ghost is-s", i3("check"), "Mark all read");

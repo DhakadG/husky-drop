@@ -205,7 +205,7 @@ const tile = ([label, value, bad]) => h("div", `c-kpi-tile${bad ? " is-wrong" : 
 const stopButton = () => button("is-secondary", "close", "Stop", stop, "Stop making previews");
 function headButtons({ totals: t }) {
   if (running()) return live?.active ? [] : [stopButton()];
-  return t.pending ? [button("is-primary", "play", "Make all now", () => startRun({}), "Make all waiting previews now")] : [];
+  return t.pending ? [button("is-primary", "play", "Make all now", () => startRun({}), "Make all now: every waiting preview")] : [];
 }
 
 function paintBulk() {

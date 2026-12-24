@@ -131,7 +131,8 @@ body.admin3 { display: block; }
   .a3-page { padding: var(--space-8) var(--space-16) calc(72px + env(safe-area-inset-bottom)); gap: var(--space-12); }
   .a3-head p { display: none; }
   .a3-new { width: 44px; min-height: 44px; padding: 0; }
-  .a3-new span { display: none; }
+  .a3-new { position: relative; }
+  .a3-new span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read out */
   .a3-body { gap: var(--space-16); }
   .a3-panel:has(#home-chart) h2 { font: 500 14px/20px var(--font-sans); }
   .a3-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
