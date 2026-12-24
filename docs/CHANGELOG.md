@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — No more session replay
+
+Microsoft Clarity is removed. It recorded clicks, scrolling and the content of every page, also of `/admin` and `/library`, and an album handed it the e-mail address and name of a guest who had signed in. The plan for v3 already said that it goes (D3). The privacy page, the content security policy and the settings no longer name it. Cloudflare Web Analytics, which sets no cookies, stays. What Clarity recorded before is kept at Microsoft until the project is deleted there.
+
 ## 2026-12-24 — A drop tells guests less
 
 - The check for files that are already there answered with the name of the guest who sent the file, the time and its Drive id. It now says only "new" or "duplicate"; the page never used the rest.

@@ -32,10 +32,10 @@ export const PBKDF2_ITERATIONS = 100000;
 export const SECURITY_HEADERS = {
   "content-security-policy": [
     "default-src 'self'",
-    "script-src 'self' https://static.cloudflareinsights.com https://*.clarity.ms https://fpjscdn.net",
+    "script-src 'self' https://static.cloudflareinsights.com https://fpjscdn.net",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://api.resend.com https://cloudflareinsights.com https://*.clarity.ms https://fpjscdn.net https://*.fpjs.io",
+    "connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://api.resend.com https://cloudflareinsights.com https://fpjscdn.net https://*.fpjs.io",
     "img-src 'self' data: blob: https:",
     "worker-src 'self' blob:",
     // blob: lets the drop page read a frame from the sender's own video for

@@ -1869,11 +1869,9 @@ async function main() {
   assert.match(res.headers.get("content-security-policy") || "", /connect-src[^;]*googleapis\.com/);
   assert.match(res.headers.get("content-security-policy") || "", /img-src[^;]*blob:/, "progressive image object URLs must be allowed by CSP");
   assert.match(res.headers.get("content-security-policy") || "", /cloudflareinsights\.com/);
-  assert.match(res.headers.get("content-security-policy") || "", /clarity\.ms/);
   assert.match(res.headers.get("permissions-policy") || "", /camera=\(\)/);
   let body = await res.text();
   assert.ok(!body.includes("cloudflareinsights"), "no beacon without a token");
-  assert.ok(!body.includes("clarity.ms/tag"), "no Clarity script without a project id");
 
   const beaconEnv = makeEnv({ CF_BEACON_TOKEN: "beacon-token-123" });
   res = await worker.fetch(request("/"), beaconEnv);
@@ -1883,10 +1881,8 @@ async function main() {
     "beacon script injected when CF_BEACON_TOKEN is set"
   );
 
-  const clarityEnv = makeEnv({ CLARITY_PROJECT_ID: "xjtpz5cm04" });
-  res = await worker.fetch(request("/"), clarityEnv);
-  body = await res.text();
-  assert.ok(body.includes("https://www.clarity.ms/tag/") && body.includes("xjtpz5cm04"), "Clarity script injected when CLARITY_PROJECT_ID is set");
+  // No session replay: it would send guests' names and private photos to another company.
+  assert.doesNotMatch(body + res.headers.get("content-security-policy"), /clarity|unsafe-inline[^;]*script|'nonce-/);
 
   // Unauthorized admin access still blocked.
   res = await worker.fetch(request("/api/admin/overview"), env);
