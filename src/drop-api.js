@@ -489,8 +489,10 @@ export async function logClientError(request, env) {
   appLog(env, null, { level: networkOnly ? "warn" : "error", area: "client", message: `${b.url ? cleanText(b.url, 80) : "page"}: ${message}`, detail });
   if (networkOnly) return json({ ok: true });
   // One e-mail per page per 15 minutes so a crash loop cannot flood the inbox.
-  const mail = await rateLimitRemote(env, `${byHand ? "report" : "cerr"}-mail:${slug || cleanText(b.url || "", 60)}`, 1, 15 * 60);
-  if (mail.allowed) {
+  // The page is what the sender says it is, so all pages together have a limit too. The log keeps every report.
+  const kind = byHand ? "report" : "cerr";
+  const mail = await rateLimitRemote(env, `${kind}-mail:${slug || cleanText(b.url || "", 60)}`, 1, 15 * 60);
+  if (mail.allowed && (await rateLimitRemote(env, `${kind}-mails`, 10, 3600)).allowed) {
     await sendNotify(env, {
       subject: `${byHand ? "Problem reported" : "Client error"} on ${slug ? `/d/${slug}` : cleanText(b.url || "a page", 60)}: ${message.slice(0, 80)}`,
       category: "client-error",

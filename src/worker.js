@@ -140,7 +140,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(wakePhotoJobs(env).catch((e) => appLog(env, ctx, { level: "error", area: "photos", message: `waking the Google Photos job crashed: ${e.message}` })));
     if (event.cron === PHOTOS_CRON) return ctx.waitUntil(backupState(env, ctx).then(() => watchJobs(env, ctx))); // apart from the nightly work, which has many reads of its own
-    ctx.waitUntil(runDueRules(env, ctx));
+    ctx.waitUntil(runDueRules(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "rules", message: `scheduled rules crashed: ${e.message}` })));
     ctx.waitUntil(runDueShareIndex(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "share-index", message: `scheduled share-index crashed: ${e.message}` })));
     ctx.waitUntil(wakeRunners(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "previews", message: `waking the runners crashed: ${e.message}` })).then(() => watchJobs(env, ctx)));
     ctx.waitUntil(retryPendingRevokes(env, ctx).catch((e) => appLog(env, ctx, { level: "error", area: "drive", message: `revoke retry crashed: ${e.message}` })));
