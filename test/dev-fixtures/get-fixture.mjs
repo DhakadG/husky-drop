@@ -1,0 +1,38 @@
+// A made-up shoot behind a shared link, for /library/get. The bytes of a file follow from its ID.
+const FOLDER = { folder: true };
+const file = (id, name, size, more = {}) => ({ id, name, size, mime: "", at: Date.UTC(2026, 10, 14, 9), md5: `md5-${id}`, ...more });
+const card = (tag, n, size) => Array.from({ length: n }, (_, i) => {
+  const name = `C${String(i + 1).padStart(4, "0")}`;
+  return [file(`fx${tag}-mp4-${i}`, `${name}.MP4`, size + i * 1000), file(`fx${tag}-xml-${i}`, `${name}M01.XML`, 1800), file(`fx${tag}-thm-${i}`, `${name}T01.JPG`, 9000)];
+}).flat();
+
+const SHOOT = "fixture-shoot";
+const TREE = {
+  [SHOOT]: [
+    { id: "fx-cam-a", name: "Camera A", ...FOLDER }, { id: "fx-cam-b", name: "Camera B (drone)", ...FOLDER }, { id: "fx-photos", name: "Photos", ...FOLDER },
+    { id: "fx-sound", name: "Sound", ...FOLDER }, { id: "fx-broken", name: "Behind the scenes", ...FOLDER }, { id: "fx-empty", name: "Empty", ...FOLDER },
+    file("fx-doc", "Shot list", 0, { mime: "application/vnd.google-apps.document", no: "google" }), file("fx-gone", "Old edit.mp4", 0, { no: "gone" }), file("fx-lut", "S-Log3 to 709.cube", 850_000),
+  ],
+  "fx-cam-a": [{ id: "fx-a1", name: "CARD 1", ...FOLDER }, { id: "fx-a2", name: "CARD 2", ...FOLDER }, { id: SHOOT, name: "Back to the top", ...FOLDER }],
+  "fx-a1": card("a1", 12, 3_000_000),
+  "fx-a2": card("a2", 9, 2_000_000),
+  "fx-cam-b": Array.from({ length: 8 }, (_, i) => [file(`fxb-${i}`, `DJI_00${i}.MP4`, 1_500_000), file(`fxb-lrf-${i}`, `DJI_00${i}.LRF`, 90_000), file(`fxb-srt-${i}`, `DJI_00${i}.SRT`, 4000)]).flat(),
+  "fx-photos": Array.from({ length: 230 }, (_, i) => [file(`fxp-${i}`, `DSC0${1000 + i}.ARW`, 60_000), file(`fxj-${i}`, `DSC0${1000 + i}.JPG`, 9000)]).flat(),
+  "fx-sound": [file("fxs-1", "ZOOM0001.WAV", 700_000), file("fxs-2", "zoom0001.wav", 700_000), file("fxs-3", 'Take: "one"?.wav', 0)],
+  "fx-empty": [],
+};
+let broken = 0;
+
+export function getFixture(what, params) {
+  const id = params.get("id");
+  if (what === "open") {
+    if (id === "fixture-one-file") return { item: file(id, "Final cut.mp4", 5_000_000) };
+    if (id === "fixture-unreadable") return { item: { id, name: "Not today", ...FOLDER } };
+    return id === SHOOT ? { item: { id, name: "Wedding, day 2", ...FOLDER } } : { status: 404, error: "Google Drive does not show this folder", code: "access" };
+  }
+  if (id === "fixture-unreadable") return { status: 502, error: "Google Drive did not answer", code: "drive" };
+  if (id === "fx-broken") return broken++ % 5 < 4 ? { status: 502, error: "Google Drive did not answer", code: "drive" } : { items: [file("fxk-1", "making of.mov", 400_000)], next: "" };
+  const at = Number(params.get("cursor")) || 0;
+  const all = TREE[id] || [];
+  return { wait: 250, items: all.slice(at, at + 200), next: at + 200 < all.length ? String(at + 200) : "" };
+}

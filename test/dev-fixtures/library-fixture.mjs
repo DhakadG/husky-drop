@@ -2,6 +2,7 @@
 // root (LIB-01), day3 (02), empty (16), bookings (17), camera (18), deep (19),
 // office (20), family (21), shared (22), long (23), pairs (24), videos (25),
 // edits (26), wait (30), and gone, slow, broken for the errors.
+import { getFixture } from "./get-fixture.mjs";
 import { setHidden } from "../../src/library-hidden.js";
 import { tagged } from "../../src/library-people.js";
 const DAY = 86400_000;
@@ -159,6 +160,7 @@ const ANSWERS = {
 export function libraryFixture(url, request, body) {
   const id = url.searchParams.get("folder") || "root";
   const path = url.pathname.slice("/api/library/".length);
+  if (path.startsWith("get/")) return getFixture(path.slice(4), url.searchParams);
   if (path === "info/p3") return { status: 502 };
   if (path.startsWith("info/")) return CAMERA;
   const answer = ANSWERS[path.startsWith("index/") ? "index" : path];

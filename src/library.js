@@ -5,6 +5,7 @@ import { startUpload } from "./library-upload.js";
 import { driveList, driveMeta, FILE_FIELDS, fileRow, FOLDER, folderRow, MEDIA, owner, refusal, validId } from "./library-drive.js";
 import { libraryFile, libraryInfo, libraryZip, libraryZipFile, trashFiles } from "./library-files.js";
 import { listApart, setApart, trashCopies } from "./library-duplicates.js";
+import { getShoot } from "./library-get.js";
 import { listDates, saveDates } from "./library-dates.js";
 import { listFavourites, setFavourites } from "./library-favourites.js";
 import { askWhich } from "./library-helium.js";
@@ -162,5 +163,6 @@ export function libraryApi(request, env, ctx, url) {
   if (p === "card") return libraryCard(env, url);
   if (p === "home") return libraryHome(env);
   if (p === "index") return indexStatus(env);
+  if (p.startsWith("get/")) return getShoot(env, p.slice(4), url.searchParams);
   return libraryItem(request, env, ctx, p.split("/"));
 }

@@ -12,15 +12,17 @@ export const FILE_FIELDS =
 export const MEDIA = "(mimeType contains 'image/' or mimeType contains 'video/')";
 export const validId = (id) => /^[\w-]{1,120}$/.test(id);
 
-async function driveGet(env, path, params) {
+// `keys` ({ id: key }) opens items behind an older link, which has a resource key.
+async function driveGet(env, path, params, keys = {}) {
   const tok = await accessToken(env);
-  const r = await fetch(`https://www.googleapis.com/drive/v3${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}` } });
+  const r = await fetch(`https://www.googleapis.com/drive/v3${path}?${new URLSearchParams({ supportsAllDrives: "true", ...params })}`, { headers: { authorization: `Bearer ${tok}`, ...keyHeader(keys) } });
   if (r.ok) return r.json();
   throw driveError(r.status, await r.text());
 }
+export const keyHeader = (keys) => (Object.keys(keys).length ? { "x-goog-drive-resource-keys": Object.entries(keys).map((pair) => pair.join("/")).join(",") } : {});
 const driveError = (status, body) => Object.assign(new Error(`Drive said ${status}: ${body.slice(0, 200)}`), { drive: status, slow: status === 429 || /rateLimitExceeded/i.test(body.slice(0, 600)) });
-export const driveList = (env, params) => driveGet(env, "/files", { includeItemsFromAllDrives: "true", ...params });
-export const driveMeta = (env, id, fields) => driveGet(env, `/files/${id}`, { fields });
+export const driveList = (env, params, keys) => driveGet(env, "/files", { includeItemsFromAllDrives: "true", ...params }, keys);
+export const driveMeta = (env, id, fields, keys) => driveGet(env, `/files/${id}`, { fields }, keys);
 export const driveChanges = (env, path = "", params = {}) => driveGet(env, `/changes${path}`, params);
 
 export async function driveTrash(env, id, trashed) {

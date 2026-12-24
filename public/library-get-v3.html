@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-ui="3">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Get a shoot · Arukura</title>
+<link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-v3.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon-v3.png" />
+<script src="/public.js"></script>
+<script src="/admin-theme-v3.js"></script>
+<link rel="modulepreload" href="/library-get-v3.js" />
+<link rel="modulepreload" href="/library-get-data-v3.js" />
+<link rel="modulepreload" href="/library-get-tree-v3.js" />
+<link rel="modulepreload" href="/library-get-rclone-v3.js" />
+<link rel="modulepreload" href="/drop-kinds.js" />
+<link rel="modulepreload" href="/admin-api-v3.js" />
+<link rel="modulepreload" href="/library-saved-v3.js" />
+<link rel="modulepreload" href="/admin-dom-v3.js" />
+<link rel="modulepreload" href="/v3-feedback.js" />
+<link rel="stylesheet" href="/tokens-v3.css" />
+<link rel="stylesheet" href="/v3-controls.css" />
+<link rel="stylesheet" href="/v3-inputs.css" />
+<link rel="stylesheet" href="/v3-display.css" />
+<link rel="stylesheet" href="/v3-feedback.css" />
+<link rel="stylesheet" href="/v3-motion.css" />
+<link rel="stylesheet" href="/v3-nav.css" />
+<link rel="stylesheet" href="/drop-v3.css" />
+<link rel="stylesheet" href="/library-v3.css" />
+<link rel="stylesheet" href="/library-get-v3.css" />
+</head>
+<!-- Get a shoot (/library/get). A page of its own, so that a long download goes on
+     while nothing else can navigate it away. Data comes from /api/library/get/. -->
+<body class="v3-paper drop3 library3 get3" data-screen="app">
+<div class="b3-app">
+  <nav class="c-library-rail" aria-label="Library">
+    <div class="c-rail-brand"><a class="d3-brand" href="/library"><span class="d3-mark" aria-hidden="true"></span><span class="t-label">Arukura</span></a></div>
+    <ul class="c-rail-list">
+      <li><a class="c-rail-link" href="/library/timeline"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a></li>
+      <li><a class="c-rail-link" href="/library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
+      <li><a class="c-rail-link" href="/library/videos"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
+      <li><a class="c-rail-link" href="/library/favourites"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+      <li><a class="c-rail-link" href="/library/map"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Map</span></a></li>
+      <li><a class="c-rail-link" href="/library/people"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
+      <li><a class="c-rail-link" href="/library/duplicates"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span></a></li>
+      <li><a class="c-rail-link" href="/library/changes"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>Changes in Drive</span></a></li>
+      <li><a class="c-rail-link" href="/library/hidden"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#eye-off"/></svg><span>Timeline folders</span></a></li>
+      <li><a class="c-rail-link" href="/library/photos"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#upload"/></svg><span>To Google Photos</span></a></li>
+      <li><a class="c-rail-link" href="/library/get" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span>Get a shoot</span></a></li>
+    </ul>
+    <div class="c-rail-spacer"></div>
+    <div class="c-rail-footer">
+      <div class="c-rail-user"><a class="c-rail-user-link" href="/admin?ui=3">Admin ›</a></div>
+      <button class="c-rail-logout" type="button" data-sound="on" aria-label="Sounds" title="Sounds"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume-off"/></svg></button>
+    </div>
+  </nav>
+  <main class="b3-main">
+    <header class="b3-head"><div><h1 class="t-title" id="title" tabindex="-1">Get a shoot</h1><p class="t-caption">Take what you need from a shared Google Drive folder. Nothing is zipped.</p></div></header>
+    <form class="g3-link" id="link-form">
+      <label class="d3-field"><span class="t-label">Google Drive link</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#link"/></svg><input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" aria-describedby="link-say" /></span></label>
+      <button class="c-button is-primary" type="submit"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg>Open</button>
+      <p class="t-caption g3-say" id="link-say" role="alert"></p>
+    </form>
+    <section class="g3-shoot" id="shoot" aria-labelledby="shoot-name" hidden>
+      <header class="g3-head"><div><h2 class="t-heading" id="shoot-name"></h2><p class="t-caption" id="walk" role="status"></p></div>
+        <button class="c-button is-ghost is-s" id="again" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#refresh"/></svg>Read again</button></header>
+      <div class="g3-types" id="types" role="group" aria-label="File types to take"></div>
+      <p class="t-caption" id="types-say"></p>
+      <ul class="g3-tree" id="tree" aria-label="Folders and files"></ul>
+    </section>
+  </main>
+  <div class="g3-bar" id="bar" role="region" aria-label="Chosen files" hidden>
+    <p><span class="t-label" id="chosen"></span><span class="t-caption" id="chosen-more"></span></p>
+    <div class="g3-acts"><button class="c-button is-primary" id="rclone" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#list"/></svg>Get with rclone</button></div>
+  </div>
+  <nav class="c-library-tab-bar" aria-label="Library">
+    <a href="/library/timeline"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#images"/></svg><span>Timeline</span></a>
+    <a href="/library"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a>
+    <a href="/library/search"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#search"/></svg><span>Search</span></a>
+    <a href="/library/get" aria-current="page"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span>Get</span></a>
+  </nav>
+</div>
+<dialog class="c-dialog b3-sheet g3-rclone" id="rclone-box" aria-labelledby="rclone-title">
+  <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="rclone-title">Get with rclone</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
+  <p class="t-body-small">Best for a very big shoot. Run the same command again after a break: files that arrived are skipped, a file that was cut off starts over.</p>
+  <label class="d3-field"><span class="t-label">Name of your Drive in rclone</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#drive"/></svg><input id="remote" type="text" autocomplete="off" spellcheck="false" maxlength="60" /></span></label>
+  <label class="d3-field"><span class="t-label">Save to folder</span><span class="d3-input"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><input id="save-to" type="text" autocomplete="off" spellcheck="false" maxlength="240" /></span></label>
+  <ol class="g3-steps">
+    <li><span class="t-label">Save the list of files</span><button class="c-button is-secondary is-s" id="save-list" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#download"/></svg><span></span></button></li>
+    <li><span class="t-label">In the folder of that list, run</span><pre class="g3-command" id="command" tabindex="0"></pre><button class="c-button is-primary is-s" id="copy-command" type="button"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg>Copy command</button></li>
+  </ol>
+  <p class="t-caption" id="rclone-say" role="status"></p>
+</dialog>
+<script type="module" src="/library-get-v3.js"></script>
+<script type="module" src="/brand-v3.js"></script>
+</body>
+</html>
