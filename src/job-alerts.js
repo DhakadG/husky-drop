@@ -81,9 +81,9 @@ async function githubFacts(env) {
 
 async function ownFacts(env, now) {
   const facts = [];
-  const newest = new Map();
   const stuck = (job) => now - (job.createdAt || now) > 24 * HOUR;
-  for (const job of await loadJobs(env)) if ((job.status !== "running" || stuck(job)) && !newest.has(job.slug)) newest.set(job.slug, job);
+  const ended = (await loadJobs(env)).filter((job) => job.status !== "running" || stuck(job));
+  const newest = new Map(ended.reverse().map((job) => [job.slug, job])); // the list has the newest first, and the last one set stays
   const bad = [...newest.values()].filter((job) => ["failed", "running"].includes(job.status)).map((job) => job.finishedAt || now);
   facts.push({ id: "album-lists", last: { ok: !bad.length, at: Math.max(0, ...bad) } });
   if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return facts;
