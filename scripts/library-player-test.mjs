@@ -21,7 +21,7 @@ for (const does of ["mountStrip(", "mountTools(", "qualityMark(", "rotateCurrent
 
 const html = read("library-v3.html");
 assert.ok(html.indexOf("/vendor/gsap.min.js") > 0 && html.indexOf("/vendor/gsap.min.js") < html.indexOf("/share-fx.js"), "share-fx.js looks for gsap once, when it loads");
-assert.match(html, /swiper-bundle\.min\.js/, "the filmstrip needs Swiper");
+assert.match(read("share-viewer.js"), /loadScript\("\/vendor\/swiper-bundle\.min\.js"/, "the filmstrip needs Swiper, and the viewer brings it");
 for (const page of ["library-v3.css", "share-v3.css"]) assert.match(read(page), /\/viewer\.css/, `${page} has no filmstrip styles`);
 assert.ok(html.indexOf("/share-fx.js") < html.indexOf("/library-v3.js"), "share-state.js needs share-fx.js before it");
 for (const page of ["library-v3.html", "share-v3.css"]) assert.match(read(page), /\/player\.css/, `${page} has no player styles`);

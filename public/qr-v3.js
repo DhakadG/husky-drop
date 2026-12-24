@@ -1,5 +1,6 @@
 // Draws the QR code of a link. The library behind it is a script of its own.
 import { s } from "./admin-dom-v3.js";
+import { loadScript } from "./load-script-v3.js";
 
 const QUIET = 4; // the empty edge that scanners need, in modules
 
@@ -29,6 +30,4 @@ export function drawQr(url, label) {
 }
 
 // For a page that does not load the script by itself.
-export const qrReady = () => globalThis.qrcode ? Promise.resolve() : new Promise((done, failed) => {
-  document.head.append(Object.assign(document.createElement("script"), { src: "/vendor/qrcode.min.js", onload: done, onerror: () => failed(new Error("The QR code did not load.")) }));
-});
+export const qrReady = () => loadScript("/vendor/qrcode.min.js", () => globalThis.qrcode);

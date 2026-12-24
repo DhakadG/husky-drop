@@ -48,6 +48,7 @@ import {
   refreshFileInfo,
 } from "./share-viewer-info.js";
 import { fillStrip, syncStrip, destroyStrip } from "./share-viewer-strip.js";
+import { loadScript } from "./load-script-v3.js";
 
 // PhotoSwipe viewer: opening, slide items, progressive image content,
 // rotation. The rest of the viewer lives in share-viewer-*.js.
@@ -58,7 +59,10 @@ export function saveViewerMotion() {
 }
 
 export function loadPswp() {
-  if (!vs.pswpModulePromise) vs.pswpModulePromise = import("/vendor/photoswipe.esm.min.js").then((m) => m.default);
+  if (!vs.pswpModulePromise) vs.pswpModulePromise = Promise.all([
+    import("/vendor/photoswipe.esm.min.js"),
+    loadScript("/vendor/swiper-bundle.min.js", () => globalThis.Swiper).catch(() => {}), // the viewer works without its filmstrip
+  ]).then(([m]) => m.default);
   return vs.pswpModulePromise;
 }
 

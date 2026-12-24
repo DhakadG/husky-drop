@@ -9,6 +9,12 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-v3.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon-v3.png" />
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
+<link rel="preload" as="style" href="/vendor/photoswipe.css" />
+<link rel="preload" as="style" href="/vendor/swiper-bundle.min.css" />
+<link rel="preload" as="style" href="/player.css" />
+<link rel="preload" as="style" href="/viewer.css" />
+<link rel="preload" as="style" href="/style.css" />
+<link rel="preload" as="style" href="/tile-marks-v3.css" />
 <link rel="stylesheet" href="/share-v3.css" />
 <link rel="stylesheet" href="/tokens-v3.css" />
 <link rel="stylesheet" href="/v3-controls.css" />
@@ -22,6 +28,54 @@
 <link rel="stylesheet" href="/share-slideshow-v3.css" />
 <link rel="stylesheet" href="/drop-v3.css" />
 <link rel="stylesheet" href="/state-v3.css" />
+<!-- All modules at once. share-v3-test.mjs says when one is missing. -->
+<link rel="modulepreload" href="/share.js" />
+<link rel="modulepreload" href="/share-gallery-layout.js" />
+<link rel="modulepreload" href="/skeleton.js" />
+<link rel="modulepreload" href="/share-smart-header.js" />
+<link rel="modulepreload" href="/share-access.js" />
+<link rel="modulepreload" href="/share-state.js" />
+<link rel="modulepreload" href="/share-order-v3.js" />
+<link rel="modulepreload" href="/share-utils.js" />
+<link rel="modulepreload" href="/identity.js" />
+<link rel="modulepreload" href="/load-script-v3.js" />
+<link rel="modulepreload" href="/share-beacon.js" />
+<link rel="modulepreload" href="/share-download.js" />
+<link rel="modulepreload" href="/share-cache.js" />
+<link rel="modulepreload" href="/share-preview.js" />
+<link rel="modulepreload" href="/share-video-session.js" />
+<link rel="modulepreload" href="/share-urls.js" />
+<link rel="modulepreload" href="/share-viewer.js" />
+<link rel="modulepreload" href="/share-viewer-engine.js" />
+<link rel="modulepreload" href="/share-select.js" />
+<link rel="modulepreload" href="/share-selection-engine.js" />
+<link rel="modulepreload" href="/share-viewer-state.js" />
+<link rel="modulepreload" href="/share-viewer-assets.js" />
+<link rel="modulepreload" href="/share-viewer-video.js" />
+<link rel="modulepreload" href="/share-viewer-panels.js" />
+<link rel="modulepreload" href="/share-viewer-info.js" />
+<link rel="modulepreload" href="/share-viewer-strip.js" />
+<link rel="modulepreload" href="/share-v3.js" />
+<link rel="modulepreload" href="/owner-photo-v3.js" />
+<link rel="modulepreload" href="/state-v3.js" />
+<link rel="modulepreload" href="/share-tools-v3.js" />
+<link rel="modulepreload" href="/motion-v3.js" />
+<link rel="modulepreload" href="/sound-v3.js" />
+<link rel="modulepreload" href="/share-zip-v3.js" />
+<link rel="modulepreload" href="/choose-many-v3.js" />
+<link rel="modulepreload" href="/share-viewer-parts-v3.js" />
+<link rel="modulepreload" href="/v3-profile.js" />
+<link rel="modulepreload" href="/v3-feedback.js" />
+<link rel="modulepreload" href="/share-favs-v3.js" />
+<link rel="modulepreload" href="/report-v3.js" />
+<link rel="modulepreload" href="/share-slideshow-v3.js" />
+<link rel="modulepreload" href="/share-music-v3.js" />
+<link rel="modulepreload" href="/share-live-v3.js" />
+<link rel="modulepreload" href="/share-new-v3.js" />
+<link rel="modulepreload" href="/share-offline-v3.js" />
+<link rel="modulepreload" href="/share-offline-save-v3.js" />
+<link rel="modulepreload" href="/share-comments-v3.js" />
+<link rel="modulepreload" href="/link-theme-v3.js" />
 </head>
 <!-- Arukura v3 gallery, served for /s/:slug. The engine is share.js and
      share-*.js; <html data-ui="3"> makes share.js
@@ -167,7 +221,7 @@
   <span id="account-line" hidden><span class="c-avatar is-24" id="account-face" aria-hidden="true"></span><span id="account-name"></span> <button type="button" id="account-edit">Edit profile</button> <button type="button" id="account-switch">Switch account</button> <span id="account-err" role="alert"></span></span>
   <a href="/privacy?ui=3">Privacy</a><a href="/terms?ui=3">Terms</a><button type="button" id="report-btn">Report a problem</button><button class="d3-sound" type="button" data-sound="off"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#volume-off"/></svg>Sounds</button>
 </footer>
-<script src="/vendor/swiper-bundle.min.js"></script><script src="/vendor/gsap.min.js"></script><script src="/vendor-fp.js"></script><script src="/share-fx.js"></script><script src="/public.js"></script><script src="/share-trekker.js"></script><script type="module" src="/share.js"></script>
+<script src="/vendor/gsap.min.js"></script><script src="/share-fx.js"></script><script src="/public.js"></script><script src="/share-trekker.js"></script><script type="module" src="/share.js"></script>
 <script type="module" src="/brand-v3.js"></script>
 </body>
 </html>
