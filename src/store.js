@@ -412,7 +412,7 @@ export function notifyEmail({ subject, headline, facts = [], files = [], total =
 
 // Branded wrapper applied to every outgoing email so notifications match the
 // blue dashboard theme. Body HTML is produced by trusted call sites only.
-function emailTemplate(bodyHtml) {
+function emailTemplate(bodyHtml, because = "a link you created was used") {
   return `<!doctype html>
 <html>
 <body style="margin:0;padding:0;background:#eaf0f9;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;">
@@ -424,7 +424,7 @@ function emailTemplate(bodyHtml) {
       ${bodyHtml}
     </div>
     <p style="color:#9aa8b8;font-size:11.5px;text-align:center;margin:14px 0 0;">
-      Sent by LostHusky Drop because a link you created was used.
+      Sent by LostHusky Drop because ${because}.
     </p>
   </div>
 </body>
@@ -446,7 +446,7 @@ export async function sendNotify(env, msg) {
         to: [env.NOTIFY_TO],
         reply_to: env.NOTIFY_REPLY_TO || undefined,
         subject: msg.subject,
-        html: emailTemplate(msg.html),
+        html: emailTemplate(msg.html, msg.because),
         text: msg.text || msg.subject,
         tags: [{ name: "category", value: msg.category || "drop-notification" }],
       }),

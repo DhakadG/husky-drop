@@ -137,7 +137,7 @@ function changes({ changes: c }) {
 function cleanup({ orphans: o }) {
   return { id: "cleanup", icon: "trash", name: "Old previews", state: "idle", status: o?.at ? `Cleaned ${ago(o.at)}` : "Never cleaned", detail: o?.at ? `${plural(o.removed || 0, "old preview")} removed, ${Number(o.referenced || 0).toLocaleString()} kept` : "Previews that no album uses any more", actions: [["trash", "Clean up", "/api/admin/media/orphans", {}]] };
 }
-export const pageRows = (p) => (p ? [...albumsAsOne(p, jobRows(p)), changes(p), cleanup(p)] : []);
+export const pageRows = (p) => (p ? [...alertRows(p, ownRows(p)), ...albumsAsOne(p, ownRows(p)), changes(p), cleanup(p), watcher(p)] : []);
 
 // ---- The runs on GitHub ----
 
@@ -189,7 +189,16 @@ function toPhotos({ photos: j }) {
   return { ...base, done: done / j.total, state: waits ? "queued" : "running", status: `${waits ? "Waiting" : "Sending"} · ${count}`, detail: waits ? "Google’s limit for today is reached. Goes on tomorrow" : "", actions: act("pause", "Stop", "stop") };
 }
 
-export const jobRows = (p) => (p ? [thumbs(p), videos(p), ...index(p), archive(p), toPhotos(p)] : []);
+// What the watcher found (src/job-alerts.js), unless the job's own row says it already.
+const ROW_OF = { "share-previews": "thumbs", "video-previews": "videos", "google-photos": "photos", "image-archive": "archive", "album-lists": "index" };
+function alertRows(p, rows) {
+  const told = (id) => rows.some((x) => x.state === "failed" && (x.id === ROW_OF[id] || (id === "album-lists" && x.of)));
+  return (p.alerts?.open || []).filter((x) => !told(x.id)).map((x) => ({ id: `alert-${x.id}`, icon: "alert", name: x.name, state: "failed", status: `Noticed ${ago(x.at)}`, detail: x.text, actions: [] }));
+}
+const watcher = ({ alerts }) => ({ id: "watcher", icon: "mail", name: "Job alerts", state: "idle", status: alerts ? `Checked ${ago(alerts.checkedAt)}` : "Not checked yet", detail: "One e-mail when a job fails or stops coming, and one when it works again", actions: [] });
+
+const ownRows = (p) => [thumbs(p), videos(p), ...index(p), archive(p), toPhotos(p)];
+export const jobRows = (p) => (p ? [...alertRows(p, ownRows(p)), ...ownRows(p)] : []);
 export const failedJobs = (p) => jobRows(p).filter((x) => x.state === "failed");
 export const jobName = (x) => (x.of ? `${x.name}: ${x.of}` : x.name);
 // "2 jobs are running", next to "Worker online".

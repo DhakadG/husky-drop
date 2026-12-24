@@ -34,9 +34,11 @@ shelf.set("media/f/thumb", "PIXELS");
 const PAGE = 100;
 const pageOf = (all, cursor) => ({ part: all.slice(Number(cursor || 0), Number(cursor || 0) + PAGE), next: Number(cursor || 0) + PAGE });
 const logs = [];
+const marks = []; // what src/job-alerts.js reads
 const env = {
   GOOGLE_CLIENT_ID: "backup-test",
   KV: {
+    async put(key) { marks.push(key); },
     async get(key) { return key === "gtoken" ? { tok: "t", exp: Date.now() / 1000 + 3600 } : null; },
     async list({ prefix, cursor }) {
       const all = [...kv.keys()].filter((k) => k.startsWith(prefix));
@@ -93,6 +95,7 @@ const run = async () => {
 };
 
 assert.equal((await run()).level, "info");
+assert.deepEqual(marks, ["alerts:backup"]);
 const [first] = drive.files;
 assert.deepEqual(first.parents, ["folder"]);
 for (const secret of ["HASH", "SALT", "GOOGLE", "BOX", "SIGNED", "MARK", "INDEX", "PAGE", "PIXELS"]) assert.ok(!first.text.includes(secret), `${secret} stays out`);
@@ -134,6 +137,7 @@ assert.equal(drive.files[0].text, before);
 // Every kind of key in KV is either in the backup or here, with the reason. A new one fails until somebody decides.
 const NOT_KEPT = {
   "made again from the records": ["share-index", "share-stats", "share-previews", "share-thumbs", "previews", "media", "changes"],
+  "what the jobs did last": ["alerts"],
   "short-lived": ["libzip", "sharezip", "started", "bfg", "bf", "recent", "events", "ev", "drive", "folder", "pathfolder", "cerr", "dtrack", "strack", "login", "favs", "comments", "path", "digest"],
   "a guest gets it again on the next visit, and its key is the link that ends the mails": ["follow"],
   "pictures, set again in one step": ["face"],

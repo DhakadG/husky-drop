@@ -93,6 +93,7 @@ Secrets the code reads: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 | `live-completions.js` | buffers verified completions in DO memory, flushes to KV in one batch per alarm |
 | `live-diagnostics.js` | DO routes for the log and People |
 | `live-digest.js` | one "X uploaded N files" email per finished session |
+| `job-alerts.js` | twice a day: which background jobs failed or stopped coming; one mail for each trouble, one when it is over |
 | `backup.js` | the daily backup of KV and R2 state to `_backup` in the owner's Drive; `scripts/unpack-state.mjs` reads it |
 | `identity.js`, `people.js`, `stitch.js` | device sessions, per-visitor profiles, nightly account stitching |
 

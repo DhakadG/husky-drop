@@ -80,7 +80,7 @@
       "public/owner-photo-v3.js",
       "public/admin-system-v3.css",
       "src/pipelines.js", "src/runners.js",
-      "src/applog.js", "src/backup.js",
+      "src/applog.js", "src/backup.js", "src/job-alerts.js",
       "src/settings.js", "src/photos-auth.js", "src/photos-jobs.js", "src/photos-plan.js", "src/photos-dates.js", "src/photos-google.js"
     ],
     "html": [

@@ -759,6 +759,9 @@ transcode workflows with per-shard jobs for the active ones.
 `github.off` lists the kinds whose workflow GitHub does not run at the moment.
 The nightly cron switches on those that GitHub stopped for inactivity.
 
+The answer has `alerts` too: `{checkedAt, open: [{id, name, text, at}]}`, what the watcher
+(`src/job-alerts.js`) found, or `null` before its first look.
+
 `POST /api/admin/pipelines/cancel` `{runId}` cancels a GitHub run.
 
 ### `GET /api/admin/thumb/:fileId`

@@ -142,6 +142,22 @@ previews people actually watched.
 
 ---
 
+## Job alerts
+
+`src/job-alerts.js` looks at the background jobs at 08:10 and 22:45 UTC. One mail
+goes out when something fails or stops coming, and one when it works again. What
+is open is on System, and the row "Job alerts" there says when it looked last.
+
+- A nightly job on GitHub, or the backup, is late after 50 hours. The nightly read of
+  the library is late after 74.
+- A run that was cancelled, and a workflow that was disabled by hand, are left alone.
+- "The runners on GitHub: does not answer" two times in a row most likely means that
+  `GITHUB_TOKEN` has expired.
+- No mail at all: `RESEND_API_KEY`, `NOTIFY_TO` or `NOTIFY_FROM` is missing. The page
+  still shows it.
+
+---
+
 ## Backup
 
 Each day at 08:10 UTC `src/backup.js` writes `My Drive/_backup/arukura-state.json.gz`:

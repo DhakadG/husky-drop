@@ -64,7 +64,9 @@ assert.equal(logText(err(1, "drive", { at: 0, detail: '{"a":1}' })), '1970-01-01
 const stuck = base({ shareIndex: { shares: [{ slug: "a", label: "A", state: "active", active: { id: "si-1", startedAt: now - 17 * 3_600_000 } }, { slug: "b", label: "B", state: "expired" }, { slug: "c", label: "C", state: "active", files: 4, indexedAt: now }] } });
 assert.deepEqual([albumRows(stuck).ended, ...albumRows(stuck).rows.map((x) => `${x.of} ${x.state}`)], [1, "A failed", "C idle"]);
 assert.deepEqual(albumRows(stuck).rows[0].actions[0].slice(1, 3), ["Continue", "/api/admin/share-index/jobs/si-1/continue"]);
-assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "photos", "changes", "cleanup"]);
+assert.deepEqual(pageRows(stuck).map((x) => x.id), ["thumbs", "videos", "index", "archive", "photos", "changes", "cleanup", "watcher"]);
+const seen = base({ shareIndex: { shares }, alerts: { checkedAt: now, open: [{ id: "backup", name: "The daily backup", text: "Late.", at: now }, { id: "album-lists", name: "Album lists", text: "Failed.", at: now }] } });
+assert.deepEqual(failedJobs(seen).map(jobName), ["The daily backup", "Album list: A", "Album list: C"], "a trouble without a row of its own gets one, the others are not told twice");
 const off = row(base({ github: { configured: true, runs: [], off: ["video-previews"] } }), "videos");
 assert.deepEqual([off.state, off.actions[0][1]], ["failed", "Run now"], "a workflow GitHub switched off is not idle, and can be started");
 // The stretched link of a table row, in a list row without a box of its own, covered the whole page.

@@ -6,6 +6,7 @@
 // orphan sweep's last-result note.
 
 import { appLog } from "./applog.js";
+import { publicAlerts } from "./job-alerts.js";
 import { cleanText, json, shareState } from "./util.js";
 import { getAllShares } from "./share-admin.js";
 import { loadJobs as loadIndexJobs, loadFiles, statsPointerKey } from "./share-index.js";
@@ -19,9 +20,10 @@ const THUMB_RUNS_KEY = "share-thumbs:runs";
 // each one writes its own key and readers merge them.
 const THUMB_DELTA = "share-thumbs:shard:";
 const ORPHANS_KEY = "media:orphans:last";
-const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive", "send-photos.yml": "google-photos", "video-dates.yml": "video-dates", "write-dates.yml": "write-dates" };
+export const ALERTS_KEY = "alerts:jobs"; // written by src/job-alerts.js
+export const WORKFLOWS = { "transcode-share-previews.yml": "share-previews", "transcode-previews.yml": "video-previews", "transcode-images.yml": "image-archive", "send-photos.yml": "google-photos", "video-dates.yml": "video-dates", "write-dates.yml": "write-dates" };
 
-async function gh(env, path, init = {}) {
+export async function gh(env, path, init = {}) {
   if (!env.GITHUB_TOKEN) return null;
   const repo = env.GITHUB_REPO || "DhakadG/husky-drop";
   const ctrl = new AbortController();
@@ -75,7 +77,7 @@ async function githubRuns(env) {
 
 export async function pipelinesOverview(env) {
   const shares = (await getAllShares(env)).filter((s) => s.mode === "gallery");
-  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs, off, photos] = await Promise.all([
+  const [indexJobs, previewsIdx, videoIdx, imageJobs, thumbRuns, orphans, changes, runs, off, photos, alerts] = await Promise.all([
     loadIndexJobs(env),
     sharePreviewIndex(env),
     previewIndex(env),
@@ -86,6 +88,7 @@ export async function pipelinesOverview(env) {
     githubRuns(env),
     runnersOff(env),
     photoJobsNow(env),
+    env.KV.get(ALERTS_KEY, "json"),
   ]);
   // Share index: pointer + live cursor per share.
   const shareRows = [];
@@ -144,6 +147,7 @@ export async function pipelinesOverview(env) {
     images: { active: publicJob(imageJobs.find((j) => ["running", "pausing", "paused", "queued"].includes(j.status)) || null), last: publicJob(imageJobs.find((j) => ["done", "cancelled", "undone"].includes(j.status)) || null) },
     changes: { checkedAt: changes?.checkedAt || 0, anchored: !!changes?.pageToken, windowSec: Number(env.CHANGE_WINDOW_SEC) || 300, reanchoredAt: changes?.reanchoredAt || 0 },
     orphans: orphans || null,
+    alerts: publicAlerts(alerts),
   });
 }
 
