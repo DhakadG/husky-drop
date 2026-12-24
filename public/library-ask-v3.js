@@ -54,7 +54,7 @@ const cut = (text, found) => text.replace(found, " ");
 
 function takeDate(text, now) {
   for (const [re, make] of DATES) {
-    const m = re.exec(text);
+    const m = text.match(re);
     const dates = m && make(m.slice(1), now);
     if (dates) return { text: cut(text, m[0]), dates };
   }
