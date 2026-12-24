@@ -3,6 +3,7 @@ import { api } from "./admin-api-v3.js";
 import { $, h, i3 } from "./admin-dom-v3.js";
 import { MAX_DAYS } from "./admin-form-data-v3.js";
 import { count, filesOf, idForTrash } from "./library-data-v3.js";
+import { chooseMany } from "./choose-many-v3.js";
 import { openAlbum, startAlbum } from "./library-album-v3.js";
 import { coverItems } from "./library-arrange-v3.js";
 import { areFavs, favourite } from "./library-favourites-v3.js";
@@ -18,7 +19,7 @@ const ZIP_MAX = 1000;
 const DAYS_OPEN = 14;
 const picked = new Map(); // id -> file, as the tile shows it
 let on = false;
-let last = null; // the tile clicked last, for shift-click
+let many = { forget() {} }; // Shift and dragging
 let page = { redraw() {}, folder: () => null, name: () => "", person: () => null };
 
 export const selecting = () => on;
@@ -52,7 +53,7 @@ export function paintSelection() {
   $("pick-bar").hidden = !on;
   $("select").hidden = on;
   $("select-off").hidden = !on;
-  $("pick-text").textContent = files.length ? `${count(picked.size, "selected", "selected")} · ${fmtBytes(files.reduce((n, f) => n + (f.size || 0), 0))}` : "Choose photos";
+  $("pick-text").textContent = files.length ? `${count(picked.size, "selected", "selected")} · ${fmtBytes(files.reduce((n, f) => n + (f.size || 0), 0))}` : `Choose photos. ${matchMedia("(pointer: coarse)").matches ? "Hold one and drag for many" : "Shift or drag for many"}`;
   $("pick-get").disabled = !files.length;
   $("pick-trash").disabled = !files.length;
   $("pick-album").disabled = !files.length;
@@ -70,7 +71,7 @@ export const onlyPicked = () => (picked.size === 1 ? filesOf([...picked.values()
 export function select(yes) {
   if (on === yes) return;
   on = yes;
-  last = null;
+  if (!yes) many.forget(); // a finger that turns it on is still down
   picked.clear();
   tiles().forEach(mark);
   $("pick-bar").hidden = !yes;
@@ -89,11 +90,7 @@ function click(event) {
   const el = on && event.target.closest(".c-photo-tile");
   if (!el || !fileOfTile(el)) return;
   event.preventDefault();
-  const yes = !picked.has(idForTrash(fileOfTile(el)));
-  const all = tiles();
-  const [from, to] = [all.indexOf(last), all.indexOf(el)].sort((a, b) => a - b);
-  for (const one of event.shiftKey && from >= 0 ? all.slice(from, to + 1) : [el]) set(one, yes);
-  last = el;
+  set(el, !picked.has(idForTrash(fileOfTile(el))));
   paintSelection();
 }
 
@@ -219,6 +216,19 @@ export function startSelection(options) {
   $("select").addEventListener("click", () => select(true));
   $("select-off").addEventListener("click", () => select(false));
   $("pick-off").addEventListener("click", () => select(false));
+  many = chooseMany({
+    area: $("grid").parentElement,
+    tile: ".c-photo-tile",
+    keyOf: (el) => fileOfTile(el) && idForTrash(fileOfTile(el)),
+    has: (el) => picked.has(idForTrash(fileOfTile(el))),
+    set(pairs) {
+      for (const [el, yes] of pairs) set(el, yes);
+      paintSelection();
+    },
+    ready: selecting,
+    begin: () => (select(true), true),
+    touch: true,
+  });
   $("months").addEventListener("click", click);
   $("grid").addEventListener("click", click);
   // A checkbox answers to the space bar; a link does not.
@@ -227,7 +237,7 @@ export function startSelection(options) {
     if (event.key === "Escape") select(false);
     if (event.key !== " " || !event.target.classList?.contains("c-photo-tile")) return;
     event.preventDefault();
-    event.target.click();
+    event.target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey: event.shiftKey }));
   });
   $("pick-get").addEventListener("click", () => save(filesOf([...picked.values()])));
   $("pick-trash").addEventListener("click", () => {

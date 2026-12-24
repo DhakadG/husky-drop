@@ -191,7 +191,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-332 | Video previews: queue line and no-token note | partly | What you asked for, and the token note, stand under the title. | done |
 | W-333 | Video previews: runs table + 'Retry this run's failures' | partly | Try the failed ones again, in each run. | done |
 | W-334 | Video previews: live 'Transcoding now' monitor | partly | Rate, runners, speed and what just finished. | done |
-| W-336 | Video previews: coverage toolbar, folder rows and 'Process selected' | partly | Choosing folders and Make previews does the same. Proposed: leave out dragging and Shift. | P2 |
+| W-336 | Video previews: coverage toolbar, folder rows and 'Process selected' | done | Shift or a drag over the folder rows chooses many, as in the old page. | P2 |
 | W-339 | Pipelines: 'Running now' / 'Nothing running' banner | partly | Beside Worker online. | done |
 | W-340 | Pipelines: share index card | partly | Not complete, changed since, and why the last runs started. | done |
 | W-342 | Pipelines: 'Recent jobs' disclosure | missing | Past runs under Album lists. | done |
@@ -288,7 +288,7 @@ The library did not ask for those copies. It gets the same list now.
 | W-175 | Gallery toolbar: Download format (original / smaller WebP) | kept | public/share-v3.html:137 | Original / Smaller. |
 | W-176 | Selection: select a tile on desktop | kept | public/share.js:1553; public/share.js:1572 | Hover check; click toggles while selecting. |
 | W-177 | Selection: tapping the select circle on phones opens the viewer | better | public/share-zip-v3.js:368 | Select button. |
-| W-178 | Selection: touch long-press drag-select | kept | public/share.js:1584 | Long-press drag kept (only when ZIP allowed). |
+| W-178 | Selection: touch long-press drag-select | kept | public/share.js:1584 | Long-press drag kept (only when ZIP allowed). Shift and dragging with the mouse are new. |
 | W-179 | Selection: explicit Select mode on touch | better | public/share-v3.html:42 | Explicit Select mode. |
 | W-180 | Selection: select all / clear | better | public/share-zip-v3.js:108 | Whole-album Select all; Clear. |
 | W-181 | Selection: count and size line | kept | public/share-zip-v3.js:314 | Count and size in dock; survives folder change. |

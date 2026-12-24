@@ -2,6 +2,7 @@
 // keeps the selection itself; this adds the "all" scope, the dock and the ZIP
 // job. The job lives here, not in a folder view, so browsing never stops it.
 // Nothing here touches the DOM at import: share-v3-test reads the pure parts.
+import { chooseMany } from "./choose-many-v3.js";
 import { h, i3, settle as settleSearch } from "./share-tools-v3.js";
 import { withClips } from "./share-viewer-parts-v3.js";
 
@@ -69,7 +70,25 @@ function closeButton(label, action) {
 
 // ---- Select mode ----
 
+let many = { forget() {} }; // Shift and dragging with the mouse
+// A finger that holds and drags is in share-select.js, for both designs.
+const chooseTiles = () => chooseMany({
+  area: document.querySelector("main"),
+  tile: ".g-card",
+  keyOf: (el) => el._file?.id,
+  has: (el) => api.isSelected(el._file.id),
+  set(pairs) {
+    api.sel.paint = () => {}; // once for all of them
+    for (const [el, yes] of pairs) if (api.isSelected(el._file.id) !== yes) api.toggle(el._file, el);
+    api.sel.paint = paint;
+    paint();
+  },
+  ready: () => api.allowZip() && (api.sel.on || api.selected.size > 0),
+  begin: () => api.allowZip(), // the first photo turns it on
+});
+
 function drop() {
+  many.forget();
   Object.assign(api.sel, { all: false });
   api.sel.except.clear();
   api.selected.clear();
@@ -124,6 +143,7 @@ export function clear() {
 // Another folder opened: "all" meant the one before. Picked files stay picked.
 export function moved() {
   if (!api) return;
+  many.forget();
   api.sel.all = false;
   api.sel.except.clear();
   if (!job) pick = null;
@@ -360,6 +380,7 @@ function paintDock() {
 export function install(engine) {
   api = engine;
   api.sel.paint = paint;
+  many = chooseTiles();
   const phone = matchMedia("(max-width: 640px)");
   const place = () => (phone.matches ? $("gallery-tools-toggle").before($("zip-all")) : $("select-toggle").after($("zip-all")));
   place();
