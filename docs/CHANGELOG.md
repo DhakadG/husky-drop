@@ -4,6 +4,12 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — Close a link now
+
+- The menu of a drop and of an album has "Close now". Guests see the page of a closed link at once, with the way to reach the owner; Pause says the link comes back. Undo brings the old closing date back, or none.
+- Pictures, downloads and ZIP tickets given out before stop too, because each of them asks for the state of the album. A picture the guest's browser already has stays there. A file that is on its way into Drive can still arrive.
+- Found on the way: an album that sends guests to Drive opens its folder there for everybody with the address. That access went away on a pause, but not when the album was archived, and after the closing date only when somebody visited. Now it goes with each of them, and the nightly run closes what is left.
+
 ## 2026-12-24 — Sign out everywhere
 
 - System > Settings has "Sign out everywhere". A lost phone or a forgotten browser stayed signed in for up to seven days, and the only cure was a new admin token.

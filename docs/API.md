@@ -457,7 +457,7 @@ Blank folder means auto-create under `DRIVE_PARENT_ID` if configured.
 
 Accepts any subset of `label`, `pin` (`""` clears), `expiresAt` (ms, `null` =
 never; a moment that has passed is a 400), `expiresDays` (counted from now),
-`settings`, `notify`, and `theme`. Returns the updated admin-shaped link.
+`closeNow: true` (closed from this moment, as if the date had passed), `settings`, `notify`, and `theme`. Returns the updated admin-shaped link.
 
 ### `DELETE /api/admin/links/:slug`
 
@@ -581,6 +581,8 @@ pixel work with sharp + libraw + libheif + exiftool.
   `POST /api/share/file-info`) and `emailOnFirst` (missing = off; one mail when a
   guest who signed in with Google opens the share for the first time). `POST`
   takes `indexSchedule` too.
+- `PATCH /api/admin/shares/:slug` `{closeNow: true}` closes it from this moment. A share that sends guests to
+  Drive (`mode: "redirect"`) also loses the public access to its folders there, as it does when paused or archived.
 - `PATCH /api/admin/shares/:slug` also takes how guests see the share, and every answer with a share has it:
   `covers` (`{folderId: fileId}`, the entry of the shared folder is the album cover), `order` (folder IDs, first
   to last) and `sort` (`taken`, `taken-old`, `added`, `name`, `custom` or `""`). Each one replaces what was stored.
