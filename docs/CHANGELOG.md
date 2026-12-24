@@ -4,6 +4,14 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — A map of the library
+
+- `/library/map` shows where photos were taken, in groups. A group opens closer; when its photos are within about a kilometre they show as photos. Each step is an address, so Back goes out again.
+- It is drawn in the page, with lines of latitude and longitude and a scale. There are no tiles from a map service on purpose: with them, that service would learn where the owner's photos were taken. There are no coastlines yet.
+- Groups are named after the folders of their photos, so no service has to turn a place into a name. The cards under the map are the same links, for the keyboard and for screen readers.
+- Searches have a new filter `at` (`south,west,north,east`): a piece of the map. "Filters" and a typed search on the map stay inside it.
+- Rows from before the index kept places show as "after the next nightly read".
+
 ## 2026-12-24 — The search understands what is typed
 
 - "Videos of Sana last month" becomes three filters: a type, a person and dates. They show as the usual chips, so each can be taken away.

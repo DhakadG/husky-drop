@@ -54,7 +54,10 @@ const indexed = (i) => {
   // 20 to 26 are copies, and 26 belongs to somebody else; 30 and 31 only look the same.
   const same = { 21: 20, 22: 20, 24: 23, 26: 25 }[i] ?? i;
   const twin = { ...f, rev: `r${same}`, size: 4.2e6 + same * 1e5, ...([20, 21, 22, 23, 24, 25, 26].includes(i) && { name: `IMG_${2000 + same}.jpg`, thumb: true }), ...([30, 31].includes(i) && { name: "IMG_2050.jpg", size: 5e6 }), ...(i === 26 && { mine: 0 }) };
-  return { mine: 1, ...twin, in: ["trip", "day3", "wedding", "camera"][i % 4], at, taken: at, cam: CAMERAS[i % CAMERAS.length] };
+  // Places everybody knows; every ninth is from before the index kept them.
+  const [lat, lon] = [[32.246, 78.035], [28.613, 77.229], [28.656, 77.241], [27.175, 78.042], [48.858, 2.294], [48.861, 2.336], [-33.857, 151.215]][i % 7];
+  const gps = i % 3 ? 0 : i % 9 ? [Math.round((lat + (i % 5) / 500) * 1000) / 1000, lon] : 1;
+  return { gps, mine: 1, ...twin, in: ["trip", "day3", "wedding", "camera"][i % 4], at, taken: at, cam: CAMERAS[i % CAMERAS.length] };
 };
 const INDEX_FOLDERS = [["trip", "Himachal trip 2026", "root"], ["day3", "Day 3 · Spiti", "trip"], ["wedding", "Wedding · Sana & Kabir", "root"], ["camera", "Camera uploads", "root"]].map(([id, name, up]) => ({ id, name, in: up }));
 const PAGES = [{ folders: INDEX_FOLDERS, files: [] }, { folders: [], files: Array.from({ length: 700 }, (_, i) => indexed(i)) }];

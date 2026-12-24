@@ -93,11 +93,18 @@ export function tally(files) {
   return join([photos || !videos ? count(photos, "photo") : "", videos ? count(videos, "video") : ""]);
 }
 
-// ---- What is asked: q, from, to (days), cam, type and who (several each), fav, in (a folder) ----
+// ---- What is asked: q, from, to (days), cam, type and who (several each), fav, in (a folder), at (a piece of the map) ----
 
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const dayOf = (text) => (DAY.test(text || "") && !Number.isNaN(Date.parse(text)) ? text : "");
 export const TYPES = { photo: ["Photos", "image"], video: ["Videos", "video"], raw: ["RAW", "file"] };
+
+// "south,west,north,east" in degrees, or "".
+export function areaOf(text) {
+  if (!/^-?\d+(\.\d{1,3})?(,-?\d+(\.\d{1,3})?){3}$/.test(text || "")) return "";
+  const [s, w, n, e] = text.split(",").map(Number);
+  return s >= -90 && n <= 90 && w >= -180 && e <= 180 && s <= n && w <= e ? text : "";
+}
 
 export function readAsk(search) {
   const p = new URLSearchParams(search);
@@ -110,19 +117,22 @@ export function readAsk(search) {
     who: [...new Set(p.getAll("who"))].filter((id) => /^[\w-]{1,20}$/.test(id)).slice(0, 20),
     fav: p.get("fav") === "1" ? "1" : "",
     in: /^[\w-]{1,120}$/.test(p.get("in") || "") ? p.get("in") : "",
+    at: areaOf(p.get("at")),
   };
 }
 
 export function writeAsk(ask) {
   const p = new URLSearchParams();
-  for (const key of ["q", "from", "to", "cam", "type", "who", "fav", "in"]) for (const value of [ask[key]].flat()) if (value) p.append(key, value);
+  for (const key of ["q", "from", "to", "cam", "type", "who", "fav", "in", "at"]) for (const value of [ask[key]].flat()) if (value) p.append(key, value);
   return p.toString();
 }
 export const askAddress = (ask) => {
   const text = writeAsk(ask);
   return text ? `/library/search?${text}` : "/library/search";
 };
-export const filterCount = (ask) => ask.cam.length + ask.type.length + ask.who.length + (ask.from || ask.to ? 1 : 0) + (ask.fav ? 1 : 0) + (ask.in ? 1 : 0);
+export const filterCount = (ask) => ask.cam.length + ask.type.length + ask.who.length + (ask.from || ask.to ? 1 : 0) + (ask.fav ? 1 : 0) + (ask.in ? 1 : 0) + (ask.at ? 1 : 0);
+// The same words without a filter.
+export const onlyWords = (ask) => ({ ...readAsk(""), q: ask.q });
 
 // ---- Looking ----
 
@@ -137,6 +147,7 @@ const TYPE_TEST = { video: isVideo, photo: (f) => !isVideo(f), raw: (f) => !!f.r
 
 function tests(index, ask) {
   const words = wordsOf(ask.q);
+  const [s, w, n, e] = ask.at ? ask.at.split(",").map(Number) : [];
   const [from, to] = [Date.parse(ask.from || "0001-01-01"), Date.parse(ask.to || "9999-12-30") + DAY_MS];
   return [
     words.length && ((f) => words.every((w) => f.words.includes(w))),
@@ -145,6 +156,7 @@ function tests(index, ask) {
     ask.type.length && ((f) => ask.type.some((t) => TYPE_TEST[t](f))),
     ask.who.length && ((f) => ask.who.every((id) => index.people?.find((p) => p.id === id)?.ids.has(f.id))),
     ask.fav && ((f) => index.favs?.has(f.id)),
+    ask.at && ((f) => Array.isArray(f.gps) && f.gps[0] >= s && f.gps[0] <= n && f.gps[1] >= w && f.gps[1] <= e),
     ask.in && ((f) => [f.in, ...f.albums].some((id) => within(index, id, ask.in))),
   ].filter(Boolean);
 }
@@ -225,6 +237,7 @@ export function chips(ask, index) {
     ...ask.type.map((t) => ({ icon: TYPES[t][1], text: TYPES[t][0], without: less("type", t) })),
     ...(ask.fav ? [{ icon: "heart", text: "Favourites", without: { ...ask, fav: "" } }] : []),
     ...(ask.in ? [{ icon: "folder", text: index?.byId.get(ask.in)?.name || "One folder", without: { ...ask, in: "" } }] : []),
+    ...(ask.at ? [{ icon: "map-pin", text: "Place on the map", without: { ...ask, at: "" } }] : []),
   ];
 }
 

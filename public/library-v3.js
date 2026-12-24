@@ -7,6 +7,7 @@ import { drawChanges } from "./library-changes-v3.js";
 import { copiesHere, countDuplicates, drawDuplicates } from "./library-duplicates-v3.js";
 import { drawFound, PHOTOS_AT_ONCE } from "./library-found-v3.js";
 import { drawHidden, folderButton } from "./library-hidden-v3.js";
+import { drawMap } from "./library-map-v3.js";
 import { drawPhotos } from "./library-photos-v3.js";
 import { hider } from "./library-hidden-data-v3.js";
 import { gone, index, openIndex, readFavs, whenChecked, whenIndexed } from "./library-index-v3.js";
@@ -38,8 +39,10 @@ const LISTS = {
   changes: { name: "Changes in Drive" },
   hidden: { name: "Timeline folders" },
   photos: { name: "To Google Photos" },
+  map: { name: "Map" },
 };
-const isFound = (id) => ["timeline", "videos", "search", "people", "favourites", "duplicates", "changes", "hidden", "photos"].includes(id); // answered from the index
+const OWN = { changes: drawChanges, hidden: drawHidden, photos: drawPhotos, map: drawMap };
+const isFound = (id) => id !== "shared" && Object.hasOwn(LISTS, id); // answered from the index
 const CARDS_AT_ONCE = 4;
 
 // One entry per address, so Back is instant and lands where the page was.
@@ -129,9 +132,7 @@ function drawFolder(view) {
 const here = (f) => !gone.has(idForTrash(f));
 
 function drawIndexed(view) {
-  if (view.id === "changes") return drawChanges(view, () => draw(view));
-  if (view.id === "hidden") return drawHidden(view, () => draw(view));
-  if (view.id === "photos") return drawPhotos(view, () => draw(view));
+  if (OWN[view.id]) return OWN[view.id](view, () => draw(view));
   if (view.id === "duplicates") {
     drawDuplicates(view, () => draw(view));
     return countDuplicates();
@@ -201,7 +202,7 @@ addEventListener("offline", network);
 // ---- Loading ----
 
 function clear(view) {
-  for (const id of ["upload", "this-day", "cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
+  for (const id of ["upload", "this-day", "map", "cards", "grid", "months", "faces", "dupes", "chips", "clear-all", "files", "more", "recent-title", "cards-title", "sort-box", "view", "select", "order", "order-done", "arrange", "keep-out", "to-photos"]) $(id).hidden = true;
   $("notes").replaceChildren();
   $("stage").replaceChildren();
   $("title").textContent = view.head?.name || "";
@@ -376,7 +377,7 @@ function tellSearch({ id, ask }) {
   document.body.dataset.at = id !== "search" ? "" : writeAsk(ask) ? "found" : "search";
   showAsk(ask || readAsk(""));
   if (!ask) return openIndex(); // the rules of the timeline, and what a folder is
-  if (!["favourites", "videos"].includes(id)) remember(ask);
+  if (!["favourites", "videos", "map"].includes(id)) remember(ask);
   openIndex();
 }
 

@@ -82,6 +82,8 @@
 <link rel="modulepreload" href="/library-photos-suggest-v3.js" />
 <link rel="modulepreload" href="/library-day-v3.js" />
 <link rel="modulepreload" href="/library-ask-v3.js" />
+<link rel="modulepreload" href="/library-map-v3.js" />
+<link rel="modulepreload" href="/library-map-data-v3.js" />
 <link rel="stylesheet" href="/tokens-v3.css" />
 <link rel="stylesheet" href="/v3-controls.css" />
 <link rel="stylesheet" href="/v3-inputs.css" />
@@ -111,6 +113,7 @@
       <li><a class="c-rail-link" href="/library" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#folder"/></svg><span>Folders</span></a></li>
       <li><a class="c-rail-link" href="/library/videos" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg><span>Videos</span></a></li>
       <li><a class="c-rail-link" href="/library/favourites" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#heart"/></svg><span>Favourites</span></a></li>
+      <li><a class="c-rail-link" href="/library/map" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg><span>Map</span></a></li>
       <li><a class="c-rail-link" href="/library/people" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg><span>People</span></a></li>
       <li><a class="c-rail-link" href="/library/duplicates" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg><span>Duplicates</span><span class="c-rail-badge" id="dupes-count" hidden></span></a></li>
       <li><a class="c-rail-link" href="/library/changes" data-go><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg><span>Changes in Drive</span></a></li>
@@ -170,6 +173,7 @@
     <nav class="b3-faces" id="faces" aria-label="People" hidden></nav>
     <div class="b3-dupes" id="dupes" hidden></div>
     <section class="b3-order" id="order" hidden><ol id="order-list"></ol><p class="b3-sr" id="order-say" role="status"></p></section>
+    <section id="map" aria-label="Map" hidden><div class="b3-map-acts" id="map-acts"></div><div class="b3-map" id="map-box" aria-hidden="true"></div></section>
     <h2 class="t-label b3-part" id="cards-title" hidden>Folders</h2>
     <section class="b3-cards" id="cards" aria-label="Folders" hidden></section>
     <div id="notes" class="b3-notes"></div>
@@ -212,6 +216,7 @@
 <dialog class="c-dialog b3-sheet" id="more-box" aria-labelledby="more-title">
   <form method="dialog" class="b3-sheet-head"><h2 class="t-heading" id="more-title">More</h2><button class="c-icon-button" type="submit" aria-label="Close"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#close"/></svg></button></form>
   <a class="b3-file" href="/library/videos" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#video"/></svg></span><span class="b3-file-text"><span class="t-label">Videos</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
+  <a class="b3-file" href="/library/map" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#map-pin"/></svg></span><span class="b3-file-text"><span class="t-label">Map</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/people" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#users"/></svg></span><span class="b3-file-text"><span class="t-label">People</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/duplicates" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#copy"/></svg></span><span class="b3-file-text"><span class="t-label">Duplicates</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>
   <a class="b3-file" href="/library/changes" data-go><span class="b3-file-icon"><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#activity"/></svg></span><span class="b3-file-text"><span class="t-label">Changes in Drive</span></span><svg class="ico3" aria-hidden="true"><use href="/icons-v3.svg#chevron-right"/></svg></a>

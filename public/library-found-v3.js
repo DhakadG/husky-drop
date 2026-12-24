@@ -3,7 +3,7 @@ import { $, h, i3 } from "./admin-dom-v3.js";
 import { favs, index, openIndex, readDrive } from "./library-index-v3.js";
 import { count, join } from "./library-data-v3.js";
 import { drawDay } from "./library-day-v3.js";
-import { askAddress, chips, days, filterCount, find, folderLine, indexNote, months, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
+import { askAddress, chips, days, filterCount, find, folderLine, indexNote, months, onlyWords, readAsk, tally, writeAsk } from "./library-search-data-v3.js";
 import { bones, folderCard, dateGrids } from "./library-view-v3.js";
 
 const FOLDERS_SHOWN = 12;
@@ -82,7 +82,7 @@ function nothing({ id, ask }) {
   const filters = chips(ask, index.data).map((c) => c.text).join(", ");
   const body = ask.q && filters ? `Nothing named “${ask.q}” with the filters ${filters}. Try a shorter word or clear the filters.` : ask.q ? "File names, folders, dates and cameras are searched; text inside photos isn’t. Try a shorter word." : "Nothing in your Drive fits these filters.";
   const acts = [];
-  if (filters) acts.push(link("c-button is-secondary", { ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" }, "Clear filters"));
+  if (filters) acts.push(link("c-button is-secondary", onlyWords(ask), "Clear filters"));
   if (ask.q) acts.push(link("c-button is-secondary", { ...ask, q: "" }, "Clear search"));
   stage("search", ask.q ? `No matches for “${ask.q}”` : "No matches", body, ...acts);
 }
@@ -124,7 +124,7 @@ export function drawFound(view, size, redraw) {
   const own = !!OWN[view.id];
   drawChips(own ? readAsk("") : ask);
   $("clear-all").hidden = own || !filterCount(ask);
-  $("clear-all").href = askAddress({ ...ask, from: "", to: "", cam: [], type: [], who: [], fav: "", in: "" });
+  $("clear-all").href = askAddress(onlyWords(ask));
   if (!index.data) {
     $("title").textContent = ask.q ? `Results for “${ask.q}”` : OWN[view.id]?.([])[0] || "Timeline";
     if (index.error) return indexFailed();
