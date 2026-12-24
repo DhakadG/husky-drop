@@ -112,8 +112,14 @@ async function stop() {
 // A video that was given up is left out until its tries are cleared.
 const retry = (...ids) => startRun({ fileIds: ids }, { fileIds: ids });
 
+// The next Shift starts anew too.
+function pickNone() {
+  picked.clear();
+  many.forget();
+}
+
 async function runPicked() {
-  if (await startRun({ folderIds: [...picked] })) picked.clear();
+  if (await startRun({ folderIds: [...picked] })) pickNone();
   renderPreviews();
 }
 
@@ -232,13 +238,13 @@ export function renderPreviews() {
 }
 
 export function openPreviews() {
-  picked.clear();
+  pickNone();
   loadPreviews().catch(() => {});
 }
 
 // Shift, or the mouse over the rows of the open albums.
 const boxOf = (row) => row.querySelector("input");
-chooseMany({
+const many = chooseMany({
   area: $("previews-folders"),
   tile: ".m3-row",
   keyOf: (row) => boxOf(row)?.dataset.k,
@@ -257,7 +263,10 @@ $("previews-all").addEventListener("click", async (event) => {
   $("previews-all").disabled = false;
 });
 $("previews-go").addEventListener("click", runPicked);
-$("previews-stop").addEventListener("click", () => tick([...picked], false));
+$("previews-stop").addEventListener("click", () => {
+  pickNone();
+  renderPreviews();
+});
 $("previews-chips").addEventListener("click", (event) => {
   const chip = event.target.closest("[data-chip]");
   if (!chip) return;
