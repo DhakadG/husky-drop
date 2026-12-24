@@ -196,8 +196,6 @@ main.d3-main { flex: 1; position: relative; z-index: 1; }
 .d3-tray .c-notice { width: 100%; max-width: none; }
 .d3-pick-narrow { display: none; }
 
-.d3-panel { padding: var(--space-16); border-radius: var(--radius-card); background-color: var(--color-surface); border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--space-12); }
-.d3-panel h2, .d3-panel p { margin: 0; }
 
 .toast-stack {
   position: fixed;

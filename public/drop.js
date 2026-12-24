@@ -20,15 +20,12 @@ import {
 } from "./drop-queue.js";
 import { nudge } from "./drop-put.js";
 import { resumeKey, loadResumeRecords, maybeShowResumeBanner, hideResumeBanner } from "./drop-resume.js";
-import { crumb, installErrorReporting, reportDetail, reportProblem } from "./drop-report.js";
+import { crumb, installErrorReporting, reportDetail } from "./drop-report.js";
 import { openReport } from "./report-v3.js";
-import { schedulePaint, trayArrivals } from "./drop-render.js";
+import { schedulePaint } from "./drop-render.js";
 import { connectLive, acquireWakeLock, startCountdown } from "./drop-live.js";
-import { toast, V3 } from "./drop-utils.js";
-import { installCourt } from "./drop-court.js";
-import { buildBench, benchOnState, seatItem } from "./drop-bench.js";
-import { installBatch, throwBatch } from "./drop-batch.js";
 import { identify } from "./identity.js";
+import { toast } from "./drop-utils.js";
 import * as g3 from "./drop-gate-v3.js";
 import { showState, stateKind } from "./state-v3.js";
 
@@ -40,18 +37,15 @@ async function init() {
   try {
     r = await fetch(`/api/link/${encodeURIComponent(slug)}`);
   } catch {
-    return showGone("offline", "Can't reach the drop.", "Check your connection and reload.", { icon: "wifi-off", tone: "warn", retry: true, status: 0 });
+    return showGone({ status: 0 });
   }
-  if (r.status === 404) return showGone("closed", "This link is not available.", "It expired, was deleted, or the URL is incomplete.", { status: 404 });
-  if (!r.ok) return showGone("hiccup", "Something went wrong on our side.", "Reload in a moment; nothing you sent is lost.", { tone: "warn", retry: true, status: r.status, wait: Number(r.headers.get("retry-after")) || 60 });
+  if (r.status === 404) return showGone({ status: 404 });
+  if (!r.ok) return showGone({ status: r.status, wait: Number(r.headers.get("retry-after")) || 60 });
   st.link = await r.json().catch(() => null);
-  if (!st.link) return showGone("hiccup", "Something went wrong on our side.", "Reload in a moment; nothing you sent is lost.", { tone: "warn", retry: true });
-  if (st.link.expired) return showGone("expired", "This drop has closed.", "Ask the collector for a new link.");
-  if (st.link.paused && st.link.budgetHit) return showGone("budget reached", "This drop reached its upload budget.", "Files already delivered are safe. Ask the collector to raise the limit or reopen the link.");
-  if (st.link.paused) return showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause" });
-  if (V3 && (st.link.driveDown || st.link.driveFull)) return showGone(); // v3 only: the state page explains it
-  document.title = V3 ? `${st.link.label} · Arukura` : `${st.link.label} - LostHusky's DropBox`;
-  if (V3) g3.paintOwner();
+  if (!st.link) return showGone();
+  if (st.link.expired || st.link.paused || st.link.driveDown || st.link.driveFull) return showGone();
+  document.title = `${st.link.label} · Arukura`;
+  g3.paintOwner();
   applyTheme(st.link.theme || {});
   logOpenOnce();
   loadResumeRecords().catch(() => {});
@@ -82,31 +76,22 @@ export function showGate(state, { icon = "circle-alert", tone = "", eyebrow = ""
   setConnection(state === "loading" ? "checking" : state === "closed" ? "closed" : "secure");
 }
 
-export function showGone(eyebrow, title, sub, { icon = "circle-alert", tone = "err", retry = false, status = 200, error = "", wait } = {}) {
-  if (V3) {
-    $("gate").classList.add("hidden");
-    $("main").classList.add("hidden");
-    setConnection("closed");
-    return showState(stateKind(status, st.link, error), st.link, { wait, report: () => openReport(reportDetail) });
-  }
-  showGate("closed", {
-    icon, tone, eyebrow, title, sub,
-    body: retry
-      ? `<button class="btn" id="gate-retry" type="button">${uiIcon("refresh-cw")}Try again</button><a class="btn ghost" href="/">Back to losthusky/drop</a>`
-      : `<a class="btn ghost" href="/">${uiIcon("arrow-left")}Back to losthusky/drop</a>`,
-  });
-  $("gate-retry")?.addEventListener("click", () => location.reload());
+export function showGone({ status = 200, error = "", wait } = {}) {
+  $("gate").classList.add("hidden");
+  $("main").classList.add("hidden");
+  setConnection("closed");
+  return showState(stateKind(status, st.link, error), st.link, { wait, report: () => openReport(reportDetail) });
 }
 
 export function showSignIn() {
   showGate("signin", {
     icon: "user-round",
     eyebrow: st.link.ownerName ? `${st.link.ownerName} is collecting` : "identified upload",
-    title: V3 ? "Sign in to send your photos" : st.link.label,
-    sub: V3 ? "Use Google so your files arrive with your name on them." : "Sign in with Google so your files are labelled with your name. We only read your name and email; nothing is posted or shared.",
-    body: V3 ? g3.signinBody() : `<button class="btn google-btn" id="auth-go" type="button">${uiIcon("google-g", "ico-brand")}Continue with Google</button>`,
+    title: "Sign in to send your photos",
+    sub: "Use Google so your files arrive with your name on them.",
+    body: g3.signinBody(),
   });
-  if (V3) g3.cookiesBlocked();
+  g3.cookiesBlocked();
   const signinError = new URLSearchParams(location.search).get("signinError");
   if (signinError) $("gate-err").textContent = signinError;
   $("auth-go").addEventListener("click", () => {
@@ -121,9 +106,9 @@ export function showPinGate() {
   showGate("pin", {
     icon: "lock-keyhole",
     eyebrow: st.link.ownerName ? `${st.link.ownerName} is collecting` : "protected drop",
-    title: V3 ? "This drop is locked" : st.link.label,
-    sub: V3 ? g3.pinSub(digits) : digits ? "Enter the code the collector shared with you." : "Enter the password the collector shared with you.",
-    body: V3 ? g3.pinBody(digits) : `<label class="gate-field"><span>${digits ? "Drop code" : "Password"}</span><span class="gate-input"><input id="pin" type="password" inputmode="${digits ? "numeric" : "text"}" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="${digits ? "• • • •" : "Enter password"}" aria-describedby="gate-err" /><button class="icon-btn" id="pin-eye" type="button" aria-label="show code" aria-pressed="false">${uiIcon("eye")}</button></span></label><button class="btn" id="pin-go" type="button">${uiIcon("log-in")}Open drop</button>`,
+    title: "This drop is locked",
+    sub: g3.pinSub(digits),
+    body: g3.pinBody(digits),
   });
   const input = $("pin");
   input.focus();
@@ -149,10 +134,9 @@ export function setConnection(state, text) {
 }
 
 export function applyTheme(theme) {
-  if (V3) g3.paintStation(theme);
+  g3.paintStation(theme);
   document.documentElement.style.setProperty("--accent", theme.accentColor || "#2f6bff");
   document.documentElement.style.setProperty("--page-bg", theme.backgroundColor || "#eaf0f9");
-  if (theme.backgroundUrl && !V3) document.body.style.backgroundImage = `url("${theme.backgroundUrl}")`;
   if (theme.logoUrl) {
     $("link-logo").src = theme.logoUrl;
     $("link-logo").classList.remove("hidden");
@@ -183,7 +167,7 @@ export async function tryPin() {
   go.innerHTML = `${uiIcon("loader-circle", "ico-spin")}Checking…`;
   const ok = await verifyPinValue(candidate);
   go.disabled = false;
-  go.innerHTML = V3 ? "Unlock drop" : `${uiIcon("log-in")}Open drop`;
+  go.innerHTML = "Unlock drop";
   if (!ok) {
     input.select();
     $("gate").classList.remove("shake");
@@ -216,13 +200,13 @@ export async function verifyPinValue(candidate) {
   if (r.status === 429) {
     startCountdown(err, Number(d.retryAfter || r.headers.get("retry-after") || 60));
   } else if (r.status === 410) {
-    showGone("expired", "This drop has closed.", "Ask the collector for a new link.", { status: 410 });
-  } else if (V3 && r.status === 403 && d.error === "blocked") {
-    showGone("", "", "", { status: 403, error: d.error });
+    showGone({ status: 410 });
+  } else if (r.status === 403 && d.error === "blocked") {
+    showGone({ status: 403, error: d.error });
   } else if (r.status === 403 && /paused/i.test(d.error || "")) {
-    showGone("paused", "This link is paused right now.", "Ask the collector to reopen it or try again later.", { icon: "pause", status: 403, error: d.error });
+    showGone({ status: 403, error: d.error });
   } else {
-    const wrong = V3 ? `That ${st.link.pinDigits !== false ? "code" : "password"} didn’t work. Check it and try again.` : "That code didn't match. Check with the collector and try again.";
+    const wrong = `That ${st.link.pinDigits !== false ? "code" : "password"} didn’t work. Check it and try again.`;
     err.textContent = r.status === 403 ? wrong : d.error || "Couldn't check the code. Try again.";
   }
   return false;
@@ -241,7 +225,6 @@ export function showMain() {
   // One quiet line of facts instead of a row of chips competing with the title.
   const facts = [
     st.link.requiresPin ? "password protected" : "private link",
-    st.link.viewer && !V3 ? `signed in as ${st.link.viewer.name || st.link.viewer.email}` : "",
     `files up to ${fmtBytes(st.link.settings?.maxTransferBytes || 5 * 1024 ** 4)}`,
     st.link.settings?.perUploaderFolders ? "your own subfolder" : "",
   ];
@@ -274,32 +257,10 @@ export function showMain() {
   });
   $("pick-files").addEventListener("click", () => pickerGate() && picker.click());
   $("add-more-files").addEventListener("click", () => pickerGate() && picker.click());
-  // The court: rim and net under the glass, the bench of upload lanes, and
-  // drops accepted anywhere on the page. The v3 page has none of these;
-  // drop-gate-v3.js takes the drops.
-  if (!V3) installCourtPage(zone);
   picker.addEventListener("change", () => {
     addFiles(picker.files);
     picker.value = "";
   });
-  showMainRest();
-}
-
-function installCourtPage(zone) {
-  buildBench();
-  st.onState = benchOnState;
-  installCourt({ board: zone, tray: $("tray"), onMade: schedulePaint, onIngest: trayArrivals });
-  installBatch({
-    boardEl: zone,
-    onFilesDropped: (files) => {
-      if (!pickerGate()) return false;
-      addFiles(files);
-      return true;
-    },
-  });
-}
-
-function showMainRest() {
   const folderPicker = $("folderpicker");
   const folderBtn = $("folder-btn");
   // The admin already chose the folder layout when per-uploader folders are
@@ -320,12 +281,6 @@ function showMainRest() {
     });
   }
 
-  if (!V3) $("report-btn")?.addEventListener("click", reportProblem);
-
-  $("seats").addEventListener("click", (e) => {
-    const item = e.target.closest("[data-act='cancel']") && seatItem(e.target);
-    if (item) cancelItem(item);
-  });
   $("list").addEventListener("click", (e) => {
     const row = e.target.closest(".file-row");
     if (!row || !row._item) return;
@@ -354,11 +309,6 @@ function showMainRest() {
     st.logFilter = chip.dataset.filter;
     schedulePaint();
   });
-  $("add-more").addEventListener("click", () => {
-    $("done-card").classList.add("hidden");
-    if (pickerGate()) $("picker").click();
-  });
-
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && st.active > 0) acquireWakeLock();
   });
@@ -368,11 +318,9 @@ function showMainRest() {
       e.returnValue = "";
     }
   });
-  if (V3) {
-    g3.paintOwner();
-    g3.showMe();
-    g3.release();
-  }
+  g3.paintOwner();
+  g3.showMe();
+  g3.release();
 }
 
 function setupPromo() {
@@ -394,15 +342,8 @@ function setupPromo() {
 
 export function pickerGate() {
   const name = $("who").value.trim();
-  if (!name && V3) {
-    g3.needName();
-    return false;
-  }
   if (!name) {
-    toast("Add your name first", "This keeps the Drive folder and admin history organized.", "warn");
-    $("who").focus();
-    $("who").classList.add("invalid");
-    setTimeout(() => $("who").classList.remove("invalid"), 1200);
+    g3.needName();
     return false;
   }
   localStorage.setItem("lhdb_name", name);
@@ -468,7 +409,6 @@ export function addFiles(files) {
   for (let i = 0; i < queue.length; i++) if (queue[i].state === "queued") queue[i] = waiting[w++];
   st.lastQueueNotice = "";
   if (!st.startedAt || !queue.some((q) => q.state === "uploading" || q.state === "queued")) st.startedAt = Date.now();
-  if (!V3) throwBatch(fresh.map((item) => item.file));
   connectLive();
   schedulePaint();
   // Upload spec §1.2: one batched preflight before a byte leaves. Files the

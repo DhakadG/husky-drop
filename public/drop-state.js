@@ -44,12 +44,8 @@ export const totals = {
 };
 
 export const ATTENTION_CAP = 200;
-export const DONE_TAIL = 40;
-export const MAX_VISIBLE = 60;
 export const uploadingList = [];
 export const attention = [];
-export const doneRecent = [];
-export const leaving = []; // just-finished rows that fade in place before dropping to the done tail
 
 
 export const RESUME_DB = "husky-drop";
@@ -76,18 +72,14 @@ export const st = {
   errorReports: 0,
   queuePaused: false,
   logFilter: "", // log view picked by the sender; "" lets the page choose
-  tailNote: null,
   paintScheduled: false,
   speedBps: 0,
   speedAt: 0,
   speedSent: 0,
-  speedHist: [], // last ~24 s of throughput, for the scoreboard sparkline
   etaWin: [], // drop-eta.js samples
   eta: null, // seconds left as of etaAt
   etaAt: 0,
   startedAt: 0,
-  finishedAt: 0,
-  onState: null, // (item, prev, next) => void; the bench shoots verified files from it
   resumeDb: null,
   networkPaused: false,
 };

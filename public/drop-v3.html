@@ -23,12 +23,8 @@
 <link rel="stylesheet" href="/drop-station-v3.css" />
 </head>
 <!-- Arukura v3 drop page, served for /d/:slug. The engine is drop.js and
-     drop-*.js; <html data-ui="3"> switches the gate,
-     the ready screen and the icons over. Every id the engine reads is here
-     (scripts/drop-v3-test.mjs checks); the upload-phase block is plain until
-     the uploading screens are reskinned. The court and the bench are not
-     part of the v3 design: drop.js never starts them. The trekker is here: the
-     owner's "Upload sessions" and failed files come from it. -->
+     drop-*.js. Every id they read is here (scripts/drop-v3-test.mjs checks).
+     The trekker is here: the owner's "Upload sessions" and failed files come from it. -->
 <body class="v3-paper drop3 st3 drop4">
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="true"></div>
 <header class="d3-top st-board">
@@ -181,19 +177,6 @@
           <button class="c-button is-danger is-s hidden" id="retry-all" type="button"></button>
         </div>
       </section>
-
-      <section id="done-card" class="d3-panel hidden">
-        <h2 class="t-heading" id="done-title">In the collector’s Drive</h2>
-        <p class="t-body-small" id="done-recap"></p>
-        <button class="c-button is-primary is-s" id="add-more" type="button">Add more files</button>
-      </section>
-
-      <!-- Engine ids the v3 design has no place for (the v2 scoreboard, bench and Drive tray). -->
-      <div hidden>
-        <section id="scoreboard"><span id="sb-tag"></span><span id="sb-lanes"></span><span id="sb-speed"></span><span id="sb-made"></span><span id="sb-of"></span><span id="sb-clock"></span><span id="sb-clock-sub"></span><b id="sb-sent"></b><span id="sb-sent-sub"></span><div id="sb-chart"></div><svg class="chart-svg"><polyline id="sb-spark" points="" /></svg></section>
-        <section id="bench"><div id="seats"></div></section>
-      </div>
-      <div class="hidden" id="tray" aria-hidden="true"><span id="tray-slot"></span><span id="tray-path"></span><ol id="tray-arrivals"></ol></div>
     </div>
   </section>
 </main>

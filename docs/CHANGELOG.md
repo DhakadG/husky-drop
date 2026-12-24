@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2026-12-24 — The drop page loses the old court
+
+The basketball court of the old drop page (glass board, net, bench, scoreboard) was still downloaded and partly updated on every visit, but never shown. Its six modules, two tests, hidden elements and the `V3` branches in `drop*.js` are gone. The page behaves as before.
+
 ## 2026-12-24 — Error mails have a ceiling
 
 - The page in an error report is whatever the sender says, so made-up pages could fill the owner's inbox. All pages together now make at most ten mails an hour. Reports that guests write by hand have their own ten. The log keeps everything.

@@ -2,7 +2,7 @@
 
 .d3-receipt { display: none; }
 body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) .d3-receipt { display: flex; }
-body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) :is(.d3-up, #retry-all, #resume-banner, #done-card, #ready-until) { display: none; }
+body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"]) :is(.d3-up, #retry-all, #resume-banner, #ready-until) { display: none; }
 
 @media (min-width: 960px) {
   body:is([data-receipt="all"], [data-receipt="some"], [data-receipt="none"])[data-phase] .d3-ready {

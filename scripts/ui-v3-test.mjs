@@ -41,22 +41,14 @@ assert.match(css, /\.settings-accordion\s*\{/, "plan 06 styles the settings acco
 assert.match(css, /\.viewer-chip\s*\{/, "plan 07 styles recent-viewer chips");
 assert.match(css, /\.share-mode-card\s*\{/, "plan 07 styles the Share Link mode choices");
 
-const dropJs = (await Promise.all(["drop", "drop-state", "drop-queue", "drop-render", "drop-live", "drop-resume", "drop-report", "drop-utils", "drop-bench", "drop-batch", "drop-court"].map((n) => read(`public/${n}.js`)))).join("\n");
-assert.match(dropJs, /st\.onState\?\.\(item, prev, next\)/, "verified files are handed to the bench to be shot");
-assert.match(dropJs, /pendingShots\(\)/, "MADE ticks when the shot lands, not when it is thrown");
-assert.match(dropJs, /MAX_ACTIVE; i\+\+/, "the bench has one seat per possible parallel upload");
-const courtModules = ["drop-bench", "drop-batch", "drop-court", "drop-render"];
-const courtSources = await Promise.all(courtModules.map((n) => read(`public/${n}.js`)));
-courtSources.forEach((src, i) => assert.doesNotMatch(src, /\.innerHTML\s*=/, `${courtModules[i]}.js builds its DOM without innerHTML`));
-assert.match(dropJs, /try \{\s*st\.onState\?\.\(item, prev, next\);\s*\} catch/, "a court bug cannot turn a finished upload into a failed one");
+const dropJs = (await Promise.all(["drop", "drop-state", "drop-queue", "drop-render", "drop-live", "drop-resume", "drop-report", "drop-utils", "drop-up-v3", "drop-gate-v3"].map((n) => read(`public/${n}.js`)))).join("\n");
 assert.match(dropJs, /await filesFromDrop\(e\.dataTransfer\)/, "drops go through filesFromDrop (its fallback is exercised in drop-walk-test)");
 assert.match(dropJs, /queuePaused: false/, "plan 08 tracks queue pause state");
 assert.match(dropJs, /function toggleQueuePause\(/, "plan 08 implements queue pause and resume");
 assert.match(dropJs, /paused:\s*st\.queuePaused/, "plan 08 reports queue pause state to the live admin feed");
-assert.match(dropJs, /budgetHit/, "plan 08 handles real backend budget limits");
+assert.match(await read("public/state-v3.js"), /budgetHit/, "plan 08 handles real backend budget limits");
 assert.match(dropJs, /fileId: item\.fileId \|\| "",\s*sessionId,/, "completion logging includes the upload session id");
 assert.match(dropJs, /setState\(item, "done"\);\s*\n\s*sendLive\(true\)/, "final Drive verification forces a terminal live update");
-assert.match(dropJs, /const LOG_VIEWS = \[/, "the log has one view per status");
 const queueJs = await read("public/drop-queue.js");
 assert.match(queueJs, /item\.reprobe = !!item\.uri/, "after a cancel Drive says how much it kept; the browser sent more");
 assert.doesNotMatch(queueJs, /\.uri = d\.sessionUri/, "a late answer never replaces the address a file is sent to");

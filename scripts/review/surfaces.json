@@ -402,17 +402,11 @@
   },
   "drop-upload": {
     "title": "Drop page — the upload experience",
-    "what": "What a sender sees: the gate, the court (glass board, rim and net, Drive tray, bench of upload lanes, scoreboard, log), picking and dropping files, preflight dedupe, per-file state, retries, the stall watchdog.",
+    "what": "What a sender sees: the gate, the progress card, the list of files, the receipt, picking and dropping files, preflight dedupe, per-file state, retries, the stall watchdog.",
     "files": [
       "public/drop.js",
       "public/drop-queue.js",
       "public/drop-render.js",
-      "public/drop-bench.js",
-      "public/drop-batch.js",
-      "public/drop-court.js",
-      "public/drop-court-physics.js",
-      "public/drop-court-ball.js",
-      "public/drop-court-shots.js",
       "public/drop-walk.js",
       "public/drop-eta.js",
       "public/drop-state.js",
