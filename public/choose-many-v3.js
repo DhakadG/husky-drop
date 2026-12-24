@@ -77,6 +77,7 @@ function watchPointer({ area, touch, ready }, st, seen, drag, stop) {
   });
   addEventListener("pointerup", (event) => {
     st.quiet = drag.pointerUp(event.pointerId);
+    setTimeout(() => (st.quiet = false), 300); // let go outside of the area, no click comes, and a later Space must count
     st.held = st.run = null;
   });
   for (const type of ["pointercancel", "blur"]) addEventListener(type, stop);
