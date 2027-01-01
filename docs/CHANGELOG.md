@@ -6,7 +6,7 @@ the way they are. Goal-by-goal status for the September round lives in
 
 ## 2027-01-01 — When R2 is switched off, say so
 
-- On 1 January Cloudflare refused every R2 call ("Please enable R2", 10042). The backup and the Google Photos job failed, and so did the job watcher, which reads the library state from the same bucket. So no mail went out. It now reports "Cloudflare storage (R2)" as its own line and still looks at the rest.
+- From 29 December to 1 January Cloudflare refused every R2 call ("Please enable R2", 10042). The album index, the backup and the Google Photos job failed, and so did the job watcher, which reads the library state from the same bucket. So no mail went out for three days. It now reports "Cloudflare storage (R2)" as its own line and still looks at the rest.
 - The Drive change feed kept running without the bucket. No album could tell which files were its own, so 250 changes at a time counted as "0 shares affected" and the cursor moved past them. It now waits until the bucket answers. The daily full walk picks up what was skipped.
 
 ## 2026-12-24 — Copy a shared shoot to my Drive
