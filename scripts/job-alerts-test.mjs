@@ -68,4 +68,17 @@ assert.match(mails[0].html, /because a background job changed its state/);
 const drive = (gone, was) => judge([{ id: "drive", gone }], null, was, T);
 assert.equal(publicAlerts(drive(true, start)).open[0].name, "Google Drive");
 assert.deepEqual([open(drive(false, start)), open(drive(false, drive(true, start)))], [[], []]);
+
+// R2 switched off: the watcher used to fall over with it and sent nothing.
+let r2On = false;
+const stored = { ...env, GOOGLE_CLIENT_ID: "test", MEDIA_BUCKET: { get: async () => { if (!r2On) throw new Error("Please enable R2 (10042)"); return null; } } };
+kv.set("alerts:jobs", JSON.stringify(start));
+kv.set("alerts:backup", String(T));
+await watchJobs(stored, null, T);
+assert.ok(open(JSON.parse(kv.get("alerts:jobs"))).includes("storage"));
+assert.match(mails.at(-1).subject, /^Needs a look/);
+r2On = true;
+await watchJobs(stored, null, T + HOUR);
+assert.ok(!open(JSON.parse(kv.get("alerts:jobs"))).includes("storage"));
+assert.match(mails.at(-1).subject, /^Works again/);
 console.log("job-alerts-test: ok");

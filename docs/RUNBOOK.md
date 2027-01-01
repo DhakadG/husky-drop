@@ -155,6 +155,8 @@ is open is on System, and the row "Job alerts" there says when it looked last.
   `GITHUB_TOKEN` has expired.
 - "Google Drive: Google no longer accepts the sign-in" means a new refresh token, see
   "Google refresh token" below. Uploads, albums and the library stand still until then.
+- "Cloudflare storage (R2): the bucket does not answer" with error 10042 in the log means that
+  R2 is off for the whole account. Wrangler cannot switch it on: dashboard, R2, and check billing.
 - No mail at all: `RESEND_API_KEY`, `NOTIFY_TO` or `NOTIFY_FROM` is missing. The page
   still shows it.
 
