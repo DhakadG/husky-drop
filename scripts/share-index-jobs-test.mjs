@@ -70,6 +70,10 @@ kv.set("shares:index", JSON.stringify(["big"]));
 capped.GOOGLE_CLIENT_ID = "x";
 kv.set("changes:cursor", JSON.stringify({ pageToken: "t" }));
 globalThis.fetch = async (url) => Response.json(String(url).includes("/changes") ? { changes: [{ fileId: "p1", file: { parents: ["f1"] } }], newStartPageToken: "u" } : { access_token: "x", expires_in: 3600 });
+// A bucket that refuses (R2 switched off): the changes stay unread for later.
+const refused = { ...capped, MEDIA_BUCKET: { ...capped.MEDIA_BUCKET, get: async () => { throw new Error("Please enable R2 (10042)"); } } };
+assert.ok((await maybeCheckChanges(refused, null, null, { force: true })).skipped);
+assert.equal(JSON.parse(kv.get("changes:cursor")).pageToken, "t", "the cursor waits for the bucket");
 await maybeCheckChanges(capped, null, null, { force: true });
 globalThis.fetch = realFetch;
 assert.deepEqual(JSON.parse(kv.get(pointerKey)).changed, ["left", "p1"], "old and new changes are both due");

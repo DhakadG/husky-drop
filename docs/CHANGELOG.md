@@ -4,6 +4,11 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2027-01-01 — When R2 is switched off, say so
+
+- On 1 January Cloudflare refused every R2 call ("Please enable R2", 10042). The backup and the Google Photos job failed, and so did the job watcher, which reads the library state from the same bucket. So no mail went out. It now reports "Cloudflare storage (R2)" as its own line and still looks at the rest.
+- The Drive change feed kept running without the bucket. No album could tell which files were its own, so 250 changes at a time counted as "0 shares affected" and the cursor moved past them. It now waits until the bucket answers. The daily full walk picks up what was skipped.
+
 ## 2026-12-24 — Copy a shared shoot to my Drive
 
 - "Copy to Drive" on `/library/get` puts the chosen folders and files of a shared link into a folder of the owner's Drive. Google makes the copies, so no bytes pass through the browser or the Worker.

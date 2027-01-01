@@ -38,6 +38,10 @@ export async function maybeCheckChanges(env, ctx, request, { force = false } = {
   // A feed left mid-backlog (`behind`) is drained on the next call rather
   // than waiting out the window.
   if (!force && !cursor.behind && cursor.checkedAt && Date.now() - cursor.checkedAt < changeWindowMs(env)) return { skipped: "checked recently" };
+  // Without the bucket no album knows its files: every change would count as
+  // nobody's and the cursor would move past it. Leave the cursor where it is.
+  const bucket = await env.MEDIA_BUCKET.get("stats/probe").then(() => true, () => false);
+  if (!bucket) return { skipped: "the media bucket does not answer" };
   // Same cadence, same free ride: a deploy kills whatever continuation chain
   // was mid-flight, so a running job that has not moved in a while is picked
   // up here instead of waiting for the nightly cron.

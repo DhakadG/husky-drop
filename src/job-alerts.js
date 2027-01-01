@@ -15,7 +15,7 @@ const HOUR = 3600_000;
 const LATE = 50 * HOUR; // two nights: GitHub starts schedules hours late, and at times skips one
 const READ_LATE = 74 * HOUR; // a large library is read in more than one night
 const NIGHTLY = new Set(["share-previews", "video-previews", "video-dates"]);
-const NAMES = { drive: "Google Drive", "share-previews": "Thumbnails", "video-previews": "Video previews", "video-dates": "Video dates", "image-archive": "Image archive", "google-photos": "To Google Photos", "write-dates": "Writing dates", github: "The runners on GitHub", backup: "The daily backup", library: "The nightly read of the library", "album-lists": "Album lists" };
+const NAMES = { drive: "Google Drive", "share-previews": "Thumbnails", "video-previews": "Video previews", "video-dates": "Video dates", "image-archive": "Image archive", "google-photos": "To Google Photos", "write-dates": "Writing dates", github: "The runners on GitHub", backup: "The daily backup", storage: "Cloudflare storage (R2)", library: "The nightly read of the library", "album-lists": "Album lists" };
 const FAILED = ["failure", "timed_out", "startup_failure"];
 
 const WHY = {
@@ -23,11 +23,13 @@ const WHY = {
   late: "It has not finished a run for days.",
   off: "GitHub has switched it off.",
   gone: "Google no longer accepts the sign-in. Nothing can be sent, opened or backed up.",
+  down: "The bucket does not answer. Thumbnails, the library and the backup stand still. Look at R2 and at billing in the Cloudflare dashboard.",
   unread: "GitHub does not answer. The token may have expired.",
 };
 
-// A fact is { id, last: { ok, at }, goodAt, late, off, gone, muted }. What could not be read is not in the list.
-function trouble({ last, goodAt = 0, late, off, gone }, since, now) {
+// A fact is { id, last: { ok, at }, goodAt, late, off, gone, down, muted }. What could not be read is not in the list.
+function trouble({ last, goodAt = 0, late, off, gone, down }, since, now) {
+  if (down) return "down";
   if (gone) return "gone";
   if (off) return "off";
   if (last && !last.ok && last.at > since) return "failed"; // older ones were there before anybody watched
@@ -92,7 +94,10 @@ async function ownFacts(env, now) {
   const open = bad.filter((_, i) => shares[i] && shareState(shares[i]) === "active").map((job) => job.finishedAt || now); // nobody waits for the list of a closed album
   facts.push({ id: "album-lists", last: { ok: !open.length, at: Math.max(0, ...open) } });
   if (!env.MEDIA_BUCKET || !env.GOOGLE_CLIENT_ID) return facts;
-  const { state } = await loadState(env);
+  // Without its bucket the watcher must still be able to say so. Asked twice, because one miss is the network.
+  const read = await loadState(env).catch(() => loadState(env)).catch(() => null);
+  facts.push({ id: "storage", down: !read });
+  const state = read?.state || {};
   if (state.live) facts.push({ id: "library", goodAt: state.live.at, late: READ_LATE });
   return [...facts, { id: "drive", gone: await driveDisconnected(env) }, { id: "backup", goodAt: Number(await env.KV.get("alerts:backup")) || 0, late: LATE }];
 }
