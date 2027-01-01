@@ -76,6 +76,7 @@ async function stored(init) {
 }
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(input);
+  if (drive.refuse && url.pathname.startsWith("/upload/")) return Response.json({ error: { message: "Not today", errors: [{ reason: "someReason" }] } }, { status: 403 });
   if (url.pathname.startsWith("/upload/")) {
     const { meta, zipped, text } = await stored(init);
     const id = url.pathname.split("/files/")[1];
@@ -130,6 +131,9 @@ const before = drive.files[0].text;
 env.broken = "comments/album.json";
 assert.equal((await run()).level, "error");
 env.broken = "";
+drive.refuse = true;
+assert.match((await run()).message, /403 someReason to (POST|PATCH): Not today/, "the log says why Google refused");
+drive.refuse = false;
 drive.shared = true;
 assert.match((await run()).message, /shared/);
 assert.equal(drive.files[0].text, before);

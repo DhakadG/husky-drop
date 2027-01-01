@@ -62,7 +62,11 @@ export const shrunk = (was, sizes) => Object.keys(sizes).filter((part) => Number
 
 async function ask(tok, url, init = {}) {
   const r = await fetch(url, { ...init, headers: { authorization: `Bearer ${tok}`, ...init.headers } });
-  if (!r.ok) throw new Error(`Drive answered ${r.status}`);
+  if (!r.ok) {
+    // Google uses 403 for a dozen things, and only the reason tells them apart.
+    const { error } = await r.json().catch(() => ({}));
+    throw new Error(`Drive answered ${r.status} ${error?.errors?.[0]?.reason || ""} to ${init.method || "GET"}: ${String(error?.message || "no reason given").slice(0, 200)}`);
+  }
   return r.json();
 }
 

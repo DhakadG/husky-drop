@@ -4,6 +4,10 @@ Newest first. Read this before touching the project — it says why things are
 the way they are. Goal-by-goal status for the September round lives in
 [archive/STATUS-2026-09.md](archive/STATUS-2026-09.md); design lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 2027-01-01 — Why Google refused the backup
+
+The daily backup has not been saved once since it came on 24 December: "Drive answered 403", with no reason. The log now has Google's reason and message, and whether it refused the read or the upload.
+
 ## 2026-12-24 — Copy a shared shoot to my Drive
 
 - "Copy to Drive" on `/library/get` puts the chosen folders and files of a shared link into a folder of the owner's Drive. Google makes the copies, so no bytes pass through the browser or the Worker.
